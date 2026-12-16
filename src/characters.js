@@ -13,9 +13,26 @@ const westwood = {
   id: 'westwood',
   name: 'Viviano Westwood',
   stand: 'Planet Waves',
-  standColor: 0xffa24a,
-  look: 'cap', // mũ quản ngục
+  standColor: 0x8fa2ff,
+  standMelee: false, // Planet Waves không đánh cận chiến: Westwood tự đấm, tự đỡ
   meteorImmune: true,
+  // Đồng phục quản ngục, người to vai
+  look: {
+    build: 1.18,
+    skin: 0xc68e62,
+    shirt: 0x7d93a8,
+    collar: 0x5f7488,
+    sleeves: 'rolled',
+    tie: 0x1c1f28,
+    pocket: true,
+    belt: 0x2a2018,
+    pants: 0x2f3547,
+    shoes: 0x1f1a16,
+    hair: 'cap',
+    hairColor: 0x2a1d14,
+    cap: 0x2b3a55,
+  },
+  standLook: { body: 0x2d3263, outline: 0x9fb3ff, accent: 0xffd84a, pattern: 'stars', headStyle: 'planet', build: 1.15 },
   basic: { ...BASIC, damage: 10, knock: 10 },
   specials: [
     {
@@ -68,8 +85,22 @@ const sale = {
   id: 'sale',
   name: 'Sale',
   stand: 'Kraft Work',
-  standColor: 0xb98cff,
-  look: 'hair',
+  standColor: 0x3fb8e8,
+  standMelee: true, // Kraft Work là Stand cận chiến: Stand ra đánh và đỡ thay Sale
+  // Người gầy, tóc cam dựng nhọn, áo trắng, quần xanh lá đậm, cổ tay hình sao vàng
+  look: {
+    build: 0.95,
+    skin: 0xe8b48c,
+    shirt: 0xf1f1ea,
+    sleeves: 'short',
+    pants: 0x2f5a3c,
+    shoes: 0x5a3a24,
+    wrist: 0xffd84a,
+    hair: 'spiky',
+    hairColor: 0xff8a2a,
+    scar: true,
+  },
+  standLook: { body: 0x3fb8e8, outline: 0x15506e, accent: 0xbff0ff, joints: 'square', pattern: 'puzzle', headStyle: 'kraft' },
   basic: { ...BASIC },
   specials: [
     {

@@ -8,12 +8,25 @@
 - Không chép hình ảnh hay âm thanh gốc: tự vẽ bằng hình đơn giản (nét, khối, màu sắc đặc trưng).
 
 ## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
-Dữ liệu nằm trong src/characters.js. Chọn nhân vật ở màn đầu trước mỗi trận.
-- Viviano Westwood (Stone Ocean) — Stand Planet Waves: kéo thiên thạch từ vũ trụ rơi xuống đối thủ;
+Dữ liệu nằm trong src/characters.js, cách vẽ trong src/render.js. Chọn nhân vật ở màn đầu trước mỗi trận.
+Phải báo trước chiêu và ngoại hình định làm, chờ người dùng đồng ý rồi mới viết code.
+
+Cách vẽ: người que ragdoll, KHÔNG vẽ mắt mũi, nhưng quần áo và tóc phải đẹp (khối màu bo tròn, viền tối, vệt sáng nhẹ).
+Stand vẽ cùng phong cách: hình người màu riêng, hoa văn riêng. Dấu tam giác màu trên đầu cho biết người chơi XANH/ĐỎ.
+
+Quy tắc Stand:
+- Stand cận chiến (ví dụ Kraft Work, Star Platinum): Stand đứng chắn trước mặt và ra đánh, đỡ đòn thay người dùng.
+- Stand tầm xa/đặc biệt (ví dụ Planet Waves): người dùng tự đánh, tự đỡ; Stand chỉ hiện sau lưng khi tung chiêu đặc biệt.
+
+- Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ rơi xuống đối thủ;
   thiên thạch nhắm vào chính người dùng Planet Waves tan biến trước khi chạm (miễn nhiễm thiên thạch).
-  Hình: người que to con, đội mũ quản ngục. Chiêu đặc biệt: Mưa thiên thạch, Thiên thạch lớn (có bóng báo trước), Đấm quản ngục.
-- Sale (Vento Aureo) — Stand Kraft Work: điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
-  Hình: người que tóc dựng. Chiêu đặc biệt: Ghim chặt (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
+  Ngoại hình (tự đề xuất, không có mô tả gốc chi tiết): to vai, đồng phục quản ngục (áo xanh xám xắn tay, cà vạt, thắt lưng, quần sẫm, bốt), mũ quản ngục huy hiệu vàng.
+  Planet Waves: hình người xanh tím sẫm, đốm sao, vòng quỹ đạo quanh đầu, giơ tay lên trời.
+  Chiêu đặc biệt: Mưa thiên thạch, Thiên thạch lớn (có bóng báo trước), Đấm quản ngục.
+- Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
+  Ngoại hình: gầy, tóc cam dựng nhọn hai bên, sẹo nhỏ trên mắt trái, áo trắng, quần xanh lá đậm, cổ tay sao vàng, giày nâu.
+  Kraft Work: màu xanh (người dùng chọn), khớp vuông, vạch như mảnh ghép.
+  Chiêu đặc biệt: Ghim chặt (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
   Đạn tích năng (3 viên đạn lơ lửng rồi bắn), Đấm động năng.
 - Chiêu tối thượng của từng nhân vật: chưa làm.
 

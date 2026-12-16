@@ -85,6 +85,25 @@ export default class GameScene extends Phaser.Scene {
     if (target.hp <= 0 && !this.over) this.endMatch(attacker);
   }
 
+  // Cú đấm của Stand cận chiến: kiểm tra nắm đấm Stand chạm người đối thủ
+  checkStandHits(now) {
+    if (this.over) return;
+    for (const f of this.fighters) {
+      const atk = f.attack;
+      if (!atk || !atk.melee || now >= atk.until) continue;
+      const fist = f.standFist(now);
+      if (!fist || fist.ext < 0.5) continue;
+      const target = f.opponent;
+      const hit = [target.head, target.torso, target.uArmL, target.uArmR, target.uLegL, target.uLegR].some(
+        (b) => Phaser.Math.Distance.Between(fist.x, fist.y, b.position.x, b.position.y) < 28,
+      );
+      if (!hit) continue;
+      atk.until = 0;
+      this.burst(fist.x, fist.y, 10, f.char.standColor);
+      this.applyHit(f, target, atk, now);
+    }
+  }
+
   // ---------- Đạn và thiên thạch ----------
   spawnProjectile(p) {
     this.projectiles.push({ gravity: 0, ...p, dead: false });
@@ -137,7 +156,7 @@ export default class GameScene extends Phaser.Scene {
         this.burst(p.x, p.y, p.r, 0xffffff);
         continue;
       }
-      this.burst(p.x, p.y, p.r, p.kind === 'meteor' ? 0xffa24a : 0xb98cff);
+      this.burst(p.x, p.y, p.r, p.kind === 'meteor' ? 0xffa24a : p.owner.char.standColor);
       const dir = Math.sign(target.x - p.x) || p.owner.face;
       this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: true, dir }, now);
     }
@@ -165,7 +184,7 @@ export default class GameScene extends Phaser.Scene {
         g.fillStyle(0xe0e0e0, 1);
         g.fillCircle(p.x, p.y, p.r);
         if (p.holdUntil) {
-          g.lineStyle(2, 0xb98cff, 0.9);
+          g.lineStyle(2, p.owner.char.standColor, 0.9);
           g.strokeCircle(p.x, p.y, p.r + 5);
         }
       }
@@ -213,10 +232,13 @@ export default class GameScene extends Phaser.Scene {
     this.p1.update(active ? inputs[0] : null, this.p2, time);
     this.p2.update(active ? inputs[1] : null, this.p1, time);
     this.updateProjectiles(time);
+    this.checkStandHits(time);
 
+    // Stand tầm xa vẽ sau lưng, Stand cận chiến vẽ phía trước người dùng
     this.gfx.clear();
-    for (const f of this.fighters) f.drawStand(this.gfx, time);
+    for (const f of this.fighters) if (!f.char.standMelee) f.drawStand(this.gfx, time);
     for (const f of this.fighters) f.draw(this.gfx, time);
+    for (const f of this.fighters) if (f.char.standMelee) f.drawStand(this.gfx, time);
     this.drawProjectiles(time);
 
     this.drawHealth();

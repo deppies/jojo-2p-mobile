@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { pickSpecial } from './specials.js';
+import { drawFigure, drawStandFigure } from './render.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const Wrap = Phaser.Math.Angle.Wrap;
@@ -22,6 +23,8 @@ export default class Fighter {
     this.char = char;
     this.frozenUntil = 0;
     this.storedKnock = 0;
+    this.standAlpha = 0;
+    this.opponent = null;
     this.color = color;
     this.face = face; // 1 = quay sang phải, -1 = quay sang trái
     this.floorY = floorY;
@@ -112,6 +115,7 @@ export default class Fighter {
 
   // input: { move: -1/0/1, jump, guard, basic, special } (jump/basic/special chỉ đúng lúc vừa kích hoạt)
   update(input, opponent, now) {
+    this.opponent = opponent;
     if (opponent) {
       const d = opponent.x - this.x;
       if (Math.abs(d) > 4) this.face = Math.sign(d);
@@ -179,7 +183,7 @@ export default class Fighter {
     for (const s of ['L', 'R']) {
       const up = this['uArm' + s];
       const low = this['lArm' + s];
-      if (attacking && s === atk.arm && opponent) {
+      if (attacking && !atk.melee && s === atk.arm && opponent) {
         const dx = opponent.head.position.x - up.position.x;
         const dy = opponent.head.position.y - up.position.y;
         const a = Fighter.pointAngle(dx, dy);
@@ -212,9 +216,19 @@ export default class Fighter {
   punch(opponent, now, opts) {
     const arm = this.nextArm;
     this.nextArm = arm === 'R' ? 'L' : 'R';
-    const fist = this['lArm' + arm];
-    this.attack = { fist, arm, until: now + opts.active, damage: opts.damage, knock: opts.knock, special: !!opts.special, onHit: opts.onHit };
     this.cooldownUntil = now + opts.cooldown;
+    const base = { arm, start: now, until: now + opts.active, damage: opts.damage, knock: opts.knock, special: !!opts.special, onHit: opts.onHit };
+
+    if (this.char.standMelee) {
+      // Stand cận chiến ra đấm thay người dùng (vị trí nắm đấm tính trong standFist)
+      this.attack = { ...base, fist: null, melee: true };
+      const v = this.torso.velocity;
+      M.Body.setVelocity(this.torso, { x: v.x + this.face * opts.lunge * 0.4, y: v.y });
+      return;
+    }
+
+    const fist = this['lArm' + arm];
+    this.attack = { ...base, fist };
 
     const dx = opponent.head.position.x - fist.position.x;
     const dy = opponent.head.position.y - fist.position.y;
@@ -285,80 +299,147 @@ export default class Fighter {
     }
   }
 
-  // Stand: hình người mờ màu riêng, hiện sau lưng lúc tung chiêu
-  drawStand(g, now) {
-    if (now >= this.standUntil) return;
-    const c = this.char.standColor;
+  // ---------- Stand ----------
+
+  // Chỗ Stand đứng: cận chiến thì đứng chắn trước mặt, còn lại thì lơ lửng sau lưng
+  standBase(now) {
     const p = this.torso.position;
-    const bob = Math.sin(now / 90) * 4;
-    const sx = p.x - this.face * 34;
-    const sy = p.y - 34 + bob;
-    g.fillStyle(c, 0.12);
-    g.fillCircle(sx, sy, 80);
-    g.lineStyle(10, c, 0.45);
-    g.lineBetween(sx, sy - 30, sx, sy + 40); // thân
-    g.lineBetween(sx, sy - 22, sx + this.face * 50, sy - 8); // tay vươn về phía đối thủ
-    g.lineBetween(sx, sy - 18, sx + this.face * 40, sy + 14);
-    g.fillStyle(c, 0.5);
-    g.fillCircle(sx, sy - 52, 20); // đầu
-    if (this.char.id === 'westwood') {
-      // Planet Waves: vài vòng quỹ đạo quanh đầu
-      g.lineStyle(2, c, 0.6);
-      g.strokeEllipse(sx, sy - 52, 64, 22);
-    } else {
-      // Kraft Work: các vạch như mảnh ghép trên đầu
-      g.lineStyle(2, 0x1d2330, 0.6);
-      g.lineBetween(sx - 12, sy - 60, sx + 12, sy - 60);
-      g.lineBetween(sx - 12, sy - 48, sx + 12, sy - 48);
+    const neckY = p.y - 30;
+    if (!this.char.standMelee) return { x: p.x - this.face * 40, y: neckY - 20 + Math.sin(now / 160) * 4 };
+    const atk = this.attack;
+    let push = 0;
+    if (atk && atk.melee) {
+      const t = (now - atk.start) / 260;
+      if (t >= 0 && t < 1) push = Math.sin(t * Math.PI) * 22;
     }
+    return { x: p.x + this.face * (44 + push), y: neckY - 6 + Math.sin(now / 160) * 3 };
   }
 
-  // Vẽ người que bằng các nét thẳng
-  draw(g, now) {
-    const color = now < this.flashUntil ? 0xffffff : this.color;
-    const seg = (b, w) => {
-      const hx = -Math.sin(b.angle) * (b.len / 2);
-      const hy = Math.cos(b.angle) * (b.len / 2);
-      g.lineStyle(w, color, 1);
-      g.lineBetween(b.position.x - hx, b.position.y - hy, b.position.x + hx, b.position.y + hy);
-    };
-    const thick = this.char.look === 'cap' ? 14 : 12; // Westwood to con hơn
-    seg(this.torso, thick);
-    for (const name of LIMBS) seg(this[name], thick - 3);
-    g.fillStyle(color, 1);
-    for (const name of LIMBS) {
-      const b = this[name];
-      // bo tròn các đầu khớp cho đẹp
-      const hx = -Math.sin(b.angle) * (b.len / 2);
-      const hy = Math.cos(b.angle) * (b.len / 2);
-      g.fillCircle(b.position.x + hx, b.position.y + hy, 4.5);
-    }
-    const h = this.head.position;
-    g.fillCircle(h.x, h.y, HEAD_R);
-    g.fillStyle(0x1d2330, 1);
-    g.fillCircle(h.x + this.face * 7, h.y - 3, 3);
+  // Vị trí nắm đấm của Stand cận chiến lúc đang đấm (null nếu không đấm)
+  standFist(now) {
+    const atk = this.attack;
+    if (!atk || !atk.melee || !this.opponent) return null;
+    const t = now - atk.start;
+    if (t < 0 || t > 260) return null;
+    const ext = t < 90 ? t / 90 : t < 180 ? 1 : 1 - (t - 180) / 80;
+    const b = this.standBase(now);
+    const sh = { x: b.x + this.face * 4, y: b.y + 8 };
+    const o = this.opponent;
+    const dx = o.head.position.x - sh.x;
+    const dy = (o.head.position.y + o.torso.position.y) / 2 - sh.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const reach = 26 + (atk.special ? 104 : 74) * ext; // chiêu đặc biệt vươn xa hơn
+    return { x: sh.x + (dx / len) * reach, y: sh.y + (dy / len) * reach, shoulder: sh, ext };
+  }
 
-    if (this.char.look === 'cap') {
-      // Mũ quản ngục: chóp mũ và vành đưa về phía trước
-      g.fillStyle(0x2a3550, 1);
-      g.fillRect(h.x - 15, h.y - 24, 30, 11);
-      g.fillRect(h.x + (this.face > 0 ? 4 : -24), h.y - 15, 20, 5);
-      g.fillStyle(0xffd84a, 1);
-      g.fillRect(h.x - 3, h.y - 21, 6, 5); // huy hiệu
-    } else {
-      // Tóc: vài sợi tóc dựng ra phía sau đầu
-      g.lineStyle(4, color, 1);
-      for (let i = 0; i < 3; i++) {
-        const a = -Math.PI / 2 - this.face * (0.5 + i * 0.35);
-        g.lineBetween(h.x, h.y - 6, h.x + Math.cos(a) * 26, h.y - 6 + Math.sin(a) * 26);
-      }
+  standVisible(now) {
+    if (now < this.standUntil) return true;
+    if (!this.char.standMelee) return false;
+    const atk = this.attack;
+    return this.guarding || (atk && atk.melee && now < atk.start + 300);
+  }
+
+  standPose(now) {
+    const f = this.face;
+    const b = this.standBase(now);
+    const x = b.x;
+    const y = b.y;
+    const pose = {
+      face: f,
+      head: { x, y: y - 24 },
+      neck: { x, y },
+      hip: { x: x - f * 3, y: y + 56 },
+      kneeL: { x: x - f * 4 - 8, y: y + 86 },
+      footL: { x: x - f * 14 - 8, y: y + 112 },
+      kneeR: { x: x - f * 4 + 8, y: y + 88 },
+      footR: { x: x - f * 10 + 8, y: y + 116 },
+      elbowL: { x: x + f * 16, y: y + 24 },
+      handL: { x: x + f * 30, y: y + 6 },
+      elbowR: { x: x + f * 20, y: y + 18 },
+      handR: { x: x + f * 36, y: y - 2 },
+    };
+    if (!this.char.standMelee) {
+      // Planet Waves giơ hai tay lên trời gọi thiên thạch
+      pose.elbowL = { x: x - 14, y: y - 18 };
+      pose.handL = { x: x - 20, y: y - 50 };
+      pose.elbowR = { x: x + 14, y: y - 18 };
+      pose.handR = { x: x + 20, y: y - 50 };
+      return pose;
     }
+    if (this.guarding) {
+      // Kraft Work bắt chéo hai tay che trước mặt
+      pose.elbowL = { x: x + f * 22, y: y + 22 };
+      pose.handL = { x: x + f * 30, y: y - 14 };
+      pose.elbowR = { x: x + f * 24, y: y - 2 };
+      pose.handR = { x: x + f * 26, y: y + 30 };
+    }
+    const fist = this.standFist(now);
+    if (fist) {
+      const side = this.attack.arm;
+      const el = {
+        x: (fist.shoulder.x + fist.x) / 2,
+        y: (fist.shoulder.y + fist.y) / 2 + 10 * (1 - fist.ext),
+      };
+      pose['elbow' + side] = el;
+      pose['hand' + side] = { x: fist.x, y: fist.y };
+    }
+    return pose;
+  }
+
+  drawStand(g, now) {
+    const target = this.standVisible(now) ? 1 : 0;
+    this.standAlpha += (target - this.standAlpha) * 0.3;
+    if (this.standAlpha < 0.03) return;
+    drawStandFigure(g, this.standPose(now), this.char.standLook, this.standAlpha * 0.88);
+  }
+
+  // Tư thế lấy từ các khúc vật lý
+  pose() {
+    const end = (b, sign) => ({
+      x: b.position.x + sign * -Math.sin(b.angle) * (b.len / 2),
+      y: b.position.y + sign * Math.cos(b.angle) * (b.len / 2),
+    });
+    return {
+      face: this.face,
+      head: { x: this.head.position.x, y: this.head.position.y },
+      neck: end(this.torso, -1),
+      hip: end(this.torso, 1),
+      elbowL: end(this.uArmL, 1),
+      handL: end(this.lArmL, 1),
+      elbowR: end(this.uArmR, 1),
+      handR: end(this.lArmR, 1),
+      kneeL: end(this.uLegL, 1),
+      footL: end(this.lLegL, 1),
+      kneeR: end(this.uLegR, 1),
+      footR: end(this.lLegR, 1),
+    };
+  }
+
+  // Vẽ nhân vật có quần áo, tóc
+  draw(g, now) {
+    const look = now < this.flashUntil ? flashLook(this.char.look) : this.char.look;
+    const p = this.pose();
+    drawFigure(g, p, look);
+
+    // Dấu màu người chơi trên đầu (XANH / ĐỎ)
+    const h = p.head;
+    g.fillStyle(this.color, 1);
+    g.fillTriangle(h.x - 9, h.y - 50, h.x + 9, h.y - 50, h.x, h.y - 38);
 
     if (this.isFrozen(now)) {
       // Bị ghim: khung màu Stand bao quanh
-      g.lineStyle(3, this.frozenColor || 0xb98cff, 0.9);
-      const p = this.torso.position;
-      g.strokeRect(p.x - 45, h.y - 30, 90, this.floorY - h.y + 30);
+      g.lineStyle(3, this.frozenColor || 0x3fb8e8, 0.9);
+      g.strokeRect(p.neck.x - 45, h.y - 34, 90, this.floorY - h.y + 34);
     }
   }
+}
+
+const flashCache = new Map();
+function flashLook(look) {
+  if (!flashCache.has(look)) {
+    const w = {};
+    for (const [k, v] of Object.entries(look)) w[k] = typeof v === 'number' && k !== 'build' ? 0xffffff : v;
+    flashCache.set(look, w);
+  }
+  return flashCache.get(look);
 }

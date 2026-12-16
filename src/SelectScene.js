@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CHARACTERS } from './characters.js';
+import { drawFigure, drawStandFigure, standingPose } from './render.js';
 
 const P_COLORS = [0x4aa3ff, 0xff5a5a];
 const P_CSS = ['#4aa3ff', '#ff5a5a'];
@@ -64,34 +65,13 @@ export default class SelectScene extends Phaser.Scene {
     this.refresh();
   }
 
-  // Hình người que nhỏ để xem trước
+  // Hình xem trước: Stand mờ phía sau và nhân vật có quần áo
   drawPreview(g, x, y, ch, color) {
-    g.lineStyle(ch.look === 'cap' ? 9 : 7, color, 1);
-    g.lineBetween(x, y - 30, x, y + 30);
-    g.lineBetween(x, y - 22, x - 26, y + 6);
-    g.lineBetween(x, y - 22, x + 26, y + 6);
-    g.lineBetween(x, y + 30, x - 18, y + 75);
-    g.lineBetween(x, y + 30, x + 18, y + 75);
+    const melee = ch.standMelee;
+    drawStandFigure(g, standingPose(x + (melee ? 34 : -34), y - 20, melee ? 1 : 1, !melee), ch.standLook, 0.55);
+    drawFigure(g, standingPose(x - (melee ? 10 : -6), y + 10, 1), ch.look);
     g.fillStyle(color, 1);
-    g.fillCircle(x, y - 48, 16);
-    if (ch.look === 'cap') {
-      g.fillStyle(0x2a3550, 1);
-      g.fillRect(x - 15, y - 72, 30, 11);
-      g.fillRect(x + 4, y - 63, 20, 5);
-      g.fillStyle(0xffd84a, 1);
-      g.fillRect(x - 3, y - 69, 6, 5);
-    } else {
-      g.lineStyle(4, color, 1);
-      for (let i = 0; i < 3; i++) {
-        const a = -Math.PI / 2 - (0.5 + i * 0.35);
-        g.lineBetween(x, y - 54, x + Math.cos(a) * 26, y - 54 + Math.sin(a) * 26);
-      }
-    }
-    // Stand mờ phía sau
-    g.fillStyle(ch.standColor, 0.25);
-    g.fillCircle(x - 40, y - 60, 20);
-    g.lineStyle(8, ch.standColor, 0.25);
-    g.lineBetween(x - 40, y - 40, x - 40, y + 20);
+    g.fillTriangle(x - 9, y - 112, x + 9, y - 112, x, y - 100);
   }
 
   move(p, d) {
