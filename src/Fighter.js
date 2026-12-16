@@ -1,0 +1,221 @@
+import Phaser from 'phaser';
+
+const M = Phaser.Physics.Matter.Matter;
+const Wrap = Phaser.Math.Angle.Wrap;
+
+// Kích thước các phần cơ thể người que
+const TORSO_H = 60;
+const HEAD_R = 16;
+const UPPER_ARM = 34;
+const LOWER_ARM = 32;
+const UPPER_LEG = 38;
+const LOWER_LEG = 36;
+
+const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'lLegR'];
+
+// Một người que ragdoll: các khúc nối với nhau bằng khớp, luôn mềm oặt.
+// "Lò xo" nhẹ kéo các khúc về tư thế đứng, khi bị đánh thì tắt lò xo một lúc (ngã oặt hẳn).
+export default class Fighter {
+  constructor(scene, x, floorY, color, group, face) {
+    this.scene = scene;
+    this.color = color;
+    this.face = face; // 1 = quay sang phải, -1 = quay sang trái
+    this.floorY = floorY;
+    this.hp = 100;
+    this.attackUntil = 0;
+    this.cooldownUntil = 0;
+    this.stunUntil = 0;
+    this.flashUntil = 0;
+    this.nextArm = 'R';
+    this.parts = [];
+
+    const opts = (extra = {}) => ({
+      collisionFilter: { group },
+      friction: 0.8,
+      frictionAir: 0.03,
+      restitution: 0.1,
+      ...extra,
+    });
+
+    const hipY = floorY - UPPER_LEG - LOWER_LEG - 2;
+    const torsoY = hipY - TORSO_H / 2;
+    const shoulderY = torsoY - TORSO_H / 2 + 4;
+
+    const rect = (name, cx, cy, w, h, extra) => {
+      const b = scene.matter.add.rectangle(cx, cy, w, h, opts(extra));
+      b.fighter = this;
+      b.len = h;
+      this[name] = b;
+      this.parts.push(b);
+      return b;
+    };
+
+    rect('torso', x, torsoY, 16, TORSO_H, { density: 0.003 });
+    this.head = scene.matter.add.circle(x, torsoY - TORSO_H / 2 - HEAD_R, HEAD_R, opts({ density: 0.001 }));
+    this.head.fighter = this;
+    this.parts.push(this.head);
+
+    for (const s of ['L', 'R']) {
+      rect('uArm' + s, x, shoulderY + UPPER_ARM / 2, 8, UPPER_ARM);
+      rect('lArm' + s, x, shoulderY + UPPER_ARM + LOWER_ARM / 2, 8, LOWER_ARM);
+      rect('uLeg' + s, x, hipY + UPPER_LEG / 2, 10, UPPER_LEG, { density: 0.002 });
+      rect('lLeg' + s, x, hipY + UPPER_LEG + LOWER_LEG / 2, 10, LOWER_LEG, { density: 0.002, friction: 0.4 });
+    }
+
+    const joint = (a, b, ax, ay, by) =>
+      scene.matter.add.constraint(a, b, 0, 0.9, { pointA: { x: ax, y: ay }, pointB: { x: 0, y: by } });
+
+    joint(this.torso, this.head, 0, -TORSO_H / 2, HEAD_R);
+    for (const s of ['L', 'R']) {
+      joint(this.torso, this['uArm' + s], 0, -TORSO_H / 2 + 4, -UPPER_ARM / 2);
+      joint(this['uArm' + s], this['lArm' + s], 0, UPPER_ARM / 2, -LOWER_ARM / 2);
+      joint(this.torso, this['uLeg' + s], 0, TORSO_H / 2, -UPPER_LEG / 2);
+      joint(this['uLeg' + s], this['lLeg' + s], 0, UPPER_LEG / 2, -LOWER_LEG / 2);
+    }
+  }
+
+  get x() {
+    return this.torso.position.x;
+  }
+
+  isStunned(now) {
+    return now < this.stunUntil;
+  }
+
+  isGrounded() {
+    for (const leg of [this.lLegL, this.lLegR]) {
+      const footY = leg.position.y + Math.cos(leg.angle) * (LOWER_LEG / 2);
+      if (footY > this.floorY - 8) return true;
+    }
+    return false;
+  }
+
+  // Lò xo xoay: kéo một khúc về góc mong muốn
+  spring(body, target, k) {
+    const diff = Wrap(target - body.angle);
+    M.Body.setAngularVelocity(body, body.angularVelocity * 0.85 + diff * k);
+  }
+
+  // Góc để một khúc treo xuống chỉ theo hướng (dx, dy)
+  static pointAngle(dx, dy) {
+    return Math.atan2(-dx, dy);
+  }
+
+  update(input, opponent, now) {
+    if (opponent) {
+      const d = opponent.x - this.x;
+      if (Math.abs(d) > 4) this.face = Math.sign(d);
+    }
+
+    const stunned = this.isStunned(now);
+    const grounded = this.isGrounded();
+    const f = this.face;
+
+    // Di chuyển
+    if (!stunned && input) {
+      const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      const v = this.torso.velocity;
+      const want = dir * 6.5;
+      const blend = grounded ? 0.25 : 0.08;
+      if (dir !== 0 || grounded) {
+        const nx = v.x + (want - v.x) * blend;
+        M.Body.setVelocity(this.torso, { x: nx, y: v.y });
+        M.Body.setVelocity(this.head, { x: nx, y: this.head.velocity.y });
+      }
+      if (input.jump && grounded) {
+        for (const p of this.parts) M.Body.setVelocity(p, { x: p.velocity.x, y: -13 });
+      }
+      if (input.attack && now >= this.cooldownUntil && opponent) this.startAttack(opponent, now);
+    }
+
+    if (stunned) return; // ngã oặt hoàn toàn
+
+    // Giữ thân đứng (vừa phải, nên vẫn lắc lư)
+    this.spring(this.torso, 0, 0.12);
+    this.spring(this.head, 0, 0.05);
+
+    // Đỡ thân ở độ cao đứng khi chân chạm đất, để không bị khuỵu
+    if (grounded) {
+      const standY = this.floorY - UPPER_LEG - LOWER_LEG - TORSO_H / 2 - 2;
+      const v = this.torso.velocity;
+      const push = Phaser.Math.Clamp((standY - this.torso.position.y) * 0.06, -1.5, 1.5);
+      if (this.torso.position.y > standY - 4) M.Body.setVelocity(this.torso, { x: v.x, y: v.y * 0.8 + push });
+    }
+
+    const t = now / 110;
+    const moving = input && (input.left || input.right) && grounded;
+    const swing = moving ? Math.sin(t) * 0.55 : 0.16;
+    this.spring(this.uLegL, swing, 0.22);
+    this.spring(this.uLegR, -swing, 0.22);
+    this.spring(this.lLegL, swing * 0.4, 0.2);
+    this.spring(this.lLegR, -swing * 0.4, 0.2);
+
+    // Tay: thế thủ, tay đang đấm thì duỗi thẳng về phía đối thủ
+    const attacking = now < this.attackUntil;
+    for (const s of ['L', 'R']) {
+      const up = this['uArm' + s];
+      const low = this['lArm' + s];
+      if (attacking && s === this.attackArm && opponent) {
+        const dx = opponent.head.position.x - up.position.x;
+        const dy = opponent.head.position.y - up.position.y;
+        const a = Fighter.pointAngle(dx, dy);
+        this.spring(up, a, 0.35);
+        this.spring(low, a, 0.35);
+      } else {
+        const guard = s === 'R' ? 1.0 : 0.6;
+        this.spring(up, -f * guard, 0.05);
+        this.spring(low, -f * (guard + 1.2), 0.05);
+      }
+    }
+  }
+
+  startAttack(opponent, now) {
+    this.attackArm = this.nextArm;
+    this.nextArm = this.nextArm === 'R' ? 'L' : 'R';
+    this.activeFist = this['lArm' + this.attackArm];
+    this.attackUntil = now + 220;
+    this.cooldownUntil = now + 420;
+
+    const fist = this.activeFist;
+    const dx = opponent.head.position.x - fist.position.x;
+    const dy = opponent.head.position.y - fist.position.y;
+    const len = Math.hypot(dx, dy) || 1;
+    M.Body.setVelocity(fist, { x: (dx / len) * 22, y: (dy / len) * 22 });
+    const v = this.torso.velocity;
+    M.Body.setVelocity(this.torso, { x: v.x + this.face * 4, y: v.y });
+  }
+
+  takeHit(fromFace, damage, now) {
+    this.hp = Math.max(0, this.hp - damage);
+    this.stunUntil = now + 450;
+    this.flashUntil = now + 120;
+    for (const p of [this.torso, this.head]) {
+      M.Body.setVelocity(p, { x: fromFace * 9, y: -5 });
+    }
+    if (this.hp <= 0) this.stunUntil = Infinity;
+  }
+
+  // Vẽ người que bằng các nét thẳng
+  draw(g, now) {
+    const color = now < this.flashUntil ? 0xffffff : this.color;
+    const seg = (b, w) => {
+      const hx = -Math.sin(b.angle) * (b.len / 2);
+      const hy = Math.cos(b.angle) * (b.len / 2);
+      g.lineStyle(w, color, 1);
+      g.lineBetween(b.position.x - hx, b.position.y - hy, b.position.x + hx, b.position.y + hy);
+    };
+    seg(this.torso, 12);
+    for (const name of LIMBS) seg(this[name], 9);
+    g.fillStyle(color, 1);
+    for (const name of LIMBS) {
+      const b = this[name];
+      // bo tròn các đầu khớp cho đẹp
+      const hx = -Math.sin(b.angle) * (b.len / 2);
+      const hy = Math.cos(b.angle) * (b.len / 2);
+      g.fillCircle(b.position.x + hx, b.position.y + hy, 4.5);
+    }
+    g.fillCircle(this.head.position.x, this.head.position.y, HEAD_R);
+    g.fillStyle(0x1d2330, 1);
+    g.fillCircle(this.head.position.x + this.face * 7, this.head.position.y - 3, 3);
+  }
+}

@@ -7,9 +7,17 @@
     <style>
       html, body { margin: 0; padding: 0; height: 100%; background: #111; overflow: hidden; touch-action: none; }
       #game { width: 100%; height: 100%; }
+      #rotate {
+        display: none; position: fixed; inset: 0; z-index: 10; background: #111; color: #fff;
+        font: 22px sans-serif; align-items: center; justify-content: center; text-align: center; padding: 24px;
+      }
+      @media (orientation: portrait) and (pointer: coarse) {
+        #rotate { display: flex; }
+      }
     </style>
   </head>
   <body>
+    <div id="rotate">Hãy xoay ngang điện thoại để chơi</div>
     <div id="game"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
