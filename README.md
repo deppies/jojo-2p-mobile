@@ -23,11 +23,11 @@ Hai người que mềm oặt kiểu ragdoll đánh nhau. Hết máu (100) là th
 |---|---|---|
 | Viviano Westwood (đồng phục quản ngục, tự đánh và đỡ) | Planet Waves (chỉ hiện khi gọi thiên thạch) | Meteor Shower (6 viên x 5), Giant Meteor (22, có bóng đỏ báo trước), Warden Punch (20). Miễn nhiễm thiên thạch. |
 | Sale (tóc cam dựng, áo trắng) | Kraft Work (Stand cận chiến: ra đánh và đỡ thay Sale) | Kinetic Lock (8, ghim cứng đối thủ 1,6 giây, lực đánh trong lúc ghim tích lại rồi hất văng), Charged Bullets (3 viên x 7), Kinetic Punch (18). |
-| Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo) | Chưa có. |
+| Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo) | Six Second Rewind (cả trận quay về 6 giây trước: máu, vị trí, đạn của cả hai), Duel Shot (20, ngắm 0,6 giây rồi bắn; bị đánh trúng lúc ngắm thì mất phát bắn), True Man's Counter (thủ thế 0,8 giây: trúng đòn chỉ chịu 20% sát thương và bắn trả 24). |
 | N'Doul (tóc xòe, băng trán vàng, khăn choàng, gậy) | Geb (xúc tu nước có bàn tay vuốt) | Chưa có. |
 | Secco (dáng khom, luôn mặc Oasis) | Oasis (bộ đồ kaki khâu chỉ đỏ) | Chưa có. |
 
-Ba nhân vật chưa có chiêu đặc biệt vẫn đi, nhảy, đỡ và đánh đòn thường được; giữ nút chiêu thì chỉ gọi Stand hiện ra (Oasis đã mặc sẵn trên người).
+Hai nhân vật chưa có chiêu đặc biệt vẫn đi, nhảy, đỡ và đánh đòn thường được; giữ nút chiêu thì chỉ gọi Stand hiện ra (Oasis đã mặc sẵn trên người).
 Bản thiết kế hình dạng: `design/nhan-vat-moi.html`.
 
 Tên chiêu đặc biệt đang có hiện dưới thanh máu. Dùng xong sẽ bốc ngẫu nhiên chiêu khác của nhân vật đó.
@@ -63,7 +63,8 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [x] Điều khiển mới: joystick + nút chiêu, đỡ đòn, chiêu đặc biệt ngẫu nhiên (tạm thời).
 - [x] 2 nhân vật JoJo đầu tiên: Viviano Westwood (Planet Waves), Sale (Kraft Work), màn chọn nhân vật.
 - [x] Hình dạng 3 nhân vật mới: Ringo Roadagain (Mandom), N'Doul (Geb), Secco (Oasis).
-- [ ] Chiêu đặc biệt cho 3 nhân vật mới
+- [x] Chiêu đặc biệt của Ringo Roadagain (Mandom)
+- [ ] Chiêu đặc biệt của N'Doul (Geb) và Secco (Oasis)
 - [ ] Thêm nhân vật JoJo, chiêu tối thượng
 - [ ] Đấu với máy
 - [ ] Chơi offline (PWA), đưa lên GitHub Pages

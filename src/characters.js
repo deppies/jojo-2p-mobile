@@ -153,15 +153,15 @@ const sale = {
   ],
 };
 
-// Ba nhân vật dưới đây mới có hình dạng (vẽ riêng trong looks.js), CHƯA có chiêu đặc biệt.
-
 // ---------- Ringo Roadagain — Mandom ----------
+// Mandom quay ngược thời gian đúng 6 giây. Ringo đấu súng tay đôi, tự đánh, tự đỡ.
 const ringo = {
   id: 'ringo',
   name: 'Ringo Roadagain',
   stand: 'Mandom',
   standColor: 0xe07a9a,
   standMelee: false,
+  rewinds: true, // trận có Ringo thì lưu lại 6 giây gần nhất
   standCling: true, // Mandom bám trên vai Ringo
   look: {
     draw: 'ringo',
@@ -178,8 +178,45 @@ const ringo = {
   },
   standLook: { draw: 'mandom', body: 0xa8486f, outline: 0x4a1a30, accent: 0xd9826f, tendril: 0xc4648a, bead: 0xf2c14e },
   basic: { ...BASIC },
-  specials: [],
+  specials: [
+    {
+      name: 'Six Second Rewind',
+      duration: 400,
+      run(f, opp, now, scene) {
+        // Vặn đồng hồ 0,4 giây, rồi cả trận (máu, vị trí, đạn của hai bên) quay về 6 giây trước
+        f.rootUntil = now + 400;
+        f.later(now + 400, (t) => scene.startRewind(f, t));
+      },
+    },
+    {
+      name: 'Duel Shot',
+      duration: 750,
+      run(f, opp, now) {
+        // Đứng ngắm 0,6 giây; 0,2 giây cuối hướng ngắm cố định nên né được. Bị đánh trúng lúc ngắm thì mất phát bắn
+        f.rootUntil = now + 600;
+        f.aiming = true;
+        f.aimDir = f.aimAt(opp);
+        f.aimLockAt = now + 400;
+        f.gunUntil = now + 750;
+        f.later(now + 600, (t) => {
+          if (f.aiming) f.shoot(t, 20, 14);
+        });
+      },
+    },
+    {
+      name: "True Man's Counter",
+      duration: 800,
+      run(f, opp, now) {
+        // Thủ thế 0,8 giây: trúng đòn thì chỉ chịu 20% sát thương và bắn trả 24 (xem Fighter.takeHit)
+        f.rootUntil = now + 800;
+        f.counterUntil = now + 800;
+        f.gunUntil = now + 800;
+      },
+    },
+  ],
 };
+
+// Hai nhân vật dưới đây mới có hình dạng (vẽ riêng trong looks.js), CHƯA có chiêu đặc biệt.
 
 // ---------- N'Doul — Geb ----------
 const ndoul = {

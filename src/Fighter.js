@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { pickSpecial } from './specials.js';
 import { drawFigure, drawStandFigure } from './render.js';
+import { limb } from './draw.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const Wrap = Phaser.Math.Angle.Wrap;
@@ -14,6 +15,10 @@ const UPPER_LEG = 38;
 const LOWER_LEG = 36;
 
 const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'lLegR'];
+
+// Trạng thái được lưu lại để Mandom tua ngược thời gian
+const STATE = ['hp', 'face', 'guarding', 'special', 'nextArm', 'storedKnock', 'frozenColor', 'aiming', 'aimDir'];
+const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'aimLockAt', 'counterUntil', 'gunUntil'];
 
 // Một người que ragdoll: các khúc nối với nhau bằng khớp, luôn mềm oặt.
 // "Lò xo" nhẹ kéo các khúc về tư thế đứng, khi bị đánh thì tắt lò xo một lúc (ngã oặt hẳn).
@@ -39,6 +44,12 @@ export default class Fighter {
     this.stunUntil = 0;
     this.flashUntil = 0;
     this.nextArm = 'R';
+    this.rootUntil = 0; // đứng yên tại chỗ tới lúc này
+    this.aiming = false; // đang ngắm súng (Duel Shot)
+    this.aimLockAt = 0; // sau lúc này hướng ngắm không đổi nữa
+    this.aimDir = { x: face, y: 0 };
+    this.counterUntil = 0; // đang thủ thế phản đòn (True Man's Counter)
+    this.gunUntil = 0; // còn cầm súng trên tay
     this.parts = [];
 
     const opts = (extra = {}) => ({
@@ -137,7 +148,7 @@ export default class Fighter {
 
     // Di chuyển (đang đỡ đòn thì đứng yên)
     if (!stunned && input) {
-      const dir = this.guarding ? 0 : input.move;
+      const dir = this.guarding || now < this.rootUntil ? 0 : input.move;
       const v = this.torso.velocity;
       const want = dir * 6.5;
       const blend = grounded ? 0.25 : 0.08;
@@ -156,6 +167,7 @@ export default class Fighter {
     }
 
     if (stunned) return; // ngã oặt hoàn toàn
+    if (this.aiming && now < this.aimLockAt) this.aimDir = this.aimAt(opponent);
 
     // Giữ thân đứng (vừa phải, nên vẫn lắc lư)
     this.spring(this.torso, this.face * (this.char.lean || 0), 0.12);
@@ -170,7 +182,7 @@ export default class Fighter {
     }
 
     const t = now / 110;
-    const moving = input && input.move !== 0 && grounded && !this.guarding;
+    const moving = input && input.move !== 0 && grounded && !this.guarding && now >= this.rootUntil;
     const swing = moving ? Math.sin(t) * 0.55 : this.guarding ? 0.35 : 0.16;
     this.spring(this.uLegL, swing, 0.22);
     this.spring(this.uLegR, -swing, 0.22);
@@ -187,6 +199,11 @@ export default class Fighter {
         const dx = opponent.head.position.x - up.position.x;
         const dy = opponent.head.position.y - up.position.y;
         const a = Fighter.pointAngle(dx, dy);
+        this.spring(up, a, 0.35);
+        this.spring(low, a, 0.35);
+      } else if (now < this.gunUntil && s === this.gunArm) {
+        // Đang ngắm/bắn thì duỗi thẳng tay súng; đang thủ thế thì để súng ngang hông
+        const a = now < this.counterUntil ? -f * 0.45 : Fighter.pointAngle(this.aimDir.x, this.aimDir.y);
         this.spring(up, a, 0.35);
         this.spring(low, a, 0.35);
       } else if (this.guarding) {
@@ -252,15 +269,98 @@ export default class Fighter {
     this.special = pickSpecial(this.char.specials, sp);
   }
 
+  // ---------- Súng của Ringo ----------
+
+  get gunArm() {
+    return this.face > 0 ? 'R' : 'L';
+  }
+
+  // Hướng (dài 1) từ vai tới thân đối thủ
+  aimAt(opponent) {
+    const dx = opponent.x - this.x;
+    const dy = opponent.torso.position.y - 10 - (this.torso.position.y - 24);
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: dx / len, y: dy / len };
+  }
+
+  // Bắn một viên đạn rất nhanh theo hướng đang ngắm
+  shoot(now, damage, knock) {
+    const { x, y } = this.aimDir;
+    this.aiming = false;
+    this.gunUntil = now + 350;
+    this.scene.spawnProjectile({
+      kind: 'shot',
+      owner: this,
+      x: this.x,
+      y: this.torso.position.y - 24,
+      vx: x * 30,
+      vy: y * 30,
+      r: 5,
+      damage,
+      knock,
+      dir: Math.sign(x) || this.face,
+    });
+  }
+
+  // ---------- Lưu và trả lại trạng thái (Six Second Rewind) ----------
+
+  snapshot() {
+    const s = { pending: this.pending.slice(), attack: this.attack && { ...this.attack }, bodies: [] };
+    for (const k of STATE) s[k] = this[k];
+    for (const k of TIMERS) s[k] = this[k];
+    for (const b of this.parts) s.bodies.push(b.position.x, b.position.y, b.angle, b.velocity.x, b.velocity.y, b.angularVelocity);
+    return s;
+  }
+
+  // shift: số ms đã trôi qua từ lúc lưu, cộng vào mọi mốc giờ để chúng chạy tiếp đúng như lúc đó
+  restore(s, shift) {
+    const later = (t) => (t ? t + shift : 0);
+    for (const k of STATE) this[k] = s[k];
+    for (const k of TIMERS) this[k] = later(s[k]);
+    this.pending = s.pending.map((p) => ({ at: p.at + shift, fn: p.fn }));
+    this.attack = s.attack && { ...s.attack, start: later(s.attack.start), until: later(s.attack.until) };
+    const frozen = this.frozenUntil > 0;
+    this.parts.forEach((b, i) => {
+      const [x, y, angle, vx, vy, spin] = s.bodies.slice(i * 6, i * 6 + 6);
+      if (b.isStatic) M.Body.setStatic(b, false);
+      M.Body.setPosition(b, { x, y });
+      M.Body.setAngle(b, angle);
+      M.Body.setVelocity(b, { x: vx, y: vy });
+      M.Body.setAngularVelocity(b, spin);
+      if (frozen) M.Body.setStatic(b, true);
+    });
+  }
+
   // Bị đánh trúng. Đang đỡ đòn và quay mặt về phía đòn đánh: đòn thường không mất máu, chiêu đặc biệt mất một nửa.
   // atk.dir: hướng đòn (mặc định là hướng mặt kẻ đánh; đạn/thiên thạch tự đặt).
   takeHit(attacker, atk, now) {
     const dir = atk.dir ?? attacker.face;
+    if (now < this.counterUntil) {
+      // True Man's Counter: chỉ chịu 20% sát thương, không ngã, bắn trả ngay
+      const damage = Math.ceil(atk.damage * 0.2);
+      this.counterUntil = 0;
+      this.rootUntil = 0;
+      this.busyUntil = now + 350;
+      this.flashUntil = now + 120;
+      this.hp = Math.max(0, this.hp - damage);
+      if (this.hp <= 0) this.stunUntil = Infinity;
+      else {
+        this.aimDir = this.aimAt(attacker);
+        this.shoot(now, 24, 15);
+      }
+      return { damage, blocked: false, countered: true };
+    }
     const blocked = this.guarding && this.face === -dir;
     let damage = atk.damage;
     if (blocked) damage = atk.special ? Math.ceil(damage / 2) : 0;
     this.hp = Math.max(0, this.hp - damage);
     this.flashUntil = now + 120;
+    if (this.aiming) {
+      // Trúng đòn lúc đang ngắm: mất phát bắn
+      this.aiming = false;
+      this.gunUntil = 0;
+      this.rootUntil = 0;
+    }
     const k = blocked ? atk.knock * 0.3 : atk.knock;
     if (this.isFrozen(now)) {
       // Đang bị Kraft Work ghim: lực đánh được tích lại, thả ra khi hết ghim
@@ -434,6 +534,8 @@ export default class Fighter {
     const p = this.pose();
     drawFigure(g, p, look);
 
+    if (now < this.gunUntil && !this.isStunned(now)) this.drawGun(g, p, now);
+
     // Dấu màu người chơi trên đầu (XANH / ĐỎ)
     const h = p.head;
     g.fillStyle(this.color, 1);
@@ -444,6 +546,25 @@ export default class Fighter {
       g.lineStyle(3, this.frozenColor || 0x3fb8e8, 0.9);
       g.strokeRect(p.neck.x - 45, h.y - 34, 90, this.floorY - h.y + 34);
     }
+  }
+
+  // Súng lục trên tay, vạch ngắm và vòng báo thế phản đòn
+  drawGun(g, p, now) {
+    const hand = p['hand' + this.gunArm];
+    const d = now < this.counterUntil ? { x: this.face * 0.5, y: 0.87 } : this.aimDir;
+    const tip = { x: hand.x + d.x * 22, y: hand.y + d.y * 22 };
+    if (this.aiming) {
+      const locked = now >= this.aimLockAt;
+      g.lineStyle(locked ? 4 : 2, 0xff5a3a, locked ? 0.9 : 0.45);
+      g.lineBetween(tip.x, tip.y, tip.x + d.x * 1300, tip.y + d.y * 1300);
+    }
+    if (now < this.counterUntil) {
+      const c = this.torso.position;
+      g.lineStyle(4, 0xffd84a, 0.55 + 0.35 * Math.sin(now / 50));
+      g.strokeEllipse(c.x, c.y + 10, 110, 190);
+    }
+    limb(g, hand, tip, 5, 0xb9bfce, 1);
+    limb(g, hand, { x: hand.x - d.y * this.face * 3, y: hand.y + Math.abs(d.x) * 9 }, 5, 0x6b452c, 1);
   }
 }
 

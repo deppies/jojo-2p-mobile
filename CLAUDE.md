@@ -30,8 +30,10 @@ Quy tắc Stand:
   Kraft Work: màu xanh (người dùng chọn), khớp vuông, vạch như mảnh ghép.
   Chiêu đặc biệt: Kinetic Lock (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
   Charged Bullets (3 viên đạn lơ lửng rồi bắn), Kinetic Punch.
-- Ringo Roadagain (Steel Ball Run) — Stand Mandom: đã duyệt hình dạng, CHƯA duyệt chiêu.
+- Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
   Ngoại hình: tóc bạc, ria dài mảnh, áo trắng cổ cao hở ngực, găng xám, đồng hồ vàng, đai đạn vàng khóa hồng, gấu quần xếp nếp.
+  Chiêu đặc biệt: Six Second Rewind (tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
+  Duel Shot (ngắm 0,6 giây rồi bắn, 20), True Man's Counter (thủ thế 0,8 giây, giảm 80% sát thương chứ không chặn hết, bắn trả 24).
 - N'Doul (Stardust Crusaders) — Stand Geb: đã duyệt hình dạng, CHƯA duyệt chiêu.
   Ngoại hình: tóc đen xòe tua tủa, băng trán và băng tay vàng, khuyên tròn, râu cằm, khăn choàng xanh lục xám, gi lê sọc, gậy kim loại chia đốt.
 - Secco (Vento Aureo) — Stand Oasis: đã duyệt hình dạng, CHƯA duyệt chiêu.

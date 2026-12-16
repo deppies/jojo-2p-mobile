@@ -4,6 +4,9 @@ import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
 
 const FLOOR_Y = 640;
+const REWIND_MS = 6000; // Mandom quay lại bao xa
+const REWIND_PLAY_MS = 800; // cảnh tua ngược chiếu trong bao lâu
+const SNAP_MS = 50; // cách bao lâu lưu trạng thái một lần
 const P_COLORS = [0x4aa3ff, 0xff5a5a];
 const P_CSS = ['#4aa3ff', '#ff5a5a'];
 const P_LABEL = ['BLUE', 'RED'];
@@ -23,6 +26,8 @@ export default class GameScene extends Phaser.Scene {
     this.over = false;
     this.projectiles = [];
     this.warnings = [];
+    this.history = [];
+    this.rewind = null;
 
     // Sàn đấu và tường hai bên
     this.matter.world.setBounds(0, -600, width, FLOOR_Y + 600, 100);
@@ -33,6 +38,7 @@ export default class GameScene extends Phaser.Scene {
     this.p1 = new Fighter(this, width * 0.3, FLOOR_Y, P_COLORS[0], -1, 1, chars[0]);
     this.p2 = new Fighter(this, width * 0.7, FLOOR_Y, P_COLORS[1], -2, -1, chars[1]);
     this.fighters = [this.p1, this.p2];
+    this.keepHistory = chars.some((c) => c.rewinds); // chỉ lưu khi có Mandom trong trận
 
     this.gfx = this.add.graphics();
     this.fx = this.add.graphics().setDepth(4);
@@ -76,8 +82,9 @@ export default class GameScene extends Phaser.Scene {
   }
 
   applyHit(attacker, target, atk, now) {
-    const { blocked } = target.takeHit(attacker, atk, now);
+    const { blocked, countered } = target.takeHit(attacker, atk, now);
     if (blocked) this.popText(target, 'BLOCK!', '#ffffff');
+    else if (countered) this.popText(target, 'COUNTER!', '#ffd84a');
     else {
       this.cameras.main.shake(atk.special ? 140 : 80, atk.special ? 0.008 : 0.004);
       if (atk.onHit) atk.onHit(target, now);
@@ -102,6 +109,74 @@ export default class GameScene extends Phaser.Scene {
       this.burst(fist.x, fist.y, 10, f.char.standColor);
       this.applyHit(f, target, atk, now);
     }
+  }
+
+  // ---------- Six Second Rewind: tua ngược cả trận ----------
+  record(now) {
+    const h = this.history;
+    if (!this.keepHistory || this.over) return;
+    if (h.length && now - h[h.length - 1].t < SNAP_MS) return;
+    h.push({
+      t: now,
+      fighters: this.fighters.map((f) => f.snapshot()),
+      projectiles: this.projectiles.map((p) => ({ ...p })),
+      warnings: this.warnings.map((w) => ({ ...w })),
+    });
+    while (h.length > 1 && h[1].t <= now - REWIND_MS) h.shift();
+  }
+
+  restore(snap, now) {
+    const shift = now - snap.t;
+    this.fighters.forEach((f, i) => f.restore(snap.fighters[i], shift));
+    this.projectiles = snap.projectiles.map((p) => ({ ...p, holdUntil: p.holdUntil ? p.holdUntil + shift : 0 }));
+    this.warnings = snap.warnings.map((w) => ({ ...w, until: w.until + shift }));
+  }
+
+  startRewind(owner, now) {
+    if (this.over || this.rewind || !this.history.length) return;
+    this.rewind = { owner, start: now, special: owner.special };
+    this.matter.world.pause();
+  }
+
+  playRewind(now) {
+    const { owner, start, special } = this.rewind;
+    const h = this.history;
+    const t = Math.min(1, (now - start) / REWIND_PLAY_MS);
+    this.restore(h[Math.round((h.length - 1) * (1 - t))], now);
+    // Người dùng Mandom giữ chiêu mới bốc, nếu không sẽ tua lại mãi
+    owner.special = special;
+    owner.standUntil = Math.max(owner.standUntil, now + 400);
+    if (t < 1) return;
+    this.rewind = null;
+    this.history = [];
+    this.matter.world.resume();
+  }
+
+  // Màn hình ngả màu vàng cũ, đồng hồ quay ngược
+  drawRewind(now) {
+    const g = this.fx;
+    const { width } = this.scale;
+    const t = Math.min(1, (now - this.rewind.start) / REWIND_PLAY_MS);
+    const x = width / 2;
+    const y = 270;
+    g.fillStyle(0xc98a3a, 0.22);
+    g.fillRect(0, 0, width, this.scale.height);
+    g.fillStyle(0x2a1d14, 0.75);
+    g.fillCircle(x, y, 78);
+    g.lineStyle(7, 0xffd84a, 1);
+    g.strokeCircle(x, y, 78);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      g.lineStyle(i % 3 ? 2 : 5, 0xfff1c4, 1);
+      g.lineBetween(x + Math.cos(a) * 60, y + Math.sin(a) * 60, x + Math.cos(a) * 69, y + Math.sin(a) * 69);
+    }
+    const a = -Math.PI / 2 - t * Math.PI * 4;
+    g.lineStyle(5, 0xffffff, 1);
+    g.lineBetween(x, y, x + Math.cos(a) * 54, y + Math.sin(a) * 54);
+    g.lineStyle(7, 0xe07a9a, 1);
+    g.lineBetween(x, y, x + Math.cos(a / 6) * 34, y + Math.sin(a / 6) * 34);
+    g.fillStyle(0xffd84a, 1);
+    g.fillCircle(x, y, 7);
   }
 
   // ---------- Đạn và thiên thạch ----------
@@ -157,7 +232,7 @@ export default class GameScene extends Phaser.Scene {
         continue;
       }
       this.burst(p.x, p.y, p.r, p.kind === 'meteor' ? 0xffa24a : p.owner.char.standColor);
-      const dir = Math.sign(target.x - p.x) || p.owner.face;
+      const dir = p.dir || Math.sign(target.x - p.x) || p.owner.face;
       this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: true, dir }, now);
     }
     this.projectiles = this.projectiles.filter((p) => !p.dead);
@@ -180,6 +255,11 @@ export default class GameScene extends Phaser.Scene {
         g.fillCircle(p.x, p.y, p.r);
         g.fillStyle(0xff7a3a, 0.8);
         g.fillCircle(p.x, p.y, p.r * 0.6);
+      } else if (p.kind === 'shot') {
+        g.lineStyle(5, 0xffd84a, 0.5);
+        g.lineBetween(p.x, p.y, p.x - p.vx * 2, p.y - p.vy * 2);
+        g.fillStyle(0xfff1c4, 1);
+        g.fillCircle(p.x, p.y, p.r);
       } else {
         g.fillStyle(0xe0e0e0, 1);
         g.fillCircle(p.x, p.y, p.r);
@@ -229,10 +309,16 @@ export default class GameScene extends Phaser.Scene {
     const inputs = this.controls.read(time);
     this.inputs = inputs;
     const active = !this.over;
-    this.p1.update(active ? inputs[0] : null, this.p2, time);
-    this.p2.update(active ? inputs[1] : null, this.p1, time);
-    this.updateProjectiles(time);
-    this.checkStandHits(time);
+    if (!this.rewind) {
+      this.p1.update(active ? inputs[0] : null, this.p2, time);
+      this.p2.update(active ? inputs[1] : null, this.p1, time);
+    }
+    if (this.rewind) this.playRewind(time);
+    else {
+      this.updateProjectiles(time);
+      this.checkStandHits(time);
+      this.record(time);
+    }
 
     // Stand tầm xa vẽ sau lưng, Stand cận chiến vẽ phía trước người dùng
     this.gfx.clear();
@@ -240,6 +326,7 @@ export default class GameScene extends Phaser.Scene {
     for (const f of this.fighters) f.draw(this.gfx, time);
     for (const f of this.fighters) if (f.standInFront) f.drawStand(this.gfx, time);
     this.drawProjectiles(time);
+    if (this.rewind) this.drawRewind(time);
 
     this.drawHealth();
     this.fighters.forEach((f, i) => this.spText[i].setText('Special: ' + (f.special ? f.special.name : 'coming soon')));
