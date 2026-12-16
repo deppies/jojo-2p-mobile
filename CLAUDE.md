@@ -16,9 +16,11 @@ Cách vẽ: người que ragdoll, KHÔNG vẽ mắt mũi, nhưng quần áo và 
 Stand vẽ cùng phong cách: hình người màu riêng, hoa văn riêng. Dấu tam giác màu trên đầu cho biết người chơi XANH/ĐỎ.
 
 Quy tắc Stand:
-- Stand cận chiến (ví dụ Kraft Work, Star Platinum): Stand đứng chắn trước mặt và ra đánh, đỡ đòn thay người dùng.
+- Stand cận chiến (ví dụ Kraft Work, Star Platinum): Stand đứng chắn trước mặt và ra đánh, đỡ đòn thay người dùng. Lúc đỡ, Stand đứng sát người dùng.
 - Stand tầm xa/đặc biệt (ví dụ Planet Waves): người dùng tự đánh, tự đỡ; Stand chỉ hiện sau lưng khi tung chiêu đặc biệt.
 - Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh, tự đỡ.
+- Đánh trúng Stand đang hiện ra thì người dùng mất máu như trúng người (Mandom, Oasis không có thân riêng).
+- Đang đỡ (mọi nhân vật): đòn thường còn 30% sát thương, chiêu đặc biệt còn 50%.
 
 - Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ rơi xuống đối thủ;
   thiên thạch nhắm vào chính người dùng Planet Waves tan biến trước khi chạm (miễn nhiễm thiên thạch).
@@ -59,10 +61,12 @@ Quy tắc Stand:
   - Nút chiêu:
     - Chạm nhanh: đòn thường (basic attack).
     - Giữ 1-2 giây rồi thả: chiêu đặc biệt (special). Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
+      Hồi chiêu 3,5 giây tính từ lúc tung chiêu (SPECIAL_COOLDOWN_MS trong src/Fighter.js); trong lúc hồi vẫn đánh thường được.
     - Chiêu tối thượng (ultimate): cũng giữ 1-2 giây rồi thả, nhưng chỉ dùng được khi đạt điều kiện đặc biệt để cân bằng (ví dụ gây đủ sát thương hoặc nhặt đủ vật phẩm). Điều kiện cụ thể chưa chốt.
       Khi đã đủ điều kiện, chiêu tối thượng xuất hiện sau khi dùng xong chiêu đặc biệt hiện tại (thay cho lần bốc chiêu ngẫu nhiên kế tiếp).
   - Không có nút đấm hay nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Máy tính (bàn phím, tương ứng): người 1 A/D đi, W nhảy, S đỡ, F chiêu; người 2 mũi tên trái/phải đi, lên nhảy, xuống đỡ, L chiêu.
+- Ragdoll mềm kiểu Supreme Duelist: lắc lư khi đi, trúng đòn thì lộn văng oặt người, đứng dậy thì cứng lại dần.
 - Chạy mượt 60fps trên điện thoại tầm trung.
 - Màn hình ngang.
 

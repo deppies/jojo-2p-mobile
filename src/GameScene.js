@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import Fighter from './Fighter.js';
+import Fighter, { SPECIAL_COOLDOWN_MS } from './Fighter.js';
 import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
 
@@ -92,21 +92,44 @@ export default class GameScene extends Phaser.Scene {
     if (target.hp <= 0 && !this.over) this.endMatch(attacker);
   }
 
-  // Cú đấm của Stand cận chiến: kiểm tra nắm đấm Stand chạm người đối thủ
+  // Đòn chạm vào Stand của target: Stand chớp sáng, người dùng mất máu (xem applyHit)
+  hitStand(target, at, now) {
+    target.standFlashUntil = now + 120;
+    this.burst(at.x, at.y, 12, target.char.standColor);
+  }
+
+  // Cú đấm của Stand cận chiến: kiểm tra nắm đấm Stand chạm người hoặc Stand của đối thủ.
+  // Người tự đấm: chạm người đã có checkHit lo, ở đây chỉ kiểm tra chạm Stand.
   checkStandHits(now) {
-    if (this.over) return;
     for (const f of this.fighters) {
+      if (this.over) return;
       const atk = f.attack;
-      if (!atk || !atk.melee || now >= atk.until) continue;
+      if (!atk || now >= atk.until) continue;
+      if (!atk.melee) {
+        const { x, y } = f.pose()['hand' + atk.arm];
+        const touched = f.opponent.standTouch(x, y, 8, now);
+        if (!touched) continue;
+        atk.until = 0;
+        this.hitStand(f.opponent, touched, now);
+        this.applyHit(f, f.opponent, atk, now);
+        continue;
+      }
       const fist = f.standFist(now);
       if (!fist || fist.ext < 0.5) continue;
       if (f.char.pinShots && !atk.special) this.punchShots(f, fist, atk, now);
       const target = f.opponent;
-      const hit = [target.head, target.torso, target.uArmL, target.uArmR, target.uLegL, target.uLegR].some(
-        (b) => Phaser.Math.Distance.Between(fist.x, fist.y, b.position.x, b.position.y) < 28,
+      // Xét cả cánh tay từ vai tới nắm đấm: đứng quá gần thì nắm đấm vươn qua khỏi người vẫn tính trúng
+      const arm = [0.4, 0.6, 0.8, 1].map((t) => ({
+        x: fist.shoulder.x + (fist.x - fist.shoulder.x) * t,
+        y: fist.shoulder.y + (fist.y - fist.shoulder.y) * t,
+      }));
+      const touched = arm.map((a) => target.standTouch(a.x, a.y, 10, now)).find(Boolean);
+      const hit = touched || [target.head, target.torso, target.uArmL, target.uArmR, target.uLegL, target.uLegR].some(
+        (b) => arm.some((a) => Phaser.Math.Distance.Between(a.x, a.y, b.position.x, b.position.y) < 28),
       );
       if (!hit) continue;
       atk.until = 0;
+      if (touched) this.hitStand(target, touched, now);
       this.burst(fist.x, fist.y, 10, f.char.standColor);
       this.applyHit(f, target, atk, now);
     }
@@ -192,8 +215,9 @@ export default class GameScene extends Phaser.Scene {
     const h = this.history;
     const t = Math.min(1, (now - start) / REWIND_PLAY_MS);
     this.restore(h[Math.round((h.length - 1) * (1 - t))], now);
-    // Người dùng Mandom giữ chiêu mới bốc, nếu không sẽ tua lại mãi
+    // Người dùng Mandom giữ chiêu mới bốc và phải hồi chiêu lại, nếu không sẽ tua lại mãi
     owner.special = special;
+    owner.specialReadyAt = now + SPECIAL_COOLDOWN_MS;
     owner.standUntil = Math.max(owner.standUntil, now + 400);
     if (t < 1) return;
     this.rewind = null;
@@ -279,7 +303,8 @@ export default class GameScene extends Phaser.Scene {
       }
 
       if (this.over) continue;
-      const hit = [target.head, target.torso, target.uLegL, target.uLegR].some(
+      const touched = target.standTouch(p.x, p.y, p.r, now);
+      const hit = touched || [target.head, target.torso, target.uLegL, target.uLegR].some(
         (b) => Phaser.Math.Distance.Between(p.x, p.y, b.position.x, b.position.y) < p.r + 18,
       );
       if (!hit) continue;
@@ -290,6 +315,7 @@ export default class GameScene extends Phaser.Scene {
         this.burst(p.x, p.y, p.r, 0xffffff);
         continue;
       }
+      if (touched) this.hitStand(target, touched, now);
       this.burst(p.x, p.y, p.r, p.kind === 'meteor' ? 0xffa24a : p.owner.char.standColor);
       const dir = p.dir || Math.sign(target.x - p.x) || p.owner.face;
       this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: true, dir }, now);
@@ -398,12 +424,18 @@ export default class GameScene extends Phaser.Scene {
     this.drawProjectiles(time);
     if (this.rewind) this.drawRewind(time);
 
-    this.drawHealth();
-    this.fighters.forEach((f, i) => this.spText[i].setText('Special: ' + (f.special ? f.special.name : 'coming soon')));
+    this.drawHealth(time);
+    this.fighters.forEach((f, i) => {
+      const wait = this.rewind ? 0 : f.specialReadyAt - time;
+      const name = f.special ? f.special.name : 'coming soon';
+      this.spText[i].setText('Special: ' + name + (wait > 0 ? ` (${(wait / 1000).toFixed(1)}s)` : ''));
+      this.spText[i].setAlpha(wait > 0 ? 0.55 : 1);
+      this.controls.drawCharge(i, inputs[i].charge, f.specialReady(time));
+    });
     this.fpsText.setText(`${Math.round(this.game.loop.actualFps)} fps`);
   }
 
-  drawHealth() {
+  drawHealth(now) {
     const { width } = this.scale;
     const w = 420;
     const g = this.ui;
@@ -420,17 +452,22 @@ export default class GameScene extends Phaser.Scene {
     bar(40, this.p1.hp, P_COLORS[0], false);
     bar(width - 40 - w, this.p2.hp, P_COLORS[1], true);
 
-    // Thanh tích tụ chiêu đặc biệt (giữ nút chiêu 1 giây)
+    // Thanh chiêu đặc biệt: xanh xám là đang hồi chiêu, trắng là đang tích tụ, vàng là thả ra được
     const cw = 200;
-    const charge = (x, c) => {
+    const charge = (x, c, ready) => {
       g.fillStyle(0x000000, 0.4);
       g.fillRect(x, 90, cw, 8);
+      if (ready < 1) {
+        g.fillStyle(0x7f95b8, 0.9);
+        g.fillRect(x, 90, cw * ready, 8);
+        return;
+      }
       g.fillStyle(c >= 1 ? 0xffd84a : 0xffffff, c >= 1 ? 1 : 0.7);
       g.fillRect(x, 90, cw * c, 8);
     };
     const inputs = this.inputs || [{ charge: 0 }, { charge: 0 }];
-    charge(40, inputs[0].charge);
-    charge(width - 40 - cw, inputs[1].charge);
+    charge(40, inputs[0].charge, this.p1.specialReady(now));
+    charge(width - 40 - cw, inputs[1].charge, this.p2.specialReady(now));
   }
 
   popText(target, msg, color) {

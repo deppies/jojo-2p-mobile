@@ -38,6 +38,7 @@ Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phí
 
 - Joystick: kéo trái/phải để đi; giữ lên khoảng 0,25 giây để nhảy; giữ xuống khoảng 0,25 giây để đỡ đòn, thả ra là hết đỡ.
 - Nút chiêu: chạm nhanh là đòn thường; giữ từ 1 giây trở lên (vòng quanh nút chuyển vàng) rồi thả là chiêu đặc biệt.
+- Dùng chiêu đặc biệt xong phải chờ hồi chiêu 3,5 giây (vòng quanh nút màu xanh xám đầy dần, số giây hiện cạnh tên chiêu). Đòn thường không bị ảnh hưởng.
 
 ### Trên máy tính
 
@@ -52,7 +53,8 @@ Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phí
 
 - Đòn thường: 10 máu.
 - Chiêu đặc biệt: xem bảng nhân vật ở trên.
-- Đang đỡ đòn (quay mặt về phía đối thủ): đòn thường không mất máu, chiêu đặc biệt mất một nửa.
+- Đang đỡ đòn (quay mặt về phía đối thủ): đòn thường còn 30% sát thương, chiêu đặc biệt còn một nửa. Kraft Work đỡ thay Sale và đứng sát người.
+- Đánh trúng Stand đang hiện ra thì người dùng cũng mất máu.
 - Chiêu tối thượng: chưa làm (điều kiện mở chưa chốt).
 
 Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (60 là mượt nhất).
@@ -64,6 +66,7 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [x] 2 nhân vật JoJo đầu tiên: Viviano Westwood (Planet Waves), Sale (Kraft Work), màn chọn nhân vật.
 - [x] Hình dạng 3 nhân vật mới: Ringo Roadagain (Mandom), N'Doul (Geb), Secco (Oasis).
 - [x] Chiêu đặc biệt của Ringo Roadagain (Mandom)
+- [x] Sửa cơ chế chính: ragdoll mềm hơn, Stand đỡ sát người, trúng Stand mất máu, hồi chiêu 3,5 giây
 - [ ] Chiêu đặc biệt của N'Doul (Geb) và Secco (Oasis)
 - [ ] Thêm nhân vật JoJo, chiêu tối thượng
 - [ ] Đấu với máy

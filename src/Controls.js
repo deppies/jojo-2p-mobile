@@ -168,21 +168,22 @@ export default class Controls {
         st.charge = 0;
       }
 
-      this.drawCharge(i, st.charge);
       return { move, jump, guard, basic, special, charge: st.charge };
     });
   }
 
-  // Vòng tích tụ quanh nút chiêu
-  drawCharge(p, charge) {
+  // Vòng quanh nút chiêu: đang hồi chiêu thì xanh xám đầy dần, xong rồi mới hiện vòng tích tụ
+  drawCharge(p, charge, ready) {
     const b = this.buttons[p];
     if (!b) return;
     b.ring.clear();
-    if (charge <= 0) return;
-    const full = charge >= 1;
-    b.ring.lineStyle(8, full ? 0xffd84a : 0xffffff, full ? 1 : 0.7);
+    const cooling = ready < 1;
+    const part = cooling ? ready : charge;
+    if (part <= 0) return;
+    const full = !cooling && charge >= 1;
+    b.ring.lineStyle(8, cooling ? 0x7f95b8 : full ? 0xffd84a : 0xffffff, full ? 1 : 0.7);
     b.ring.beginPath();
-    b.ring.arc(b.x, b.y, BTN_R + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * charge);
+    b.ring.arc(b.x, b.y, BTN_R + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * part);
     b.ring.strokePath();
   }
 }
