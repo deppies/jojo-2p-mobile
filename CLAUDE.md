@@ -2,8 +2,10 @@
 
 ## Ý tưởng game
 - Game đối kháng người que 2D, vật lý ragdoll, kiểu Supreme Duelist Stickman.
-- Mỗi nhân vật có một "linh thể" đi kèm để tung chiêu đặc biệt.
-- Nhân vật và chiêu thức tự sáng tác.
+- Game làm để chơi riêng trên máy cá nhân, không công khai.
+- Tất cả nhân vật là nhân vật JoJo, vẫn vẽ dạng người que.
+- Mỗi nhân vật có "linh thể" là Stand của họ, dùng để tung chiêu đặc biệt.
+- Không chép hình ảnh hay âm thanh gốc: tự vẽ bằng hình đơn giản (nét, khối, màu sắc đặc trưng).
 
 ## Chế độ chơi
 - 2 người cùng một điện thoại.
