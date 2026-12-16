@@ -37,6 +37,8 @@ Tên chiêu đặc biệt đang có hiện dưới thanh máu. Dùng xong sẽ b
 Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phía trong), ở góc dưới bên mình.
 
 - Joystick: kéo trái/phải để đi; giữ lên khoảng 0,25 giây để nhảy; giữ xuống khoảng 0,25 giây để đỡ đòn, thả ra là hết đỡ.
+- Hướng đánh: đẩy joystick hướng nào lúc thả nút thì đánh hướng đó (lên, xuống, chéo, ra sau); không đẩy thì tự nhắm đối thủ. Đánh lên hất đối thủ cao hơn. Trên máy tính dùng phím đi/nhảy/đỡ để chọn 8 hướng.
+- Muốn ngắm lên/xuống mà không nhảy hay đỡ: nhấn nút chiêu trước, rồi mới đẩy joystick (mũi tên chỉ hướng hiện quanh người). Thiên thạch không cần ngắm, luôn rơi vào đối thủ.
 - Nút chiêu: chạm nhanh là đòn thường; giữ từ 1 giây trở lên (vòng quanh nút chuyển vàng) rồi thả là chiêu đặc biệt.
 - Dùng chiêu đặc biệt xong phải chờ hồi chiêu 3,5 giây (vòng quanh nút màu xanh xám đầy dần, số giây hiện cạnh tên chiêu). Đòn thường không bị ảnh hưởng.
 
@@ -67,6 +69,7 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [x] Hình dạng 3 nhân vật mới: Ringo Roadagain (Mandom), N'Doul (Geb), Secco (Oasis).
 - [x] Chiêu đặc biệt của Ringo Roadagain (Mandom)
 - [x] Sửa cơ chế chính: ragdoll mềm hơn, Stand đỡ sát người, trúng Stand mất máu, hồi chiêu 3,5 giây
+- [x] Joystick điều khiển hướng đòn đánh
 - [ ] Chiêu đặc biệt của N'Doul (Geb) và Secco (Oasis)
 - [ ] Thêm nhân vật JoJo, chiêu tối thượng
 - [ ] Đấu với máy

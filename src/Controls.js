@@ -121,7 +121,8 @@ export default class Controls {
     return out;
   }
 
-  // Trả về điều khiển của 2 người: { move, jump, guard, basic, special, charge }
+  // Trả về điều khiển của 2 người: { move, jump, guard, basic, special, charge, aim }
+  // aim: hướng đang đẩy joystick (vector dài 1), null nếu không đẩy
   read(now) {
     const touch = this.touch ? this.readTouch() : [{ vx: 0, vy: 0, btn: false }, { vx: 0, vy: 0, btn: false }];
     return [0, 1].map((i) => {
@@ -133,10 +134,21 @@ export default class Controls {
       const right = k.right.isDown || t.vx > 0.35;
       const move = (right ? 1 : 0) - (left ? 1 : 0);
 
+      // Hướng đánh: joystick đủ 360 độ, bàn phím 8 hướng
+      const ax = (k.right.isDown ? 1 : 0) - (k.left.isDown ? 1 : 0) || t.vx;
+      const ay = (k.down.isDown ? 1 : 0) - (k.up.isDown ? 1 : 0) || t.vy;
+      const al = Math.hypot(ax, ay);
+      const aim = al > 0.35 ? { x: ax / al, y: ay / al } : null;
+
+      // Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm, không nhảy hay đỡ
+      const held = k.action.isDown || t.btn;
+      const aimOnly = (since) => held && st.pressSince >= 0 && (since < 0 || since >= st.pressSince);
+
       // Giữ lên đủ lâu thì nhảy (mỗi lần giữ chỉ nhảy một lần)
       const upHeld = k.up.isDown || t.vy < -0.55;
       let jump = false;
       if (upHeld) {
+        if (aimOnly(st.upSince)) st.upFired = true;
         if (st.upSince < 0) st.upSince = now;
         if (!st.upFired && now - st.upSince >= HOLD_DIR_MS) {
           jump = true;
@@ -150,12 +162,11 @@ export default class Controls {
       // Giữ xuống đủ lâu thì đỡ đòn, thả ra là hết
       const downHeld = k.down.isDown || t.vy > 0.55;
       if (downHeld) {
-        if (st.downSince < 0) st.downSince = now;
+        if (st.downSince < 0 || aimOnly(st.downSince)) st.downSince = now;
       } else st.downSince = -1;
       const guard = downHeld && now - st.downSince >= HOLD_DIR_MS;
 
       // Nút chiêu: thả ra trước 1 giây là đòn thường, từ 1 giây trở lên là chiêu đặc biệt
-      const held = k.action.isDown || t.btn;
       let basic = false;
       let special = false;
       if (held) {
@@ -168,7 +179,7 @@ export default class Controls {
         st.charge = 0;
       }
 
-      return { move, jump, guard, basic, special, charge: st.charge };
+      return { move, jump, guard, basic, special, charge: st.charge, aim };
     });
   }
 

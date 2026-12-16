@@ -123,9 +123,15 @@ export default class GameScene extends Phaser.Scene {
         x: fist.shoulder.x + (fist.x - fist.shoulder.x) * t,
         y: fist.shoulder.y + (fist.y - fist.shoulder.y) * t,
       }));
+      // Đánh ngang thì tính cả khoảng giữa người dùng và Stand, để đối thủ áp sát không lọt vào đó
+      if (!atk.aim || Math.abs(atk.aim.x) > 0.5) {
+        for (const t of [0.5, 1]) arm.push({ x: f.x + (fist.shoulder.x - f.x) * t, y: fist.shoulder.y });
+      }
       const touched = arm.map((a) => target.standTouch(a.x, a.y, 10, now)).find(Boolean);
-      const hit = touched || [target.head, target.torso, target.uArmL, target.uArmR, target.uLegL, target.uLegR].some(
-        (b) => arm.some((a) => Phaser.Math.Distance.Between(a.x, a.y, b.position.x, b.position.y) < 28),
+      const body = [target.head, target.torso, target.uArmL, target.uArmR, target.uLegL, target.uLegR].map((b) => b.position);
+      body.push(target.pose().neck);
+      const hit = touched || body.some(
+        (b) => arm.some((a) => Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y) < 28),
       );
       if (!hit) continue;
       atk.until = 0;
@@ -138,11 +144,13 @@ export default class GameScene extends Phaser.Scene {
   // ---------- Kraft Work ghim đạn ----------
 
   // Viên đạn gần nhất mà người này đấm được: đạn của đối thủ, hoặc đạn chính mình đang ghim
-  nearestPinnable(f, from, range) {
+  // aim: hướng joystick, nếu có thì chỉ lấy đạn nằm về phía đó
+  nearestPinnable(f, from, range, aim) {
     let best = null;
     for (const p of this.projectiles) {
       if (p.dead || (p.owner === f && !p.pinned)) continue;
       const d = Phaser.Math.Distance.Between(from.x, from.y, p.x, p.y) - p.r;
+      if (aim && (p.x - from.x) * aim.x + (p.y - from.y) * aim.y < 0.4 * (d + p.r)) continue;
       if (d < range) {
         range = d;
         best = p;
@@ -282,10 +290,11 @@ export default class GameScene extends Phaser.Scene {
       }
 
       if (p.holdUntil) {
-        // Đạn bị Kraft Work ghim lơ lửng, tới giờ thì bắn về phía đối thủ
+        // Đạn bị Kraft Work ghim lơ lửng, tới giờ thì bắn theo hướng joystick, không đẩy thì về phía đối thủ
         if (now < p.holdUntil) continue;
-        const dx = p.target.head.position.x - p.x;
-        const dy = p.target.torso.position.y - 20 - p.y;
+        const aim = p.owner.aimInput;
+        const dx = aim ? aim.x : p.target.head.position.x - p.x;
+        const dy = aim ? aim.y : p.target.torso.position.y - 20 - p.y;
         const len = Math.hypot(dx, dy) || 1;
         p.vx = (dx / len) * p.speed;
         p.vy = (dy / len) * p.speed;
@@ -322,6 +331,19 @@ export default class GameScene extends Phaser.Scene {
     }
     this.projectiles = this.projectiles.filter((p) => !p.dead);
     this.warnings = this.warnings.filter((w) => now < w.until);
+  }
+
+  // Mũi tên chỉ hướng đánh, hiện khi vừa giữ nút chiêu vừa đẩy joystick
+  drawAim() {
+    if (this.over || this.rewind) return;
+    this.fighters.forEach((f, i) => {
+      const { aim, charge } = this.inputs[i];
+      if (!aim || !charge) return;
+      const x = f.x + aim.x * 85;
+      const y = f.torso.position.y - 15 + aim.y * 85;
+      this.fx.fillStyle(f.color, 0.9);
+      this.fx.fillTriangle(x + aim.x * 18, y + aim.y * 18, x - aim.y * 10, y + aim.x * 10, x + aim.y * 10, y - aim.x * 10);
+    });
   }
 
   drawProjectiles(now) {
@@ -422,6 +444,7 @@ export default class GameScene extends Phaser.Scene {
     for (const f of this.fighters) f.draw(this.gfx, time);
     for (const f of this.fighters) if (f.standInFront) f.drawStand(this.gfx, time);
     this.drawProjectiles(time);
+    this.drawAim();
     if (this.rewind) this.drawRewind(time);
 
     this.drawHealth(time);

@@ -58,6 +58,8 @@ Quy tắc Stand:
 ## Điều khiển và hiệu năng
 - Điện thoại: mỗi người chỉ có 1 joystick và 1 nút chiêu, đặt ở góc dưới bên mình.
   - Joystick: kéo trái/phải để đi; giữ hướng lên khoảng 0,2-0,3 giây để nhảy; giữ hướng xuống khoảng 0,2-0,3 giây để đỡ đòn (guard), thả ra là hết guard.
+  - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, Duel Shot, Charged Bullets): đẩy hướng nào lúc thả nút thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch luôn nhắm đối thủ.
+    Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
   - Nút chiêu:
     - Chạm nhanh: đòn thường (basic attack).
     - Giữ 1-2 giây rồi thả: chiêu đặc biệt (special). Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
