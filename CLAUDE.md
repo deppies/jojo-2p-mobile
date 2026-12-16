@@ -18,8 +18,7 @@
 
 ## Điều khiển và hiệu năng
 - Điện thoại: mỗi người chỉ có 1 joystick và 1 nút chiêu, đặt ở góc dưới bên mình.
-  - Joystick: kéo trái/phải để đi; giữ hướng lên để nhảy; giữ hướng xuống để đỡ đòn (guard).
-    Thời gian phải giữ để nhảy/guard CHƯA CHỐT: người dùng muốn 1-2 giây, đã đề xuất 0,2-0,3 giây, đang chờ chọn.
+  - Joystick: kéo trái/phải để đi; giữ hướng lên khoảng 0,2-0,3 giây để nhảy; giữ hướng xuống khoảng 0,2-0,3 giây để đỡ đòn (guard), thả ra là hết guard.
   - Nút chiêu:
     - Chạm nhanh: đòn thường (basic attack).
     - Giữ 1-2 giây rồi thả: chiêu đặc biệt (special). Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
