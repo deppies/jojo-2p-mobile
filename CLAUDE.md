@@ -30,6 +30,8 @@ Quy tắc Stand:
   Kraft Work: màu xanh (người dùng chọn), khớp vuông, vạch như mảnh ghép.
   Chiêu đặc biệt: Kinetic Lock (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
   Charged Bullets (3 viên đạn lơ lửng rồi bắn), Kinetic Punch.
+  Cơ chế riêng: đòn thường trúng đạn/thiên thạch của đối thủ thì ghim nó lại; đánh thêm 3 cú nạp lực (mỗi cú +4 sát thương, tối đa 28) thì nó bay vào đối thủ.
+  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots trong characters.js.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
   Ngoại hình: tóc bạc, ria dài mảnh, áo trắng cổ cao hở ngực, găng xám, đồng hồ vàng, đai đạn vàng khóa hồng, gấu quần xếp nếp.
   Mandom: đầu gai gắn hạt vàng, tấm vai ghép đốt, chỉ 2 xúc tu ngắn bám sát người; trong trận CHỈ hiện khi dùng chiêu tua thời gian (Six Second Rewind).

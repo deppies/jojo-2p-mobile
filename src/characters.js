@@ -86,6 +86,14 @@ const sale = {
   name: 'Sale',
   stand: 'Kraft Work',
   standColor: 0x3fb8e8,
+  // Đòn thường trúng đạn/thiên thạch thì ghim nó lại giữa không trung; đánh tiếp đủ số lần thì nó bay vào đối thủ
+  pinShots: {
+    hits: 3, // số cú đánh nạp lực trước khi bay
+    power: 4, // mỗi cú thêm bấy nhiêu sát thương
+    maxDamage: 28,
+    speed: 22,
+    hold: 4000, // không ai đánh tiếp trong 4 giây thì tan biến
+  },
   standMelee: true, // Kraft Work là Stand cận chiến: Stand ra đánh và đỡ thay Sale
   // Người gầy, tóc cam dựng nhọn, áo trắng, quần xanh lá đậm, cổ tay hình sao vàng
   look: {

@@ -22,7 +22,7 @@ Hai người que mềm oặt kiểu ragdoll đánh nhau. Hết máu (100) là th
 | Nhân vật | Stand | Chiêu đặc biệt |
 |---|---|---|
 | Viviano Westwood (đồng phục quản ngục, tự đánh và đỡ) | Planet Waves (chỉ hiện khi gọi thiên thạch) | Meteor Shower (6 viên x 5), Giant Meteor (22, có bóng đỏ báo trước), Warden Punch (20). Miễn nhiễm thiên thạch. |
-| Sale (tóc cam dựng, áo trắng) | Kraft Work (Stand cận chiến: ra đánh và đỡ thay Sale) | Kinetic Lock (8, ghim cứng đối thủ 1,6 giây, lực đánh trong lúc ghim tích lại rồi hất văng), Charged Bullets (3 viên x 7), Kinetic Punch (18). |
+| Sale (tóc cam dựng, áo trắng) | Kraft Work (Stand cận chiến: ra đánh và đỡ thay Sale) | Kinetic Lock (8, ghim cứng đối thủ 1,6 giây, lực đánh trong lúc ghim tích lại rồi hất văng), Charged Bullets (3 viên x 7), Kinetic Punch (18). Đòn thường trúng đạn hay thiên thạch của đối thủ thì ghim nó giữa không trung; đánh thêm 3 cú để nạp lực thì nó bay vào đối thủ (sát thương gốc + 12, tối đa 28). |
 | Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo, chỉ hiện khi tua thời gian) | Six Second Rewind (cả trận quay về 6 giây trước: máu, vị trí, đạn của cả hai), Duel Shot (20, ngắm 0,6 giây rồi bắn; bị đánh trúng lúc ngắm thì mất phát bắn), True Man's Counter (thủ thế 0,8 giây: trúng đòn chỉ chịu 20% sát thương và bắn trả 24). |
 | N'Doul (tóc xòe, băng trán vàng, khăn choàng, gậy) | Geb (xúc tu nước có bàn tay vuốt) | Chưa có. |
 | Secco (dáng khom, luôn mặc Oasis) | Oasis (bộ đồ kaki khâu chỉ đỏ) | Chưa có. |

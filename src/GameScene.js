@@ -100,6 +100,7 @@ export default class GameScene extends Phaser.Scene {
       if (!atk || !atk.melee || now >= atk.until) continue;
       const fist = f.standFist(now);
       if (!fist || fist.ext < 0.5) continue;
+      if (f.char.pinShots && !atk.special) this.punchShots(f, fist, atk, now);
       const target = f.opponent;
       const hit = [target.head, target.torso, target.uArmL, target.uArmR, target.uLegL, target.uLegR].some(
         (b) => Phaser.Math.Distance.Between(fist.x, fist.y, b.position.x, b.position.y) < 28,
@@ -108,6 +109,54 @@ export default class GameScene extends Phaser.Scene {
       atk.until = 0;
       this.burst(fist.x, fist.y, 10, f.char.standColor);
       this.applyHit(f, target, atk, now);
+    }
+  }
+
+  // ---------- Kraft Work ghim đạn ----------
+
+  // Viên đạn gần nhất mà người này đấm được: đạn của đối thủ, hoặc đạn chính mình đang ghim
+  nearestPinnable(f, from, range) {
+    let best = null;
+    for (const p of this.projectiles) {
+      if (p.dead || (p.owner === f && !p.pinned)) continue;
+      const d = Phaser.Math.Distance.Between(from.x, from.y, p.x, p.y) - p.r;
+      if (d < range) {
+        range = d;
+        best = p;
+      }
+    }
+    return best;
+  }
+
+  // Cú đầu ghim đạn lại, các cú sau nạp lực, đủ lực thì đạn bay vào đối thủ
+  punchShots(f, fist, atk, now) {
+    const k = f.char.pinShots;
+    for (const p of this.projectiles) {
+      if (p.dead || (p.owner === f && !p.pinned) || (p.hitNo === atk.no && p.owner === f)) continue;
+      if (Phaser.Math.Distance.Between(fist.x, fist.y, p.x, p.y) > p.r + 22) continue;
+      p.hitNo = atk.no;
+      p.owner = f;
+      p.pinUntil = now + k.hold;
+      this.burst(p.x, p.y, p.r + 6, f.char.standColor);
+      if (!p.pinned) {
+        p.pinned = true;
+        p.energy = 0;
+        p.holdUntil = 0;
+        p.vx = p.vy = p.gravity = 0;
+        continue;
+      }
+      p.energy += 1;
+      if (p.energy < k.hits) continue;
+      const o = f.opponent;
+      const dx = o.x - p.x;
+      const dy = o.torso.position.y - 15 - p.y;
+      const len = Math.hypot(dx, dy) || 1;
+      p.pinned = false;
+      p.vx = (dx / len) * k.speed;
+      p.vy = (dy / len) * k.speed;
+      p.dir = Math.sign(dx) || f.face;
+      p.damage = Math.max(p.damage, Math.min(k.maxDamage, p.damage + p.energy * k.power));
+      p.knock += p.energy * 2;
     }
   }
 
@@ -128,7 +177,7 @@ export default class GameScene extends Phaser.Scene {
   restore(snap, now) {
     const shift = now - snap.t;
     this.fighters.forEach((f, i) => f.restore(snap.fighters[i], shift));
-    this.projectiles = snap.projectiles.map((p) => ({ ...p, holdUntil: p.holdUntil ? p.holdUntil + shift : 0 }));
+    this.projectiles = snap.projectiles.map((p) => ({ ...p, holdUntil: p.holdUntil ? p.holdUntil + shift : 0, pinUntil: (p.pinUntil || 0) + shift }));
     this.warnings = snap.warnings.map((w) => ({ ...w, until: w.until + shift }));
   }
 
@@ -199,6 +248,15 @@ export default class GameScene extends Phaser.Scene {
       if (p.dead) continue;
       const target = p.owner === this.p1 ? this.p2 : this.p1;
 
+      if (p.pinned) {
+        // Đang bị Kraft Work ghim giữa không trung
+        if (now >= p.pinUntil) {
+          p.dead = true;
+          this.burst(p.x, p.y, p.r, 0xffffff);
+        }
+        continue;
+      }
+
       if (p.holdUntil) {
         // Đạn bị Kraft Work ghim lơ lửng, tới giờ thì bắn về phía đối thủ
         if (now < p.holdUntil) continue;
@@ -226,7 +284,8 @@ export default class GameScene extends Phaser.Scene {
       );
       if (!hit) continue;
       p.dead = true;
-      if (p.kind === 'meteor' && target.char.meteorImmune) {
+      if (p.kind === 'meteor' && target.char.meteorImmune && !p.energy) {
+        // (thiên thạch đã bị Kraft Work nạp lực thì không còn nghe lời Planet Waves)
         // Thiên thạch nhắm vào người dùng Planet Waves tan biến trước khi chạm
         this.burst(p.x, p.y, p.r, 0xffffff);
         continue;
@@ -266,6 +325,17 @@ export default class GameScene extends Phaser.Scene {
         if (p.holdUntil) {
           g.lineStyle(2, p.owner.char.standColor, 0.9);
           g.strokeCircle(p.x, p.y, p.r + 5);
+        }
+      }
+      if (p.pinned) {
+        // Vòng ghim; mỗi cú nạp lực sáng thêm một đoạn
+        const { hits } = p.owner.char.pinShots;
+        for (let i = 0; i < hits; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI * 2) / hits;
+          g.lineStyle(i < p.energy ? 5 : 3, i < p.energy ? 0xffd84a : p.owner.char.standColor, 1);
+          g.beginPath();
+          g.arc(p.x, p.y, p.r + 9, a + 0.15, a + (Math.PI * 2) / hits - 0.15);
+          g.strokePath();
         }
       }
     }

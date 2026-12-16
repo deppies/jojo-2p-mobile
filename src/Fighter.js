@@ -50,6 +50,7 @@ export default class Fighter {
     this.aimDir = { x: face, y: 0 };
     this.counterUntil = 0; // đang thủ thế phản đòn (True Man's Counter)
     this.gunUntil = 0; // còn cầm súng trên tay
+    this.punchNo = 0; // số thứ tự cú đấm, để mỗi cú chỉ tính một lần trên mỗi viên đạn
     this.parts = [];
 
     const opts = (extra = {}) => ({
@@ -234,7 +235,7 @@ export default class Fighter {
     const arm = this.nextArm;
     this.nextArm = arm === 'R' ? 'L' : 'R';
     this.cooldownUntil = now + opts.cooldown;
-    const base = { arm, start: now, until: now + opts.active, damage: opts.damage, knock: opts.knock, special: !!opts.special, onHit: opts.onHit };
+    const base = { no: ++this.punchNo, arm, start: now, until: now + opts.active, damage: opts.damage, knock: opts.knock, special: !!opts.special, onHit: opts.onHit };
 
     if (this.char.standMelee) {
       // Stand cận chiến ra đấm thay người dùng (vị trí nắm đấm tính trong standFist)
@@ -433,10 +434,17 @@ export default class Fighter {
     const b = this.standBase(now);
     const sh = { x: b.x + this.face * 4, y: b.y + 8 };
     const o = this.opponent;
-    const dx = o.head.position.x - sh.x;
-    const dy = (o.head.position.y + o.torso.position.y) / 2 - sh.y;
+    let dx = o.head.position.x - sh.x;
+    let dy = (o.head.position.y + o.torso.position.y) / 2 - sh.y;
+    let reach = 26 + (atk.special ? 104 : 74) * ext; // chiêu đặc biệt vươn xa hơn
+    // Kraft Work: đòn thường ưu tiên đấm vào viên đạn trong tầm tay
+    const shot = this.char.pinShots && !atk.special && this.scene.nearestPinnable(this, sh, 125);
+    if (shot) {
+      dx = shot.x - sh.x;
+      dy = shot.y - sh.y;
+      reach = Math.min(reach, Math.hypot(dx, dy));
+    }
     const len = Math.hypot(dx, dy) || 1;
-    const reach = 26 + (atk.special ? 104 : 74) * ext; // chiêu đặc biệt vươn xa hơn
     return { x: sh.x + (dx / len) * reach, y: sh.y + (dy / len) * reach, shoulder: sh, ext };
   }
 
