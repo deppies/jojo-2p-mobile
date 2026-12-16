@@ -7,6 +7,16 @@
 - Mỗi nhân vật có "linh thể" là Stand của họ, dùng để tung chiêu đặc biệt.
 - Không chép hình ảnh hay âm thanh gốc: tự vẽ bằng hình đơn giản (nét, khối, màu sắc đặc trưng).
 
+## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
+Dữ liệu nằm trong src/characters.js. Chọn nhân vật ở màn đầu trước mỗi trận.
+- Viviano Westwood (Stone Ocean) — Stand Planet Waves: kéo thiên thạch từ vũ trụ rơi xuống đối thủ;
+  thiên thạch nhắm vào chính người dùng Planet Waves tan biến trước khi chạm (miễn nhiễm thiên thạch).
+  Hình: người que to con, đội mũ quản ngục. Chiêu đặc biệt: Mưa thiên thạch, Thiên thạch lớn (có bóng báo trước), Đấm quản ngục.
+- Sale (Vento Aureo) — Stand Kraft Work: điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
+  Hình: người que tóc dựng. Chiêu đặc biệt: Ghim chặt (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
+  Đạn tích năng (3 viên đạn lơ lửng rồi bắn), Đấm động năng.
+- Chiêu tối thượng của từng nhân vật: chưa làm.
+
 ## Chế độ chơi
 - 2 người cùng một điện thoại.
 - Đấu với máy.

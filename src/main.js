@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import SelectScene from './SelectScene.js';
 import GameScene from './GameScene.js';
 
 // Cấu hình game: màn hình ngang 1280x720, tự co giãn vừa màn hình.
@@ -25,7 +26,7 @@ const config = {
       debug: false,
     },
   },
-  scene: [GameScene],
+  scene: [SelectScene, GameScene],
 };
 
 const game = new Phaser.Game(config);

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BASIC, pickSpecial } from './specials.js';
+import { pickSpecial } from './specials.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const Wrap = Phaser.Math.Angle.Wrap;
@@ -17,8 +17,11 @@ const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'l
 // Một người que ragdoll: các khúc nối với nhau bằng khớp, luôn mềm oặt.
 // "Lò xo" nhẹ kéo các khúc về tư thế đứng, khi bị đánh thì tắt lò xo một lúc (ngã oặt hẳn).
 export default class Fighter {
-  constructor(scene, x, floorY, color, group, face) {
+  constructor(scene, x, floorY, color, group, face, char) {
     this.scene = scene;
+    this.char = char;
+    this.frozenUntil = 0;
+    this.storedKnock = 0;
     this.color = color;
     this.face = face; // 1 = quay sang phải, -1 = quay sang trái
     this.floorY = floorY;
@@ -28,7 +31,7 @@ export default class Fighter {
     this.standUntil = 0;
     this.guarding = false;
     this.pending = [];
-    this.special = pickSpecial(null);
+    this.special = pickSpecial(char.specials, null);
     this.cooldownUntil = 0;
     this.stunUntil = 0;
     this.flashUntil = 0;
@@ -116,6 +119,12 @@ export default class Fighter {
 
     this.runPending(now);
 
+    // Bị ghim cứng: không làm gì được cho tới khi hết ghim
+    if (this.frozenUntil) {
+      if (this.isFrozen(now)) return;
+      this.unfreeze(now);
+    }
+
     const stunned = this.isStunned(now);
     const grounded = this.isGrounded();
     const f = this.face;
@@ -138,7 +147,7 @@ export default class Fighter {
       }
       if (opponent && !busy && !this.guarding) {
         if (input.special) this.useSpecial(opponent, now);
-        else if (input.basic && now >= this.cooldownUntil) this.punch(opponent, now, BASIC);
+        else if (input.basic && now >= this.cooldownUntil) this.punch(opponent, now, this.char.basic);
       }
     }
 
@@ -204,7 +213,7 @@ export default class Fighter {
     const arm = this.nextArm;
     this.nextArm = arm === 'R' ? 'L' : 'R';
     const fist = this['lArm' + arm];
-    this.attack = { fist, arm, until: now + opts.active, damage: opts.damage, knock: opts.knock, special: !!opts.special };
+    this.attack = { fist, arm, until: now + opts.active, damage: opts.damage, knock: opts.knock, special: !!opts.special, onHit: opts.onHit };
     this.cooldownUntil = now + opts.cooldown;
 
     const dx = opponent.head.position.x - fist.position.x;
@@ -220,37 +229,89 @@ export default class Fighter {
     const sp = this.special;
     this.standUntil = now + sp.duration;
     this.busyUntil = now + sp.duration;
-    sp.run(this, opponent, now);
-    this.special = pickSpecial(sp);
+    sp.run(this, opponent, now, this.scene);
+    this.special = pickSpecial(this.char.specials, sp);
   }
 
-  // Bị đánh trúng. Đang đỡ đòn và quay mặt về phía kẻ đánh: đòn thường không mất máu, chiêu đặc biệt mất một nửa.
+  // Bị đánh trúng. Đang đỡ đòn và quay mặt về phía đòn đánh: đòn thường không mất máu, chiêu đặc biệt mất một nửa.
+  // atk.dir: hướng đòn (mặc định là hướng mặt kẻ đánh; đạn/thiên thạch tự đặt).
   takeHit(attacker, atk, now) {
-    const blocked = this.guarding && this.face === -attacker.face;
+    const dir = atk.dir ?? attacker.face;
+    const blocked = this.guarding && this.face === -dir;
     let damage = atk.damage;
     if (blocked) damage = atk.special ? Math.ceil(damage / 2) : 0;
     this.hp = Math.max(0, this.hp - damage);
     this.flashUntil = now + 120;
     const k = blocked ? atk.knock * 0.3 : atk.knock;
-    for (const p of [this.torso, this.head]) {
-      M.Body.setVelocity(p, { x: attacker.face * k, y: blocked ? -1 : -k * 0.55 });
+    if (this.isFrozen(now)) {
+      // Đang bị Kraft Work ghim: lực đánh được tích lại, thả ra khi hết ghim
+      this.storedKnock += dir * k;
+    } else {
+      for (const p of [this.torso, this.head]) {
+        M.Body.setVelocity(p, { x: dir * k, y: blocked ? -1 : -k * 0.55 });
+      }
+      if (!blocked) this.stunUntil = now + (atk.special ? 650 : 450);
     }
-    if (!blocked) this.stunUntil = now + (atk.special ? 650 : 450);
     if (this.hp <= 0) this.stunUntil = Infinity;
     return { damage, blocked };
   }
 
-  drawStand(g, now) {
-    if (now >= this.standUntil) return;
-    // "Linh thể" tạm thời: vầng sáng mờ phía sau, sẽ thay bằng Stand riêng của từng nhân vật
-    const p = this.torso.position;
-    const pulse = 1 + Math.sin(now / 50) * 0.06;
-    g.fillStyle(this.color, 0.18);
-    g.fillCircle(p.x - this.face * 18, p.y - 20, 70 * pulse);
-    g.fillStyle(this.color, 0.12);
-    g.fillCircle(p.x - this.face * 18, p.y - 20, 100 * pulse);
+  isFrozen(now) {
+    return now < this.frozenUntil;
   }
 
+  // Bị ghim cứng tại chỗ (Kraft Work)
+  freeze(now, ms, color) {
+    if (!this.isFrozen(now)) {
+      this.storedKnock = 0;
+      for (const p of this.parts) {
+        M.Body.setVelocity(p, { x: 0, y: 0 });
+        M.Body.setStatic(p, true);
+      }
+    }
+    this.frozenUntil = now + ms;
+    this.frozenColor = color;
+  }
+
+  unfreeze(now) {
+    this.frozenUntil = 0;
+    for (const p of this.parts) M.Body.setStatic(p, false);
+    const k = this.storedKnock;
+    this.storedKnock = 0;
+    if (Math.abs(k) > 0.1) {
+      const vx = Phaser.Math.Clamp(k, -30, 30);
+      for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: vx, y: -Math.abs(vx) * 0.5 });
+      this.stunUntil = Math.max(this.stunUntil, now + 700);
+    }
+  }
+
+  // Stand: hình người mờ màu riêng, hiện sau lưng lúc tung chiêu
+  drawStand(g, now) {
+    if (now >= this.standUntil) return;
+    const c = this.char.standColor;
+    const p = this.torso.position;
+    const bob = Math.sin(now / 90) * 4;
+    const sx = p.x - this.face * 34;
+    const sy = p.y - 34 + bob;
+    g.fillStyle(c, 0.12);
+    g.fillCircle(sx, sy, 80);
+    g.lineStyle(10, c, 0.45);
+    g.lineBetween(sx, sy - 30, sx, sy + 40); // thân
+    g.lineBetween(sx, sy - 22, sx + this.face * 50, sy - 8); // tay vươn về phía đối thủ
+    g.lineBetween(sx, sy - 18, sx + this.face * 40, sy + 14);
+    g.fillStyle(c, 0.5);
+    g.fillCircle(sx, sy - 52, 20); // đầu
+    if (this.char.id === 'westwood') {
+      // Planet Waves: vài vòng quỹ đạo quanh đầu
+      g.lineStyle(2, c, 0.6);
+      g.strokeEllipse(sx, sy - 52, 64, 22);
+    } else {
+      // Kraft Work: các vạch như mảnh ghép trên đầu
+      g.lineStyle(2, 0x1d2330, 0.6);
+      g.lineBetween(sx - 12, sy - 60, sx + 12, sy - 60);
+      g.lineBetween(sx - 12, sy - 48, sx + 12, sy - 48);
+    }
+  }
 
   // Vẽ người que bằng các nét thẳng
   draw(g, now) {
@@ -261,8 +322,9 @@ export default class Fighter {
       g.lineStyle(w, color, 1);
       g.lineBetween(b.position.x - hx, b.position.y - hy, b.position.x + hx, b.position.y + hy);
     };
-    seg(this.torso, 12);
-    for (const name of LIMBS) seg(this[name], 9);
+    const thick = this.char.look === 'cap' ? 14 : 12; // Westwood to con hơn
+    seg(this.torso, thick);
+    for (const name of LIMBS) seg(this[name], thick - 3);
     g.fillStyle(color, 1);
     for (const name of LIMBS) {
       const b = this[name];
@@ -271,8 +333,32 @@ export default class Fighter {
       const hy = Math.cos(b.angle) * (b.len / 2);
       g.fillCircle(b.position.x + hx, b.position.y + hy, 4.5);
     }
-    g.fillCircle(this.head.position.x, this.head.position.y, HEAD_R);
+    const h = this.head.position;
+    g.fillCircle(h.x, h.y, HEAD_R);
     g.fillStyle(0x1d2330, 1);
-    g.fillCircle(this.head.position.x + this.face * 7, this.head.position.y - 3, 3);
+    g.fillCircle(h.x + this.face * 7, h.y - 3, 3);
+
+    if (this.char.look === 'cap') {
+      // Mũ quản ngục: chóp mũ và vành đưa về phía trước
+      g.fillStyle(0x2a3550, 1);
+      g.fillRect(h.x - 15, h.y - 24, 30, 11);
+      g.fillRect(h.x + (this.face > 0 ? 4 : -24), h.y - 15, 20, 5);
+      g.fillStyle(0xffd84a, 1);
+      g.fillRect(h.x - 3, h.y - 21, 6, 5); // huy hiệu
+    } else {
+      // Tóc: vài sợi tóc dựng ra phía sau đầu
+      g.lineStyle(4, color, 1);
+      for (let i = 0; i < 3; i++) {
+        const a = -Math.PI / 2 - this.face * (0.5 + i * 0.35);
+        g.lineBetween(h.x, h.y - 6, h.x + Math.cos(a) * 26, h.y - 6 + Math.sin(a) * 26);
+      }
+    }
+
+    if (this.isFrozen(now)) {
+      // Bị ghim: khung màu Stand bao quanh
+      g.lineStyle(3, this.frozenColor || 0xb98cff, 0.9);
+      const p = this.torso.position;
+      g.strokeRect(p.x - 45, h.y - 30, 90, this.floorY - h.y + 30);
+    }
   }
 }
