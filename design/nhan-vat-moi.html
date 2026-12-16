@@ -77,10 +77,10 @@ function mandom() {
   const tent = (d) => stroke(d, o, 8.5) + stroke(d, t, 4.5);
   const plate = (x, y, r, w = 22, h = 14) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="3" fill="${pad}" stroke="${o}" stroke-width="2.5"/><rect x="${-w / 2 + 4}" y="${-h / 2 + 4}" width="${w - 8}" height="${h - 8}" rx="1.5" fill="none" stroke="${o}" stroke-width="1.3" opacity=".6"/></g>`;
   return `<g opacity=".38">${ringo()}</g>` +
-    // hai xúc tu: một buông sau lưng, một vòng qua ngực
-    tent('M-32 14 Q-42 28 -33 42 Q-28 52 -38 62') + tent('M-28 -18 Q-8 -2 10 -12 Q20 -18 30 -18') +
+    // hai xúc tu ngắn, ôm sát ngực và hông
+    tent('M-14 -20 Q-5 -11 6 -16') + tent('M-13 12 Q-5 19 5 12') +
     // các tấm vai ghép đốt, vòng qua lưng
-    plate(-32, 12, 6, 17, 13) + plate(-35, -3, 2, 19, 14) + plate(-35, -19, -6, 22, 15) + plate(-30, -35, -20, 24, 16) +
+    plate(-21, 10, 4, 17, 13) + plate(-23, -5, 2, 19, 14) + plate(-24, -21, -4, 22, 15) + plate(-23, -37, -14, 24, 16) +
     plate(34, -18, 18, 16, 12) + plate(29, -33, 32, 19, 13) +
     // đầu gai tròn, các hạt vàng nối thành hình thoi
     `<g transform="translate(-27 -66) rotate(-14)"><ellipse rx="19" ry="25" fill="${b}" stroke="${o}" stroke-width="3"/>` +
@@ -168,7 +168,7 @@ function secco(mud) {
 }
 
 const cards = [
-  ['Ringo Roadagain', 'Mandom', ringo(), mandom(), 'Tóc bạc rẽ một bên, ria dài mảnh, áo trắng cổ cao hở ngực, găng xám, đồng hồ vàng, đai đạn vàng khóa hồng. Mandom bám trên vai Ringo: đầu gai hồng sẫm gắn hạt vàng, các tấm vai ghép đốt và hai xúc tu; chỉ hiện khi tua thời gian.', ['#f3f4f7', '#c9c8da', '#f0b92e', '#80839a', '#a8486f', '#d9826f']],
+  ['Ringo Roadagain', 'Mandom', ringo(), mandom(), 'Tóc bạc rẽ một bên, ria dài mảnh, áo trắng cổ cao hở ngực, găng xám, đồng hồ vàng, đai đạn vàng khóa hồng. Mandom bám trên vai Ringo: đầu gai hồng sẫm gắn hạt vàng, các tấm vai ghép đốt và hai xúc tu ngắn bám sát người; chỉ hiện khi tua thời gian.', ['#f3f4f7', '#c9c8da', '#f0b92e', '#80839a', '#a8486f', '#d9826f']],
   ["N'Doul", 'Geb', ndoul(), geb(), 'Tóc đen xoè tua tủa, băng trán và băng tay vàng, khuyên tròn lớn, râu cằm, khăn choàng xanh lục xám, gi lê sọc, gậy kim loại chia đốt gắn ngọc. Geb là xúc tu nước có bàn tay vuốt.', ['#4f6b55', '#f2c52e', '#d19a6a', '#80583a', '#4fc4e8', '#13417a']],
   ['Secco', 'Oasis', secco(false), secco(true), 'Oasis là bộ đồ Secco luôn mặc: màu kaki, chỉ khâu đỏ khắp người, chỉ xanh lục trên mặt, chỉ hở khe mắt và khe ngực. Bên phải là lúc trồi lên từ mặt đất hóa lỏng.', ['#a8a05c', '#6f6a38', '#d2382f', '#1f7a5c', '#eebf9c', '#8d7a58']],
 ];

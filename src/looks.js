@@ -87,13 +87,13 @@ function ringo(g, p, c, a) {
 function mandom(g, p, c, a) {
   const { T } = parts(p);
   for (const d of [
-    'M-32 14 Q-42 28 -33 42 Q-28 52 -38 62', // buông sau lưng
-    'M-28 -18 Q-8 -2 10 -12 Q20 -18 30 -18', // vòng qua ngực, nối hai bên vai
+    'M-14 -20 Q-5 -11 6 -16', // ngắn, ôm sát ngực
+    'M-13 12 Q-5 19 5 12', // ngắn, ôm sát hông
   ])
     tube(g, T, d, c.tendril, 4, a, c.outline);
   // các tấm vai ghép đốt
   for (const [x, y, r, w, h] of [
-    [-32, 12, 6, 17, 13], [-35, -3, 2, 19, 14], [-35, -19, -6, 22, 15], [-30, -35, -20, 24, 16],
+    [-21, 10, 4, 17, 13], [-23, -5, 2, 19, 14], [-24, -21, -4, 22, 15], [-23, -37, -14, 24, 16],
     [34, -18, 18, 16, 12], [29, -33, 32, 19, 13],
   ]) {
     const P = subFrame(T, x, y, r);
