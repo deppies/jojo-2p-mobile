@@ -29,8 +29,11 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 
 ## Điều khiển đã chốt cho các giai đoạn sau
 
-Trên điện thoại mỗi người chỉ có **1 joystick** (kéo trái/phải để đi, vuốt lên để nhảy)
-và **1 nút chiêu** (chạm nhanh là đánh, giữ là tung Stand, đầy năng lượng thì ra chiêu lớn).
+Trên điện thoại mỗi người chỉ có **1 joystick** và **1 nút chiêu**.
+
+- Joystick: kéo trái/phải để đi, giữ lên để nhảy, giữ xuống để đỡ đòn (thời gian giữ chưa chốt).
+- Nút chiêu: chạm nhanh là đòn thường; giữ 1-2 giây rồi thả là chiêu đặc biệt (dùng xong sẽ ra một chiêu mới ngẫu nhiên);
+  chiêu tối thượng cũng giữ rồi thả nhưng cần đạt điều kiện riêng (ví dụ gây đủ sát thương hoặc nhặt đủ vật phẩm).
 Bàn phím giữ như bảng trên, phím đấm F / L trở thành phím chiêu.
 
 ## Các giai đoạn
