@@ -17,7 +17,11 @@
 - Đóng gói Android bằng Capacitor.
 
 ## Điều khiển và hiệu năng
-- Nút ảo trên màn hình cảm ứng; bàn phím trên máy tính.
+- Điện thoại: mỗi người chỉ có 1 joystick và 1 nút chiêu, đặt ở góc dưới bên mình.
+  - Joystick: kéo trái/phải để đi, vuốt lên để nhảy.
+  - Nút chiêu: chạm nhanh là đánh thường, giữ là tung Stand, đầy thanh năng lượng thì ra chiêu lớn.
+  - Không có nút đấm hay nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
+- Máy tính (bàn phím, tương ứng): người 1 A/D đi, W nhảy, F chiêu; người 2 mũi tên trái/phải đi, mũi tên lên nhảy, L chiêu.
 - Chạy mượt 60fps trên điện thoại tầm trung.
 - Màn hình ngang.
 

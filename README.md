@@ -27,6 +27,12 @@ Hết trận bấm "Chơi lại" (hoặc nhấn Enter).
 
 Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (60 là mượt nhất).
 
+## Điều khiển đã chốt cho các giai đoạn sau
+
+Trên điện thoại mỗi người chỉ có **1 joystick** (kéo trái/phải để đi, vuốt lên để nhảy)
+và **1 nút chiêu** (chạm nhanh là đánh, giữ là tung Stand, đầy năng lượng thì ra chiêu lớn).
+Bàn phím giữ như bảng trên, phím đấm F / L trở thành phím chiêu.
+
 ## Các giai đoạn
 
 - [x] Giai đoạn 1: hai người que đánh nhau được, nút ảo, bàn phím, thanh máu, thắng thua.
