@@ -3,7 +3,6 @@ import Fighter from './Fighter.js';
 import Controls from './Controls.js';
 
 const FLOOR_Y = 640;
-const DAMAGE = 10;
 
 // Màn đấu: 2 người que trên cùng một màn hình
 export default class GameScene extends Phaser.Scene {
@@ -33,15 +32,22 @@ export default class GameScene extends Phaser.Scene {
       .text(width - 40, 58, 'ĐỎ', { fontSize: '20px', color: '#ff5a5a', fontStyle: 'bold' })
       .setOrigin(1, 0)
       .setDepth(5);
+    this.spText = [
+      this.add.text(40, 104, '', { fontSize: '16px', color: '#cfd6e4' }).setDepth(5),
+      this.add.text(width - 40, 104, '', { fontSize: '16px', color: '#cfd6e4' }).setOrigin(1, 0).setDepth(5),
+    ];
     this.fpsText = this.add.text(width / 2, 24, '', { fontSize: '16px', color: '#9aa4b8' }).setOrigin(0.5, 0).setDepth(5);
 
     // Phát hiện cú đấm trúng
-    this.matter.world.on('collisionstart', (event) => {
+    // (cả lúc mới chạm và lúc đang chạm, để loạt đấm liên tiếp vẫn tính từng cú)
+    const onCollide = (event) => {
       for (const pair of event.pairs) {
         this.checkHit(pair.bodyA, pair.bodyB);
         this.checkHit(pair.bodyB, pair.bodyA);
       }
-    });
+    };
+    this.matter.world.on('collisionstart', onCollide);
+    this.matter.world.on('collisionactive', onCollide);
   }
 
   checkHit(a, b) {
@@ -49,11 +55,13 @@ export default class GameScene extends Phaser.Scene {
     const target = b.fighter;
     if (!attacker || !target || attacker === target || this.over) return;
     const now = this.time.now;
-    if (a !== attacker.activeFist || now >= attacker.attackUntil) return;
+    const atk = attacker.attack;
+    if (!atk || a !== atk.fist || now >= atk.until) return;
 
-    attacker.attackUntil = 0; // mỗi cú đấm chỉ trúng một lần
-    target.takeHit(attacker.face, DAMAGE, now);
-    this.cameras.main.shake(80, 0.004);
+    atk.until = 0; // mỗi cú đấm chỉ trúng một lần
+    const { blocked } = target.takeHit(attacker, atk, now);
+    if (blocked) this.popText(target, 'ĐỠ!', '#ffffff');
+    else this.cameras.main.shake(atk.special ? 140 : 80, atk.special ? 0.008 : 0.004);
     if (target.hp <= 0) this.endMatch(attacker);
   }
 
@@ -84,15 +92,19 @@ export default class GameScene extends Phaser.Scene {
   }
 
   update(time) {
-    const inputs = this.controls.read();
+    const inputs = this.controls.read(time);
+    this.inputs = inputs;
     const active = !this.over;
     this.p1.update(active ? inputs[0] : null, this.p2, time);
     this.p2.update(active ? inputs[1] : null, this.p1, time);
 
     this.gfx.clear();
+    for (const f of this.fighters) f.drawStand(this.gfx, time);
     for (const f of this.fighters) f.draw(this.gfx, time);
 
     this.drawHealth();
+    this.spText[0].setText('Chiêu: ' + this.p1.special.name);
+    this.spText[1].setText('Chiêu: ' + this.p2.special.name);
     this.fpsText.setText(`${Math.round(this.game.loop.actualFps)} fps`);
   }
 
@@ -112,5 +124,23 @@ export default class GameScene extends Phaser.Scene {
     };
     bar(40, this.p1.hp, 0x4aa3ff, false);
     bar(width - 40 - w, this.p2.hp, 0xff5a5a, true);
+
+    // Thanh tích tụ chiêu đặc biệt (giữ nút chiêu 1 giây)
+    const cw = 200;
+    const charge = (x, c) => {
+      g.fillStyle(0x000000, 0.4);
+      g.fillRect(x, 90, cw, 8);
+      g.fillStyle(c >= 1 ? 0xffd84a : 0xffffff, c >= 1 ? 1 : 0.7);
+      g.fillRect(x, 90, cw * c, 8);
+    };
+    const inputs = this.inputs || [{ charge: 0 }, { charge: 0 }];
+    charge(40, inputs[0].charge);
+    charge(width - 40 - cw, inputs[1].charge);
+  }
+
+  popText(target, msg, color) {
+    const p = target.head.position;
+    const t = this.add.text(p.x, p.y - 40, msg, { fontSize: '26px', color, fontStyle: 'bold' }).setOrigin(0.5).setDepth(15);
+    this.tweens.add({ targets: t, y: t.y - 40, alpha: 0, duration: 600, onComplete: () => t.destroy() });
   }
 }

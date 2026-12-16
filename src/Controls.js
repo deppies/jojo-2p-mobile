@@ -1,86 +1,188 @@
 import Phaser from 'phaser';
 
-// Điều khiển cho 2 người: bàn phím trên máy tính, nút ảo trên màn hình cảm ứng.
-// Người 1: A D (đi), W (nhảy), F (đánh). Người 2: mũi tên trái/phải (đi), mũi tên lên (nhảy), L (đánh).
+// Điều khiển cho 2 người.
+// Điện thoại: mỗi người 1 joystick (góc dưới phía ngoài) + 1 nút chiêu (góc dưới phía trong).
+// Bàn phím: người 1 A/D đi, W nhảy, S đỡ, F chiêu; người 2 mũi tên trái/phải đi, lên nhảy, xuống đỡ, L chiêu.
+//
+// Joystick: kéo trái/phải để đi; giữ lên 0,25 giây để nhảy; giữ xuống 0,25 giây để đỡ đòn.
+// Nút chiêu: chạm nhanh là đòn thường; giữ từ 1 giây trở lên rồi thả là chiêu đặc biệt.
+
+export const HOLD_DIR_MS = 250; // giữ joystick lên/xuống bao lâu thì nhảy/đỡ
+export const SPECIAL_HOLD_MS = 1000; // giữ nút chiêu bao lâu thì thành chiêu đặc biệt
+
 const KEYS = [
-  { left: 'A', right: 'D', jump: 'W', attack: 'F' },
-  { left: 'LEFT', right: 'RIGHT', jump: 'UP', attack: 'L' },
+  { left: 'A', right: 'D', up: 'W', down: 'S', action: 'F' },
+  { left: 'LEFT', right: 'RIGHT', up: 'UP', down: 'DOWN', action: 'L' },
 ];
 
-const R = 52; // bán kính nút ảo
+const STICK_R = 80; // bán kính đế joystick
+const KNOB_R = 34;
+const BTN_R = 62;
+const COLORS = [0x4aa3ff, 0xff5a5a];
 
 export default class Controls {
   constructor(scene) {
     this.scene = scene;
     this.keys = KEYS.map((map) => {
       const o = {};
-      for (const [action, code] of Object.entries(map)) {
-        o[action] = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes[code]);
+      for (const [name, code] of Object.entries(map)) {
+        o[name] = scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes[code]);
       }
       return o;
     });
 
+    this.state = [0, 1].map(() => ({
+      upSince: -1,
+      upFired: false,
+      downSince: -1,
+      pressSince: -1,
+      charge: 0,
+    }));
+
     this.touch = scene.sys.game.device.input.touch;
-    this.prevTouch = [{}, {}];
+    this.sticks = [];
     this.buttons = [];
-    if (this.touch) this.createButtons();
+    if (this.touch) this.createTouch();
   }
 
-  createButtons() {
+  createTouch() {
     const { width, height } = this.scene.scale;
-    const y = height - 70;
-    const defs = [
-      // Người 1 (góc trái dưới)
-      { p: 0, action: 'left', x: 70, y, label: '◀' },
-      { p: 0, action: 'right', x: 190, y, label: '▶' },
-      { p: 0, action: 'jump', x: 330, y: y - 40, label: '▲' },
-      { p: 0, action: 'attack', x: 450, y, label: '✊' },
-      // Người 2 (góc phải dưới, đối xứng)
-      { p: 1, action: 'attack', x: width - 450, y, label: '✊' },
-      { p: 1, action: 'jump', x: width - 330, y: y - 40, label: '▲' },
-      { p: 1, action: 'left', x: width - 190, y, label: '◀' },
-      { p: 1, action: 'right', x: width - 70, y, label: '▶' },
-    ];
-    for (const d of defs) {
-      const color = d.p === 0 ? 0x4aa3ff : 0xff5a5a;
-      const circle = this.scene.add.circle(d.x, d.y, R, color, 0.22).setStrokeStyle(3, color, 0.7).setDepth(10);
+    const y = height - 110;
+    const stickX = [150, width - 150];
+    const btnX = [380, width - 380];
+    for (const p of [0, 1]) {
+      const color = COLORS[p];
+      const base = this.scene.add.circle(stickX[p], y, STICK_R, color, 0.15).setStrokeStyle(3, color, 0.6).setDepth(10);
+      const knob = this.scene.add.circle(stickX[p], y, KNOB_R, color, 0.5).setDepth(11);
+      this.sticks.push({ p, x: stickX[p], y, base, knob, pointerId: null, vx: 0, vy: 0 });
+
+      const circle = this.scene.add.circle(btnX[p], y + 20, BTN_R, color, 0.22).setStrokeStyle(3, color, 0.7).setDepth(10);
+      const ring = this.scene.add.graphics().setDepth(11);
       const text = this.scene.add
-        .text(d.x, d.y, d.label, { fontSize: '36px', color: '#ffffff' })
+        .text(btnX[p], y + 20, '✊', { fontSize: '40px', color: '#ffffff' })
         .setOrigin(0.5)
-        .setAlpha(0.8)
-        .setDepth(11);
-      this.buttons.push({ ...d, circle, text });
+        .setAlpha(0.85)
+        .setDepth(12);
+      this.buttons.push({ p, x: btnX[p], y: y + 20, circle, ring, text, pointerId: null });
     }
-  }
 
-  // Trạng thái nút ảo đang được giữ (nhiều ngón cùng lúc)
-  touchHeld() {
-    const held = [{}, {}];
-    if (!this.touch) return held;
-    const pointers = this.scene.input.manager.pointers.filter((p) => p.isDown);
-    for (const b of this.buttons) {
-      const on = pointers.some((p) => Phaser.Math.Distance.Between(p.x, p.y, b.x, b.y) < R + 10);
-      b.circle.setFillStyle(b.circle.fillColor, on ? 0.55 : 0.22);
-      if (on) held[b.p][b.action] = true;
-    }
-    return held;
-  }
-
-  // Đọc điều khiển của cả 2 người. Nhảy và đánh chỉ tính lúc vừa bấm.
-  read() {
-    const held = this.touchHeld();
-    const result = [0, 1].map((i) => {
-      const k = this.keys[i];
-      const h = held[i];
-      const prev = this.prevTouch[i];
-      return {
-        left: k.left.isDown || !!h.left,
-        right: k.right.isDown || !!h.right,
-        jump: Phaser.Input.Keyboard.JustDown(k.jump) || (!!h.jump && !prev.jump),
-        attack: Phaser.Input.Keyboard.JustDown(k.attack) || (!!h.attack && !prev.attack),
-      };
+    this.scene.input.on('pointerdown', (ptr) => {
+      for (const s of this.sticks) {
+        if (s.pointerId === null && Phaser.Math.Distance.Between(ptr.x, ptr.y, s.x, s.y) < STICK_R + 50) {
+          s.pointerId = ptr.id;
+          return;
+        }
+      }
+      for (const b of this.buttons) {
+        if (b.pointerId === null && Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y) < BTN_R + 20) {
+          b.pointerId = ptr.id;
+          return;
+        }
+      }
     });
-    this.prevTouch = held;
-    return result;
+  }
+
+  findPointer(id) {
+    if (id === null) return null;
+    const ptr = this.scene.input.manager.pointers.find((q) => q.id === id);
+    return ptr && ptr.isDown ? ptr : null;
+  }
+
+  // Đọc joystick và nút chiêu cảm ứng
+  readTouch() {
+    const out = [
+      { vx: 0, vy: 0, btn: false },
+      { vx: 0, vy: 0, btn: false },
+    ];
+    for (const s of this.sticks) {
+      const ptr = this.findPointer(s.pointerId);
+      if (!ptr) {
+        s.pointerId = null;
+        s.knob.setPosition(s.x, s.y);
+        continue;
+      }
+      let dx = ptr.x - s.x;
+      let dy = ptr.y - s.y;
+      const len = Math.hypot(dx, dy);
+      if (len > STICK_R) {
+        dx = (dx / len) * STICK_R;
+        dy = (dy / len) * STICK_R;
+      }
+      s.knob.setPosition(s.x + dx, s.y + dy);
+      out[s.p].vx = dx / STICK_R;
+      out[s.p].vy = dy / STICK_R;
+    }
+    for (const b of this.buttons) {
+      const ptr = this.findPointer(b.pointerId);
+      if (!ptr) b.pointerId = null;
+      out[b.p].btn = !!ptr;
+      b.circle.setFillStyle(b.circle.fillColor, ptr ? 0.5 : 0.22);
+    }
+    return out;
+  }
+
+  // Trả về điều khiển của 2 người: { move, jump, guard, basic, special, charge }
+  read(now) {
+    const touch = this.touch ? this.readTouch() : [{ vx: 0, vy: 0, btn: false }, { vx: 0, vy: 0, btn: false }];
+    return [0, 1].map((i) => {
+      const k = this.keys[i];
+      const t = touch[i];
+      const st = this.state[i];
+
+      const left = k.left.isDown || t.vx < -0.35;
+      const right = k.right.isDown || t.vx > 0.35;
+      const move = (right ? 1 : 0) - (left ? 1 : 0);
+
+      // Giữ lên đủ lâu thì nhảy (mỗi lần giữ chỉ nhảy một lần)
+      const upHeld = k.up.isDown || t.vy < -0.55;
+      let jump = false;
+      if (upHeld) {
+        if (st.upSince < 0) st.upSince = now;
+        if (!st.upFired && now - st.upSince >= HOLD_DIR_MS) {
+          jump = true;
+          st.upFired = true;
+        }
+      } else {
+        st.upSince = -1;
+        st.upFired = false;
+      }
+
+      // Giữ xuống đủ lâu thì đỡ đòn, thả ra là hết
+      const downHeld = k.down.isDown || t.vy > 0.55;
+      if (downHeld) {
+        if (st.downSince < 0) st.downSince = now;
+      } else st.downSince = -1;
+      const guard = downHeld && now - st.downSince >= HOLD_DIR_MS;
+
+      // Nút chiêu: thả ra trước 1 giây là đòn thường, từ 1 giây trở lên là chiêu đặc biệt
+      const held = k.action.isDown || t.btn;
+      let basic = false;
+      let special = false;
+      if (held) {
+        if (st.pressSince < 0) st.pressSince = now;
+        st.charge = Math.min(1, (now - st.pressSince) / SPECIAL_HOLD_MS);
+      } else if (st.pressSince >= 0) {
+        if (now - st.pressSince >= SPECIAL_HOLD_MS) special = true;
+        else basic = true;
+        st.pressSince = -1;
+        st.charge = 0;
+      }
+
+      this.drawCharge(i, st.charge);
+      return { move, jump, guard, basic, special, charge: st.charge };
+    });
+  }
+
+  // Vòng tích tụ quanh nút chiêu
+  drawCharge(p, charge) {
+    const b = this.buttons[p];
+    if (!b) return;
+    b.ring.clear();
+    if (charge <= 0) return;
+    const full = charge >= 1;
+    b.ring.lineStyle(8, full ? 0xffd84a : 0xffffff, full ? 1 : 0.7);
+    b.ring.beginPath();
+    b.ring.arc(b.x, b.y, BTN_R + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * charge);
+    b.ring.strokePath();
   }
 }

@@ -23,8 +23,9 @@
     - Chạm nhanh: đòn thường (basic attack).
     - Giữ 1-2 giây rồi thả: chiêu đặc biệt (special). Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
     - Chiêu tối thượng (ultimate): cũng giữ 1-2 giây rồi thả, nhưng chỉ dùng được khi đạt điều kiện đặc biệt để cân bằng (ví dụ gây đủ sát thương hoặc nhặt đủ vật phẩm). Điều kiện cụ thể chưa chốt.
+      Khi đã đủ điều kiện, chiêu tối thượng xuất hiện sau khi dùng xong chiêu đặc biệt hiện tại (thay cho lần bốc chiêu ngẫu nhiên kế tiếp).
   - Không có nút đấm hay nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
-- Máy tính (bàn phím, tương ứng): người 1 A/D đi, W nhảy, F chiêu; người 2 mũi tên trái/phải đi, mũi tên lên nhảy, L chiêu.
+- Máy tính (bàn phím, tương ứng): người 1 A/D đi, W nhảy, S đỡ, F chiêu; người 2 mũi tên trái/phải đi, lên nhảy, xuống đỡ, L chiêu.
 - Chạy mượt 60fps trên điện thoại tầm trung.
 - Màn hình ngang.
 

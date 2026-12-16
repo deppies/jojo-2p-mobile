@@ -12,34 +12,41 @@ Làm bằng Phaser 3 + Matter.js + Vite.
    Muốn chơi trên điện thoại: điện thoại và máy tính dùng chung Wi-Fi, mở địa chỉ "Network" hiện ra, rồi xoay ngang điện thoại.
 5. Tắt game: bấm Ctrl + C trong PowerShell.
 
-## Cách chơi (giai đoạn 1)
+## Cách chơi
 
-Hai người que mềm oặt kiểu ragdoll đấm nhau. Mỗi cú đấm trúng trừ 10 máu (trên 100). Hết máu là thua.
+Hai người que mềm oặt kiểu ragdoll đánh nhau. Hết máu (100) là thua. Hết trận bấm "Chơi lại" (hoặc nhấn Enter).
+
+### Trên điện thoại
+
+Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phía trong), ở góc dưới bên mình.
+
+- Joystick: kéo trái/phải để đi; giữ lên khoảng 0,25 giây để nhảy; giữ xuống khoảng 0,25 giây để đỡ đòn, thả ra là hết đỡ.
+- Nút chiêu: chạm nhanh là đòn thường; giữ từ 1 giây trở lên (vòng quanh nút chuyển vàng) rồi thả là chiêu đặc biệt.
+
+### Trên máy tính
 
 | | Người 1 (XANH) | Người 2 (ĐỎ) |
 |---|---|---|
 | Đi trái / phải | A / D | Mũi tên trái / phải |
-| Nhảy | W | Mũi tên lên |
-| Đấm | F | L |
+| Nhảy (giữ 0,25 giây) | W | Mũi tên lên |
+| Đỡ đòn (giữ) | S | Mũi tên xuống |
+| Nút chiêu | F | L |
 
-Trên điện thoại: người 1 dùng các nút ảo ở góc trái dưới, người 2 dùng các nút ở góc phải dưới.
-Hết trận bấm "Chơi lại" (hoặc nhấn Enter).
+### Sát thương
+
+- Đòn thường: 10 máu.
+- Chiêu đặc biệt (tạm thời, dùng chung cho tới khi có nhân vật JoJo): Cú đấm mạnh 25, Lướt tới 15, Loạt đấm 6 cú x 5.
+  Tên chiêu đang có hiện dưới thanh máu. Dùng xong sẽ ra một chiêu mới ngẫu nhiên.
+- Đang đỡ đòn (quay mặt về phía đối thủ): đòn thường không mất máu, chiêu đặc biệt mất một nửa.
+- Chiêu tối thượng: chưa làm (điều kiện mở chưa chốt).
 
 Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (60 là mượt nhất).
 
-## Điều khiển đã chốt cho các giai đoạn sau
-
-Trên điện thoại mỗi người chỉ có **1 joystick** và **1 nút chiêu**.
-
-- Joystick: kéo trái/phải để đi, giữ lên khoảng 0,2-0,3 giây để nhảy, giữ xuống khoảng 0,2-0,3 giây để đỡ đòn.
-- Nút chiêu: chạm nhanh là đòn thường; giữ 1-2 giây rồi thả là chiêu đặc biệt (dùng xong sẽ ra một chiêu mới ngẫu nhiên);
-  chiêu tối thượng cũng giữ rồi thả nhưng cần đạt điều kiện riêng (ví dụ gây đủ sát thương hoặc nhặt đủ vật phẩm).
-Bàn phím giữ như bảng trên, phím đấm F / L trở thành phím chiêu.
-
 ## Các giai đoạn
 
-- [x] Giai đoạn 1: hai người que đánh nhau được, nút ảo, bàn phím, thanh máu, thắng thua.
-- [ ] Linh thể và chiêu đặc biệt
+- [x] Giai đoạn 1: hai người que đánh nhau được, thanh máu, thắng thua.
+- [x] Điều khiển mới: joystick + nút chiêu, đỡ đòn, chiêu đặc biệt ngẫu nhiên (tạm thời).
+- [ ] Nhân vật JoJo và Stand riêng, chiêu tối thượng
 - [ ] Đấu với máy
 - [ ] Chơi offline (PWA), đưa lên GitHub Pages
 - [ ] Đóng gói Android bằng Capacitor

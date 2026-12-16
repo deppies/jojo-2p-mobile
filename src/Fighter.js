@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BASIC, pickSpecial } from './specials.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const Wrap = Phaser.Math.Angle.Wrap;
@@ -22,7 +23,12 @@ export default class Fighter {
     this.face = face; // 1 = quay sang phải, -1 = quay sang trái
     this.floorY = floorY;
     this.hp = 100;
-    this.attackUntil = 0;
+    this.attack = null;
+    this.busyUntil = 0;
+    this.standUntil = 0;
+    this.guarding = false;
+    this.pending = [];
+    this.special = pickSpecial(null);
     this.cooldownUntil = 0;
     this.stunUntil = 0;
     this.flashUntil = 0;
@@ -101,19 +107,24 @@ export default class Fighter {
     return Math.atan2(-dx, dy);
   }
 
+  // input: { move: -1/0/1, jump, guard, basic, special } (jump/basic/special chỉ đúng lúc vừa kích hoạt)
   update(input, opponent, now) {
     if (opponent) {
       const d = opponent.x - this.x;
       if (Math.abs(d) > 4) this.face = Math.sign(d);
     }
 
+    this.runPending(now);
+
     const stunned = this.isStunned(now);
     const grounded = this.isGrounded();
     const f = this.face;
+    const busy = now < this.busyUntil;
+    this.guarding = !!(input && input.guard && grounded && !stunned && !busy);
 
-    // Di chuyển
+    // Di chuyển (đang đỡ đòn thì đứng yên)
     if (!stunned && input) {
-      const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      const dir = this.guarding ? 0 : input.move;
       const v = this.torso.velocity;
       const want = dir * 6.5;
       const blend = grounded ? 0.25 : 0.08;
@@ -122,10 +133,13 @@ export default class Fighter {
         M.Body.setVelocity(this.torso, { x: nx, y: v.y });
         M.Body.setVelocity(this.head, { x: nx, y: this.head.velocity.y });
       }
-      if (input.jump && grounded) {
+      if (input.jump && grounded && !busy) {
         for (const p of this.parts) M.Body.setVelocity(p, { x: p.velocity.x, y: -13 });
       }
-      if (input.attack && now >= this.cooldownUntil && opponent) this.startAttack(opponent, now);
+      if (opponent && !busy && !this.guarding) {
+        if (input.special) this.useSpecial(opponent, now);
+        else if (input.basic && now >= this.cooldownUntil) this.punch(opponent, now, BASIC);
+      }
     }
 
     if (stunned) return; // ngã oặt hoàn toàn
@@ -143,24 +157,28 @@ export default class Fighter {
     }
 
     const t = now / 110;
-    const moving = input && (input.left || input.right) && grounded;
-    const swing = moving ? Math.sin(t) * 0.55 : 0.16;
+    const moving = input && input.move !== 0 && grounded && !this.guarding;
+    const swing = moving ? Math.sin(t) * 0.55 : this.guarding ? 0.35 : 0.16;
     this.spring(this.uLegL, swing, 0.22);
     this.spring(this.uLegR, -swing, 0.22);
     this.spring(this.lLegL, swing * 0.4, 0.2);
     this.spring(this.lLegR, -swing * 0.4, 0.2);
 
-    // Tay: thế thủ, tay đang đấm thì duỗi thẳng về phía đối thủ
-    const attacking = now < this.attackUntil;
+    // Tay: đang đấm thì duỗi về phía đối thủ; đỡ đòn thì hai tay che trước mặt; còn lại thế thủ
+    const atk = this.attack;
+    const attacking = atk && now < atk.until;
     for (const s of ['L', 'R']) {
       const up = this['uArm' + s];
       const low = this['lArm' + s];
-      if (attacking && s === this.attackArm && opponent) {
+      if (attacking && s === atk.arm && opponent) {
         const dx = opponent.head.position.x - up.position.x;
         const dy = opponent.head.position.y - up.position.y;
         const a = Fighter.pointAngle(dx, dy);
         this.spring(up, a, 0.35);
         this.spring(low, a, 0.35);
+      } else if (this.guarding) {
+        this.spring(up, -f * 2.0, 0.3);
+        this.spring(low, f * 0.3, 0.3);
       } else {
         const guard = s === 'R' ? 1.0 : 0.6;
         this.spring(up, -f * guard, 0.05);
@@ -169,31 +187,70 @@ export default class Fighter {
     }
   }
 
-  startAttack(opponent, now) {
-    this.attackArm = this.nextArm;
-    this.nextArm = this.nextArm === 'R' ? 'L' : 'R';
-    this.activeFist = this['lArm' + this.attackArm];
-    this.attackUntil = now + 220;
-    this.cooldownUntil = now + 420;
+  // Việc hẹn giờ (dùng cho loạt đấm), chạy theo đồng hồ của trận
+  later(at, fn) {
+    this.pending.push({ at, fn });
+  }
 
-    const fist = this.activeFist;
+  runPending(now) {
+    if (!this.pending.length) return;
+    const due = this.pending.filter((p) => p.at <= now);
+    this.pending = this.pending.filter((p) => p.at > now);
+    for (const p of due) p.fn(now);
+  }
+
+  // Một cú đấm. opts: { damage, speed, knock, lunge, active, cooldown, special }
+  punch(opponent, now, opts) {
+    const arm = this.nextArm;
+    this.nextArm = arm === 'R' ? 'L' : 'R';
+    const fist = this['lArm' + arm];
+    this.attack = { fist, arm, until: now + opts.active, damage: opts.damage, knock: opts.knock, special: !!opts.special };
+    this.cooldownUntil = now + opts.cooldown;
+
     const dx = opponent.head.position.x - fist.position.x;
     const dy = opponent.head.position.y - fist.position.y;
     const len = Math.hypot(dx, dy) || 1;
-    M.Body.setVelocity(fist, { x: (dx / len) * 22, y: (dy / len) * 22 });
+    M.Body.setVelocity(fist, { x: (dx / len) * opts.speed, y: (dy / len) * opts.speed });
     const v = this.torso.velocity;
-    M.Body.setVelocity(this.torso, { x: v.x + this.face * 4, y: v.y });
+    M.Body.setVelocity(this.torso, { x: v.x + this.face * opts.lunge, y: v.y });
   }
 
-  takeHit(fromFace, damage, now) {
-    this.hp = Math.max(0, this.hp - damage);
-    this.stunUntil = now + 450;
-    this.flashUntil = now + 120;
-    for (const p of [this.torso, this.head]) {
-      M.Body.setVelocity(p, { x: fromFace * 9, y: -5 });
-    }
-    if (this.hp <= 0) this.stunUntil = Infinity;
+  // Tung chiêu đặc biệt hiện có, rồi bốc ngẫu nhiên chiêu mới
+  useSpecial(opponent, now) {
+    const sp = this.special;
+    this.standUntil = now + sp.duration;
+    this.busyUntil = now + sp.duration;
+    sp.run(this, opponent, now);
+    this.special = pickSpecial(sp);
   }
+
+  // Bị đánh trúng. Đang đỡ đòn và quay mặt về phía kẻ đánh: đòn thường không mất máu, chiêu đặc biệt mất một nửa.
+  takeHit(attacker, atk, now) {
+    const blocked = this.guarding && this.face === -attacker.face;
+    let damage = atk.damage;
+    if (blocked) damage = atk.special ? Math.ceil(damage / 2) : 0;
+    this.hp = Math.max(0, this.hp - damage);
+    this.flashUntil = now + 120;
+    const k = blocked ? atk.knock * 0.3 : atk.knock;
+    for (const p of [this.torso, this.head]) {
+      M.Body.setVelocity(p, { x: attacker.face * k, y: blocked ? -1 : -k * 0.55 });
+    }
+    if (!blocked) this.stunUntil = now + (atk.special ? 650 : 450);
+    if (this.hp <= 0) this.stunUntil = Infinity;
+    return { damage, blocked };
+  }
+
+  drawStand(g, now) {
+    if (now >= this.standUntil) return;
+    // "Linh thể" tạm thời: vầng sáng mờ phía sau, sẽ thay bằng Stand riêng của từng nhân vật
+    const p = this.torso.position;
+    const pulse = 1 + Math.sin(now / 50) * 0.06;
+    g.fillStyle(this.color, 0.18);
+    g.fillCircle(p.x - this.face * 18, p.y - 20, 70 * pulse);
+    g.fillStyle(this.color, 0.12);
+    g.fillCircle(p.x - this.face * 18, p.y - 20, 100 * pulse);
+  }
+
 
   // Vẽ người que bằng các nét thẳng
   draw(g, now) {
