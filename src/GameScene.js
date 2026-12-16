@@ -6,7 +6,7 @@ import { getCharacter } from './characters.js';
 const FLOOR_Y = 640;
 const P_COLORS = [0x4aa3ff, 0xff5a5a];
 const P_CSS = ['#4aa3ff', '#ff5a5a'];
-const P_LABEL = ['XANH', 'ĐỎ'];
+const P_LABEL = ['BLUE', 'RED'];
 
 // Màn đấu: 2 người que trên cùng một màn hình
 export default class GameScene extends Phaser.Scene {
@@ -77,7 +77,7 @@ export default class GameScene extends Phaser.Scene {
 
   applyHit(attacker, target, atk, now) {
     const { blocked } = target.takeHit(attacker, atk, now);
-    if (blocked) this.popText(target, 'ĐỠ!', '#ffffff');
+    if (blocked) this.popText(target, 'BLOCK!', '#ffffff');
     else {
       this.cameras.main.shake(atk.special ? 140 : 80, atk.special ? 0.008 : 0.004);
       if (atk.onHit) atk.onHit(target, now);
@@ -197,7 +197,7 @@ export default class GameScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const i = winner === this.p1 ? 0 : 1;
     this.add
-      .text(width / 2, height / 2 - 100, `${P_LABEL[i]} THẮNG!`, { fontSize: '64px', color: P_CSS[i], fontStyle: 'bold' })
+      .text(width / 2, height / 2 - 100, `${P_LABEL[i]} WINS!`, { fontSize: '64px', color: P_CSS[i], fontStyle: 'bold' })
       .setOrigin(0.5)
       .setDepth(20);
     this.add
@@ -215,10 +215,10 @@ export default class GameScene extends Phaser.Scene {
     };
     const again = () => this.scene.restart({ chars: this.charIds });
     const change = () => this.scene.start('SelectScene');
-    button(height / 2 + 30, 'Chơi lại', again);
-    button(height / 2 + 110, 'Đổi nhân vật', change);
+    button(height / 2 + 30, 'Play again', again);
+    button(height / 2 + 110, 'Change characters', change);
     this.add
-      .text(width / 2, height / 2 + 165, '(Enter: chơi lại · Esc: đổi nhân vật)', { fontSize: '16px', color: '#9aa4b8' })
+      .text(width / 2, height / 2 + 165, '(Enter: play again · Esc: change characters)', { fontSize: '16px', color: '#9aa4b8' })
       .setOrigin(0.5)
       .setDepth(21);
     this.input.keyboard.once('keydown-ENTER', again);
@@ -242,8 +242,8 @@ export default class GameScene extends Phaser.Scene {
     this.drawProjectiles(time);
 
     this.drawHealth();
-    this.spText[0].setText('Chiêu: ' + this.p1.special.name);
-    this.spText[1].setText('Chiêu: ' + this.p2.special.name);
+    this.spText[0].setText('Special: ' + this.p1.special.name);
+    this.spText[1].setText('Special: ' + this.p2.special.name);
     this.fpsText.setText(`${Math.round(this.game.loop.actualFps)} fps`);
   }
 

@@ -19,14 +19,14 @@ export default class SelectScene extends Phaser.Scene {
     this.ready = [false, false];
     this.starting = false;
 
-    this.add.text(width / 2, 50, 'CHỌN NHÂN VẬT', { fontSize: '40px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
+    this.add.text(width / 2, 50, 'CHOOSE YOUR FIGHTER', { fontSize: '40px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
     this.add.line(0, 0, width / 2, 100, width / 2, height - 40, 0x55607a).setOrigin(0);
 
     this.cards = [[], []];
     for (const p of [0, 1]) {
       const cx = p === 0 ? width / 4 : (width * 3) / 4;
       this.add
-        .text(cx, 120, p === 0 ? 'NGƯỜI 1 (XANH)' : 'NGƯỜI 2 (ĐỎ)', { fontSize: '24px', color: P_CSS[p], fontStyle: 'bold' })
+        .text(cx, 120, p === 0 ? 'PLAYER 1 (BLUE)' : 'PLAYER 2 (RED)', { fontSize: '24px', color: P_CSS[p], fontStyle: 'bold' })
         .setOrigin(0.5);
       CHARACTERS.forEach((ch, i) => {
         const x = cx + (i - (CHARACTERS.length - 1) / 2) * 250;
@@ -46,7 +46,7 @@ export default class SelectScene extends Phaser.Scene {
         this.cards[p].push(box);
       });
       this.add
-        .text(cx, height - 60, p === 0 ? 'A / D đổi · F chọn' : '← / → đổi · L chọn', { fontSize: '16px', color: '#9aa4b8' })
+        .text(cx, height - 60, p === 0 ? 'A / D switch · F select' : '← / → switch · L select', { fontSize: '16px', color: '#9aa4b8' })
         .setOrigin(0.5);
     }
     this.readyText = [0, 1].map((p) =>
@@ -99,7 +99,7 @@ export default class SelectScene extends Phaser.Scene {
         box.setStrokeStyle(on ? 6 : 4, on ? P_COLORS[p] : 0x55607a);
         box.setFillStyle(on && this.ready[p] ? 0x3a4560 : 0x2c3446);
       });
-      this.readyText[p].setText(this.ready[p] ? 'SẴN SÀNG!' : '');
+      this.readyText[p].setText(this.ready[p] ? 'READY!' : '');
     }
   }
 }

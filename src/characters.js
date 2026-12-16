@@ -36,7 +36,7 @@ const westwood = {
   basic: { ...BASIC, damage: 10, knock: 10 },
   specials: [
     {
-      name: 'Mưa thiên thạch',
+      name: 'Meteor Shower',
       duration: 700,
       run(f, opp, now, scene) {
         for (let i = 0; i < 6; i++) {
@@ -58,7 +58,7 @@ const westwood = {
       },
     },
     {
-      name: 'Thiên thạch lớn',
+      name: 'Giant Meteor',
       duration: 600,
       run(f, opp, now, scene) {
         const x = opp.x;
@@ -69,7 +69,7 @@ const westwood = {
       },
     },
     {
-      name: 'Đấm quản ngục',
+      name: 'Warden Punch',
       duration: 450,
       run(f, opp, now) {
         f.punch(opp, now, { damage: 20, speed: 30, knock: 15, lunge: 10, active: 320, cooldown: 600, special: true });
@@ -104,7 +104,7 @@ const sale = {
   basic: { ...BASIC },
   specials: [
     {
-      name: 'Ghim chặt',
+      name: 'Kinetic Lock',
       duration: 450,
       run(f, opp, now) {
         // Đánh trúng thì đối thủ bị ghim cứng 1,6 giây; mọi cú đánh trong lúc bị ghim được tích lại, thả ra một lần
@@ -121,7 +121,7 @@ const sale = {
       },
     },
     {
-      name: 'Đạn tích năng',
+      name: 'Charged Bullets',
       duration: 700,
       run(f, opp, now, scene) {
         // Ghim 3 viên đạn lơ lửng trước mặt, tích năng lượng rồi bắn cùng lúc
@@ -144,7 +144,7 @@ const sale = {
       },
     },
     {
-      name: 'Đấm động năng',
+      name: 'Kinetic Punch',
       duration: 450,
       run(f, opp, now) {
         f.punch(opp, now, { damage: 18, speed: 28, knock: 17, lunge: 9, active: 320, cooldown: 600, special: true });

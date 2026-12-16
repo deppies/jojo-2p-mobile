@@ -15,14 +15,14 @@ Làm bằng Phaser 3 + Matter.js + Vite.
 ## Cách chơi
 
 Trước mỗi trận, mỗi người chọn một nhân vật (chạm vào thẻ, hoặc dùng phím: người 1 A/D đổi, F chọn; người 2 mũi tên đổi, L chọn).
-Hai người que mềm oặt kiểu ragdoll đánh nhau. Hết máu (100) là thua. Hết trận bấm "Chơi lại" (Enter) hoặc "Đổi nhân vật" (Esc).
+Hai người que mềm oặt kiểu ragdoll đánh nhau. Hết máu (100) là thua. Hết trận bấm "Play again" (Enter) hoặc "Change characters" (Esc). Chữ trong game là tiếng Anh.
 
 ### Nhân vật
 
 | Nhân vật | Stand | Chiêu đặc biệt |
 |---|---|---|
-| Viviano Westwood (đồng phục quản ngục, tự đánh và đỡ) | Planet Waves (chỉ hiện khi gọi thiên thạch) | Mưa thiên thạch (6 viên x 5), Thiên thạch lớn (22, có bóng đỏ báo trước), Đấm quản ngục (20). Miễn nhiễm thiên thạch. |
-| Sale (tóc cam dựng, áo trắng) | Kraft Work (Stand cận chiến: ra đánh và đỡ thay Sale) | Ghim chặt (8, ghim cứng đối thủ 1,6 giây, lực đánh trong lúc ghim tích lại rồi hất văng), Đạn tích năng (3 viên x 7), Đấm động năng (18). |
+| Viviano Westwood (đồng phục quản ngục, tự đánh và đỡ) | Planet Waves (chỉ hiện khi gọi thiên thạch) | Meteor Shower (6 viên x 5), Giant Meteor (22, có bóng đỏ báo trước), Warden Punch (20). Miễn nhiễm thiên thạch. |
+| Sale (tóc cam dựng, áo trắng) | Kraft Work (Stand cận chiến: ra đánh và đỡ thay Sale) | Kinetic Lock (8, ghim cứng đối thủ 1,6 giây, lực đánh trong lúc ghim tích lại rồi hất văng), Charged Bullets (3 viên x 7), Kinetic Punch (18). |
 
 Tên chiêu đặc biệt đang có hiện dưới thanh máu. Dùng xong sẽ bốc ngẫu nhiên chiêu khác của nhân vật đó.
 

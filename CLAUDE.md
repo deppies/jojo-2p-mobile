@@ -6,6 +6,7 @@
 - Tất cả nhân vật là nhân vật JoJo, vẫn vẽ dạng người que.
 - Mỗi nhân vật có "linh thể" là Stand của họ, dùng để tung chiêu đặc biệt.
 - Không chép hình ảnh hay âm thanh gốc: tự vẽ bằng hình đơn giản (nét, khối, màu sắc đặc trưng).
+- Toàn bộ chữ hiển thị trong game là TIẾNG ANH (tên chiêu, nút, thông báo). Trả lời người dùng vẫn bằng tiếng Việt.
 
 ## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
 Dữ liệu nằm trong src/characters.js, cách vẽ trong src/render.js. Chọn nhân vật ở màn đầu trước mỗi trận.
@@ -22,12 +23,12 @@ Quy tắc Stand:
   thiên thạch nhắm vào chính người dùng Planet Waves tan biến trước khi chạm (miễn nhiễm thiên thạch).
   Ngoại hình (tự đề xuất, không có mô tả gốc chi tiết): to vai, đồng phục quản ngục (áo xanh xám xắn tay, cà vạt, thắt lưng, quần sẫm, bốt), mũ quản ngục huy hiệu vàng.
   Planet Waves: hình người xanh tím sẫm, đốm sao, vòng quỹ đạo quanh đầu, giơ tay lên trời.
-  Chiêu đặc biệt: Mưa thiên thạch, Thiên thạch lớn (có bóng báo trước), Đấm quản ngục.
+  Chiêu đặc biệt: Meteor Shower, Giant Meteor (có bóng báo trước), Warden Punch.
 - Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
   Ngoại hình: gầy, tóc cam dựng nhọn hai bên, sẹo nhỏ trên mắt trái, áo trắng, quần xanh lá đậm, cổ tay sao vàng, giày nâu.
   Kraft Work: màu xanh (người dùng chọn), khớp vuông, vạch như mảnh ghép.
-  Chiêu đặc biệt: Ghim chặt (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
-  Đạn tích năng (3 viên đạn lơ lửng rồi bắn), Đấm động năng.
+  Chiêu đặc biệt: Kinetic Lock (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
+  Charged Bullets (3 viên đạn lơ lửng rồi bắn), Kinetic Punch.
 - Chiêu tối thượng của từng nhân vật: chưa làm.
 
 ## Chế độ chơi
