@@ -9,7 +9,7 @@
 - Toàn bộ chữ hiển thị trong game là TIẾNG ANH (tên chiêu, nút, thông báo). Trả lời người dùng vẫn bằng tiếng Việt.
 
 ## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
-Dữ liệu nằm trong src/characters.js, cách vẽ trong src/render.js. Chọn nhân vật ở màn đầu trước mỗi trận.
+Dữ liệu nằm trong src/characters.js, cách vẽ trong src/render.js (nhân vật vẽ riêng: src/looks.js, hàm vẽ cơ bản: src/draw.js). Chọn nhân vật ở màn đầu trước mỗi trận.
 Phải báo trước chiêu và ngoại hình định làm, chờ người dùng đồng ý rồi mới viết code.
 
 Cách vẽ: người que ragdoll, KHÔNG vẽ mắt mũi, nhưng quần áo và tóc phải đẹp (khối màu bo tròn, viền tối, vệt sáng nhẹ).
@@ -18,6 +18,7 @@ Stand vẽ cùng phong cách: hình người màu riêng, hoa văn riêng. Dấu
 Quy tắc Stand:
 - Stand cận chiến (ví dụ Kraft Work, Star Platinum): Stand đứng chắn trước mặt và ra đánh, đỡ đòn thay người dùng.
 - Stand tầm xa/đặc biệt (ví dụ Planet Waves): người dùng tự đánh, tự đỡ; Stand chỉ hiện sau lưng khi tung chiêu đặc biệt.
+- Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh, tự đỡ.
 
 - Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ rơi xuống đối thủ;
   thiên thạch nhắm vào chính người dùng Planet Waves tan biến trước khi chạm (miễn nhiễm thiên thạch).
@@ -29,6 +30,13 @@ Quy tắc Stand:
   Kraft Work: màu xanh (người dùng chọn), khớp vuông, vạch như mảnh ghép.
   Chiêu đặc biệt: Kinetic Lock (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
   Charged Bullets (3 viên đạn lơ lửng rồi bắn), Kinetic Punch.
+- Ringo Roadagain (Steel Ball Run) — Stand Mandom: đã duyệt hình dạng, CHƯA duyệt chiêu.
+  Ngoại hình: tóc bạc, ria dài mảnh, áo trắng cổ cao hở ngực, găng xám, đồng hồ vàng, đai đạn vàng khóa hồng, gấu quần xếp nếp.
+- N'Doul (Stardust Crusaders) — Stand Geb: đã duyệt hình dạng, CHƯA duyệt chiêu.
+  Ngoại hình: tóc đen xòe tua tủa, băng trán và băng tay vàng, khuyên tròn, râu cằm, khăn choàng xanh lục xám, gi lê sọc, gậy kim loại chia đốt.
+- Secco (Vento Aureo) — Stand Oasis: đã duyệt hình dạng, CHƯA duyệt chiêu.
+  Ngoại hình: dáng khom, bộ đồ kaki kín người, chỉ khâu đỏ, chỉ xanh lục trên mặt, chỉ hở khe mắt và khe ngực.
+  Bản thiết kế cả ba: design/nhan-vat-moi.html.
 - Chiêu tối thượng của từng nhân vật: chưa làm.
 
 ## Chế độ chơi

@@ -236,14 +236,13 @@ export default class GameScene extends Phaser.Scene {
 
     // Stand tầm xa vẽ sau lưng, Stand cận chiến vẽ phía trước người dùng
     this.gfx.clear();
-    for (const f of this.fighters) if (!f.char.standMelee) f.drawStand(this.gfx, time);
+    for (const f of this.fighters) if (!f.standInFront) f.drawStand(this.gfx, time);
     for (const f of this.fighters) f.draw(this.gfx, time);
-    for (const f of this.fighters) if (f.char.standMelee) f.drawStand(this.gfx, time);
+    for (const f of this.fighters) if (f.standInFront) f.drawStand(this.gfx, time);
     this.drawProjectiles(time);
 
     this.drawHealth();
-    this.spText[0].setText('Special: ' + this.p1.special.name);
-    this.spText[1].setText('Special: ' + this.p2.special.name);
+    this.fighters.forEach((f, i) => this.spText[i].setText('Special: ' + (f.special ? f.special.name : 'coming soon')));
     this.fpsText.setText(`${Math.round(this.game.loop.actualFps)} fps`);
   }
 

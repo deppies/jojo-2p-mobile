@@ -158,7 +158,7 @@ export default class Fighter {
     if (stunned) return; // ngã oặt hoàn toàn
 
     // Giữ thân đứng (vừa phải, nên vẫn lắc lư)
-    this.spring(this.torso, 0, 0.12);
+    this.spring(this.torso, this.face * (this.char.lean || 0), 0.12);
     this.spring(this.head, 0, 0.05);
 
     // Đỡ thân ở độ cao đứng khi chân chạm đất, để không bị khuỵu
@@ -241,6 +241,11 @@ export default class Fighter {
   // Tung chiêu đặc biệt hiện có, rồi bốc ngẫu nhiên chiêu mới
   useSpecial(opponent, now) {
     const sp = this.special;
+    if (!sp) {
+      // Chưa có chiêu đặc biệt: chỉ gọi Stand hiện ra một lúc
+      this.standUntil = now + 900;
+      return;
+    }
     this.standUntil = now + sp.duration;
     this.busyUntil = now + sp.duration;
     sp.run(this, opponent, now, this.scene);
@@ -333,19 +338,27 @@ export default class Fighter {
   }
 
   standVisible(now) {
+    if (this.char.standWorn) return false; // Stand mặc trên người (Oasis), đã vẽ chung với nhân vật
     if (now < this.standUntil) return true;
     if (!this.char.standMelee) return false;
     const atk = this.attack;
     return this.guarding || (atk && atk.melee && now < atk.start + 300);
   }
 
+  // Stand vẽ phía trước người dùng: Stand cận chiến, hoặc Stand bám trên người (Mandom)
+  get standInFront() {
+    return this.char.standMelee || !!this.char.standCling;
+  }
+
   standPose(now) {
+    if (this.char.standCling) return this.pose();
     const f = this.face;
     const b = this.standBase(now);
     const x = b.x;
     const y = b.y;
     const pose = {
       face: f,
+      floorY: this.floorY,
       head: { x, y: y - 24 },
       neck: { x, y },
       hip: { x: x - f * 3, y: y + 56 },

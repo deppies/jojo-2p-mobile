@@ -153,5 +153,83 @@ const sale = {
   ],
 };
 
-export const CHARACTERS = [westwood, sale];
+// Ba nhân vật dưới đây mới có hình dạng (vẽ riêng trong looks.js), CHƯA có chiêu đặc biệt.
+
+// ---------- Ringo Roadagain — Mandom ----------
+const ringo = {
+  id: 'ringo',
+  name: 'Ringo Roadagain',
+  stand: 'Mandom',
+  standColor: 0xe07a9a,
+  standMelee: false,
+  standCling: true, // Mandom bám trên vai Ringo
+  look: {
+    draw: 'ringo',
+    skin: 0xd99a68,
+    shirt: 0xf3f4f7,
+    shade: 0xc3c8d4,
+    glove: 0x80839a,
+    hair: 0xc9c8da,
+    gold: 0xf0b92e,
+    watch: 0xffd84a,
+    buckle: 0xe88aa8,
+    leather: 0x8a5a3c,
+    boot: 0xb98a56,
+  },
+  standLook: { draw: 'mandom', body: 0xa8486f, outline: 0x4a1a30, accent: 0xd9826f, tendril: 0xc4648a, bead: 0xf2c14e },
+  basic: { ...BASIC },
+  specials: [],
+};
+
+// ---------- N'Doul — Geb ----------
+const ndoul = {
+  id: 'ndoul',
+  name: "N'Doul",
+  stand: 'Geb',
+  standColor: 0x4fc4e8,
+  standMelee: false,
+  look: {
+    draw: 'ndoul',
+    skin: 0xd19a6a,
+    cape: 0x4f6b55,
+    capeDark: 0x35493b,
+    hair: 0x383545,
+    gold: 0xf2c52e,
+    shirt: 0xf2efe6,
+    vest: 0xe4ddc9,
+    stripe: 0x77705f,
+    pants: 0x80583a,
+    shoes: 0x3d2619,
+    steel: 0xc5d3e0,
+    jewel: 0x5fae62,
+  },
+  standLook: { draw: 'geb', body: 0x4fc4e8, outline: 0x13417a, accent: 0xc9f5ff, claw: 0x2a86c0 },
+  basic: { ...BASIC },
+  specials: [],
+};
+
+// ---------- Secco — Oasis ----------
+const secco = {
+  id: 'secco',
+  name: 'Secco',
+  stand: 'Oasis',
+  standColor: 0xc9c27e,
+  standMelee: false,
+  standWorn: true, // Oasis là bộ đồ mặc trên người, vẽ chung với Secco
+  lean: 0.2, // dáng khom
+  look: {
+    draw: 'secco',
+    suit: 0xa8a05c,
+    light: 0xc9c27e,
+    dark: 0x6f6a38,
+    stitch: 0xd2382f,
+    stitchDark: 0x4a120f,
+    thread: 0x1f7a5c,
+    skin: 0xeebf9c,
+  },
+  basic: { ...BASIC },
+  specials: [],
+};
+
+export const CHARACTERS = [westwood, sale, ringo, ndoul, secco];
 export const getCharacter = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];

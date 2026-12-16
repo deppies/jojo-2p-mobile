@@ -3,6 +3,7 @@ import { CHARACTERS } from './characters.js';
 import { drawFigure, drawStandFigure, standingPose } from './render.js';
 
 const P_COLORS = [0x4aa3ff, 0xff5a5a];
+const COLS = 3; // số thẻ mỗi hàng ở mỗi bên
 const P_CSS = ['#4aa3ff', '#ff5a5a'];
 
 // Màn chọn nhân vật: nửa trái cho người 1, nửa phải cho người 2.
@@ -29,14 +30,17 @@ export default class SelectScene extends Phaser.Scene {
         .text(cx, 120, p === 0 ? 'PLAYER 1 (BLUE)' : 'PLAYER 2 (RED)', { fontSize: '24px', color: P_CSS[p], fontStyle: 'bold' })
         .setOrigin(0.5);
       CHARACTERS.forEach((ch, i) => {
-        const x = cx + (i - (CHARACTERS.length - 1) / 2) * 250;
-        const y = 380;
-        const box = this.add.rectangle(x, y, 220, 340, 0x2c3446).setStrokeStyle(4, 0x55607a).setInteractive();
-        const g = this.add.graphics();
-        this.drawPreview(g, x, y - 40, ch, P_COLORS[p]);
-        this.add.text(x, y + 95, ch.name, { fontSize: '20px', color: '#ffffff', fontStyle: 'bold', align: 'center', wordWrap: { width: 200 } }).setOrigin(0.5);
+        // Lưới 3 cột, hàng cuối canh giữa
+        const row = Math.floor(i / COLS);
+        const inRow = Math.min(COLS, CHARACTERS.length - row * COLS);
+        const x = cx + ((i % COLS) - (inRow - 1) / 2) * 206;
+        const y = 255 + row * 232;
+        const box = this.add.rectangle(x, y, 194, 220, 0x2c3446).setStrokeStyle(4, 0x55607a).setInteractive();
+        const g = this.add.graphics().setPosition(x, y - 14).setScale(0.74);
+        this.drawPreview(g, 0, 0, ch, P_COLORS[p]);
+        this.add.text(x, y + 66, ch.name, { fontSize: '17px', color: '#ffffff', fontStyle: 'bold', align: 'center', wordWrap: { width: 188 } }).setOrigin(0.5);
         this.add
-          .text(x, y + 135, 'Stand: ' + ch.stand, { fontSize: '16px', color: '#' + ch.standColor.toString(16).padStart(6, '0') })
+          .text(x, y + 91, 'Stand: ' + ch.stand, { fontSize: '15px', color: '#' + ch.standColor.toString(16).padStart(6, '0') })
           .setOrigin(0.5);
         box.on('pointerdown', () => {
           if (this.ready[p]) return;
@@ -51,7 +55,7 @@ export default class SelectScene extends Phaser.Scene {
     }
     this.readyText = [0, 1].map((p) =>
       this.add
-        .text(p === 0 ? width / 4 : (width * 3) / 4, 600, '', { fontSize: '26px', color: '#ffd84a', fontStyle: 'bold' })
+        .text(p === 0 ? width / 4 : (width * 3) / 4, 625, '', { fontSize: '26px', color: '#ffd84a', fontStyle: 'bold' })
         .setOrigin(0.5),
     );
 
@@ -68,10 +72,18 @@ export default class SelectScene extends Phaser.Scene {
   // Hình xem trước: Stand mờ phía sau và nhân vật có quần áo
   drawPreview(g, x, y, ch, color) {
     const melee = ch.standMelee;
-    drawStandFigure(g, standingPose(x + (melee ? 34 : -34), y - 20, melee ? 1 : 1, !melee), ch.standLook, 0.55);
-    drawFigure(g, standingPose(x - (melee ? 10 : -6), y + 10, 1), ch.look);
+    const pose = standingPose(x - (melee ? 10 : -6), y + 10, 1, false, ch.lean);
+    const drawStand = () => {
+      if (ch.standWorn) return;
+      if (ch.standCling) drawStandFigure(g, pose, ch.standLook, 1);
+      else if (ch.standLook.draw) drawStandFigure(g, standingPose(x - 22, y + 10), ch.standLook, 1);
+      else drawStandFigure(g, standingPose(x + (melee ? 34 : -34), y - 20, 1, !melee), ch.standLook, 0.55);
+    };
+    if (!ch.standCling) drawStand();
+    drawFigure(g, pose, ch.look);
+    if (ch.standCling) drawStand();
     g.fillStyle(color, 1);
-    g.fillTriangle(x - 9, y - 112, x + 9, y - 112, x, y - 100);
+    g.fillTriangle(x - 9, y - 124, x + 9, y - 124, x, y - 112);
   }
 
   move(p, d) {

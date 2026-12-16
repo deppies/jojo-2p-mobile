@@ -4,35 +4,8 @@
 // pose = { face, head, neck, hip, elbowL, handL, elbowR, handR, kneeL, footL, kneeR, footR }
 // (mỗi điểm là { x, y })
 
-const OUTLINE = 0x15181f;
-
-// Một khúc tay/chân/thân: viền tối bên ngoài, màu bên trong, hai đầu bo tròn
-function limb(g, a, b, w, color, alpha = 1, outline = OUTLINE) {
-  g.lineStyle(w + 5, outline, alpha);
-  g.lineBetween(a.x, a.y, b.x, b.y);
-  g.fillStyle(outline, alpha);
-  g.fillCircle(a.x, a.y, (w + 5) / 2);
-  g.fillCircle(b.x, b.y, (w + 5) / 2);
-  g.lineStyle(w, color, alpha);
-  g.lineBetween(a.x, a.y, b.x, b.y);
-  g.fillStyle(color, alpha);
-  g.fillCircle(a.x, a.y, w / 2);
-  g.fillCircle(b.x, b.y, w / 2);
-}
-
-// Vệt sáng nhẹ dọc một khúc (tạo cảm giác khối)
-function shine(g, a, b, w, alpha = 1) {
-  const nx = -(b.y - a.y);
-  const ny = b.x - a.x;
-  const len = Math.hypot(nx, ny) || 1;
-  const off = w * 0.22;
-  const ox = (nx / len) * off;
-  const oy = (ny / len) * off;
-  g.lineStyle(Math.max(2, w * 0.22), 0xffffff, 0.18 * alpha);
-  g.lineBetween(a.x + ox, a.y + oy, b.x + ox, b.y + oy);
-}
-
-const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+import { OUTLINE, lerp, limb, shine } from './draw.js';
+import { FIGURES, STANDS } from './looks.js';
 
 function arm(g, sh, el, hand, look, s, alpha) {
   const sleeve = look.sleeves === 'short' ? lerp(sh, el, 0.75) : el;
@@ -172,6 +145,7 @@ function torso(g, p, look, s, alpha) {
 
 // Người dùng Stand có quần áo
 export function drawFigure(g, p, look, alpha = 1) {
+  if (look.draw) return FIGURES[look.draw](g, p, look, alpha); // nhân vật có cách vẽ riêng
   const s = look.build || 1;
   // tay phía sau, chân, thân, tay phía trước, đầu
   const backIsL = p.face > 0;
@@ -206,6 +180,7 @@ function joint(g, pt, st, alpha) {
 
 // Stand: hình người không có quần áo, màu riêng, hoa văn riêng
 export function drawStandFigure(g, p, st, alpha = 1) {
+  if (st.draw) return STANDS[st.draw](g, p, st, alpha); // Stand không phải hình người
   const s = st.build || 1;
   // vầng sáng
   g.fillStyle(st.body, 0.12 * alpha);
@@ -285,11 +260,13 @@ export function drawStandFigure(g, p, st, alpha = 1) {
 }
 
 // Tư thế đứng cố định (dùng cho màn chọn nhân vật)
-export function standingPose(x, y, face = 1, armUp = false) {
+export function standingPose(x, y, face = 1, armUp = false, lean = 0) {
+  const l = face * lean * 58; // dáng khom: cổ và đầu nhô ra trước
   return {
     face,
-    head: { x, y: y - 78 },
-    neck: { x, y: y - 58 },
+    floorY: y + 78,
+    head: { x: x + l * 1.4, y: y - 78 },
+    neck: { x: x + l, y: y - 58 },
     hip: { x, y: y },
     elbowL: { x: x - 14, y: y - 30 },
     handL: armUp ? { x: x - 4, y: y - 100 } : { x: x + face * 14, y: y - 40 },
