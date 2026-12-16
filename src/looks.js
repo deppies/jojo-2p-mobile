@@ -87,12 +87,8 @@ function ringo(g, p, c, a) {
 function mandom(g, p, c, a) {
   const { T } = parts(p);
   for (const d of [
-    'M-30 -24 Q-50 0 -36 18 Q-26 32 -40 50',
-    'M-24 -18 Q-2 -22 8 -34',
-    'M-28 -4 Q-12 12 6 -8 Q14 -18 26 -14',
-    'M-31 8 Q-14 30 8 18',
-    'M22 -40 Q46 -22 38 4 Q34 24 46 38',
-    'M17 -36 Q4 -22 14 -2',
+    'M-32 14 Q-42 28 -33 42 Q-28 52 -38 62', // buông sau lưng
+    'M-28 -18 Q-8 -2 10 -12 Q20 -18 30 -18', // vòng qua ngực, nối hai bên vai
   ])
     tube(g, T, d, c.tendril, 4, a, c.outline);
   // các tấm vai ghép đốt

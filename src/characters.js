@@ -163,6 +163,7 @@ const ringo = {
   standMelee: false,
   rewinds: true, // trận có Ringo thì lưu lại 6 giây gần nhất
   standCling: true, // Mandom bám trên vai Ringo
+  standMoves: ['Six Second Rewind'], // Mandom chỉ hiện khi dùng các chiêu này
   look: {
     draw: 'ringo',
     skin: 0xd99a68,

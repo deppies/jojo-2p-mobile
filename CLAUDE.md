@@ -32,6 +32,7 @@ Quy tắc Stand:
   Charged Bullets (3 viên đạn lơ lửng rồi bắn), Kinetic Punch.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
   Ngoại hình: tóc bạc, ria dài mảnh, áo trắng cổ cao hở ngực, găng xám, đồng hồ vàng, đai đạn vàng khóa hồng, gấu quần xếp nếp.
+  Mandom: đầu gai gắn hạt vàng, tấm vai ghép đốt, chỉ 2 xúc tu; trong trận CHỈ hiện khi dùng chiêu tua thời gian (Six Second Rewind).
   Chiêu đặc biệt: Six Second Rewind (tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
   Duel Shot (ngắm 0,6 giây rồi bắn, 20), True Man's Counter (thủ thế 0,8 giây, giảm 80% sát thương chứ không chặn hết, bắn trả 24).
 - N'Doul (Stardust Crusaders) — Stand Geb: đã duyệt hình dạng, CHƯA duyệt chiêu.

@@ -258,12 +258,15 @@ export default class Fighter {
   // Tung chiêu đặc biệt hiện có, rồi bốc ngẫu nhiên chiêu mới
   useSpecial(opponent, now) {
     const sp = this.special;
+    // Có Stand chỉ hiện khi dùng đúng chiêu của nó (Mandom: chỉ khi tua thời gian)
+    const only = this.char.standMoves;
+    const showStand = !only || (sp && only.includes(sp.name));
     if (!sp) {
       // Chưa có chiêu đặc biệt: chỉ gọi Stand hiện ra một lúc
-      this.standUntil = now + 900;
+      if (showStand) this.standUntil = now + 900;
       return;
     }
-    this.standUntil = now + sp.duration;
+    if (showStand) this.standUntil = now + sp.duration;
     this.busyUntil = now + sp.duration;
     sp.run(this, opponent, now, this.scene);
     this.special = pickSpecial(this.char.specials, sp);
