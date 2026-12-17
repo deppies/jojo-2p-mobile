@@ -858,7 +858,9 @@ export default class Fighter {
   // nên chỉ lộ ra viền sáng quanh dáng người và các lưỡi lửa uốn lượn bốc lên.
   drawAura(g, now) {
     const color = this.char.standLook?.aura ?? this.char.standColor;
-    const on = color && now < this.standUntil && !this.isStunned(now) ? 1 : 0;
+    // Stand cận chiến: hễ Stand ra (đánh thường, đỡ đòn, tung chiêu) là có aura
+    const standOut = now < this.standUntil || (this.char.standMelee && this.standVisible(now));
+    const on = color && standOut && !this.isStunned(now) ? 1 : 0;
     this.auraAlpha += (on - this.auraAlpha) * (on ? 0.2 : 0.1);
     if (this.auraAlpha < 0.03) return;
     const a = this.auraAlpha;
