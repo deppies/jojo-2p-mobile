@@ -10,6 +10,9 @@
 
 ## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
 Dữ liệu nằm trong src/characters.js, cách vẽ trong src/sticknodes.js (render.js chỉ gọi sang và có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
+Trước khi đề xuất hay làm (hoặc làm lại) một nhân vật: đọc kỹ trang wiki của nhân vật đó VÀ trang wiki của Stand của họ
+(JoJo Wiki jojowiki.com, thêm Fandom nếu cần): ngoại hình, tính cách, lối đánh trong truyện, năng lực Stand, các trận đấu đã có.
+Chiêu và lối đánh phải bám theo những gì nhân vật và Stand thật sự làm trong truyện; khi đề xuất thì nói rõ chiêu nào lấy từ cảnh nào, chiêu nào là tự sáng tạo thêm.
 Phải báo trước chiêu và ngoại hình định làm, chờ người dùng đồng ý rồi mới viết code.
 
 Cách vẽ: kiểu Stick Nodes trên khung ragdoll: màu phẳng, không viền, tay chân thon dần, tay chân phía sau tô tối hơn, thân ngực nở eo thon. KHÔNG vẽ mắt mũi, nhưng quần áo và tóc phải đẹp.
