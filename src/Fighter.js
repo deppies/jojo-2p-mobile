@@ -166,9 +166,16 @@ export default class Fighter {
   update(input, opponent, now) {
     this.opponent = opponent;
     this.aimInput = (input && input.aim) || null;
-    if (opponent) {
-      const d = opponent.x - this.x;
-      if (Math.abs(d) > 4) this.face = Math.sign(d);
+    // Hướng mặt: đang đánh thì giữ hướng đánh; đang đi thì quay theo hướng đi; đứng yên/đỡ thì quay về đối thủ
+    const hitting = this.attack && now < this.attack.until;
+    if (!hitting && !this.isFrozen(now)) {
+      const free = input && !input.guard && !this.isStunned(now) && now >= this.rootUntil && now >= this.busyUntil;
+      const mv = free ? Math.sign(input.move || 0) : 0;
+      if (mv) this.face = mv;
+      else if (opponent) {
+        const d = opponent.x - this.x;
+        if (Math.abs(d) > 4) this.face = Math.sign(d);
+      }
     }
 
     this.runPending(now);
@@ -247,9 +254,9 @@ export default class Fighter {
       if (punching && s === atk.arm) {
         this.drivePunch(up, low, atk, now);
       } else if (punching) {
-        // Tay còn lại co lên che cằm
-        this.spring(up, -f * 0.5, 0.25, 0.6);
-        this.spring(low, -f * 2.6, 0.25, 0.6);
+        // Mỗi lần chỉ đánh một tay: tay còn lại buông thả, không giơ lên
+        this.spring(up, -f * 0.15, 0.03 * tone, 0.9);
+        this.spring(low, -f * 0.35, 0.025 * tone, 0.9);
       } else if (now < this.gunUntil && s === this.gunArm) {
         // Đang ngắm/bắn thì duỗi thẳng tay súng; đang thủ thế thì để súng ngang hông
         const a = now < this.counterUntil ? -f * 0.45 : Fighter.pointAngle(this.aimDir.x, this.aimDir.y);
@@ -308,6 +315,9 @@ export default class Fighter {
     this.nextArm = arm === 'R' ? 'L' : 'R';
     this.cooldownUntil = now + opts.cooldown;
     const aim = this.aimInput;
+    // Quay mặt về hướng đánh (joystick, không thì về phía đối thủ)
+    const turn = aim && Math.abs(aim.x) > 0.3 ? aim.x : aim ? 0 : opponent.x - this.x;
+    if (Math.abs(turn) > 0.01) this.face = Math.sign(turn);
     const side = aim ? aim.x : this.face; // lao người theo hướng đánh
     const base = { aim, dir: aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : undefined, no: ++this.punchNo, arm, start: now, until: now + opts.active, damage: opts.damage, knock: opts.knock, special: !!opts.special, onHit: opts.onHit };
 
