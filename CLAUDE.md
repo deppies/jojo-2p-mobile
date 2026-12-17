@@ -37,7 +37,7 @@ Quy tắc Stand:
   Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots trong characters.js.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
   Ngoại hình: tóc bạc vuốt ngược, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, gấu quần loe có đinh tán.
-  Mandom: đầu là chùm bầu tím hồng gắn hạt vàng, tấm ghép đốt ôm vai, chỉ 2 xúc tu ngắn bám sát người; trong trận CHỈ hiện khi dùng chiêu tua thời gian (Six Second Rewind).
+  Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi dùng chiêu tua thời gian (Six Second Rewind).
   Chiêu đặc biệt: Six Second Rewind (tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
   Duel Shot (ngắm 0,6 giây rồi bắn, 20), True Man's Counter (thủ thế 0,8 giây, giảm 80% sát thương chứ không chặn hết, bắn trả 24).
 - N'Doul (Stardust Crusaders) — Stand Geb: đã duyệt hình dạng, CHƯA duyệt chiêu.

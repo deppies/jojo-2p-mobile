@@ -428,33 +428,40 @@ LOOKS.kraftWork = {
 // ---------- Stand không phải hình người ----------
 // Mandom bám vai Ringo, dùng chính tư thế của Ringo. Toạ độ bản thiết kế lấy hông làm gốc, y hướng xuống.
 function mandom(R) {
-  const MD = { head: '#b8476f', dark: '#7e2c4c', plate: '#e08a74', plateD: '#b5634f', bead: '#f2c14e', tent: '#cf6b8e', hi: '#d97a9c' };
+  const MD = { head: '#b8476f', dark: '#7e2c4c', plate: '#e08a74', plateD: '#b5634f', edge: '#f2b29a', bead: '#f2c14e', tent: '#cf6b8e', hi: '#d97a9c' };
   const M = (x, y) => R.T(x, -y);
   const P = (x, y) => M(x, y);
-  // hai xúc tu ngắn ôm sát ngực và hông
-  seg(P(-12, -40), P(0, -32), 3.6, 3, MD.tent);
-  seg(P(0, -32), P(11, -36), 3, 2.4, MD.tent);
-  seg(P(-13, -12), P(-2, -6), 3.6, 3, MD.tent);
-  seg(P(-2, -6), P(9, -9), 3, 2.4, MD.tent);
   // các tấm ghép đốt ôm quanh vai, nối xuống lưng
   for (let k = 0; k < 7; k++) {
     const a = rad(150 + k * 34);
-    ell(M, 2 + Math.cos(a) * 15, -50 + Math.sin(a) * 13, 8, 5.5, (a * 180) / Math.PI + 90, k % 2 ? MD.plate : MD.plateD);
+    ell(M, 2 + Math.cos(a) * 15, -50 + Math.sin(a) * 13, 6.5, 4.5, (a * 180) / Math.PI + 90, k % 2 ? MD.plate : MD.plateD);
   }
-  for (let k = 0; k < 3; k++) ell(M, -15 + k, -30 + k * 10, 7, 5, 8, k % 2 ? MD.plateD : MD.plate);
-  // đầu là chùm bầu tròn, hạt vàng nối thành hình thoi
+  for (let k = 0; k < 3; k++) ell(M, -15 + k, -30 + k * 10, 5.5, 4, 8, k % 2 ? MD.plateD : MD.plate);
+  // phần vai: nẹp ghép nhiều tấm chồng lên nhau, nối từ dưới đầu xuống vai sau
+  const box = (x0, y0, w, h, rot, c) => {
+    const a = rad(rot);
+    const u = { x: Math.cos(a), y: Math.sin(a) };
+    const v = { x: -u.y, y: u.x };
+    poly([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => P(x0 + (u.x * i * w + v.x * j * h) / 2, y0 + (u.y * i * w + v.y * j * h) / 2)), c);
+  };
+  for (const [x, y, w, rot, c] of [[-17, -48, 14, -18, MD.plate], [-16, -42, 15, -10, MD.plateD], [-15, -36, 14, -4, MD.plate], [-14, -30, 12, 2, MD.plateD]]) {
+    box(x, y, w, 5.5, rot, c);
+    box(x, y - 1.4, w * 0.8, 1.5, rot, MD.edge); // gờ sáng
+  }
   const cx = -22;
   const cy = -74;
-  for (const [x, y, r] of [[-8, 10, 9], [7, 11, 8], [-12, -4, 9], [0, 0, 10], [11, -3, 8], [-6, -14, 8], [7, -14, 7.5], [0, -22, 6]]) {
-    circ(P(cx + x, cy + y), r, MD.head);
-    circ(P(cx + x - r * 0.3, cy + y - r * 0.35), r * 0.35, MD.hi, 0.7);
+  // hai xúc tu ngắn: một mọc từ đáy đầu Mandom, một mọc từ đáy nẹp vai, ôm sát ngực và hông Ringo
+  for (const path of [[[-17, -56], [-8, -46], [2, -41], [11, -38]], [[-13, -28], [-6, -18], [2, -12], [10, -12]]]) {
+    for (let i = 1; i < path.length; i++) seg(P(...path[i - 1]), P(...path[i]), 2.6 - i * 0.35, 2.25 - i * 0.35, MD.tent);
   }
-  const beads = [[0, -14], [-6, -8], [6, -8], [-10, 0], [0, -3], [10, 0], [-6, 6], [6, 6], [0, 12]];
+  // đầu hình bầu dục, hạt vàng nối thành hình thoi
+  ell(M, cx, cy, 17, 23, -14, MD.head);
+  const beads = [[0, -19], [-8, -11], [8, -11], [-13, 0], [0, -4], [13, 0], [-8, 8], [8, 8], [0, 16]];
   const r = rad(-14);
   const at = ([x, y]) => P(cx + x * Math.cos(r) - y * Math.sin(r), cy + x * Math.sin(r) + y * Math.cos(r));
   for (const [a, b] of [[0, 1], [0, 2], [1, 4], [2, 4], [1, 3], [2, 5], [3, 6], [4, 6], [4, 7], [5, 7], [6, 8], [7, 8]]) line(at(beads[a]), at(beads[b]), 1.2, MD.dark);
-  for (const b of beads) circ(at(b), 2.2, MD.bead);
-  ell(M, cx - 6, cy - 8, 3, 7, -30, '#ffffff', 0.25);
+  for (const b of beads) circ(at(b), 2.6, MD.bead);
+  ell(M, cx - 7, cy - 10, 3.5, 8, -30, '#ffffff', 0.25);
 }
 
 // Geb: xúc tu nước mọc lên từ vũng nước sau lưng N'Doul, đầu là bàn tay có vuốt vươn về phía trước.
