@@ -210,7 +210,8 @@ export default class Fighter {
     this.spring(this.lLegL, swing * 0.4 + knee, 0.09 * tone, 0.9);
     this.spring(this.lLegR, -swing * 0.4 + knee, 0.09 * tone, 0.9);
 
-    // Tay: đang đấm thì duỗi về phía đối thủ; tự đỡ đòn thì hai tay che trước mặt (có Stand cận chiến đỡ thay thì thôi); còn lại buông lỏng
+    // Tay: đang đấm thì duỗi về phía đối thủ; tự đỡ đòn thì hai tay che trước mặt (có Stand cận chiến đỡ thay thì thôi); đang đi thì vươn về phía đi; đứng yên thì buông thõng
+    const heading = input && !this.guarding && now >= this.rootUntil ? input.move : 0;
     const atk = this.attack;
     const attacking = atk && now < atk.until;
     for (const s of ['L', 'R']) {
@@ -230,10 +231,16 @@ export default class Fighter {
       } else if (this.guarding && !this.char.standMelee) {
         this.spring(up, -f * 2.0, 0.3);
         this.spring(low, f * 0.3, 0.3);
+      } else if (heading) {
+        // Đang đi: hai tay vươn về phía đang đi, đánh nhẹ so le theo bước chân
+        const step = Math.sin(t) * 0.18 * (s === 'L' ? 1 : -1);
+        this.spring(up, -heading * 0.85 + step, 0.045 * tone, 0.9);
+        this.spring(low, -heading * 1.25 + step, 0.035 * tone, 0.9);
       } else {
-        const guard = s === 'R' ? 1.0 : 0.6;
-        this.spring(up, -f * guard, 0.022 * tone, 0.93);
-        this.spring(low, -f * (guard + 1.2), 0.018 * tone, 0.94);
+        // Không làm gì: buông thõng hai tay, hơi chùng khuỷu, đung đưa theo nhịp thở
+        const sway = Math.sin(now / 420 + (s === 'L' ? 0 : 1.3)) * 0.06;
+        this.spring(up, -f * 0.1 + sway, 0.022 * tone, 0.93);
+        this.spring(low, -f * 0.3 + sway, 0.018 * tone, 0.94);
       }
     }
   }
