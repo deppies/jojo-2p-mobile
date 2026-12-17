@@ -9,7 +9,15 @@ const REWIND_PLAY_MS = 800; // cảnh tua ngược chiếu trong bao lâu
 const SNAP_MS = 50; // cách bao lâu lưu trạng thái một lần
 const P_COLORS = [0x4aa3ff, 0xff5a5a];
 const P_CSS = ['#4aa3ff', '#ff5a5a'];
-const P_LABEL = ['BLUE', 'RED'];
+// Phong cách giống màn chọn nhân vật: chữ vàng viền mực, bóng hồng, khung nghiêng
+const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
+const GOLD = 0xffd84a;
+const INK = 0x14081f;
+const PINK = 0xd0347f;
+const HP_W = 430; // dài thanh máu
+const HP_Y = 22;
+const HP_H = 30;
+const SLANT = 16; // độ nghiêng khung
 
 // Màn đấu: 2 người que trên cùng một màn hình
 export default class GameScene extends Phaser.Scene {
@@ -45,15 +53,23 @@ export default class GameScene extends Phaser.Scene {
     this.ui = this.add.graphics().setDepth(5);
     this.controls = new Controls(this);
 
-    const label = (i) => `${P_LABEL[i]} · ${chars[i].name} (${chars[i].stand})`;
-    this.add.text(40, 58, label(0), { fontSize: '18px', color: P_CSS[0], fontStyle: 'bold' }).setDepth(5);
-    this.add
-      .text(width - 40, 58, label(1), { fontSize: '18px', color: P_CSS[1], fontStyle: 'bold' })
-      .setOrigin(1, 0)
-      .setDepth(5);
+    // Băng tên nghiêng dưới thanh máu: tên nhân vật vàng, tên Stand theo màu Stand
+    this.hpTrail = [100, 100]; // vệt hồng chạy chậm phía sau, cho thấy vừa mất bao nhiêu máu
+    chars.forEach((ch, i) => {
+      const right = i === 1;
+      const x = right ? width - 52 : 52;
+      const name = this.add
+        .text(x, HP_Y + HP_H + 20, ch.name.toUpperCase(), { fontFamily: FONT, fontSize: '22px', color: '#ffd84a', stroke: '#14081f', strokeThickness: 6 })
+        .setOrigin(right ? 1 : 0, 0.5).setRotation(right ? 0.03 : -0.03).setDepth(6)
+        .setShadow(3, 3, '#d0347f', 0, true, true);
+      const sx = right ? x - name.width - 12 : x + name.width + 12;
+      this.add
+        .text(sx, HP_Y + HP_H + 22, ch.stand, { fontFamily: FONT, fontSize: '15px', color: '#' + ch.standColor.toString(16).padStart(6, '0'), stroke: '#14081f', strokeThickness: 4 })
+        .setOrigin(right ? 1 : 0, 0.5).setDepth(6);
+    });
     this.spText = [
-      this.add.text(40, 104, '', { fontSize: '16px', color: '#cfd6e4' }).setDepth(5),
-      this.add.text(width - 40, 104, '', { fontSize: '16px', color: '#cfd6e4' }).setOrigin(1, 0).setDepth(5),
+      this.add.text(40, 108, '', { fontFamily: FONT, fontSize: '15px', color: '#e8dcff', stroke: '#14081f', strokeThickness: 4 }).setDepth(5),
+      this.add.text(width - 40, 108, '', { fontFamily: FONT, fontSize: '15px', color: '#e8dcff', stroke: '#14081f', strokeThickness: 4 }).setOrigin(1, 0).setDepth(5),
     ];
     this.fpsText = this.add.text(width / 2, 24, '', { fontSize: '16px', color: '#9aa4b8' }).setOrigin(0.5, 0).setDepth(5);
 
@@ -522,11 +538,13 @@ export default class GameScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const i = winner === this.p1 ? 0 : 1;
     this.add
-      .text(width / 2, height / 2 - 100, `${P_LABEL[i]} WINS!`, { fontSize: '64px', color: P_CSS[i], fontStyle: 'bold' })
+      .text(width / 2, height / 2 - 100, `${winner.char.name.toUpperCase()} WINS!`, { fontFamily: FONT, fontSize: '64px', color: '#ffd84a', stroke: '#14081f', strokeThickness: 12 })
       .setOrigin(0.5)
+      .setRotation(-0.04)
+      .setShadow(6, 6, '#d0347f', 0, true, true)
       .setDepth(20);
     this.add
-      .text(width / 2, height / 2 - 45, winner.char.name, { fontSize: '24px', color: '#ffffff' })
+      .text(width / 2, height / 2 - 45, i === 0 ? 'PLAYER 1' : 'PLAYER 2', { fontFamily: FONT, fontSize: '24px', color: P_CSS[i], stroke: '#14081f', strokeThickness: 5 })
       .setOrigin(0.5)
       .setDepth(20);
     const button = (y, text, onClick) => {
@@ -588,20 +606,50 @@ export default class GameScene extends Phaser.Scene {
 
   drawHealth(now) {
     const { width } = this.scale;
-    const w = 420;
     const g = this.ui;
     g.clear();
-    const bar = (x, hp, color, fromRight) => {
-      g.fillStyle(0x000000, 0.4);
-      g.fillRect(x, 24, w, 26);
-      g.fillStyle(color, 1);
-      const fill = (w * hp) / 100;
-      g.fillRect(fromRight ? x + w - fill : x, 24, fill, 26);
-      g.lineStyle(2, 0xffffff, 0.6);
-      g.strokeRect(x, 24, w, 26);
+    // Thanh máu khung nghiêng: viền mực, nền tím, vệt hồng chạy chậm phía sau, máu vàng (dưới 30% thì đỏ cam nhấp nháy).
+    // Máu cạn dần từ giữa màn hình ra mép, mép ngoài là gốc.
+    const bar = (hp, i) => {
+      const right = i === 1;
+      const X = (lx) => (right ? width - 40 - lx : 40 + lx); // lx: khoảng cách từ mép ngoài vào trong
+      const quad = (a, b, y0, y1, color, alpha = 1) => {
+        if (b <= a) return;
+        const k = (y1 - y0) / HP_H; // giữ đúng độ nghiêng cho dải mỏng
+        g.fillStyle(color, alpha);
+        g.fillPoints(
+          [{ x: X(a), y: y1 }, { x: X(b), y: y1 }, { x: X(b + SLANT * k), y: y0 }, { x: X(a + SLANT * k), y: y0 }],
+          true,
+        );
+      };
+      const y0 = HP_Y;
+      const y1 = HP_Y + HP_H;
+      // Bóng hồng lệch xuống, rồi khung mực
+      g.fillStyle(PINK, 1);
+      g.fillPoints([{ x: X(-6 + 6), y: y1 + 11 }, { x: X(HP_W + 6), y: y1 + 11 }, { x: X(HP_W + 6 + SLANT), y: y0 + 1 }, { x: X(-6 + SLANT + 6), y: y0 + 1 }], true);
+      quad(-6, HP_W + 6, y0 - 6, y1 + 6, INK);
+      quad(0, HP_W, y0, y1, 0x2a1640);
+      const inner = HP_W - 4;
+      // Vệt hồng: đuổi theo máu thật chậm lại; tua thời gian làm máu tăng thì vệt nhảy theo luôn
+      let t = this.hpTrail[i];
+      t = hp >= t ? hp : t - Math.max((t - hp) * 0.04, 0.15);
+      this.hpTrail[i] = t;
+      quad(2, 2 + (inner * t) / 100, y0 + 3, y1 - 3, 0xff6fb0, 0.9);
+      const low = hp < 30;
+      const col = low ? (Math.floor(now / 160) % 2 ? 0xff4a2a : 0xff8a3a) : GOLD;
+      quad(2, 2 + (inner * hp) / 100, y0 + 3, y1 - 3, col);
+      quad(2, 2 + (inner * hp) / 100, y0 + 3, y0 + 9, 0xffffff, 0.45); // vệt sáng trên
+      quad(2, 2 + (inner * hp) / 100, y1 - 8, y1 - 3, low ? 0xb02a10 : 0xd89a1a, 0.9); // bóng dưới
+      // Vạch chia mỗi 25% máu
+      for (let q = 1; q < 4; q++) quad(2 + (inner * q) / 4 - 1.5, 2 + (inner * q) / 4 + 1.5, y0 + 3, y1 - 3, INK, 0.5);
+      // Dấu tam giác màu người chơi ở mép ngoài (giống dấu trên đầu nhân vật)
+      g.fillStyle(INK, 1);
+      g.fillTriangle(X(-14), y0 - 4, X(14), y0 - 4, X(0), y0 + 18);
+      g.fillStyle(P_COLORS[i], 1);
+      g.fillTriangle(X(-9), y0 - 1, X(9), y0 - 1, X(0), y0 + 12);
     };
-    bar(40, this.p1.hp, P_COLORS[0], false);
-    bar(width - 40 - w, this.p2.hp, P_COLORS[1], true);
+    bar(this.p1.hp, 0);
+    bar(this.p2.hp, 1);
 
     // Thanh chiêu đặc biệt: xanh xám là đang hồi chiêu, trắng là đang tích tụ, vàng là thả ra được
     const cw = 200;
