@@ -18,7 +18,7 @@ const westwood = {
   meteorImmune: true,
   // Đồng phục quản ngục, người to vai
   look: { sn: 'westwood' }, // hình vẽ trong src/sticknodes.js
-  standLook: { sn: 'planetWaves' },
+  standLook: { sn: 'planetWaves', aura: 0xff6a2a },
   basic: { ...BASIC, damage: 10, knock: 10 },
   specials: [
     {
@@ -83,7 +83,7 @@ const sale = {
   standMelee: true, // Kraft Work là Stand cận chiến: Stand ra đánh và đỡ thay Sale
   // Người gầy, tóc cam dựng nhọn, áo trắng, quần xanh lá đậm, cổ tay hình sao vàng
   look: { sn: 'sale' }, // hình vẽ trong src/sticknodes.js
-  standLook: { sn: 'kraftWork' },
+  standLook: { sn: 'kraftWork', aura: 0x5cff6a },
   basic: { ...BASIC },
   specials: [
     {
@@ -148,7 +148,7 @@ const ringo = {
   standCling: true, // Mandom bám trên vai Ringo
   standMoves: ['Six Second Rewind'], // Mandom chỉ hiện khi dùng các chiêu này
   look: { sn: 'ringo' }, // hình vẽ trong src/sticknodes.js
-  standLook: { sn: 'mandom' },
+  standLook: { sn: 'mandom', aura: 0xd06cff },
   basic: { ...BASIC },
   specials: [
     {
@@ -198,7 +198,7 @@ const ndoul = {
   standColor: 0x4fc4e8,
   standMelee: false,
   look: { sn: 'ndoul' }, // hình vẽ trong src/sticknodes.js
-  standLook: { sn: 'geb' },
+  standLook: { sn: 'geb', aura: 0x4fd8ff },
   basic: { ...BASIC },
   specials: [],
 };

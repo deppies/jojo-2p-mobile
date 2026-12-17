@@ -70,6 +70,7 @@ export default class Fighter {
     this.busyUntil = 0;
     this.standUntil = 0;
     this.guarding = false;
+    this.guardT = 0; // độ vào thế đỡ (0..1), cho tay chân chuyển mượt
     this.pending = [];
     this.special = pickSpecial(char.specials, null);
     this.cooldownUntil = 0;
@@ -222,14 +223,19 @@ export default class Fighter {
     const wake = Phaser.Math.Clamp((now - this.stunUntil) / WAKE_MS, 0.12, 1);
     const tone = wake * (grounded ? 1 : 0.4);
 
-    // Giữ thân đứng bằng lò xo lỏng: ngả theo đà chạy, đứng yên cũng lắc lư nhẹ
-    const tilt = Phaser.Math.Clamp(this.torso.velocity.x * 0.035, -0.3, 0.3) + Math.sin(now / 340) * 0.05;
-    this.spring(this.torso, f * (this.char.lean || 0) + tilt, 0.07 * tone, 0.88);
-    this.spring(this.head, tilt * 0.5, 0.03 * tone, 0.92);
+    // Tự đỡ đòn (không có Stand cận chiến đỡ thay): vào thế từ từ chứ không giật
+    const selfGuard = this.guarding && !this.char.standMelee;
+    this.guardT += ((selfGuard ? 1 : 0) - this.guardT) * 0.22;
+    const gt = this.guardT;
+
+    // Giữ thân đứng bằng lò xo lỏng: ngả theo đà chạy, đứng yên cũng lắc lư nhẹ; thủ thế thì hơi khom về trước
+    const tilt = Phaser.Math.Clamp(this.torso.velocity.x * 0.035, -0.3, 0.3) + Math.sin(now / 340) * 0.05 * (1 - gt * 0.6);
+    this.spring(this.torso, f * (this.char.lean || 0) + tilt + f * 0.14 * gt, 0.07 * tone, 0.88);
+    this.spring(this.head, tilt * 0.5 + f * 0.1 * gt, 0.03 * tone, 0.92);
 
     // Đỡ thân ở độ cao đứng khi chân chạm đất, để không bị khuỵu
     if (grounded) {
-      const standY = this.floorY - UPPER_LEG - LOWER_LEG - TORSO_H / 2 - 2;
+      const standY = this.floorY - UPPER_LEG - LOWER_LEG - TORSO_H / 2 - 2 + gt * 7; // thủ thế thì hạ thấp người
       const v = this.torso.velocity;
       const push = Phaser.Math.Clamp((standY - this.torso.position.y) * 0.06, -1.5, 1.5) * wake;
       if (this.torso.position.y > standY - 4) M.Body.setVelocity(this.torso, { x: v.x, y: v.y * 0.8 + push });
@@ -241,8 +247,9 @@ export default class Fighter {
     const knee = moving ? input.move * 0.3 : 0; // chạy thì cẳng chân kéo lê phía sau
     this.spring(this.uLegL, swing, 0.13 * tone, 0.88);
     this.spring(this.uLegR, -swing, 0.13 * tone, 0.88);
-    this.spring(this.lLegL, swing * 0.4 + knee, 0.09 * tone, 0.9);
-    this.spring(this.lLegR, -swing * 0.4 + knee, 0.09 * tone, 0.9);
+    const bend = f * 0.3 * gt; // thủ thế thì chùng gối
+    this.spring(this.lLegL, swing * 0.4 + knee + bend, 0.09 * tone, 0.9);
+    this.spring(this.lLegR, -swing * 0.4 + knee + bend, 0.09 * tone, 0.9);
 
     // Tay: đang đấm thì duỗi về phía đối thủ; tự đỡ đòn thì hai tay che trước mặt (có Stand cận chiến đỡ thay thì thôi); đang đi thì vươn về phía đi; đứng yên thì buông thõng
     const heading = input && !this.guarding && now >= this.rootUntil ? input.move : 0;
@@ -262,9 +269,8 @@ export default class Fighter {
         const a = now < this.counterUntil ? -f * 0.45 : Fighter.pointAngle(this.aimDir.x, this.aimDir.y);
         this.spring(up, a, 0.35);
         this.spring(low, a, 0.35);
-      } else if (this.guarding && !this.char.standMelee) {
-        this.spring(up, -f * 2.0, 0.3);
-        this.spring(low, f * 0.3, 0.3);
+      } else if (selfGuard) {
+        this.guardArm(up, low, s, f, gt, now, tone);
       } else if (heading) {
         // Đang đi: hai tay vươn về phía đang đi, đánh nhẹ so le theo bước chân
         const step = Math.sin(t) * 0.18 * (s === 'L' ? 1 : -1);
@@ -277,6 +283,19 @@ export default class Fighter {
         this.spring(low, -f * 0.3 + sway, 0.018 * tone, 0.94);
       }
     }
+  }
+
+  // Thế đỡ của người tự đỡ: tay trước dựng cẳng tay che mặt, tay sau co che cằm; khuỷu chĩa về trước.
+  // gt (0..1): đang vào/ra thế bao nhiêu, để chuyển mượt từ tư thế đang có.
+  guardArm(up, low, s, f, gt, now, tone) {
+    const front = s === (f > 0 ? 'R' : 'L');
+    const breath = Math.sin(now / 260 + (front ? 0 : 1.1)) * 0.05;
+    const [u, l] = front ? [{ x: 0.9, y: 0.42 }, { x: 0.12, y: -1 }] : [{ x: 0.6, y: 0.8 }, { x: 0.4, y: -0.92 }];
+    const ua = Fighter.pointAngle(f * u.x, u.y) + breath;
+    const la = Fighter.pointAngle(f * l.x, l.y) + breath;
+    const k = (0.05 + 0.13 * gt) * Math.max(tone, 0.5);
+    this.spring(up, ua, k, 0.78);
+    this.spring(low, la, k, 0.78);
   }
 
   // Đẩy cánh tay đang đấm theo một đường thẳng: co sát cằm, duỗi thẳng ra theo hướng đấm, rồi thu về
@@ -663,7 +682,55 @@ export default class Fighter {
     this.standAlpha += (target - this.standAlpha) * 0.3;
     if (this.standAlpha < 0.03) return;
     const look = now < this.standFlashUntil ? flashLook(this.char.standLook) : this.char.standLook;
-    drawStandFigure(g, this.standPose(now), look, this.standAlpha * 0.88);
+    const pose = this.standPose(now);
+    this.drawAura(g, pose, now);
+    drawStandFigure(g, pose, look, this.standAlpha * 0.88);
+  }
+
+  // Aura của Stand khi được gọi ra: quầng sáng màu riêng ôm theo dáng Stand, phập phồng, có lưỡi lửa bốc lên
+  drawAura(g, p, now) {
+    const color = this.char.standLook.aura;
+    if (!color) return;
+    const a = this.standAlpha;
+    const pulse = 0.75 + 0.25 * Math.sin(now / 110);
+    let bones;
+    if (this.char.standLook.sn === 'geb') {
+      // Geb là cột nước: aura bao quanh cột
+      const pts = this.standBody(now);
+      if (!pts.length) return;
+      bones = [[{ x: pts[0].x, y: this.floorY }, pts[2]]];
+    } else {
+      bones = [
+        [p.head, p.neck], [p.neck, p.hip],
+        [p.neck, p.elbowL], [p.elbowL, p.handL], [p.neck, p.elbowR], [p.elbowR, p.handR],
+        [p.hip, p.kneeL], [p.kneeL, p.footL], [p.hip, p.kneeR], [p.kneeR, p.footR],
+      ];
+    }
+    // Hai lớp quầng: lớp ngoài rộng mờ, lớp trong hẹp đậm hơn
+    for (const [w, op] of [[44 * pulse, 0.12], [26 * pulse, 0.18]]) {
+      g.lineStyle(w, color, op * a);
+      g.fillStyle(color, op * a);
+      for (const [b0, b1] of bones) {
+        g.lineBetween(b0.x, b0.y, b1.x, b1.y);
+        g.fillCircle(b0.x, b0.y, w / 2);
+        g.fillCircle(b1.x, b1.y, w / 2);
+      }
+    }
+    g.fillStyle(color, 0.25 * a);
+    g.fillCircle(p.head.x, p.head.y, 26 * pulse);
+    // Lưỡi lửa: mọc ở một điểm trên thân, bay lên rồi tắt dần (mỗi lưỡi lệch pha nhau)
+    for (let i = 0; i < 9; i++) {
+      const life = ((now / 620 + i * 0.37) % 1 + 1) % 1;
+      const [b0, b1] = bones[(i * 3) % bones.length];
+      const at = (i * 0.29) % 1;
+      const side = (i % 2 ? 1 : -1) * (12 + (i % 3) * 5);
+      const x = b0.x + (b1.x - b0.x) * at + side + Math.sin(now / 90 + i) * 3;
+      const y = b0.y + (b1.y - b0.y) * at - life * 46;
+      const h = 22 * (1 - life) + 6;
+      const w = 7 * (1 - life) + 2;
+      g.fillStyle(color, 0.45 * (1 - life) * a);
+      g.fillTriangle(x - w, y, x + w, y, x + Math.sin(now / 70 + i) * 4, y - h);
+    }
   }
 
   // Tư thế lấy từ các khúc vật lý
