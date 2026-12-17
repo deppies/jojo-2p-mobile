@@ -23,6 +23,14 @@ Lần đầu cần bật một lần: repo → **Settings → Pages** → *Sourc
 
 ## Cách chơi
 
+Mở game là vào **màn Start**:
+- **VERSUS**: **PLAYER VS PLAYER** (2 người một máy) hoặc **PLAYER VS COM** (đấu với máy; người 1 điều khiển, máy tự chọn nhân vật sau khi bạn chọn xong).
+- **SETTINGS**: **HEALTH** (hệ số máu tối đa) và **DAMAGE** (hệ số sát thương), mỗi cái chọn ×0.5, ×0.75, ×1, ×1.5, ×2, ×3. Cài đặt được lưu lại cho lần sau. **RESET** đưa về ×1.
+- Điện thoại: chạm vào nút; ở dòng HEALTH/DAMAGE chạm mũi tên trái/phải để đổi. Bàn phím: W/S hoặc ↑/↓ chọn, Enter chọn, A/D hoặc ←/→ đổi giá trị, Esc quay lại.
+- Màn chọn nhân vật có nút **◀ BACK** (Esc) để về menu. Hết trận có thêm nút **Main menu** (phím M).
+
+Máy (COM) đánh đơn giản: đi tới đấm, thỉnh thoảng lùi, nhảy, có lúc đỡ khi thấy bạn ra đòn, hồi chiêu xong thì tung chiêu đặc biệt.
+
 Trước mỗi trận, mỗi người chọn một nhân vật (chạm vào thẻ, hoặc dùng phím: người 1 A/D đổi, F chọn; người 2 mũi tên đổi, L chọn).
 Hai người que mềm oặt kiểu ragdoll đánh nhau. Hết máu (100) là thua. Hết trận bấm "Play again" (Enter) hoặc "Change characters" (Esc). Chữ trong game là tiếng Anh.
 
@@ -90,7 +98,7 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [x] Thanh máu kiểu truyện tranh: khung nghiêng vàng viền mực, vệt hồng cho thấy máu vừa mất, dưới 30% thì đỏ nhấp nháy; băng tên nhân vật và Stand; bỏ chữ BLUE/RED (màn thắng hiện tên nhân vật)
 - [ ] Chiêu đặc biệt của N'Doul (Geb) và Secco (Oasis)
 - [ ] Thêm nhân vật JoJo, chiêu tối thượng
-- [ ] Đấu với máy
+- [x] Màn Start: Versus (PvP, Player vs COM), Settings (hệ số máu, hệ số sát thương); máy đánh cơ bản
 - [x] Đưa lên GitHub Pages: tự build và cập nhật mỗi lần push
 - [ ] Chơi offline (PWA)
 - [ ] Đóng gói Android bằng Capacitor

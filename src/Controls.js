@@ -21,8 +21,10 @@ const BTN_R = 62;
 const COLORS = [0x4aa3ff, 0xff5a5a];
 
 export default class Controls {
-  constructor(scene) {
+  // opts.touchPlayers: những người chơi có joystick trên màn hình (chế độ đấu máy chỉ có người 1)
+  constructor(scene, opts = {}) {
     this.scene = scene;
+    this.touchPlayers = opts.touchPlayers || [0, 1];
     this.keys = KEYS.map((map) => {
       const o = {};
       for (const [name, code] of Object.entries(map)) {
@@ -50,7 +52,7 @@ export default class Controls {
     const y = height - 110;
     const stickX = [150, width - 150];
     const btnX = [380, width - 380];
-    for (const p of [0, 1]) {
+    for (const p of this.touchPlayers) {
       const color = COLORS[p];
       const base = this.scene.add.circle(stickX[p], y, STICK_R, color, 0.15).setStrokeStyle(3, color, 0.6).setDepth(10);
       const knob = this.scene.add.circle(stickX[p], y, KNOB_R, color, 0.5).setDepth(11);
@@ -185,7 +187,7 @@ export default class Controls {
 
   // Vòng quanh nút chiêu: đang hồi chiêu thì xanh xám đầy dần, xong rồi mới hiện vòng tích tụ
   drawCharge(p, charge, ready) {
-    const b = this.buttons[p];
+    const b = this.buttons.find((q) => q.p === p);
     if (!b) return;
     b.ring.clear();
     const cooling = ready < 1;

@@ -66,6 +66,7 @@ export default class Fighter {
     this.face = face; // 1 = quay sang phải, -1 = quay sang trái
     this.floorY = floorY;
     this.hp = 100;
+    this.maxHp = 100; // GameScene đổi theo hệ số máu trong Settings
     this.attack = null;
     this.busyUntil = 0;
     this.standUntil = 0;

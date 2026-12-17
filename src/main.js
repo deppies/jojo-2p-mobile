@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import MenuScene from './MenuScene.js';
 import SelectScene from './SelectScene.js';
 import GameScene from './GameScene.js';
 
@@ -26,7 +27,7 @@ const config = {
       debug: false,
     },
   },
-  scene: [SelectScene, GameScene],
+  scene: [MenuScene, SelectScene, GameScene],
 };
 
 const game = new Phaser.Game(config);

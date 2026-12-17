@@ -39,6 +39,11 @@ export default class SelectScene extends Phaser.Scene {
     super('SelectScene');
   }
 
+  init(data) {
+    this.mode = (data && data.mode) || 'pvp'; // 'pvp' hoặc 'com' (người 2 là máy)
+    this.com = this.mode === 'com';
+  }
+
   create() {
     const { width, height } = this.scale;
     const n = CHARACTERS.length;
@@ -64,7 +69,7 @@ export default class SelectScene extends Phaser.Scene {
       band.fillPoints([{ x: cx - bw / 2 - 6, y: 152 }, { x: cx + bw / 2 + 20, y: 152 }, { x: cx + bw / 2 + 6, y: 106 }, { x: cx - bw / 2 - 20, y: 106 }], true);
       band.fillStyle(P_COLORS[p], 1);
       band.fillPoints([{ x: cx - bw / 2, y: 146 }, { x: cx + bw / 2 + 12, y: 146 }, { x: cx + bw / 2, y: 112 }, { x: cx - bw / 2 - 12, y: 112 }], true);
-      this.add.text(cx, 129, p === 0 ? 'PLAYER 1' : 'PLAYER 2', bold(28, '#ffffff', 7)).setOrigin(0.5);
+      this.add.text(cx, 129, p === 0 ? 'PLAYER 1' : this.com ? 'COM' : 'PLAYER 2', bold(28, '#ffffff', 7)).setOrigin(0.5);
       CHARACTERS.forEach((ch) => this.cards[p].push(this.makeCard(cx, ch, p)));
 
       // Mũi tên hai bên
@@ -81,7 +86,7 @@ export default class SelectScene extends Phaser.Scene {
       }
 
       this.add
-        .text(cx, height - 52, p === 0 ? 'A / D roll · F select · swipe or tap' : '← / → roll · L select · swipe or tap', {
+        .text(cx, height - 52, p === 0 ? 'A / D roll · F select · swipe or tap' : this.com ? 'COM picks after you' : '← / → roll · L select · swipe or tap', {
           fontFamily: FONT,
           fontSize: '18px',
           color: '#d9c8ff',
@@ -109,13 +114,17 @@ export default class SelectScene extends Phaser.Scene {
       else this.tap(t.p, ptr.x, ptr.y);
     });
 
+    // Bỏ qua phím lặp khi giữ (ví dụ vẫn đang giữ F từ màn menu)
     const kb = this.input.keyboard;
-    kb.on('keydown-A', () => this.move(0, -1));
-    kb.on('keydown-D', () => this.move(0, 1));
-    kb.on('keydown-F', () => this.confirm(0));
-    kb.on('keydown-LEFT', () => this.move(1, -1));
-    kb.on('keydown-RIGHT', () => this.move(1, 1));
-    kb.on('keydown-L', () => this.confirm(1));
+    const on = (k, fn) => kb.on('keydown-' + k, (e) => !e.repeat && fn());
+    on('A', () => this.move(0, -1));
+    on('D', () => this.move(0, 1));
+    on('F', () => this.confirm(0));
+    on('LEFT', () => this.move(1, -1));
+    on('RIGHT', () => this.move(1, 1));
+    on('L', () => this.confirm(1));
+    on('ESC', () => this.goBack());
+    this.addBackButton();
     this.layout(false);
     this.refresh();
   }
@@ -325,17 +334,40 @@ export default class SelectScene extends Phaser.Scene {
     else this.move(p, dx < 0 ? -1 : 1);
   }
 
-  move(p, d) {
-    if (this.ready[p]) return;
+  // Nút BACK góc trên trái: về menu Versus
+  addBackButton() {
+    const b = this.add.text(28, 26, '◀ BACK', bold(24, '#ffd84a', 6)).setOrigin(0, 0).setDepth(5).setInteractive({ useHandCursor: true });
+    b.on('pointerdown', (ptr, lx, ly, ev) => {
+      ev.stopPropagation();
+      this.goBack();
+    });
+    this.backBtn = b;
+  }
+
+  goBack() {
+    if (this.starting) return;
+    this.scene.start('MenuScene', { page: 'versus' });
+  }
+
+  // Máy chọn nhân vật: cuộn ngẫu nhiên vài thẻ rồi chốt
+  comPick() {
+    const steps = 3 + Math.floor(Math.random() * (CHARACTERS.length * 2));
+    for (let i = 0; i < steps; i++) this.time.delayedCall(140 * i, () => this.move(1, 1, true));
+    this.time.delayedCall(140 * steps + 250, () => this.confirm(1, true));
+  }
+
+  move(p, d, byCom = false) {
+    if (this.ready[p] || (this.com && p === 1 && !byCom)) return;
     const n = CHARACTERS.length;
     this.cursor[p] = (this.cursor[p] + d + n) % n;
     this.layout(true, d);
     this.refresh();
   }
 
-  confirm(p) {
-    if (this.ready[p]) return;
+  confirm(p, byCom = false) {
+    if (this.ready[p] || (this.com && p === 1 && !byCom)) return;
     this.ready[p] = true;
+    if (this.com && p === 0) this.comPick();
     this.refresh();
     // Chớp sáng màu người chơi và rung nhẹ khi chốt nhân vật
     const [r, gr, b] = [(P_COLORS[p] >> 16) & 255, (P_COLORS[p] >> 8) & 255, P_COLORS[p] & 255];
@@ -344,7 +376,7 @@ export default class SelectScene extends Phaser.Scene {
     if (this.ready[0] && this.ready[1] && !this.starting) {
       this.starting = true;
       const chars = this.cursor.map((i) => CHARACTERS[i].id);
-      this.time.delayedCall(600, () => this.scene.start('GameScene', { chars }));
+      this.time.delayedCall(600, () => this.scene.start('GameScene', { chars, mode: this.mode }));
     }
   }
 

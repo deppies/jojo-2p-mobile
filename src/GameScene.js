@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import Fighter, { SPECIAL_COOLDOWN_MS } from './Fighter.js';
 import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
+import ComAI from './ComAI.js';
+import { loadSettings } from './settings.js';
 
 const FLOOR_Y = 640;
 const REWIND_MS = 6000; // Mandom quay lại bao xa
@@ -27,6 +29,7 @@ export default class GameScene extends Phaser.Scene {
 
   init(data) {
     this.charIds = (data && data.chars) || ['westwood', 'sale'];
+    this.mode = (data && data.mode) || 'pvp';
   }
 
   create() {
@@ -46,12 +49,19 @@ export default class GameScene extends Phaser.Scene {
     this.p1 = new Fighter(this, width * 0.3, FLOOR_Y, P_COLORS[0], -1, 1, chars[0]);
     this.p2 = new Fighter(this, width * 0.7, FLOOR_Y, P_COLORS[1], -2, -1, chars[1]);
     this.fighters = [this.p1, this.p2];
+    // Cài đặt: hệ số máu và sát thương
+    this.settings = loadSettings();
+    for (const f of this.fighters) {
+      f.maxHp = Math.round(100 * this.settings.hpMul);
+      f.hp = f.maxHp;
+    }
+    this.ai = this.mode === 'com' ? new ComAI() : null;
     this.keepHistory = chars.some((c) => c.rewinds); // chỉ lưu khi có Mandom trong trận
 
     this.gfx = this.add.graphics();
     this.fx = this.add.graphics().setDepth(4);
     this.ui = this.add.graphics().setDepth(5);
-    this.controls = new Controls(this);
+    this.controls = new Controls(this, { touchPlayers: this.ai ? [0] : [0, 1] });
 
     // Băng tên nghiêng dưới thanh máu: tên nhân vật vàng, tên Stand theo màu Stand
     this.hpTrail = [100, 100]; // vệt hồng chạy chậm phía sau, cho thấy vừa mất bao nhiêu máu
@@ -98,6 +108,9 @@ export default class GameScene extends Phaser.Scene {
   }
 
   applyHit(attacker, target, atk, now) {
+    // Hệ số sát thương trong Settings (bản sao để không đổi số liệu gốc của chiêu)
+    const mul = this.settings.dmgMul;
+    if (mul !== 1) atk = { ...atk, damage: Math.max(1, Math.round(atk.damage * mul)) };
     const { blocked, countered } = target.takeHit(attacker, atk, now);
     if (blocked) this.popText(target, 'BLOCK!', '#ffffff');
     else if (countered) this.popText(target, 'COUNTER!', '#ffd84a');
@@ -544,7 +557,7 @@ export default class GameScene extends Phaser.Scene {
       .setShadow(6, 6, '#d0347f', 0, true, true)
       .setDepth(20);
     this.add
-      .text(width / 2, height / 2 - 45, i === 0 ? 'PLAYER 1' : 'PLAYER 2', { fontFamily: FONT, fontSize: '24px', color: P_CSS[i], stroke: '#14081f', strokeThickness: 5 })
+      .text(width / 2, height / 2 - 45, i === 0 ? 'PLAYER 1' : this.ai ? 'COM' : 'PLAYER 2', { fontFamily: FONT, fontSize: '24px', color: P_CSS[i], stroke: '#14081f', strokeThickness: 5 })
       .setOrigin(0.5)
       .setDepth(20);
     const button = (y, text, onClick) => {
@@ -556,20 +569,24 @@ export default class GameScene extends Phaser.Scene {
       this.add.text(width / 2, y, text, { fontSize: '28px', color: '#ffffff' }).setOrigin(0.5).setDepth(21);
       btn.on('pointerdown', onClick);
     };
-    const again = () => this.scene.restart({ chars: this.charIds });
-    const change = () => this.scene.start('SelectScene');
+    const again = () => this.scene.restart({ chars: this.charIds, mode: this.mode });
+    const change = () => this.scene.start('SelectScene', { mode: this.mode });
+    const menu = () => this.scene.start('MenuScene');
     button(height / 2 + 30, 'Play again', again);
-    button(height / 2 + 110, 'Change characters', change);
+    button(height / 2 + 105, 'Change characters', change);
+    button(height / 2 + 180, 'Main menu', menu);
     this.add
-      .text(width / 2, height / 2 + 165, '(Enter: play again · Esc: change characters)', { fontSize: '16px', color: '#9aa4b8' })
+      .text(width / 2, height / 2 + 232, '(Enter: play again · Esc: change characters · M: main menu)', { fontSize: '16px', color: '#9aa4b8' })
       .setOrigin(0.5)
       .setDepth(21);
     this.input.keyboard.once('keydown-ENTER', again);
     this.input.keyboard.once('keydown-ESC', change);
+    this.input.keyboard.once('keydown-M', menu);
   }
 
   update(time) {
     const inputs = this.controls.read(time);
+    if (this.ai) inputs[1] = this.ai.read(this.p2, this.p1, time);
     this.inputs = inputs;
     const active = !this.over;
     if (!this.rewind) {
@@ -648,8 +665,9 @@ export default class GameScene extends Phaser.Scene {
       g.fillStyle(P_COLORS[i], 1);
       g.fillTriangle(X(-9), y0 - 1, X(9), y0 - 1, X(0), y0 + 12);
     };
-    bar(this.p1.hp, 0);
-    bar(this.p2.hp, 1);
+    // Thanh máu tính theo phần trăm máu tối đa (máu tối đa đổi theo Settings)
+    bar((this.p1.hp / this.p1.maxHp) * 100, 0);
+    bar((this.p2.hp / this.p2.maxHp) * 100, 1);
 
     // Thanh chiêu đặc biệt: xanh xám là đang hồi chiêu, trắng là đang tích tụ, vàng là thả ra được
     const cw = 200;
