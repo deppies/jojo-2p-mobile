@@ -71,7 +71,8 @@ Quy tắc Stand:
   - Không có nút đấm hay nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Máy tính (bàn phím, tương ứng): người 1 A/D đi, W nhảy, S đỡ, F chiêu; người 2 mũi tên trái/phải đi, lên nhảy, xuống đỡ, L chiêu.
 - Ragdoll mềm kiểu Supreme Duelist: lắc lư khi đi, trúng đòn thì lộn văng oặt người, đứng dậy thì cứng lại dần.
-- Tay: đứng yên thì buông thõng thả lỏng; đang đi thì hai tay vươn về phía đi; chỉ giơ lên khi đánh hoặc tự đỡ.
+- Tay: đứng yên thì buông thõng thả lỏng; đang đi thì hai tay vươn về phía đi; chỉ giơ lên khi đánh hoặc tự đỡ. Người tự đánh thì mỗi cú chỉ một tay (luân phiên), tay kia buông thả.
+- Hướng mặt: đang đi thì quay theo hướng đi; đứng yên/đỡ/tung chiêu thì quay về đối thủ; lúc đánh thì quay theo hướng đánh.
 - Chạy mượt 60fps trên điện thoại tầm trung.
 - Màn hình ngang.
 

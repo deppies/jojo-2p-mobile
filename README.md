@@ -51,6 +51,8 @@ Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phí
 | Đỡ đòn (giữ) | S | Mũi tên xuống |
 | Nút chiêu | F | L |
 
+Đang đi thì người quay mặt theo hướng đi; đứng yên, đỡ đòn hay tung chiêu thì quay về phía đối thủ; lúc đánh thì quay theo hướng đánh. Người tự đánh (không có Stand cận chiến) đấm luân phiên từng tay một, tay kia buông thả.
+
 ### Sát thương
 
 - Đòn thường: 10 máu.
