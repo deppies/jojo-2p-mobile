@@ -38,7 +38,7 @@ Hai người que mềm oặt kiểu ragdoll đánh nhau. Hết máu (100) là th
 
 | Nhân vật | Stand | Chiêu đặc biệt |
 |---|---|---|
-| Viviano Westwood (tóc húi cua, áo xanh nhạt tay ngắn, tự đánh và đỡ) | Planet Waves (người cơ bắp đỏ cam, chỉ hiện khi gọi thiên thạch: một tay chỉ lên trời, ngửa đầu nhìn lên) | Lối đánh vật túm. Meteor Shower (6 viên x 6, rải thành hàng ngang so le độ cao, chạm đất gần như cùng lúc), Meteor Grip (hai tay khóa cổ đối thủ, túm qua cả Stand và thế đỡ, rồi gọi 1 thiên thạch to gấp đôi rơi xuống: 22; vồ hụt thì khựng 0,45 giây; bị đánh lúc đang khóa thì buông), Sky Kick (16, đá hất đối thủ bay thẳng lên trời). Miễn nhiễm thiên thạch. |
+| Viviano Westwood (tóc húi cua, áo xanh nhạt tay ngắn, tự đánh và đỡ) | Planet Waves (người cơ bắp đỏ cam, chỉ hiện khi gọi thiên thạch: một tay chỉ lên trời, ngửa đầu nhìn lên) | Lối đánh vật túm. Meteor Shower (6 viên x 6, xòe hình quạt quanh đối thủ rồi chụm về Westwood), Meteor Grip (hai tay khóa cổ đối thủ, túm qua cả Stand và thế đỡ, rồi gọi 1 thiên thạch to gấp đôi lao xuyên qua người bị khóa: 22; vồ hụt thì khựng 0,45 giây; bị đánh lúc đang khóa thì buông), Sky Kick (16, đá hất đối thủ bay thẳng lên trời). Thiên thạch bay về chính Westwood (như truyện), đi qua người đối thủ trên đường; trượt thì tan biến sát người hắn (miễn nhiễm thiên thạch). |
 | Sale (tóc cam dựng, áo trắng dài không tay) | Kraft Work (giáp xanh lá; Stand cận chiến: ra đánh và đỡ thay Sale) | Kinetic Lock (8, ghim cứng đối thủ 1,6 giây, lực đánh trong lúc ghim tích lại rồi hất văng), Charged Bullets (3 viên x 7), Kinetic Punch (18). Đòn thường trúng đạn hay thiên thạch của đối thủ thì ghim nó giữa không trung; đánh thêm 3 cú để nạp lực thì nó bay vào đối thủ (sát thương gốc + 12, tối đa 28). |
 | Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo, chỉ hiện khi tua thời gian) | Six Second Rewind (cả trận quay về 6 giây trước: máu, vị trí, đạn của cả hai), Duel Shot (20, ngắm 0,6 giây rồi bắn; bị đánh trúng lúc ngắm thì mất phát bắn), True Man's Counter (thủ thế 0,8 giây: trúng đòn chỉ chịu 20% sát thương và bắn trả 24). |
 | N'Doul (tóc xòe, băng trán vàng, khăn choàng, gậy) | Geb (xúc tu nước có bàn tay vuốt) | Chưa có. |
@@ -55,7 +55,7 @@ Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phí
 
 - Joystick: kéo trái/phải để đi; giữ lên khoảng 0,25 giây để nhảy; giữ xuống khoảng 0,25 giây để đỡ đòn, thả ra là hết đỡ.
 - Hướng đánh: đẩy joystick hướng nào lúc thả nút thì đánh hướng đó (lên, xuống, chéo, ra sau); không đẩy thì tự nhắm đối thủ. Đánh lên hất đối thủ cao hơn. Trên máy tính dùng phím đi/nhảy/đỡ để chọn 8 hướng.
-- Muốn ngắm lên/xuống mà không nhảy hay đỡ: nhấn nút chiêu trước, rồi mới đẩy joystick (mũi tên chỉ hướng hiện quanh người). Thiên thạch không cần ngắm, luôn rơi vào đối thủ.
+- Muốn ngắm lên/xuống mà không nhảy hay đỡ: nhấn nút chiêu trước, rồi mới đẩy joystick (mũi tên chỉ hướng hiện quanh người). Thiên thạch không cần ngắm: luôn bay về Westwood qua người đối thủ.
 - Nút chiêu: chạm nhanh là đòn thường; giữ từ 1 giây trở lên (vòng quanh nút chuyển vàng) rồi thả là chiêu đặc biệt.
 - Dùng chiêu đặc biệt xong phải chờ hồi chiêu 3,5 giây (vòng quanh nút màu xanh xám đầy dần, số giây hiện cạnh tên chiêu). Đòn thường không bị ảnh hưởng.
 
