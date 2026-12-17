@@ -105,6 +105,22 @@ export default class GameScene extends Phaser.Scene {
       if (this.over) return;
       const atk = f.attack;
       if (!atk || now >= atk.until) continue;
+      if (atk.kick) {
+        // Cú đá: xét cả ống chân, trúng người hoặc Stand đều tính
+        if (now < atk.start + 60) continue;
+        const p = f.pose();
+        const target = f.opponent;
+        const pts = [0.5, 1].map((t) => ({ x: p['knee' + atk.leg].x + (p['foot' + atk.leg].x - p['knee' + atk.leg].x) * t, y: p['knee' + atk.leg].y + (p['foot' + atk.leg].y - p['knee' + atk.leg].y) * t }));
+        const touched = pts.map((a) => target.standTouch(a.x, a.y, 10, now)).find(Boolean);
+        const body = [target.head, target.torso, target.uArmL, target.uArmR, target.uLegL, target.uLegR].map((b) => b.position);
+        const hit = touched || body.some((b) => pts.some((a) => Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y) < 26));
+        if (!hit) continue;
+        atk.until = 0;
+        if (touched) this.hitStand(target, touched, now);
+        this.burst(pts[1].x, pts[1].y, 12, 0xffffff);
+        this.applyHit(f, target, atk, now);
+        continue;
+      }
       if (!atk.melee) {
         const { x, y } = f.pose()['hand' + atk.arm];
         const touched = f.opponent.standTouch(x, y, 8, now);
@@ -265,6 +281,48 @@ export default class GameScene extends Phaser.Scene {
     this.projectiles.push({ gravity: 0, ...p, dead: false });
   }
 
+  // Thả một thiên thạch từ độ cao y, bay chéo vx mỗi khung hình, sao cho đúng `frames` khung hình nữa
+  // thì chạm đất ở x (nên nhiều viên xuất phát ở độ cao khác nhau vẫn chạm đất cùng lúc)
+  dropMeteor(owner, x, y, frames, vx, opts) {
+    const gravity = opts.gravity ?? 0.35;
+    const fall = FLOOR_Y - opts.r * 0.5 - y;
+    const vy = (fall - (gravity * frames * (frames + 1)) / 2) / frames;
+    this.spawnProjectile({
+      kind: 'meteor',
+      owner,
+      x: x - vx * frames,
+      y,
+      vx,
+      vy,
+      gravity,
+      seed: Math.random() * 1000,
+      ...opts,
+    });
+  }
+
+  // Thiên thạch đập xuống đất: vòng sóng dẹt trên mặt đất và đá vụn văng lên
+  impact(x, r) {
+    const ring = this.add.ellipse(x, FLOOR_Y, r * 2.2, r * 0.7).setStrokeStyle(4, 0xffb060, 0.9).setDepth(6);
+    this.tweens.add({ targets: ring, scaleX: 2.6, scaleY: 1.6, alpha: 0, duration: 380, onComplete: () => ring.destroy() });
+    const flash = this.add.circle(x, FLOOR_Y - r * 0.4, r * 1.1, 0xffe2a0, 0.8).setDepth(6);
+    this.tweens.add({ targets: flash, scale: 1.7, alpha: 0, duration: 220, onComplete: () => flash.destroy() });
+    const n = 4 + Math.round(r / 6);
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI * (0.15 + (0.7 * i) / (n - 1)) + (Math.random() - 0.5) * 0.3;
+      const d = r * (1.6 + Math.random() * 1.8);
+      const rock = this.add.circle(x, FLOOR_Y - 4, 2 + Math.random() * (r / 6), i % 2 ? 0x6b4a36 : 0xff8a3a, 1).setDepth(6);
+      this.tweens.add({
+        targets: rock,
+        x: x + Math.cos(a) * d,
+        y: FLOOR_Y - 4 + Math.sin(a) * d,
+        alpha: 0,
+        duration: 340 + Math.random() * 160,
+        ease: 'Quad.easeOut',
+        onComplete: () => rock.destroy(),
+      });
+    }
+  }
+
   // Bóng đỏ báo trước chỗ thiên thạch lớn sắp rơi
   spawnWarning(x, until, color) {
     this.warnings.push({ x, until, color });
@@ -307,7 +365,8 @@ export default class GameScene extends Phaser.Scene {
 
       if (p.y > FLOOR_Y - p.r * 0.5 || p.x < -50 || p.x > this.scale.width + 50) {
         p.dead = true;
-        if (p.kind === 'meteor') this.burst(p.x, FLOOR_Y - 4, p.r, 0xffa24a);
+        if (p.kind === 'meteor') this.impact(p.x, p.r);
+        if (p.onEnd) p.onEnd();
         continue;
       }
 
@@ -327,7 +386,7 @@ export default class GameScene extends Phaser.Scene {
       if (touched) this.hitStand(target, touched, now);
       this.burst(p.x, p.y, p.r, p.kind === 'meteor' ? 0xffa24a : p.owner.char.standColor);
       const dir = p.dir || Math.sign(target.x - p.x) || p.owner.face;
-      this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: true, dir }, now);
+      this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: true, dir, onHit: p.onHit }, now);
     }
     this.projectiles = this.projectiles.filter((p) => !p.dead);
     this.warnings = this.warnings.filter((w) => now < w.until);
@@ -356,12 +415,7 @@ export default class GameScene extends Phaser.Scene {
     }
     for (const p of this.projectiles) {
       if (p.kind === 'meteor') {
-        g.lineStyle(p.r, 0xffd84a, 0.35);
-        g.lineBetween(p.x, p.y, p.x - p.vx * 3, p.y - p.vy * 3); // đuôi lửa
-        g.fillStyle(0x8a5a3a, 1);
-        g.fillCircle(p.x, p.y, p.r);
-        g.fillStyle(0xff7a3a, 0.8);
-        g.fillCircle(p.x, p.y, p.r * 0.6);
+        this.drawMeteor(g, p, now);
       } else if (p.kind === 'shot') {
         g.lineStyle(5, 0xffd84a, 0.5);
         g.lineBetween(p.x, p.y, p.x - p.vx * 2, p.y - p.vy * 2);
@@ -386,6 +440,79 @@ export default class GameScene extends Phaser.Scene {
           g.strokePath();
         }
       }
+    }
+  }
+
+  // Thiên thạch: hòn đá lởm chởm xoay tròn, mép phía trước nóng đỏ, đuôi lửa ba lớp thon dần và tàn lửa bay sau
+  drawMeteor(g, p, now) {
+    const { r } = p;
+    const seed = p.seed || 0;
+    const hash = (i) => {
+      const v = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    const s = Math.hypot(p.vx, p.vy);
+    if (s > 0.5) {
+      p.ux = p.vx / s;
+      p.uy = p.vy / s;
+    }
+    const u = { x: p.ux ?? 0, y: p.uy ?? 1 }; // hướng bay (đang bị ghim thì giữ hướng cũ)
+    const n = { x: -u.y, y: u.x };
+    const at = (f, k) => ({ x: p.x + u.x * f + n.x * k, y: p.y + u.y * f + n.y * k });
+
+    // Quầng sáng quanh hòn đá
+    g.fillStyle(0xff6a2a, 0.16);
+    g.fillCircle(p.x, p.y, r * 1.8);
+    g.fillStyle(0xff8a3a, 0.22);
+    g.fillCircle(p.x, p.y, r * 1.35);
+
+    // Đuôi lửa: ba lớp, ngoài đỏ cam, giữa cam, trong vàng nhạt; đầu đuôi lắc nhẹ như lửa cháy
+    const L = r * (3.2 + Math.min(s, 30) * 0.16);
+    const wob = Math.sin(now / 45 + seed) * r * 0.25;
+    for (const [w, len, c, a] of [[1.1, 1, 0xff4a1a, 0.45], [0.82, 0.74, 0xff9a3a, 0.65], [0.5, 0.48, 0xffe7a0, 0.9]]) {
+      g.fillStyle(c, a);
+      g.fillPoints([
+        at(r * w * 0.55, 0),
+        at(0, r * w),
+        at(-L * len * 0.45, r * w * 0.6 + wob * 0.3),
+        at(-L * len, wob),
+        at(-L * len * 0.45, -r * w * 0.6 + wob * 0.3),
+        at(0, -r * w),
+      ], true);
+    }
+
+    // Tàn lửa bay lại phía sau
+    for (let i = 0; i < 5; i++) {
+      const life = (now / 260 + i * 0.37 + seed) % 1;
+      const side = (hash(i + 20) - 0.5) * r * 1.6 + Math.sin(now / 70 + i) * 3;
+      const q = at(-r - life * L * 1.1, side);
+      g.fillStyle(i % 2 ? 0xffd06a : 0xff7a3a, 1 - life);
+      g.fillCircle(q.x, q.y, Math.max(1, (r / 6) * (1 - life * 0.7)));
+    }
+
+    // Hòn đá lởm chởm, xoay chậm
+    const rot = seed + (now / 260) * (hash(9) < 0.5 ? -1 : 1);
+    const rock = (scale, ox, oy) => {
+      const pts = [];
+      for (let i = 0; i < 9; i++) {
+        const a = rot + (i / 9) * Math.PI * 2;
+        const rr = r * scale * (0.82 + hash(i) * 0.26);
+        pts.push({ x: p.x + ox + Math.cos(a) * rr, y: p.y + oy + Math.sin(a) * rr });
+      }
+      return pts;
+    };
+    g.fillStyle(0xff7a2a, 1); // mép nóng đỏ: lộ ra ở phía trước
+    g.fillPoints(rock(1, 0, 0), true);
+    g.fillStyle(0x5b3f2e, 1);
+    g.fillPoints(rock(0.86, -u.x * r * 0.2, -u.y * r * 0.2), true);
+    g.fillStyle(0x7d5a42, 1); // mặt đá sáng hơn
+    g.fillPoints(rock(0.5, -u.x * r * 0.3 - n.x * r * 0.15, -u.y * r * 0.3 - n.y * r * 0.15), true);
+    // Hố trên mặt đá
+    for (let i = 0; i < 3; i++) {
+      const a = rot * 1.0 + i * 2.1 + hash(i + 10);
+      const d = r * (0.2 + hash(i + 13) * 0.3);
+      g.fillStyle(0x3d2a1f, 1);
+      g.fillCircle(p.x - u.x * r * 0.2 + Math.cos(a) * d, p.y - u.y * r * 0.2 + Math.sin(a) * d, r * (0.1 + hash(i + 16) * 0.08));
     }
   }
 

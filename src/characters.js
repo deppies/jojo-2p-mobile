@@ -19,46 +19,49 @@ const westwood = {
   // Đồng phục quản ngục, người to vai
   look: { sn: 'westwood' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'planetWaves', aura: 0xff6a2a },
+  standMoves: ['Meteor Shower', 'Meteor Grip'], // Planet Waves chỉ hiện khi gọi thiên thạch
   basic: { ...BASIC, damage: 10, knock: 10 },
   specials: [
     {
       name: 'Meteor Shower',
       duration: 700,
       run(f, opp, now, scene) {
-        for (let i = 0; i < 6; i++) {
-          f.later(now + i * 180, () => {
-            scene.spawnProjectile({
-              kind: 'meteor',
-              owner: f,
-              x: opp.x + opp.torso.velocity.x * 20 + rand(-28, 28), // nhắm hơi đón đầu
-              y: -30,
-              vx: rand(-1.5, 1.5),
-              vy: 13,
-              gravity: 0.25,
-              r: 12,
-              damage: 5,
-              knock: 5,
-            });
-          });
+        // Một hàng thiên thạch rải ngang quanh đối thủ: mỗi viên xuất phát ở một độ cao khác nhau,
+        // rơi chéo cùng một hướng và chạm đất gần như cùng lúc (lệch nhau vài khung hình)
+        const W = scene.scale.width;
+        const n = 6;
+        const slant = Math.random() < 0.5 ? -3 : 3;
+        for (let i = 0; i < n; i++) {
+          const x = Math.min(W - 30, Math.max(30, opp.x + (i - (n - 1) / 2) * 62 + rand(-12, 12)));
+          scene.dropMeteor(f, x, -40 - rand(0, 220), 46 + Math.round(rand(-3, 3)), slant, { r: 12, damage: 6, knock: 6 });
         }
       },
     },
     {
-      name: 'Giant Meteor',
-      duration: 600,
+      name: 'Meteor Grip',
+      duration: 1100,
       run(f, opp, now, scene) {
-        const x = opp.x;
-        scene.spawnWarning(x, now + 650, 0xff5a3a);
-        f.later(now + 650, () => {
-          scene.spawnProjectile({ kind: 'meteor', owner: f, x, y: -60, vx: 0, vy: 26, gravity: 0.3, r: 30, damage: 22, knock: 15 });
+        // Lao tới khóa cổ đối thủ bằng hai tay (túm cả qua Stand và thế đỡ), rồi Planet Waves gọi một
+        // thiên thạch to gấp đôi rơi xuống. Westwood miễn nhiễm nên chỉ người bị khóa lãnh đòn.
+        f.grab(opp, now, {
+          reach: 100,
+          hold: 2500, // giữ tới khi thiên thạch rơi trúng hoặc chạm đất (máy chậm vẫn kịp)
+          onGrab(t) {
+            scene.spawnWarning(opp.x, t + 760, 0xff5a3a);
+            f.later(t + 330, () => {
+              if (f.gripTarget !== opp) return; // bị đánh bật ra trước khi kịp gọi
+              scene.dropMeteor(f, opp.x, -60, 26, 0, { r: 24, damage: 22, knock: 15, onHit: () => f.releaseGrip(), onEnd: () => f.releaseGrip() });
+            });
+          },
         });
       },
     },
     {
-      name: 'Warden Punch',
-      duration: 450,
+      name: 'Sky Kick',
+      duration: 500,
       run(f, opp, now) {
-        f.punch(opp, now, { damage: 20, speed: 30, knock: 15, lunge: 10, active: 320, cooldown: 600, special: true });
+        // Đá vút chân lên, hất đối thủ bay thẳng lên trời
+        f.kick(opp, now, { damage: 16, knock: 14, launch: { x: 2.5, y: -21 }, lunge: 8, active: 320, cooldown: 650 });
       },
     },
   ],
