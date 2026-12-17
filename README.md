@@ -12,6 +12,15 @@ Làm bằng Phaser 3 + Matter.js + Vite.
    Muốn chơi trên điện thoại: điện thoại và máy tính dùng chung Wi-Fi, mở địa chỉ "Network" hiện ra, rồi xoay ngang điện thoại.
 5. Tắt game: bấm Ctrl + C trong PowerShell.
 
+## Chơi trên mạng (GitHub Pages)
+
+Link chơi: https://deppies.github.io/jojo-2p-mobile/ (xoay ngang điện thoại).
+
+Mỗi lần `git push` lên nhánh `main`, GitHub tự build và cập nhật trang sau khoảng 1–2 phút (xem tiến độ ở tab **Actions** của repo).
+Cách làm: `.github/workflows/deploy.yml` build bằng `npm run build`; `vite.config.js` đặt đường dẫn gốc `/jojo-2p-mobile/` cho bản build.
+Muốn xem thử bản build trên máy: `npm run build` rồi `npm run preview`, mở http://localhost:4173/jojo-2p-mobile/.
+Lần đầu cần bật một lần: repo → **Settings → Pages** → *Source* chọn **GitHub Actions** (tài khoản miễn phí thì repo phải để Public).
+
 ## Cách chơi
 
 Trước mỗi trận, mỗi người chọn một nhân vật (chạm vào thẻ, hoặc dùng phím: người 1 A/D đổi, F chọn; người 2 mũi tên đổi, L chọn).
@@ -82,5 +91,6 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [ ] Chiêu đặc biệt của N'Doul (Geb) và Secco (Oasis)
 - [ ] Thêm nhân vật JoJo, chiêu tối thượng
 - [ ] Đấu với máy
-- [ ] Chơi offline (PWA), đưa lên GitHub Pages
+- [x] Đưa lên GitHub Pages: tự build và cập nhật mỗi lần push
+- [ ] Chơi offline (PWA)
 - [ ] Đóng gói Android bằng Capacitor
