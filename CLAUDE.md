@@ -85,5 +85,7 @@ Quy tắc Stand:
 ## Quy tắc làm việc
 - Làm từng giai đoạn.
 - Hỏi trước khi thêm thư viện mới.
-- Commit sau mỗi giai đoạn.
+- Làm gì xong cũng phải cho người dùng xem kết quả trước (ảnh chụp trong game, mở bản chạy thử, hoặc bản thiết kế),
+  chờ người dùng duyệt rồi mới chốt và commit. Người dùng chưa duyệt thì chưa commit; người dùng muốn sửa thì sửa rồi cho xem lại.
+- Commit sau mỗi giai đoạn (sau khi người dùng đã duyệt).
 - Cập nhật README.
