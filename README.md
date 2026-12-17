@@ -76,6 +76,7 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [x] Joystick điều khiển hướng đòn đánh
 - [x] Làm lại Westwood (vật túm: Meteor Shower, Meteor Grip, Sky Kick), aura cho Stand cận chiến
 - [x] Màn chọn nhân vật dạng cuộn: mỗi bên hiện 3 nhân vật, vuốt/chạm thẻ bên cạnh để cuộn, chạm thẻ giữa để chọn (bàn phím: A/D, F và ←/→, L)
+- [x] Menu chọn nhân vật kiểu JoJo: nền tím chấm lưới, chữ vàng viền đen, vạch sét chia đôi; thẻ hai bên là bóng đen có dấu hỏi trắng trên ngực
 - [ ] Chiêu đặc biệt của N'Doul (Geb) và Secco (Oasis)
 - [ ] Thêm nhân vật JoJo, chiêu tối thượng
 - [ ] Đấu với máy

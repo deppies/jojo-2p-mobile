@@ -1,9 +1,23 @@
 import Phaser from 'phaser';
 import { CHARACTERS } from './characters.js';
-import { drawFigure, drawStandFigure, standingPose } from './render.js';
+import { standingPose } from './render.js';
+import { drawStickNodes } from './sticknodes.js';
 
 const P_COLORS = [0x4aa3ff, 0xff5a5a];
 const P_CSS = ['#4aa3ff', '#ff5a5a'];
+// Phong cách JoJo: nền tím đậm, chữ vàng viền đen dày, bóng hồng, khung nghiêng như trang truyện
+const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
+const GOLD = 0xffd84a;
+const INK = 0x14081f; // màu mực viền
+const SIL = 0x0b0612; // bóng đen nhân vật chưa chọn tới
+const SIL_STAND = 0x22163a;
+const bold = (size, color = '#ffd84a', stroke = 8) => ({
+  fontFamily: FONT,
+  fontSize: size + 'px',
+  color,
+  stroke: '#14081f',
+  strokeThickness: stroke,
+});
 const CARD_W = 210;
 const CARD_H = 250;
 const SIDE_X = 192; // thẻ hai bên cách thẻ giữa bao xa
@@ -28,41 +42,50 @@ export default class SelectScene extends Phaser.Scene {
     this.starting = false;
     this.centers = [width / 4, (width * 3) / 4];
 
-    this.add.text(width / 2, 50, 'CHOOSE YOUR FIGHTER', { fontSize: '40px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
-    this.add.line(0, 0, width / 2, 100, width / 2, height - 40, 0x55607a).setOrigin(0);
+    this.drawBackground();
+    const title = this.add.text(width / 2, 58, 'CHOOSE YOUR FIGHTER', bold(60, '#ffd84a', 12)).setOrigin(0.5).setRotation(-0.035);
+    title.setShadow(7, 7, '#d0347f', 0, true, true);
 
     this.cards = [[], []];
     this.dots = [[], []];
     this.arrows = [[], []];
     for (const p of [0, 1]) {
       const cx = this.centers[p];
-      this.add
-        .text(cx, 120, p === 0 ? 'PLAYER 1 (BLUE)' : 'PLAYER 2 (RED)', { fontSize: '24px', color: P_CSS[p], fontStyle: 'bold' })
-        .setOrigin(0.5);
+      // Băng tên người chơi: khung nghiêng màu người chơi, viền mực
+      const band = this.add.graphics();
+      const bw = 250;
+      band.fillStyle(INK, 1);
+      band.fillPoints([{ x: cx - bw / 2 - 6, y: 152 }, { x: cx + bw / 2 + 20, y: 152 }, { x: cx + bw / 2 + 6, y: 106 }, { x: cx - bw / 2 - 20, y: 106 }], true);
+      band.fillStyle(P_COLORS[p], 1);
+      band.fillPoints([{ x: cx - bw / 2, y: 146 }, { x: cx + bw / 2 + 12, y: 146 }, { x: cx + bw / 2, y: 112 }, { x: cx - bw / 2 - 12, y: 112 }], true);
+      this.add.text(cx, 129, p === 0 ? 'PLAYER 1' : 'PLAYER 2', bold(28, '#ffffff', 7)).setOrigin(0.5);
       CHARACTERS.forEach((ch) => this.cards[p].push(this.makeCard(cx, ch, p)));
 
       // Mũi tên hai bên
       for (const d of [-1, 1]) {
         const x = cx + d * 292;
         const pts = d > 0 ? [0, 0, 0, 36, 24, 18] : [24, 0, 24, 36, 0, 18];
-        const a = this.add.triangle(x, ROW_Y, ...pts, P_COLORS[p], 0.85);
+        const a = this.add.triangle(x, ROW_Y, ...pts, GOLD, 1).setStrokeStyle(4, INK);
         this.arrows[p].push(a);
       }
 
       // Chấm cho biết đang ở nhân vật thứ mấy
       for (let i = 0; i < n; i++) {
-        this.dots[p].push(this.add.circle(cx + (i - (n - 1) / 2) * 20, ROW_Y + CARD_H / 2 + 28, 5, 0x55607a));
+        this.dots[p].push(this.add.circle(cx + (i - (n - 1) / 2) * 22, ROW_Y + CARD_H / 2 + 34, 6, 0x4a3a66).setStrokeStyle(2, INK));
       }
 
       this.add
-        .text(cx, height - 60, p === 0 ? 'A / D roll · F select · swipe or tap' : '← / → roll · L select · swipe or tap', {
-          fontSize: '16px',
-          color: '#9aa4b8',
+        .text(cx, height - 52, p === 0 ? 'A / D roll · F select · swipe or tap' : '← / → roll · L select · swipe or tap', {
+          fontFamily: FONT,
+          fontSize: '18px',
+          color: '#d9c8ff',
+          stroke: '#14081f',
+          strokeThickness: 4,
         })
         .setOrigin(0.5);
     }
     this.readyText = [0, 1].map((p) =>
-      this.add.text(this.centers[p], 625, '', { fontSize: '26px', color: '#ffd84a', fontStyle: 'bold' }).setOrigin(0.5),
+      this.add.text(this.centers[p], 612, '', bold(54, '#ffd84a', 11)).setOrigin(0.5).setRotation(-0.06).setShadow(5, 5, '#d0347f', 0, true, true),
     );
 
     // Chạm/vuốt: mỗi ngón tay xét riêng, nên hai người thao tác cùng lúc được
@@ -94,19 +117,82 @@ export default class SelectScene extends Phaser.Scene {
   // Một thẻ nhân vật: khung, hình xem trước, tên, tên Stand
   makeCard(cx, ch, p) {
     const c = this.add.container(cx, ROW_Y);
-    const box = this.add.rectangle(0, 0, CARD_W, CARD_H, 0x2c3446).setStrokeStyle(4, 0x55607a);
-    const g = this.add.graphics().setPosition(0, -18).setScale(0.8);
-    this.drawPreview(g, 0, 0, ch, P_COLORS[p]);
-    const name = this.add
-      .text(0, 76, ch.name, { fontSize: '18px', color: '#ffffff', fontStyle: 'bold', align: 'center', wordWrap: { width: CARD_W - 10 } })
-      .setOrigin(0.5);
+    const box = this.add.rectangle(0, 0, CARD_W, CARD_H, 0x1f1233).setStrokeStyle(5, INK);
+    const inner = this.add.rectangle(0, 0, CARD_W - 14, CARD_H - 14).setStrokeStyle(2, GOLD, 0.6);
+    const full = this.add.graphics().setPosition(0, -22).setScale(0.8);
+    this.drawPreview(full, 0, 0, ch, P_COLORS[p]);
+    // Băng tên nghiêng dưới chân nhân vật
+    const banner = this.add.graphics();
+    banner.fillStyle(INK, 1);
+    banner.fillPoints([{ x: -CARD_W / 2 + 4, y: 98 }, { x: CARD_W / 2 + 6, y: 92 }, { x: CARD_W / 2 - 2, y: 60 }, { x: -CARD_W / 2 - 4, y: 66 }], true);
+    const name = this.add.text(0, 79, ch.name, bold(ch.name.length > 14 ? 19 : 22, '#ffd84a', 0)).setOrigin(0.5).setRotation(-0.03);
     const stand = this.add
-      .text(0, 103, 'Stand: ' + ch.stand, { fontSize: '15px', color: '#' + ch.standColor.toString(16).padStart(6, '0') })
+      .text(0, 112, 'Stand: ' + ch.stand, {
+        fontFamily: FONT,
+        fontSize: '16px',
+        color: '#' + ch.standColor.toString(16).padStart(6, '0'),
+        stroke: '#14081f',
+        strokeThickness: 4,
+      })
       .setOrigin(0.5);
-    c.add([box, g, name, stand]);
+    // Bản bóng đen: chỉ dáng nhân vật và một dấu hỏi trắng trên người
+    const sil = this.add.graphics().setPosition(0, -22).setScale(0.8);
+    this.drawPreview(sil, 0, 0, ch, null, true);
+    // Dấu hỏi trắng nhỏ in trên ngực nhân vật (cùng chỗ thân người trong drawPreview)
+    // tâm thân = giữa hông và cổ của đúng tư thế đã vẽ (thẻ vẽ ở tỉ lệ 0.8, dịch lên 22)
+    const pz = standingPose((ch.standMelee ? -10 : 6), 10, 1, false, ch.lean);
+    const chest = { x: ((pz.hip.x + pz.neck.x) / 2) * 0.8, y: -22 + ((pz.hip.y + pz.neck.y) / 2 - 2) * 0.8 };
+    const q = this.add.text(chest.x, chest.y, '?', { fontFamily: FONT, fontSize: '26px', color: '#ffffff' }).setOrigin(0.5);
+    c.add([box, inner, full, sil, q, banner, name, stand]);
     c.box = box;
+    c.inner = inner;
+    c.fullParts = [full, banner, name, stand, inner];
+    c.silParts = [sil, q];
     c.slot = 0;
     return c;
+  }
+
+  // Thẻ giữa hiện đủ; thẻ hai bên chỉ là bóng đen có dấu hỏi trắng trên người
+  setRevealed(c, on) {
+    for (const o of c.fullParts) o.setVisible(on);
+    for (const o of c.silParts) o.setVisible(!on);
+  }
+
+  // Nền tím chuyển màu, chấm lưới kiểu trang truyện, tia tốc độ sau thẻ giữa, vạch sét chia đôi màn hình
+  drawBackground() {
+    const { width, height } = this.scale;
+    const g = this.add.graphics().setDepth(-10);
+    g.fillGradientStyle(0x4a1670, 0x1b0c33, 0x1b0c33, 0x6a1d4f, 1);
+    g.fillRect(0, 0, width, height);
+    // Chấm lưới: to dần về hai góc chéo
+    for (let y = 0; y <= height; y += 22) {
+      for (let x = (y / 22) % 2 ? 11 : 0; x <= width; x += 22) {
+        const t = Math.max(1 - Math.hypot(x, y) / 700, 1 - Math.hypot(width - x, height - y) / 700, 0);
+        if (t > 0.02) {
+          g.fillStyle(0xffffff, 0.07);
+          g.fillCircle(x, y, 1 + t * 5);
+        }
+      }
+    }
+    // Tia tốc độ tỏa ra từ chỗ thẻ giữa
+    for (const p of [0, 1]) {
+      const cx = this.centers[p];
+      g.fillStyle(P_COLORS[p], 0.1);
+      for (let i = 0; i < 30; i++) {
+        const a = (i / 30) * Math.PI * 2;
+        const w = 0.035;
+        const r = 520;
+        g.fillTriangle(cx, ROW_Y, cx + Math.cos(a - w) * r, ROW_Y + Math.sin(a - w) * r, cx + Math.cos(a + w) * r, ROW_Y + Math.sin(a + w) * r);
+      }
+    }
+    // Vạch sét chia đôi hai người chơi
+    const zig = [];
+    for (let y = 100, i = 0; y <= height; y += 48, i++) zig.push({ x: width / 2 + (i % 2 ? 12 : -12), y });
+    const edge = (dx) => zig.map((q) => ({ x: q.x + dx, y: q.y }));
+    g.fillStyle(INK, 1);
+    g.fillPoints([...edge(-9), ...edge(9).reverse()], true);
+    g.fillStyle(GOLD, 1);
+    g.fillPoints([...edge(-4), ...edge(4).reverse()], true);
   }
 
   // Vị trí của thẻ i so với thẻ đang chọn: 0 ở giữa, -1 bên trái, 1 bên phải; xa hơn thì ẩn
@@ -128,7 +214,7 @@ export default class SelectScene extends Phaser.Scene {
         const target = {
           x: cx + (shown ? s * SIDE_X : side * SIDE_X * 1.6),
           scale: s === 0 ? 1 : SIDE_SCALE * (shown ? 1 : 0.8),
-          alpha: s === 0 ? 1 : shown ? 0.55 : 0,
+          alpha: s === 0 ? 1 : shown ? 0.92 : 0,
         };
         // Thẻ ở giữa vẽ trên cùng
         c.setDepth(s === 0 ? 2 : shown ? 1 : 0);
@@ -139,6 +225,7 @@ export default class SelectScene extends Phaser.Scene {
           c.setPosition(cx + dir * SIDE_X * 1.6, ROW_Y).setScale(SIDE_SCALE * 0.8).setAlpha(0);
         }
         c.slot = s;
+        this.setRevealed(c, s === 0);
         if (animate && (shown || wasShown)) {
           this.tweens.add({ targets: c, ...target, duration: 220, ease: 'Cubic.easeOut' });
         } else {
@@ -149,18 +236,21 @@ export default class SelectScene extends Phaser.Scene {
   }
 
   // Hình xem trước: Stand mờ phía sau và nhân vật có quần áo
-  drawPreview(g, x, y, ch, color) {
+  // sil: vẽ bóng đen (cả người lẫn Stand tô một màu tối), không có dấu màu người chơi
+  drawPreview(g, x, y, ch, color, sil = false) {
     const melee = ch.standMelee;
     const pose = standingPose(x - (melee ? 10 : -6), y + 10, 1, false, ch.lean);
+    const fig = (q, look, alpha, c) => drawStickNodes(g, q, look.sn, sil ? 1 : alpha, sil ? c : false);
     const drawStand = () => {
       if (ch.standWorn) return;
-      if (ch.standCling) drawStandFigure(g, pose, ch.standLook, 1);
-      else if (ch.standLook.sn === 'geb') drawStandFigure(g, standingPose(x - 4, y + 10), ch.standLook, 1);
-      else drawStandFigure(g, standingPose(x + (melee ? 34 : -34), y - 20, 1, !melee), ch.standLook, 0.55);
+      if (ch.standCling) fig(pose, ch.standLook, 1, SIL);
+      else if (ch.standLook.sn === 'geb') fig(standingPose(x - 4, y + 10), ch.standLook, 1, SIL_STAND);
+      else fig(standingPose(x + (melee ? 34 : -34), y - 20, 1, !melee), ch.standLook, 0.55, SIL_STAND);
     };
     if (!ch.standCling) drawStand();
-    drawFigure(g, pose, ch.look);
+    fig(pose, ch.look, 1, SIL);
     if (ch.standCling) drawStand();
+    if (sil) return;
     g.fillStyle(color, 1);
     g.fillTriangle(x - 9, y - 124, x + 9, y - 124, x, y - 112);
   }
@@ -197,12 +287,19 @@ export default class SelectScene extends Phaser.Scene {
     for (const p of [0, 1]) {
       this.cards[p].forEach((c, i) => {
         const on = this.cursor[p] === i;
-        c.box.setStrokeStyle(on ? 6 : 4, on ? P_COLORS[p] : 0x55607a);
-        c.box.setFillStyle(on && this.ready[p] ? 0x3a4560 : 0x2c3446);
+        c.box.setStrokeStyle(on ? 7 : 5, on ? P_COLORS[p] : INK);
+        c.box.setFillStyle(on && this.ready[p] ? 0x3a1f55 : on ? 0x1f1233 : 0x4a2c6e);
+        c.inner.setStrokeStyle(on && this.ready[p] ? 4 : 2, GOLD, on && this.ready[p] ? 1 : 0.6);
       });
-      this.dots[p].forEach((d, i) => d.setFillStyle(this.cursor[p] === i ? P_COLORS[p] : 0x55607a));
-      this.arrows[p].forEach((a) => a.setAlpha(this.ready[p] ? 0.2 : 0.85));
-      this.readyText[p].setText(this.ready[p] ? 'READY!' : '');
+      this.dots[p].forEach((d, i) => d.setFillStyle(this.cursor[p] === i ? GOLD : 0x4a3a66));
+      this.arrows[p].forEach((a) => a.setAlpha(this.ready[p] ? 0.25 : 1));
+      const t = this.readyText[p];
+      const was = t.text !== '';
+      t.setText(this.ready[p] ? 'READY!' : '');
+      if (this.ready[p] && !was) {
+        t.setScale(1.8);
+        this.tweens.add({ targets: t, scale: 1, duration: 260, ease: 'Back.easeOut' });
+      }
     }
   }
 }

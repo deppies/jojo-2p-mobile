@@ -27,11 +27,11 @@ let G = null; // Phaser Graphics
 let A = 1; // độ trong suốt chung
 let MX = 0; // trục lật (x của hông)
 let FACE = 1;
-let WHITE = false; // nháy trắng khi trúng đòn
+let WHITE = false; // nháy trắng khi trúng đòn (true), hoặc tô cả hình một màu (số màu, dùng cho bóng đen)
 
 const colors = new Map();
 function col(c) {
-  if (WHITE) return 0xffffff;
+  if (WHITE) return WHITE === true ? 0xffffff : WHITE;
   let n = colors.get(c);
   if (n === undefined) {
     n = parseInt(c.slice(1), 16);
@@ -499,7 +499,7 @@ function geb(R) {
 const SPECIAL = { mandom, geb };
 
 // ---------- Vẽ ----------
-// p: tư thế (xem render.js); name: tên trong LOOKS hoặc SPECIAL; flash: nháy trắng
+// p: tư thế (xem render.js); name: tên trong LOOKS hoặc SPECIAL; flash: true là nháy trắng, số màu là tô cả hình màu đó
 export function drawStickNodes(g, p, name, alpha = 1, flash = false) {
   // Gần như đặc thì vẽ đặc hẳn: các khối chồng nhau nửa trong suốt sẽ lộ vết nối
   begin(g, p, alpha > 0.8 ? 1 : alpha, flash);
