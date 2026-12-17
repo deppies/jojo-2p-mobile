@@ -310,23 +310,76 @@ export default class GameScene extends Phaser.Scene {
     this.projectiles.push({ gravity: 0, ...p, dead: false });
   }
 
-  // Thả một thiên thạch từ độ cao y, bay chéo vx mỗi khung hình, sao cho đúng `frames` khung hình nữa
-  // thì chạm đất ở x (nên nhiều viên xuất phát ở độ cao khác nhau vẫn chạm đất cùng lúc)
-  dropMeteor(owner, x, y, frames, vx, opts) {
-    const gravity = opts.gravity ?? 0.35;
-    const fall = FLOOR_Y - opts.r * 0.5 - y;
-    const vy = (fall - (gravity * frames * (frames + 1)) / 2) / frames;
+  // Thiên thạch Planet Waves (giống truyện): Westwood hút thiên thạch về chính mình, đối thủ đứng chắn giữa đường
+  // thì lãnh đòn. Đường bay: từ trời phía bên kia đối thủ lượn xuống, đúng `frames` khung hình thì đi qua điểm
+  // (ax, ay) trên người đối thủ, rồi lao thẳng về Westwood và tan biến sát người hắn (miễn nhiễm thiên thạch).
+  pullMeteor(owner, ax, ay, frames, opts) {
+    const speed = opts.speed ?? 11;
+    const wx = owner.x;
+    const wy = owner.torso.position.y;
+    const side = Math.sign(ax - wx) || owner.face || 1;
+    // Hướng từ điểm nhắm về Westwood: đoạn cong cuối cùng đi vào điểm nhắm theo đúng hướng này
+    let ux = wx - ax;
+    let uy = wy - ay;
+    const len = Math.hypot(ux, uy) || 1;
+    ux /= len;
+    uy /= len;
+    const k = (speed * frames) / 2; // để tốc độ lúc qua điểm nhắm bằng `speed`
     this.spawnProjectile({
       kind: 'meteor',
       owner,
-      x: x - vx * frames,
-      y,
-      vx,
-      vy,
-      gravity,
+      pull: true,
+      frame: 0,
+      frames,
+      speed,
+      // Điểm xuất phát trên trời phía bên kia đối thủ, điểm điều khiển nằm trước điểm nhắm (không thấp hơn nó)
+      x0: ax + side * (opts.spread ?? 220),
+      y0: opts.y0 ?? -80,
+      cx: ax - ux * k,
+      cy: Math.min(ay - uy * k, ay),
+      ax,
+      ay,
+      x: ax + side * (opts.spread ?? 220),
+      y: opts.y0 ?? -80,
+      vx: 0,
+      vy: 0,
       seed: Math.random() * 1000,
       ...opts,
     });
+  }
+
+  // Một khung hình bay của thiên thạch Planet Waves. Trả về true khi nó đã tới Westwood và tan biến.
+  stepPull(p) {
+    p.frame += 1;
+    if (p.frame <= p.frames) {
+      // Đoạn 1: đường cong bậc hai từ trời tới điểm nhắm
+      const t = p.frame / p.frames;
+      const a = (1 - t) * (1 - t);
+      const b = 2 * t * (1 - t);
+      const c = t * t;
+      const nx = a * p.x0 + b * p.cx + c * p.ax;
+      const ny = a * p.y0 + b * p.cy + c * p.ay;
+      p.vx = nx - p.x;
+      p.vy = ny - p.y;
+      p.x = nx;
+      p.y = ny;
+      return false;
+    }
+    // Đoạn 2: lao thẳng về Westwood (bám theo cả khi hắn di chuyển)
+    const o = p.owner;
+    const dx = o.x - p.x;
+    const dy = o.torso.position.y - p.y;
+    const d = Math.hypot(dx, dy) || 1;
+    if (d < p.r + 26 || p.frame > p.frames + 150) {
+      this.burst(p.x, p.y, p.r, 0xffffff);
+      return true;
+    }
+    const s = Math.min(p.speed, d);
+    p.vx = (dx / d) * s;
+    p.vy = (dy / d) * s;
+    p.x += p.vx;
+    p.y += p.vy;
+    return false;
   }
 
   // Thiên thạch đập xuống đất: vòng sóng dẹt trên mặt đất và đá vụn văng lên
@@ -388,11 +441,22 @@ export default class GameScene extends Phaser.Scene {
         p.holdUntil = 0;
       }
 
-      p.vy += p.gravity;
-      p.x += p.vx;
-      p.y += p.vy;
+      if (p.pull && !p.energy) {
+        // Thiên thạch Planet Waves bay về Westwood (đã bị Kraft Work nạp lực thì bay thẳng như đạn thường)
+        if (this.stepPull(p)) {
+          p.dead = true;
+          if (p.onEnd) p.onEnd();
+          continue;
+        }
+      } else {
+        p.vy += p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+      }
 
-      if (p.y > FLOOR_Y - p.r * 0.5 || p.x < -50 || p.x > this.scale.width + 50) {
+      if (p.pull && !p.energy && p.frame <= p.frames) {
+        // còn đang lượn từ ngoài màn hình vào: chưa xét chạm đất, ra khỏi màn hình
+      } else if (p.y > FLOOR_Y - p.r * 0.5 || p.x < -50 || p.x > this.scale.width + 50) {
         p.dead = true;
         if (p.kind === 'meteor') this.impact(p.x, p.r);
         if (p.onEnd) p.onEnd();
