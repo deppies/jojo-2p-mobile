@@ -58,6 +58,12 @@ Quy tắc Stand:
 - 2 người cùng một điện thoại.
 - Đấu với máy.
 
+## Màn đấu (stage)
+- Vẽ trong src/stages.js; chọn trong Settings → STAGE (ARIZONA / CLASSIC / RANDOM), lưu ở settings.js.
+- Màn chỉ là nền trang trí, sàn phẳng ở FLOOR_Y, không có bục (để không lệch chiêu và AI).
+- Nền tĩnh vẽ một lần thành texture; chuyển động chỉ vài vật nhỏ (mây, bụi) cho nhẹ.
+- Arizona: sa mạc lúc hoàng hôn kiểu phần 7, tự thiết kế (không chép khung truyện nào).
+
 ## Công nghệ
 - Phaser 3 + Matter.js, JavaScript, Vite.
 - PWA chơi offline, deploy lên GitHub Pages.

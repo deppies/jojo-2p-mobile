@@ -25,8 +25,8 @@ Lần đầu cần bật một lần: repo → **Settings → Pages** → *Sourc
 
 Mở game là vào **màn Start**:
 - **VERSUS**: **PLAYER VS PLAYER** (2 người một máy) hoặc **PLAYER VS COM** (đấu với máy; người 1 điều khiển, máy tự chọn nhân vật sau khi bạn chọn xong).
-- **SETTINGS**: **HEALTH** (hệ số máu tối đa) và **DAMAGE** (hệ số sát thương), mỗi cái chọn ×0.5, ×0.75, ×1, ×1.5, ×2, ×3. Cài đặt được lưu lại cho lần sau. **RESET** đưa về ×1.
-- Điện thoại: chạm vào nút; ở dòng HEALTH/DAMAGE chạm mũi tên trái/phải để đổi. Bàn phím: W/S hoặc ↑/↓ chọn, Enter chọn, A/D hoặc ←/→ đổi giá trị, Esc quay lại.
+- **SETTINGS**: **HEALTH** (hệ số máu tối đa) và **DAMAGE** (hệ số sát thương), mỗi cái chọn ×0.5, ×0.75, ×1, ×1.5, ×2, ×3. **STAGE** chọn màn đấu: **ARIZONA** (sa mạc lúc hoàng hôn, mặc định), **CLASSIC** (nền trơn cũ) hoặc **RANDOM** (mỗi trận bốc một màn). Cài đặt được lưu lại cho lần sau. **RESET** đưa về mặc định.
+- Điện thoại: chạm vào nút; ở dòng HEALTH/DAMAGE/STAGE chạm mũi tên trái/phải để đổi. Bàn phím: W/S hoặc ↑/↓ chọn, Enter chọn, A/D hoặc ←/→ đổi giá trị, Esc quay lại.
 - Màn chọn nhân vật có nút **◀ BACK** (Esc) để về menu. Hết trận có thêm nút **Main menu** (phím M).
 
 Máy (COM) đánh đơn giản: đi tới đấm, thỉnh thoảng lùi, nhảy, có lúc đỡ khi thấy bạn ra đòn, hồi chiêu xong thì tung chiêu đặc biệt.
@@ -99,6 +99,7 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [ ] Chiêu đặc biệt của N'Doul (Geb) và Secco (Oasis)
 - [ ] Thêm nhân vật JoJo, chiêu tối thượng
 - [x] Màn Start: Versus (PvP, Player vs COM), Settings (hệ số máu, hệ số sát thương); máy đánh cơ bản
+- [x] Màn đấu sa mạc Arizona lúc hoàng hôn (không khí Steel Ball Run): trời chuyển tím-hồng-cam, mặt trời lặn sau dãy mesa, xương rồng saguaro, đá, mây trôi và bụi cát bay; nền vẽ một lần thành ảnh nên nhẹ. Chọn màn trong Settings (src/stages.js)
 - [x] Đưa lên GitHub Pages: tự build và cập nhật mỗi lần push
 - [ ] Chơi offline (PWA)
 - [ ] Đóng gói Android bằng Capacitor

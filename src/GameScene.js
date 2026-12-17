@@ -4,6 +4,7 @@ import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
 import ComAI from './ComAI.js';
 import { loadSettings } from './settings.js';
+import { createStage, pickStage } from './stages.js';
 
 const FLOOR_Y = 640;
 const REWIND_MS = 6000; // Mandom quay lại bao xa
@@ -40,17 +41,17 @@ export default class GameScene extends Phaser.Scene {
     this.history = [];
     this.rewind = null;
 
-    // Sàn đấu và tường hai bên
+    // Cài đặt: hệ số máu, sát thương, màn đấu
+    this.settings = loadSettings();
+
+    // Sàn đấu và tường hai bên; nền vẽ theo màn đấu chọn trong Settings
     this.matter.world.setBounds(0, -600, width, FLOOR_Y + 600, 100);
-    this.add.rectangle(width / 2, (FLOOR_Y + height) / 2, width, height - FLOOR_Y, 0x2c3446);
-    this.add.rectangle(width / 2, FLOOR_Y + 2, width, 4, 0x55607a);
+    this.stage = createStage(this, pickStage(this.settings.stage), FLOOR_Y);
 
     const chars = this.charIds.map(getCharacter);
     this.p1 = new Fighter(this, width * 0.3, FLOOR_Y, P_COLORS[0], -1, 1, chars[0]);
     this.p2 = new Fighter(this, width * 0.7, FLOOR_Y, P_COLORS[1], -2, -1, chars[1]);
     this.fighters = [this.p1, this.p2];
-    // Cài đặt: hệ số máu và sát thương
-    this.settings = loadSettings();
     for (const f of this.fighters) {
       f.maxHp = Math.round(100 * this.settings.hpMul);
       f.hp = f.maxHp;
@@ -649,6 +650,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   update(time) {
+    this.stage.update(time);
     const inputs = this.controls.read(time);
     if (this.ai) inputs[1] = this.ai.read(this.p2, this.p1, time);
     this.inputs = inputs;
