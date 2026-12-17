@@ -68,7 +68,7 @@ Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phí
 | Đỡ đòn (giữ) | S | Mũi tên xuống |
 | Nút chiêu | F | L |
 
-Đang đi thì người quay mặt theo hướng đi; đứng yên, đỡ đòn hay tung chiêu thì quay về phía đối thủ; lúc đánh thì quay theo hướng đánh. Người tự đánh (không có Stand cận chiến) đấm luân phiên từng tay một, tay kia buông thả. Khi tự đỡ đòn, người vào thế thủ từ từ: hơi khom, chùng gối, hai nắm tay che mặt và cằm.
+Đang đi thì người quay mặt theo hướng đi, kể cả khi đối thủ ở sau lưng (dừng đi khoảng 0,25 giây rồi mới quay lại); đứng yên, đỡ đòn hay tung chiêu thì quay về phía đối thủ; lúc đánh thì quay theo hướng đánh, lúc ngắm súng thì theo hướng ngắm; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Người tự đánh (không có Stand cận chiến) đấm luân phiên từng tay một, tay kia buông thả. Khi tự đỡ đòn, người vào thế thủ từ từ: hơi khom, chùng gối, hai nắm tay che mặt và cằm.
 
 Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand của mình (Planet Waves cam đỏ, Kraft Work xanh lá, Mandom tím, Geb xanh nước, Oasis vàng kaki): viền sáng ôm dáng người và lưỡi lửa uốn lượn bốc lên.
 

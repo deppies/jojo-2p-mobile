@@ -18,9 +18,10 @@ const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'l
 
 // Trạng thái được lưu lại để Mandom tua ngược thời gian
 const STATE = ['hp', 'face', 'guarding', 'special', 'nextArm', 'storedKnock', 'frozenColor', 'aiming', 'aimDir', 'gripTarget', 'heldBy'];
-const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'aimLockAt', 'counterUntil', 'gunUntil', 'specialReadyAt', 'heldUntil', 'reachUntil'];
+const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'aimLockAt', 'counterUntil', 'gunUntil', 'specialReadyAt', 'heldUntil', 'reachUntil', 'walkFaceUntil'];
 
 export const SPECIAL_COOLDOWN_MS = 3500; // hồi chiêu đặc biệt, tính từ lúc tung chiêu
+const TURN_BACK_MS = 250; // dừng đi bấy lâu rồi mới quay mặt lại về đối thủ
 const WAKE_MS = 700; // hết choáng thì người cứng lại dần trong bấy lâu (vẫn điều khiển được ngay)
 const STAND_GAP = 44; // Stand cận chiến đứng cách người dùng bao xa lúc ra đánh
 const STAND_GUARD_GAP = 24; // lúc đỡ đòn thì đứng sát người dùng
@@ -83,6 +84,7 @@ export default class Fighter {
     this.flashUntil = 0;
     this.nextArm = 'R';
     this.rootUntil = 0; // đứng yên tại chỗ tới lúc này
+    this.walkFaceUntil = 0; // vừa đi xong thì giữ hướng đi tới lúc này
     this.aiming = false; // đang ngắm súng (Duel Shot)
     this.aimLockAt = 0; // sau lúc này hướng ngắm không đổi nữa
     this.aimDir = { x: face, y: 0 };
@@ -173,13 +175,22 @@ export default class Fighter {
   update(input, opponent, now) {
     this.opponent = opponent;
     this.aimInput = (input && input.aim) || null;
-    // Hướng mặt: đang đánh thì giữ hướng đánh; đang đi thì quay theo hướng đi; đứng yên/đỡ thì quay về đối thủ
+    // Hướng mặt: đang đánh thì giữ hướng đánh; đang ngắm súng thì theo hướng ngắm; đang đi thì quay theo hướng đi;
+    // đang nhảy hay bị đánh văng thì giữ hướng cũ; đứng yên/đỡ/tung chiêu thì quay về đối thủ
+    // (vừa dừng đi thì đợi một nhịp ngắn rồi mới quay lại, đỡ bị giật mặt qua lại)
     const hitting = this.attack && now < this.attack.until;
     if (!hitting && !this.isFrozen(now)) {
-      const free = input && !input.guard && !this.isStunned(now) && now >= this.rootUntil && now >= this.busyUntil;
+      const stunned = this.isStunned(now);
+      const free = input && !input.guard && !stunned && now >= this.rootUntil && now >= this.busyUntil;
       const mv = free ? Math.sign(input.move || 0) : 0;
-      if (mv) this.face = mv;
-      else if (opponent) {
+      const busy = (input && input.guard) || now < this.busyUntil || now < this.rootUntil;
+      if (mv) {
+        this.face = mv;
+        this.walkFaceUntil = now + TURN_BACK_MS;
+      } else if (this.aiming && Math.abs(this.aimDir.x) > 0.3) this.face = Math.sign(this.aimDir.x);
+      else if (stunned || !this.isGrounded()) {
+        // giữ hướng cũ
+      } else if (opponent && (busy || now >= this.walkFaceUntil)) {
         const d = opponent.x - this.x;
         if (Math.abs(d) > 4) this.face = Math.sign(d);
       }
