@@ -26,14 +26,20 @@ const westwood = {
       name: 'Meteor Shower',
       duration: 700,
       run(f, opp, now, scene) {
-        // Một hàng thiên thạch rải ngang quanh đối thủ: mỗi viên xuất phát ở một độ cao khác nhau,
-        // rơi chéo cùng một hướng và chạm đất gần như cùng lúc (lệch nhau vài khung hình)
-        const W = scene.scale.width;
+        // Westwood hút một loạt thiên thạch về chính mình: các viên xòe hình quạt, mỗi viên lượn từ trời phía
+        // bên kia đối thủ, đi qua một điểm quanh người đối thủ (gần như cùng lúc) rồi chụm về Westwood
         const n = 6;
-        const slant = Math.random() < 0.5 ? -3 : 3;
+        const side = Math.sign(opp.x - f.x) || f.face;
+        const oy = opp.torso.position.y;
         for (let i = 0; i < n; i++) {
-          const x = Math.min(W - 30, Math.max(30, opp.x + (i - (n - 1) / 2) * 62 + rand(-12, 12)));
-          scene.dropMeteor(f, x, -40 - rand(0, 220), 46 + Math.round(rand(-3, 3)), slant, { r: 12, damage: 6, knock: 6 });
+          const s = (i - (n - 1) / 2) / ((n - 1) / 2); // -1..1
+          // Điểm nhắm rải dọc và ngang quanh đối thủ, nhưng không vượt qua phía Westwood
+          let ax = opp.x + s * 45 + rand(-10, 10);
+          if ((ax - f.x) * side < 50) ax = f.x + side * 50;
+          const ay = Math.min(oy + 40, oy - s * 70 + rand(-10, 10));
+          scene.pullMeteor(f, ax, ay, 46 + Math.round(rand(-3, 3)), {
+            r: 12, damage: 6, knock: 6, y0: -60 - rand(0, 200), spread: 160 + rand(0, 160),
+          });
         }
       },
     },
@@ -50,7 +56,11 @@ const westwood = {
             scene.spawnWarning(opp.x, t + 760, 0xff5a3a);
             f.later(t + 330, () => {
               if (f.gripTarget !== opp) return; // bị đánh bật ra trước khi kịp gọi
-              scene.dropMeteor(f, opp.x, -60, 26, 0, { r: 24, damage: 22, knock: 15, onHit: () => f.releaseGrip(), onEnd: () => f.releaseGrip() });
+              // Thiên thạch to lao về Westwood, đi xuyên qua đúng người đang bị hắn khóa cổ
+              scene.pullMeteor(f, opp.x, opp.torso.position.y - 10, 26, {
+                r: 24, damage: 22, knock: 15, speed: 13, spread: 180,
+                onHit: () => f.releaseGrip(), onEnd: () => f.releaseGrip(),
+              });
             });
           },
         });

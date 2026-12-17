@@ -26,13 +26,13 @@ Quy tắc Stand:
 - Đánh trúng Stand đang hiện ra thì người dùng mất máu như trúng người (Mandom, Oasis không có thân riêng).
 - Đang đỡ (mọi nhân vật): đòn thường còn 30% sát thương, chiêu đặc biệt còn 50%.
 
-- Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ rơi xuống đối thủ;
-  thiên thạch nhắm vào chính người dùng Planet Waves tan biến trước khi chạm (miễn nhiễm thiên thạch).
+- Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ về phía chính Westwood (như truyện);
+  thiên thạch lượn từ trời phía bên kia đối thủ, đi qua người đối thủ rồi lao về Westwood và tan biến trước khi chạm hắn (miễn nhiễm thiên thạch). Đối thủ đứng chắn giữa đường thì lãnh đòn, tránh khỏi đường bay thì né được.
   Ngoại hình: to vai, tóc húi cua, mặt vuông, áo sơ mi xanh nhạt tay ngắn có phù hiệu vai, ống tay xanh navy, thắt lưng khóa vàng, quần navy, bốt đen cao.
   Planet Waves: người cao cơ bắp đỏ cam lộ thớ cơ, đầu nhỏ có ống động mạch vàng, đệm vàng ở vai, khuỷu, gối, cổ chân; khi gọi thiên thạch thì một tay chỉ lên trời và ngửa đầu nhìn lên trời. Chỉ hiện khi gọi thiên thạch.
   Lối đánh: vật túm, khóa mục tiêu lại bằng tay.
-  Chiêu đặc biệt: Meteor Shower (hàng ngang thiên thạch, độ cao so le, chạm đất gần như cùng lúc),
-  Meteor Grip (hai tay khóa cổ, túm qua cả Stand và thế đỡ, Planet Waves gọi 1 thiên thạch to gấp đôi xuống người bị khóa),
+  Chiêu đặc biệt: Meteor Shower (6 viên xòe hình quạt quanh đối thủ, đi qua đối thủ gần như cùng lúc rồi chụm về Westwood),
+  Meteor Grip (hai tay khóa cổ, túm qua cả Stand và thế đỡ, Planet Waves gọi 1 thiên thạch to gấp đôi lao về Westwood, xuyên qua người bị khóa),
   Sky Kick (đá hất đối thủ bay thẳng lên trời).
 - Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
   Ngoại hình: gầy, tóc cam dựng nhọn hai bên, vết đạn đỏ trên mắt trái, áo trắng dài không tay cổ chữ V sâu, băng tay và quần xanh lá đậm có sao vàng, giày nâu.
@@ -66,7 +66,7 @@ Quy tắc Stand:
 ## Điều khiển và hiệu năng
 - Điện thoại: mỗi người chỉ có 1 joystick và 1 nút chiêu, đặt ở góc dưới bên mình.
   - Joystick: kéo trái/phải để đi; giữ hướng lên khoảng 0,2-0,3 giây để nhảy; giữ hướng xuống khoảng 0,2-0,3 giây để đỡ đòn (guard), thả ra là hết guard.
-  - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, Duel Shot, Charged Bullets): đẩy hướng nào lúc thả nút thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch luôn nhắm đối thủ.
+  - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, Duel Shot, Charged Bullets): đẩy hướng nào lúc thả nút thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood qua người đối thủ.
     Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
   - Nút chiêu:
     - Chạm nhanh: đòn thường (basic attack).
