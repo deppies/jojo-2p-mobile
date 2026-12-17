@@ -83,7 +83,7 @@ const sale = {
   standMelee: true, // Kraft Work là Stand cận chiến: Stand ra đánh và đỡ thay Sale
   // Người gầy, tóc cam dựng nhọn, áo trắng, quần xanh lá đậm, cổ tay hình sao vàng
   look: { sn: 'sale' }, // hình vẽ trong src/sticknodes.js
-  standLook: { sn: 'kraftWork', aura: 0x5cff6a },
+  standLook: { sn: 'kraftWork', aura: 0x4dff7a },
   basic: { ...BASIC },
   specials: [
     {

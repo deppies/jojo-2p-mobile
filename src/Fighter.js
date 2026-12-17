@@ -70,6 +70,7 @@ export default class Fighter {
     this.busyUntil = 0;
     this.standUntil = 0;
     this.guarding = false;
+    this.auraAlpha = 0; // aura quanh người lúc gọi Stand
     this.guardT = 0; // độ vào thế đỡ (0..1), cho tay chân chuyển mượt
     this.pending = [];
     this.special = pickSpecial(char.specials, null);
@@ -682,54 +683,64 @@ export default class Fighter {
     this.standAlpha += (target - this.standAlpha) * 0.3;
     if (this.standAlpha < 0.03) return;
     const look = now < this.standFlashUntil ? flashLook(this.char.standLook) : this.char.standLook;
-    const pose = this.standPose(now);
-    this.drawAura(g, pose, now);
-    drawStandFigure(g, pose, look, this.standAlpha * 0.88);
+    drawStandFigure(g, this.standPose(now), look, this.standAlpha * 0.88);
   }
 
-  // Aura của Stand khi được gọi ra: quầng sáng màu riêng ôm theo dáng Stand, phập phồng, có lưỡi lửa bốc lên
-  drawAura(g, p, now) {
-    const color = this.char.standLook.aura;
-    if (!color) return;
-    const a = this.standAlpha;
-    const pulse = 0.75 + 0.25 * Math.sin(now / 110);
-    let bones;
-    if (this.char.standLook.sn === 'geb') {
-      // Geb là cột nước: aura bao quanh cột
-      const pts = this.standBody(now);
-      if (!pts.length) return;
-      bones = [[{ x: pts[0].x, y: this.floorY }, pts[2]]];
-    } else {
-      bones = [
-        [p.head, p.neck], [p.neck, p.hip],
-        [p.neck, p.elbowL], [p.elbowL, p.handL], [p.neck, p.elbowR], [p.elbowR, p.handR],
-        [p.hip, p.kneeL], [p.kneeL, p.footL], [p.hip, p.kneeR], [p.kneeR, p.footR],
-      ];
-    }
-    // Hai lớp quầng: lớp ngoài rộng mờ, lớp trong hẹp đậm hơn
-    for (const [w, op] of [[44 * pulse, 0.12], [26 * pulse, 0.18]]) {
-      g.lineStyle(w, color, op * a);
-      g.fillStyle(color, op * a);
+  // Aura quanh người dùng lúc gọi Stand (tung chiêu đặc biệt). Vẽ trước mọi hình khác (GameScene),
+  // nên chỉ lộ ra viền sáng quanh dáng người và các lưỡi lửa uốn lượn bốc lên.
+  drawAura(g, now) {
+    const color = this.char.standLook?.aura ?? this.char.standColor;
+    const on = color && now < this.standUntil && !this.isStunned(now) ? 1 : 0;
+    this.auraAlpha += (on - this.auraAlpha) * (on ? 0.2 : 0.1);
+    if (this.auraAlpha < 0.03) return;
+    const a = this.auraAlpha;
+    const light = mixWhite(color, 0.55);
+    const p = this.pose();
+    const bones = [
+      [p.head, p.neck], [p.neck, p.hip],
+      [p.neck, p.elbowL], [p.elbowL, p.handL], [p.neck, p.elbowR], [p.elbowR, p.handR],
+      [p.hip, p.kneeL], [p.kneeL, p.footL], [p.hip, p.kneeR], [p.kneeR, p.footR],
+    ];
+    const breathe = 1 + Math.sin(now / 140) * 0.08;
+
+    // Viền sáng ôm dáng người: lớp ngoài mờ rộng, lớp trong sáng hẹp (bị thân người che gần hết)
+    for (const [w, op, c] of [[30 * breathe, 0.1, color], [20 * breathe, 0.16, color], [13, 0.3, light]]) {
+      g.lineStyle(w, c, op * a);
+      g.fillStyle(c, op * a);
       for (const [b0, b1] of bones) {
         g.lineBetween(b0.x, b0.y, b1.x, b1.y);
-        g.fillCircle(b0.x, b0.y, w / 2);
         g.fillCircle(b1.x, b1.y, w / 2);
       }
+      g.fillCircle(p.head.x, p.head.y, w / 2 + 12);
     }
-    g.fillStyle(color, 0.25 * a);
-    g.fillCircle(p.head.x, p.head.y, 26 * pulse);
-    // Lưỡi lửa: mọc ở một điểm trên thân, bay lên rồi tắt dần (mỗi lưỡi lệch pha nhau)
-    for (let i = 0; i < 9; i++) {
-      const life = ((now / 620 + i * 0.37) % 1 + 1) % 1;
-      const [b0, b1] = bones[(i * 3) % bones.length];
-      const at = (i * 0.29) % 1;
-      const side = (i % 2 ? 1 : -1) * (12 + (i % 3) * 5);
-      const x = b0.x + (b1.x - b0.x) * at + side + Math.sin(now / 90 + i) * 3;
-      const y = b0.y + (b1.y - b0.y) * at - life * 46;
-      const h = 22 * (1 - life) + 6;
-      const w = 7 * (1 - life) + 2;
-      g.fillStyle(color, 0.45 * (1 - life) * a);
-      g.fillTriangle(x - w, y, x + w, y, x + Math.sin(now / 70 + i) * 4, y - h);
+
+    // Lưỡi lửa: mọc sát viền người (vai, đầu, hai bên thân), uốn lượn bay lên rồi tắt dần
+    const roots = [p.head, p.neck, p.hip, p.elbowL, p.elbowR, p.kneeL, p.kneeR];
+    for (let i = 0; i < 16; i++) {
+      const life = (now / 760 + i * 0.618) % 1;
+      const fade = Math.sin(life * Math.PI); // hiện dần rồi tắt dần
+      const r = roots[i % roots.length];
+      const side = ((i * 7) % 5) - 2; // -2..2: lệch trái phải
+      const bx = r.x + side * 7;
+      const by = r.y - (i % 3) * 6 - life * 70;
+      const sway = Math.sin(now / 160 + i * 1.7) * (6 + life * 10);
+      const h = 26 + (i % 4) * 6;
+      const w = (7 + (i % 3) * 2) * (1 - life * 0.6);
+      const tip = { x: bx + sway, y: by - h };
+      const mid = { x: bx + sway * 0.45, y: by - h * 0.5 };
+      const flame = (k, c, op) => {
+        g.fillStyle(c, op * fade * a);
+        g.fillPoints([
+          { x: bx - w * k, y: by },
+          { x: mid.x - w * 0.75 * k, y: mid.y },
+          { x: bx + (tip.x - bx) * k, y: by + (tip.y - by) * k },
+          { x: mid.x + w * 0.75 * k, y: mid.y },
+          { x: bx + w * k, y: by },
+          { x: bx, y: by + w * 0.8 * k },
+        ], true);
+      };
+      flame(1, color, 0.32);
+      flame(0.55, light, 0.4);
     }
   }
 
@@ -793,6 +804,12 @@ export default class Fighter {
     limb(g, hand, tip, 5, 0xb9bfce, 1);
     limb(g, hand, { x: hand.x - d.y * this.face * 3, y: hand.y + Math.abs(d.x) * 9 }, 5, 0x6b452c, 1);
   }
+}
+
+// Pha màu với trắng (t: 0..1) cho lõi sáng của aura
+function mixWhite(c, t) {
+  const ch = (sh) => Math.round(((c >> sh) & 255) + (255 - ((c >> sh) & 255)) * t);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
 const flashCache = new Map();

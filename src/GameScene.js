@@ -440,6 +440,7 @@ export default class GameScene extends Phaser.Scene {
 
     // Stand tầm xa vẽ sau lưng, Stand cận chiến vẽ phía trước người dùng
     this.gfx.clear();
+    for (const f of this.fighters) f.drawAura(this.gfx, time); // aura vẽ dưới cùng, chỉ lộ viền quanh người
     for (const f of this.fighters) if (!f.standInFront) f.drawStand(this.gfx, time);
     for (const f of this.fighters) f.draw(this.gfx, time);
     for (const f of this.fighters) if (f.standInFront) f.drawStand(this.gfx, time);

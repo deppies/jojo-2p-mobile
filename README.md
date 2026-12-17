@@ -53,7 +53,7 @@ Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phí
 
 Đang đi thì người quay mặt theo hướng đi; đứng yên, đỡ đòn hay tung chiêu thì quay về phía đối thủ; lúc đánh thì quay theo hướng đánh. Người tự đánh (không có Stand cận chiến) đấm luân phiên từng tay một, tay kia buông thả. Khi tự đỡ đòn, người vào thế thủ từ từ: hơi khom, chùng gối, hai nắm tay che mặt và cằm.
 
-Stand khi được gọi ra có aura màu riêng (Planet Waves cam đỏ, Kraft Work xanh lá, Mandom tím, Geb xanh nước) phập phồng và có lưỡi lửa bốc lên.
+Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand của mình (Planet Waves cam đỏ, Kraft Work xanh lá, Mandom tím, Geb xanh nước, Oasis vàng kaki): viền sáng ôm dáng người và lưỡi lửa uốn lượn bốc lên.
 
 ### Sát thương
 
