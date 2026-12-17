@@ -24,6 +24,11 @@ const SIDE_X = 192; // thẻ hai bên cách thẻ giữa bao xa
 const SIDE_SCALE = 0.74;
 const ROW_Y = 335;
 const SWIPE = 40; // vuốt xa hơn bấy nhiêu px thì tính là cuộn
+// Khung ảnh xem trước nhân vật (vẽ ở tỉ lệ 1, gốc hông tại PREV_OX, PREV_OY)
+const PREV_W = 240;
+const PREV_H = 290;
+const PREV_OX = 120;
+const PREV_OY = 170;
 
 // Màn chọn nhân vật: nửa trái cho người 1, nửa phải cho người 2.
 // Mỗi bên là một vòng cuộn, chỉ hiện 3 nhân vật một lúc: thẻ giữa là nhân vật đang chọn, hai bên là nhân vật kế trước/kế sau.
@@ -43,6 +48,7 @@ export default class SelectScene extends Phaser.Scene {
     this.centers = [width / 4, (width * 3) / 4];
 
     this.drawBackground();
+    this.addDecor();
     const title = this.add.text(width / 2, 58, 'CHOOSE YOUR FIGHTER', bold(60, '#ffd84a', 12)).setOrigin(0.5).setRotation(-0.035);
     title.setShadow(7, 7, '#d0347f', 0, true, true);
 
@@ -114,13 +120,32 @@ export default class SelectScene extends Phaser.Scene {
     this.refresh();
   }
 
+  // Vẽ một lần bằng Graphics rồi lưu thành ảnh (texture) để dùng lại.
+  // Graphics trong Phaser bị tính lại hình mỗi khung hình nên rất nặng; ảnh thì gần như không tốn gì.
+  bake(key, w, h, draw) {
+    if (this.textures.exists(key)) return key;
+    const g = this.make.graphics({ x: 0, y: 0 }, false);
+    draw(g);
+    const t = this.textures.addDynamicTexture(key, w, h);
+    t.draw(g);
+    g.destroy();
+    return key;
+  }
+
+  // Hình xem trước của nhân vật đã lưu thành ảnh: color = màu dấu người chơi, hoặc null cho bản bóng đen
+  previewImage(ch, color) {
+    const sil = color === null;
+    const key = `sel-prev-${ch.id}-${sil ? 'sil' : color.toString(16)}`;
+    this.bake(key, PREV_W, PREV_H, (g) => this.drawPreview(g, PREV_OX, PREV_OY, ch, color, sil));
+    return this.add.image(0, -22, key).setOrigin(PREV_OX / PREV_W, PREV_OY / PREV_H).setScale(0.8);
+  }
+
   // Một thẻ nhân vật: khung, hình xem trước, tên, tên Stand
   makeCard(cx, ch, p) {
     const c = this.add.container(cx, ROW_Y);
     const box = this.add.rectangle(0, 0, CARD_W, CARD_H, 0x1f1233).setStrokeStyle(5, INK);
     const inner = this.add.rectangle(0, 0, CARD_W - 14, CARD_H - 14).setStrokeStyle(2, GOLD, 0.6);
-    const full = this.add.graphics().setPosition(0, -22).setScale(0.8);
-    this.drawPreview(full, 0, 0, ch, P_COLORS[p]);
+    const full = this.previewImage(ch, P_COLORS[p]);
     // Băng tên nghiêng dưới chân nhân vật
     const banner = this.add.graphics();
     banner.fillStyle(INK, 1);
@@ -136,8 +161,7 @@ export default class SelectScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     // Bản bóng đen: chỉ dáng nhân vật và một dấu hỏi trắng trên người
-    const sil = this.add.graphics().setPosition(0, -22).setScale(0.8);
-    this.drawPreview(sil, 0, 0, ch, null, true);
+    const sil = this.previewImage(ch, null);
     // Dấu hỏi trắng nhỏ in trên ngực nhân vật (cùng chỗ thân người trong drawPreview)
     // tâm thân = giữa hông và cổ của đúng tư thế đã vẽ (thẻ vẽ ở tỉ lệ 0.8, dịch lên 22)
     const pz = standingPose((ch.standMelee ? -10 : 6), 10, 1, false, ch.lean);
@@ -158,10 +182,45 @@ export default class SelectScene extends Phaser.Scene {
     for (const o of c.silParts) o.setVisible(!on);
   }
 
+  // Trang trí kiểu truyện tranh: chữ ゴゴゴ rung rinh hai bên, chữ VS giữa hai người chơi. Tất cả là ảnh nên chạy nhẹ.
+  addDecor() {
+    const { width } = this.scale;
+
+    // Chữ hiệu ứng rung rinh dọc hai mép màn hình
+    const rumbles = [
+      [150, 200, -0.18], [104, 470, 0.12],
+      [width - 150, 200, 0.18], [width - 104, 470, -0.12],
+    ];
+    // Ba chữ ゴ xếp chéo, mỗi chữ phập phồng lệch nhịp (ngoại lệ duy nhất của quy tắc chữ tiếng Anh, người dùng yêu cầu)
+    const jp = { ...bold(40, '#c76bff', 8), fontFamily: '"Yu Gothic UI", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans", sans-serif', fontStyle: 'bold' };
+    rumbles.forEach(([x, y, r], i) => {
+      const side = x < width / 2 ? 1 : -1;
+      for (let k = 0; k < 3; k++) {
+        const gx = x + side * (k - 1) * 30;
+        const t = this.add
+          .text(gx, y + (k - 1) * 22, 'ゴ', jp)
+          .setOrigin(0.5).setRotation(r).setAlpha(0.85).setDepth(-4)
+          .setShadow(4, 4, '#14081f', 0, true, true);
+        this.tweens.add({ targets: t, scale: 1.18, alpha: 0.5, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 140 + k * 140 });
+        this.tweens.add({ targets: t, x: gx + 3, duration: 70, yoyo: true, repeat: -1 });
+      }
+    });
+
+    // VS giữa hai người chơi
+    const vs = this.add.text(width / 2, 585, 'VS', bold(76, '#ffd84a', 13)).setOrigin(0.5).setRotation(-0.08).setDepth(3);
+    vs.setShadow(7, 7, '#d0347f', 0, true, true);
+    this.tweens.add({ targets: vs, scale: 1.1, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
   // Nền tím chuyển màu, chấm lưới kiểu trang truyện, tia tốc độ sau thẻ giữa, vạch sét chia đôi màn hình
   drawBackground() {
     const { width, height } = this.scale;
-    const g = this.add.graphics().setDepth(-10);
+    this.bake('sel-bg', width, height, (g) => this.paintBackground(g));
+    this.add.image(0, 0, 'sel-bg').setOrigin(0).setDepth(-10);
+  }
+
+  paintBackground(g) {
+    const { width, height } = this.scale;
     g.fillGradientStyle(0x4a1670, 0x1b0c33, 0x1b0c33, 0x6a1d4f, 1);
     g.fillRect(0, 0, width, height);
     // Chấm lưới: to dần về hai góc chéo
@@ -226,10 +285,12 @@ export default class SelectScene extends Phaser.Scene {
         }
         c.slot = s;
         this.setRevealed(c, s === 0);
+        if (shown || wasShown) c.setVisible(true);
         if (animate && (shown || wasShown)) {
-          this.tweens.add({ targets: c, ...target, duration: 220, ease: 'Cubic.easeOut' });
+          // Thẻ trượt ra khỏi khung thì tắt hẳn khi tới nơi, khỏi tốn công vẽ
+          this.tweens.add({ targets: c, ...target, duration: 220, ease: 'Cubic.easeOut', onComplete: () => c.setVisible(shown) });
         } else {
-          c.setPosition(target.x, ROW_Y).setScale(target.scale).setAlpha(target.alpha);
+          c.setPosition(target.x, ROW_Y).setScale(target.scale).setAlpha(target.alpha).setVisible(shown);
         }
       });
     }
@@ -276,6 +337,10 @@ export default class SelectScene extends Phaser.Scene {
     if (this.ready[p]) return;
     this.ready[p] = true;
     this.refresh();
+    // Chớp sáng màu người chơi và rung nhẹ khi chốt nhân vật
+    const [r, gr, b] = [(P_COLORS[p] >> 16) & 255, (P_COLORS[p] >> 8) & 255, P_COLORS[p] & 255];
+    this.cameras.main.flash(180, r, gr, b, true);
+    this.cameras.main.shake(160, 0.006, true);
     if (this.ready[0] && this.ready[1] && !this.starting) {
       this.starting = true;
       const chars = this.cursor.map((i) => CHARACTERS[i].id);
