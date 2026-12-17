@@ -17,22 +17,8 @@ const westwood = {
   standMelee: false, // Planet Waves không đánh cận chiến: Westwood tự đấm, tự đỡ
   meteorImmune: true,
   // Đồng phục quản ngục, người to vai
-  look: {
-    build: 1.18,
-    skin: 0xc68e62,
-    shirt: 0x7d93a8,
-    collar: 0x5f7488,
-    sleeves: 'rolled',
-    tie: 0x1c1f28,
-    pocket: true,
-    belt: 0x2a2018,
-    pants: 0x2f3547,
-    shoes: 0x1f1a16,
-    hair: 'cap',
-    hairColor: 0x2a1d14,
-    cap: 0x2b3a55,
-  },
-  standLook: { body: 0x2d3263, outline: 0x9fb3ff, accent: 0xffd84a, pattern: 'stars', headStyle: 'planet', build: 1.15 },
+  look: { sn: 'westwood' }, // hình vẽ trong src/sticknodes.js
+  standLook: { sn: 'planetWaves' },
   basic: { ...BASIC, damage: 10, knock: 10 },
   specials: [
     {
@@ -96,19 +82,8 @@ const sale = {
   },
   standMelee: true, // Kraft Work là Stand cận chiến: Stand ra đánh và đỡ thay Sale
   // Người gầy, tóc cam dựng nhọn, áo trắng, quần xanh lá đậm, cổ tay hình sao vàng
-  look: {
-    build: 0.95,
-    skin: 0xe8b48c,
-    shirt: 0xf1f1ea,
-    sleeves: 'short',
-    pants: 0x2f5a3c,
-    shoes: 0x5a3a24,
-    wrist: 0xffd84a,
-    hair: 'spiky',
-    hairColor: 0xff8a2a,
-    scar: true,
-  },
-  standLook: { body: 0x3fb8e8, outline: 0x15506e, accent: 0xbff0ff, joints: 'square', pattern: 'puzzle', headStyle: 'kraft' },
+  look: { sn: 'sale' }, // hình vẽ trong src/sticknodes.js
+  standLook: { sn: 'kraftWork' },
   basic: { ...BASIC },
   specials: [
     {
@@ -172,20 +147,8 @@ const ringo = {
   rewinds: true, // trận có Ringo thì lưu lại 6 giây gần nhất
   standCling: true, // Mandom bám trên vai Ringo
   standMoves: ['Six Second Rewind'], // Mandom chỉ hiện khi dùng các chiêu này
-  look: {
-    draw: 'ringo',
-    skin: 0xd99a68,
-    shirt: 0xf3f4f7,
-    shade: 0xc3c8d4,
-    glove: 0x80839a,
-    hair: 0xc9c8da,
-    gold: 0xf0b92e,
-    watch: 0xffd84a,
-    buckle: 0xe88aa8,
-    leather: 0x8a5a3c,
-    boot: 0xb98a56,
-  },
-  standLook: { draw: 'mandom', body: 0xa8486f, outline: 0x4a1a30, accent: 0xd9826f, tendril: 0xc4648a, bead: 0xf2c14e },
+  look: { sn: 'ringo' }, // hình vẽ trong src/sticknodes.js
+  standLook: { sn: 'mandom' },
   basic: { ...BASIC },
   specials: [
     {
@@ -234,22 +197,8 @@ const ndoul = {
   stand: 'Geb',
   standColor: 0x4fc4e8,
   standMelee: false,
-  look: {
-    draw: 'ndoul',
-    skin: 0xd19a6a,
-    cape: 0x4f6b55,
-    capeDark: 0x35493b,
-    hair: 0x383545,
-    gold: 0xf2c52e,
-    shirt: 0xf2efe6,
-    vest: 0xe4ddc9,
-    stripe: 0x77705f,
-    pants: 0x80583a,
-    shoes: 0x3d2619,
-    steel: 0xc5d3e0,
-    jewel: 0x5fae62,
-  },
-  standLook: { draw: 'geb', body: 0x4fc4e8, outline: 0x13417a, accent: 0xc9f5ff, claw: 0x2a86c0 },
+  look: { sn: 'ndoul' }, // hình vẽ trong src/sticknodes.js
+  standLook: { sn: 'geb' },
   basic: { ...BASIC },
   specials: [],
 };
@@ -263,16 +212,7 @@ const secco = {
   standMelee: false,
   standWorn: true, // Oasis là bộ đồ mặc trên người, vẽ chung với Secco
   lean: 0.2, // dáng khom
-  look: {
-    draw: 'secco',
-    suit: 0xa8a05c,
-    light: 0xc9c27e,
-    dark: 0x6f6a38,
-    stitch: 0xd2382f,
-    stitchDark: 0x4a120f,
-    thread: 0x1f7a5c,
-    skin: 0xeebf9c,
-  },
+  look: { sn: 'secco' }, // hình vẽ trong src/sticknodes.js
   basic: { ...BASIC },
   specials: [],
 };

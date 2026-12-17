@@ -9,11 +9,12 @@
 - Toàn bộ chữ hiển thị trong game là TIẾNG ANH (tên chiêu, nút, thông báo). Trả lời người dùng vẫn bằng tiếng Việt.
 
 ## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
-Dữ liệu nằm trong src/characters.js, cách vẽ trong src/render.js (nhân vật vẽ riêng: src/looks.js, hàm vẽ cơ bản: src/draw.js). Chọn nhân vật ở màn đầu trước mỗi trận.
+Dữ liệu nằm trong src/characters.js, cách vẽ trong src/sticknodes.js (render.js chỉ gọi sang và có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
 Phải báo trước chiêu và ngoại hình định làm, chờ người dùng đồng ý rồi mới viết code.
 
-Cách vẽ: người que ragdoll, KHÔNG vẽ mắt mũi, nhưng quần áo và tóc phải đẹp (khối màu bo tròn, viền tối, vệt sáng nhẹ).
-Stand vẽ cùng phong cách: hình người màu riêng, hoa văn riêng. Dấu tam giác màu trên đầu cho biết người chơi XANH/ĐỎ.
+Cách vẽ: kiểu Stick Nodes trên khung ragdoll: màu phẳng, không viền, tay chân thon dần, tay chân phía sau tô tối hơn, thân ngực nở eo thon. KHÔNG vẽ mắt mũi, nhưng quần áo và tóc phải đẹp.
+Ngoại hình theo hình gốc (manga/anime, tìm nhiều ảnh chứ không chỉ wiki), tự vẽ lại bằng khối màu. Bản thiết kế: design/sticknodes.html.
+Stand vẽ cùng phong cách, cỡ ngang người dùng (không to hơn nhiều). Dấu tam giác màu trên đầu cho biết người chơi XANH/ĐỎ.
 
 Quy tắc Stand:
 - Stand cận chiến (ví dụ Kraft Work, Star Platinum): Stand đứng chắn trước mặt và ra đánh, đỡ đòn thay người dùng. Lúc đỡ, Stand đứng sát người dùng.
@@ -24,26 +25,27 @@ Quy tắc Stand:
 
 - Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ rơi xuống đối thủ;
   thiên thạch nhắm vào chính người dùng Planet Waves tan biến trước khi chạm (miễn nhiễm thiên thạch).
-  Ngoại hình (tự đề xuất, không có mô tả gốc chi tiết): to vai, đồng phục quản ngục (áo xanh xám xắn tay, cà vạt, thắt lưng, quần sẫm, bốt), mũ quản ngục huy hiệu vàng.
-  Planet Waves: hình người xanh tím sẫm, đốm sao, vòng quỹ đạo quanh đầu, giơ tay lên trời.
+  Ngoại hình: to vai, tóc húi cua, mặt vuông, áo sơ mi xanh nhạt tay ngắn có phù hiệu vai, ống tay xanh navy, thắt lưng khóa vàng, quần navy, bốt đen cao.
+  Planet Waves: người cao cơ bắp đỏ cam lộ thớ cơ, đầu nhỏ có ống động mạch vàng, đệm vàng ở vai, khuỷu, gối, cổ chân; giơ tay lên trời khi gọi thiên thạch.
   Chiêu đặc biệt: Meteor Shower, Giant Meteor (có bóng báo trước), Warden Punch.
 - Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
-  Ngoại hình: gầy, tóc cam dựng nhọn hai bên, sẹo nhỏ trên mắt trái, áo trắng, quần xanh lá đậm, cổ tay sao vàng, giày nâu.
-  Kraft Work: màu xanh (người dùng chọn), khớp vuông, vạch như mảnh ghép.
+  Ngoại hình: gầy, tóc cam dựng nhọn hai bên, vết đạn đỏ trên mắt trái, áo trắng dài không tay cổ chữ V sâu, băng tay và quần xanh lá đậm có sao vàng, giày nâu.
+  Kraft Work: màu xanh lá như anime (người dùng chọn), giáp chia đốt bằng vạch sẫm, mào sọc trên đầu, gai ở đầu, vai, lưng, miệng nhe răng, mắt vàng.
   Chiêu đặc biệt: Kinetic Lock (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
   Charged Bullets (3 viên đạn lơ lửng rồi bắn), Kinetic Punch.
   Cơ chế riêng: đòn thường trúng đạn/thiên thạch của đối thủ thì ghim nó lại; đánh thêm 3 cú nạp lực (mỗi cú +4 sát thương, tối đa 28) thì nó bay vào đối thủ.
   Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots trong characters.js.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
-  Ngoại hình: tóc bạc, ria dài mảnh, áo trắng cổ cao hở ngực, găng xám, đồng hồ vàng, đai đạn vàng khóa hồng, gấu quần xếp nếp.
-  Mandom: đầu gai gắn hạt vàng, tấm vai ghép đốt, chỉ 2 xúc tu ngắn bám sát người; trong trận CHỈ hiện khi dùng chiêu tua thời gian (Six Second Rewind).
+  Ngoại hình: tóc bạc vuốt ngược, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, gấu quần loe có đinh tán.
+  Mandom: đầu là chùm bầu tím hồng gắn hạt vàng, tấm ghép đốt ôm vai, chỉ 2 xúc tu ngắn bám sát người; trong trận CHỈ hiện khi dùng chiêu tua thời gian (Six Second Rewind).
   Chiêu đặc biệt: Six Second Rewind (tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
   Duel Shot (ngắm 0,6 giây rồi bắn, 20), True Man's Counter (thủ thế 0,8 giây, giảm 80% sát thương chứ không chặn hết, bắn trả 24).
 - N'Doul (Stardust Crusaders) — Stand Geb: đã duyệt hình dạng, CHƯA duyệt chiêu.
-  Ngoại hình: tóc đen xòe tua tủa, băng trán và băng tay vàng, khuyên tròn, râu cằm, khăn choàng xanh lục xám, gi lê sọc, gậy kim loại chia đốt.
+  Ngoại hình: tóc đen dài vuốt ra sau, băng trán và băng tay vàng, khuyên tròn, râu cằm, khăn choàng xám, gi lê sọc đỏ đen, quần nâu nhạt, bốt quấn, gậy gỗ đầu cong.
+  Geb: xúc tu nước mọc từ vũng nước, đầu là bàn tay 4 ngón vuốt sẫm.
 - Secco (Vento Aureo) — Stand Oasis: đã duyệt hình dạng, CHƯA duyệt chiêu.
   Ngoại hình: dáng khom, bộ đồ kaki kín người, chỉ khâu đỏ, chỉ xanh lục trên mặt, chỉ hở khe mắt và khe ngực.
-  Bản thiết kế cả ba: design/nhan-vat-moi.html.
+  Bản thiết kế: design/sticknodes.html (bản cũ có viền: design/nhan-vat-moi.html).
 - Chiêu tối thượng của từng nhân vật: chưa làm.
 
 ## Chế độ chơi

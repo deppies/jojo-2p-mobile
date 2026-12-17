@@ -76,7 +76,7 @@ export default class SelectScene extends Phaser.Scene {
     const drawStand = () => {
       if (ch.standWorn) return;
       if (ch.standCling) drawStandFigure(g, pose, ch.standLook, 1);
-      else if (ch.standLook.draw) drawStandFigure(g, standingPose(x - 22, y + 10), ch.standLook, 1);
+      else if (ch.standLook.sn === 'geb') drawStandFigure(g, standingPose(x - 4, y + 10), ch.standLook, 1);
       else drawStandFigure(g, standingPose(x + (melee ? 34 : -34), y - 20, 1, !melee), ch.standLook, 0.55);
     };
     if (!ch.standCling) drawStand();

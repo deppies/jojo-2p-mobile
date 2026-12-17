@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phác thảo kiểu Stick Nodes</title>
+<style>
+  body { margin: 0; padding: 20px; background: #efeaf7; color: #241d33; font: 15px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 14px; }
+  #stage, .stage { display: block; width: 100%; max-width: 1400px; background: #a996d4; border-radius: 14px; }
+  p { max-width: 900px; }
+</style>
+</head>
+<body>
+<h1>Phác thảo kiểu Stick Nodes</h1>
+<svg id="stage" viewBox="20 200 1300 260" role="img" aria-label="Năm nhân vật vẽ kiểu Stick Nodes"></svg>
+<h2 style="font-size:18px;margin:18px 0 10px">Stand</h2>
+<svg id="stands" class="stage" viewBox="20 200 1340 260" role="img" aria-label="Bốn Stand vẽ kiểu Stick Nodes"></svg>
+<p>Oasis là bộ đồ Secco mặc trên người, đã vẽ chung với Secco ở trên.</p>
+<p>Màu phẳng, không viền. Tay chân thon dần về phía cổ tay, cổ chân. Tay chân phía sau tô tối hơn để tạo chiều sâu. Bộ khung có thêm bàn tay, bàn chân và thân dáng ngực nở eo thon.</p>
+<p>Trang phục theo hình gốc trên JoJo Wiki (manga và anime), tự vẽ lại bằng khối màu, không chép hình.</p>
+<script>
+// ---------- Bộ khung ----------
+// Góc tay chân: 0 = chĩa xuống, 90 = chĩa về phía trước (mặt quay phải). Góc thân: 0 = thẳng đứng, dương = cúi về trước.
+const L = { torso: 56, neck: 9, head: 15, uArm: 30, fArm: 28, thigh: 36, shin: 34 };
+const rad = (d) => (d * Math.PI) / 180;
+const dirDown = (d) => ({ x: Math.sin(rad(d)), y: Math.cos(rad(d)) });
+const add = (p, v, k) => ({ x: p.x + v.x * k, y: p.y + v.y * k });
+const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+
+function rig(P, sc = 1) {
+  const hip = { x: 0, y: 0 };
+  const up = { x: Math.sin(rad(P.torso)), y: -Math.cos(rad(P.torso)) };
+  const T = frame(hip, up, sc); // hệ toạ độ thân: x về trước, y lên trên
+  const neck = T(0, L.torso);
+  const hu = { x: Math.sin(rad(P.torso + P.head)), y: -Math.cos(rad(P.torso + P.head)) };
+  const head = add(neck, hu, L.neck + L.head);
+  const sh = T(0, L.torso - 4);
+  const limb = (o, [a, b], l1, l2) => {
+    const m = add(o, dirDown(a), l1);
+    return [o, m, add(m, dirDown(b), l2)];
+  };
+  return {
+    T, H: frame(head, hu, 1), hip, neck, head, sc,
+    armB: limb(sh, P.armB, L.uArm, L.fArm), armF: limb(sh, P.armF, L.uArm, L.fArm),
+    legB: limb(T(-2, 3), P.legB, L.thigh, L.shin), legF: limb(T(2, 3), P.legF, L.thigh, L.shin),
+    footB: P.footB ?? 90, footF: P.footF ?? 90,
+  };
+}
+function frame(o, up, sc) {
+  const fw = { x: -up.y, y: up.x }; // vuông góc với trục lên, hướng về trước
+  return (x, y) => ({ x: o.x + (fw.x * x + up.x * y) * sc, y: o.y + (fw.y * x + up.y * y) * sc });
+}
+
+// ---------- Vẽ ----------
+let out = '';
+const f2 = (n) => +n.toFixed(1);
+const poly = (pts, c, op = 1) => (out += `<polygon points="${pts.map((p) => f2(p.x) + ',' + f2(p.y)).join(' ')}" fill="${c}" opacity="${op}"/>`);
+const circ = (p, r, c, op = 1) => (out += `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="${f2(r)}" fill="${c}" opacity="${op}"/>`);
+const line = (a, b, w, c, op = 1) => (out += `<line x1="${f2(a.x)}" y1="${f2(a.y)}" x2="${f2(b.x)}" y2="${f2(b.y)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`);
+// Khúc thon: tròn hai đầu, bán kính r1 ở đầu a, r2 ở đầu b
+function seg(a, b, r1, r2, c) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const n = { x: -(b.y - a.y) / d, y: (b.x - a.x) / d };
+  poly([add(a, n, r1), add(b, n, r2), add(b, n, -r2), add(a, n, -r1)], c);
+  circ(a, r1, c);
+  circ(b, r2, c);
+}
+// Làm tối màu cho tay chân phía sau
+function dark(hex, k = 0.72) {
+  const n = parseInt(hex.slice(1), 16);
+  if (((n >> 16) & 255) + ((n >> 8) & 255) + (n & 255) > 640) k = 0.88; // màu trắng: chỉ tối nhẹ
+  const ch = (s) => Math.round(((n >> s) & 255) * k);
+  return '#' + ((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0');
+}
+const star = (p, r, c) => poly(Array.from({ length: 10 }, (_, i) => add(p, dirDown(i * 36 + 180), i % 2 ? r * 0.45 : r)), c);
+
+// Một nhân vật: S = bảng màu và độ dày, deco = vẽ thêm phía trên
+function figure(P, S, x, ground) {
+  const R = rig(P, S.scale || 1);
+  const k = S.scale || 1;
+  const w = (n) => n * (S.build || 1) * k;
+  const arm = ([sh, el, hd], back) => {
+    const c = (col) => (back ? dark(col) : col);
+    seg(sh, el, w(7.5), w(6), c(S.uArm));
+    seg(el, hd, w(6), w(4.2), c(S.fArm));
+    if (S.cuff) seg(lerp(el, hd, S.cuff[0]), lerp(el, hd, S.cuff[1]), w(5.6), w(5), c(S.cuffC));
+    circ(hd, w(5.4), c(S.hand));
+    if (S.armDeco) S.armDeco([sh, el, hd], back, c);
+  };
+  const leg = ([hp, kn, ft], fa, back) => {
+    const c = (col) => (back ? dark(col) : col);
+    const toe = add(ft, dirDown(fa), 15 * k);
+    seg(ft, toe, w(4.6), w(3), c(S.foot));
+    seg(hp, kn, w(9), w(6.5), c(S.thigh));
+    seg(kn, ft, w(6.5), w(4.4), c(S.shin));
+    if (S.legDeco) S.legDeco([hp, kn, ft], back, c);
+  };
+  out = '';
+  S.behind?.(R);
+  arm(R.armB, true);
+  leg(R.legB, R.footB, true);
+  // Thân: ngực nở, eo thon
+  const W = S.chest || 1;
+  const T = R.T;
+  poly([T(-11 * W, 3), T(-8, 24), T(-11 * W, 42), T(-9 * W, 58), T(8 * W, 58), T(13 * W, 44), T(8, 24), T(11 * W, 3)], S.torso);
+  poly([T(-11 * W, 3), T(-9 * W, -5), T(9 * W, -5), T(11 * W, 3)], S.hips || S.thigh);
+  seg(T(0, 54), R.neck, w(5), w(5), S.neckC || S.skin);
+  S.torsoDeco?.(R);
+  leg(R.legF, R.footF, false);
+  S.midDeco?.(R);
+  arm(R.armF, false);
+  circ(R.head, L.head * k, S.skin);
+  S.headDeco?.(R);
+  // Đặt chân xuống đất và dời sang vị trí x
+  const feet = [R.legB[2], R.legF[2]].map((p) => p.y + 5 * k);
+  const dy = ground - Math.max(...feet);
+  return `<g transform="translate(${x} ${f2(dy)})">${out}</g>`;
+}
+
+// ---------- 5 nhân vật ----------
+const SKIN = '#e2a77a';
+
+const westwood = figure(
+  { torso: 12, head: -4, armF: [86, 92], armB: [-35, 115], legF: [30, 2], legB: [-28, -8], footB: 80 },
+  {
+    build: 1.3, chest: 1.35, skin: '#b9825a', torso: '#8fc3e6', hips: '#2d3550', uArm: '#b9825a', fArm: '#b9825a', hand: '#b9825a',
+    cuff: [0.12, 0.92], cuffC: '#27305e', thigh: '#2d3550', shin: '#2d3550', foot: '#17171c',
+    armDeco: ([sh, el], back, c) => {
+      seg(sh, lerp(sh, el, 0.5), 10.5, 9.8, c('#8fc3e6')); // tay áo ngắn
+      if (!back) {
+        const p = lerp(sh, el, 0.26); // phù hiệu trên vai
+        poly([add(p, { x: -1, y: -0.4 }, 5), add(p, { x: 1, y: -0.4 }, 5), add(p, { x: 0.6, y: 0.8 }, 5), add(p, { x: 0, y: 1.2 }, 6), add(p, { x: -0.6, y: 0.8 }, 5)], '#e7c341');
+        circ(lerp(sh, el, 0.27), 3.4, '#28407e');
+      }
+    },
+    legDeco: ([, kn, ft], back, c) => seg(lerp(kn, ft, 0.4), ft, 8.5, 6.5, c('#17171c')), // bốt cao tới ống quyển
+    torsoDeco: ({ T }) => {
+      poly([T(-4, 58), T(12, 56), T(5, 48)], '#76a9cd'); // cổ áo
+      poly([T(3, 44), T(12, 44), T(12, 36), T(3, 36)], '#76a9cd'); // túi áo
+      poly([T(-14, 2), T(15, 2), T(15, 8), T(-14, 8)], '#17171c'); // thắt lưng
+      poly([T(9, 2), T(15, 2), T(15, 8), T(9, 8)], '#e7c341');
+    },
+    headDeco: ({ H }) => {
+      poly([H(-15, -2), H(-15, 10), H(-11, 15), H(10, 15), H(15, 8), H(15, -10), H(10, -15), H(-11, -15)], '#b9825a'); // mặt vuông
+      poly([H(-16, 0), H(-15, 11), H(-10, 16), H(9, 16), H(14, 10), H(13, 7), H(-8, 9), H(-12, 0)], '#141418'); // tóc húi cua
+    },
+  },
+  140, 420,
+);
+
+const sale = figure(
+  { torso: 22, head: -10, armF: [-55, 5], armB: [70, 140], legF: [62, -8], legB: [-38, -72], footF: 100, footB: 60 },
+  {
+    build: 0.92, skin: '#efc29c', torso: '#f4f4ee', hips: '#efc29c', uArm: '#efc29c', fArm: '#efc29c', hand: '#efc29c',
+    cuff: [0.55, 0.88], cuffC: '#245038', thigh: '#245038', shin: '#245038', foot: '#4a2e1c',
+    armDeco: ([, el, hd], back, c) => star(lerp(el, hd, 0.72), 3.6, c('#f2c532')), // băng tay có sao
+    legDeco: ([hp, kn, ft], back, c) => {
+      star(lerp(hp, kn, 0.55), 4.2, c('#f2c532'));
+      star(lerp(kn, ft, 0.45), 3.6, c('#f2c532'));
+    },
+    torsoDeco: ({ T }) => {
+      poly([T(-2, 58), T(11, 58), T(5, 30)], '#efc29c'); // cổ áo chữ V sâu
+      poly([T(-12, 22), T(-6, 18), T(-6, 4), T(-12, 8)], '#efc29c'); // khoét hở bên eo
+    },
+    midDeco: ({ T }) => {
+      // vạt áo dài phủ xuống đùi, hai bên xẻ hở
+      poly([T(-12, 8), T(12, 12), T(14, -24), T(4, -27), T(-6, -24), T(-13, -26)], '#f4f4ee');
+      poly([T(-12, 8), T(-4, 8), T(-6, -24), T(-13, -26)], '#e2e2da'); // mặt sau vạt áo
+    },
+    headDeco: ({ H }) => {
+      const o = '#f4a83a';
+      poly([H(-15, 3), H(-13, 13), H(-2, 16), H(9, 15), H(14, 10), H(2, 11)], o);
+      for (const [b, t] of [[[-13, 10], [-30, 16]], [[-15, 4], [-34, 6]], [[-15, -2], [-32, -6]], [[-12, -8], [-26, -16]], [[-4, 15], [-12, 28]], [[4, 15], [2, 29]]]) {
+        const B = H(...b), Tp = H(...t);
+        const n = { x: -(Tp.y - B.y) * 0.24, y: (Tp.x - B.x) * 0.24 };
+        poly([add(B, n, 1), Tp, add(B, n, -1)], o);
+      }
+      circ(H(9, 6), 1.8, '#b53a3a'); // vết đạn trên mắt trái
+    },
+  },
+  395, 420,
+);
+
+const ringo = figure(
+  { torso: -4, head: 2, armF: [92, 96], armB: [-6, 6], legF: [20, 4], legB: [-22, -12], footB: 80 },
+  {
+    skin: '#d99a68', torso: '#f3f4f7', hips: '#f3f4f7', uArm: '#d99a68', fArm: '#d99a68', hand: '#5f6270',
+    cuff: [0.84, 1], cuffC: '#5f6270', thigh: '#f3f4f7', shin: '#f3f4f7', foot: '#c9955a',
+    armDeco: ([sh, el, hd], back, c) => {
+      seg(sh, lerp(sh, el, 0.38), 9.5, 9, c('#f3f4f7')); // tay áo ngắn bồng vai
+      if (!back) {
+        { const m = lerp(el, hd, 0.8), d = Math.hypot(hd.x - el.x, hd.y - el.y), n = { x: -(hd.y - el.y) / d, y: (hd.x - el.x) / d }; line(add(m, n, 4.5), add(m, n, -4.5), 3, '#e9b832'); } // đồng hồ vàng mảnh
+        circ(add(hd, { x: 0.6, y: -0.8 }, 4), 2, '#d99a68'); // ngón cái và ngón trỏ lộ ra khỏi găng
+      }
+    },
+    legDeco: ([, kn, ft], back, c) => {
+      // gấu quần xếp nếp loe nhẹ, đinh tán vàng
+      const a = lerp(kn, ft, 0.62);
+      poly([add(a, { x: -1, y: 0 }, 6), add(a, { x: 1, y: 0 }, 6), add(ft, { x: 1, y: 0 }, 9), add(ft, { x: 0.5, y: -0.3 }, 6), add(ft, { x: 0, y: 0 }, 9), add(ft, { x: -0.5, y: -0.3 }, 6), add(ft, { x: -1, y: 0 }, 9)], c('#f3f4f7'));
+      for (const t of [0.74, 0.86]) circ(lerp(kn, ft, t), 1.6, c('#e9b832'));
+    },
+    torsoDeco: ({ T }) => {
+      poly([T(-1, 58), T(13, 57), T(11, 34), T(8, 8), T(3, 8), T(2, 34)], '#d99a68'); // áo mở toang tới thắt lưng
+      line(T(8, 40), T(11, 40), 1.6, '#b97c4f');
+      line(T(7, 30), T(10, 30), 1.6, '#b97c4f');
+      line(T(6, 21), T(9, 21), 1.6, '#b97c4f');
+      poly([T(-3, 58), T(2, 34), T(3, 8), T(0, 8), T(-1, 34)], '#e2e4ea'); // ve áo
+      poly([T(-11, 50), T(-14, 74), T(-4, 68), T(0, 56)], '#e2e4ea'); // cổ áo dựng cao phía sau
+      poly([T(10, 56), T(18, 72), T(14, 54)], '#f3f4f7'); // cổ áo dựng cao phía trước
+    },
+    midDeco: ({ armF, T }) => {
+      // đai đạn vẽ sau chân trước để không bị đùi che
+      poly([T(-12, 0), T(12, 5), T(12, 11), T(-12, 6)], '#e9b832'); // đai đạn
+      for (const x of [-9, -5, -1]) line(T(x, 2), T(x, 7), 1.6, '#9a6a1a');
+      circ(T(7, 7), 5, '#e88aa8'); // khoá tròn hồng
+      circ(T(7, 7), 2.6, '#e9b832');
+      poly([T(-12, 6), T(-3, 6), T(-4, -20), T(-11, -20)], '#c98a2a'); // bao súng
+      poly([T(-10, 12), T(-5, 12), T(-4, 4), T(-9, 2)], '#7a4a2a'); // báng súng gỗ
+      const [, el, hd] = armF;
+      const d = { x: hd.x - el.x, y: hd.y - el.y };
+      const n = Math.hypot(d.x, d.y);
+      const u = { x: d.x / n, y: d.y / n }, v = { x: -u.y, y: u.x };
+      const p = (a, b) => ({ x: hd.x + u.x * a + v.x * b, y: hd.y + u.y * a + v.y * b });
+      poly([p(-2, -4), p(26, -4), p(26, 0), p(4, 1), p(2, 10), p(-5, 9)], '#5b6070'); // Colt 1874
+      poly([p(-1, 1), p(4, 1), p(2, 9), p(-4, 8)], '#7a4a2a');
+    },
+    headDeco: ({ H }) => {
+      // tóc bạc vuốt ngược, phồng hai bên, một lọn rủ xuống trán
+      poly([H(-15, 0), H(-18, 10), H(-12, 19), H(0, 22), H(11, 19), H(16, 11), H(15, 6), H(8, 11), H(-2, 10), H(-8, 4), H(-10, -2)], '#d4d4e2');
+      poly([H(8, 11), H(15, 6), H(17, -1), H(12, 3)], '#d4d4e2');
+      line(H(-12, 12), H(4, 18), 1.6, '#ffffff', 0.7);
+      // ria dài mảnh ôm miệng, râu cằm hình đầu lâu nhỏ
+      line(H(15, -3), H(16, -9), 2.2, '#eeeef4');
+      line(H(16, -9), H(13, -15), 2.2, '#eeeef4');
+      poly([H(6, -12), H(12, -12), H(12, -17), H(9, -19), H(6, -17)], '#eeeef4');
+      circ(H(8, -15), 0.9, '#b48662');
+      circ(H(10.5, -15), 0.9, '#b48662');
+    },
+  },
+  650, 420,
+);
+
+const ndoul = figure(
+  { torso: 14, head: 6, armF: [40, 4], armB: [-6, -20], legF: [96, -4], legB: [4, -92], footF: 92, footB: -80 },
+  {
+    skin: '#9b6440', torso: '#efece4', uArm: '#9b6440', fArm: '#9b6440', hand: '#9b6440',
+    cuff: [0.6, 0.74], cuffC: '#c9a54a', thigh: '#a57650', hips: '#a57650', shin: '#a57650', foot: '#4b2f1e',
+    legDeco: ([, kn, ft], back, c) => seg(lerp(kn, ft, 0.62), ft, 6.5, 5.5, c('#4b2f1e')), // bốt quấn
+    behind: ({ T, H }) => {
+      poly([T(-8, 60), T(-28, 34), T(-36, -14), T(-20, -10), T(-12, -18), T(0, -10), T(6, 52)], dark('#7a7d76')); // áo choàng phía sau
+      for (const [a, b] of [[[-10, 6], [-28, -14]], [[-12, 0], [-26, -24]], [[-8, -6], [-18, -28]], [[-14, 10], [-34, -2]]]) {
+        const A = H(...a), B = H(...b);
+        const n = { x: -(B.y - A.y) * 0.18, y: (B.x - A.x) * 0.18 };
+        poly([add(A, n, 1), B, add(A, n, -1)], '#1d1c22'); // tóc dài vuốt ra sau
+      }
+    },
+    torsoDeco: ({ T }) => {
+      stroke2(T, [[2, 44], [9, 38], [11, 30]], '#3a3a44');
+      poly([T(-11, 56), T(-1, 56), T(-1, 2), T(-11, 2)], '#b0303a'); // gi lê sọc đỏ đen
+      for (const y of [8, 18, 28, 38, 48]) poly([T(-11, y), T(-1, y), T(-1, y + 4), T(-11, y + 4)], '#26222a');
+      poly([T(-12, 0), T(12, 0), T(12, 4), T(-12, 4)], '#3a2a1e');
+    },
+    midDeco: ({ armF, legF, legB }) => {
+      const hd = armF[2];
+      const g = Math.max(legF[2].y, legB[2].y) + 5;
+      line({ x: hd.x + 4, y: hd.y - 34 }, { x: hd.x + 2, y: g }, 4, '#6e5038'); // gậy
+      line({ x: hd.x + 4, y: hd.y - 34 }, { x: hd.x - 8, y: hd.y - 40 }, 4, '#6e5038'); // đầu gậy cong
+    },
+    headDeco: ({ H, T }) => {
+      poly([T(-6, 62), T(-22, 50), T(-26, 14), T(-12, 32), T(4, 48), T(12, 58)], '#7a7d76'); // khăn choàng xám phủ vai
+      poly([H(-15, 2), H(-12, 14), H(2, 17), H(12, 14), H(15, 6), H(4, 8)], '#1d1c22'); // tóc
+      poly([H(-16, 2), H(16, 4), H(16, 10), H(-16, 8)], '#c9a54a'); // băng trán
+      poly([H(4, -14), H(11, -11), H(8, -18)], '#1d1c22'); // râu cằm
+      out += `<ellipse cx="0" cy="0" rx="3.4" ry="5.4" fill="none" stroke="#e0c25a" stroke-width="2" transform="translate(${f2(H(-5, -9).x)} ${f2(H(-5, -9).y)})"/>`;
+    },
+  },
+  905, 420,
+);
+function stroke2(T, pts, c) {
+  for (let i = 1; i < pts.length; i++) line(T(...pts[i - 1]), T(...pts[i]), 2.2, c);
+}
+
+const secco = figure(
+  { torso: 58, head: 30, armF: [14, -4], armB: [-2, -14], legF: [74, -14], legB: [6, -58], footF: 96, footB: 70 },
+  {
+    skin: '#a8a05c', torso: '#a8a05c', uArm: '#a8a05c', fArm: '#a8a05c', hand: '#c9c27e',
+    thigh: '#a8a05c', hips: '#a8a05c', shin: '#a8a05c', foot: '#a8a05c', neckC: '#a8a05c',
+    armDeco: ([sh, el, hd], back, c) => stitches([sh, el, hd], c('#d2382f')),
+    legDeco: ([hp, kn, ft], back, c) => stitches([hp, kn, ft], c('#d2382f')),
+    torsoDeco: ({ T }) => {
+      poly([T(2, 40), T(12, 46), T(12, 36)], '#eebf9c'); // khe ngực
+      line(T(4, 41), T(13, 40), 2.2, '#d2382f');
+      for (const [a, b] of [[[-8, 12], [8, 14]], [[-8, 22], [8, 24]], [[-9, 32], [-2, 33]]]) line(T(...a), T(...b), 2.2, '#d2382f');
+    },
+    headDeco: ({ H }) => {
+      poly([H(2, 4), H(16, 2), H(16, -4), H(2, -2)], '#eebf9c'); // khe mắt
+      for (const x of [4, 8, 12]) line(H(x, 5), H(x + 1, -5), 2.2, '#1f7a5c');
+      for (const x of [-7, -1, 5]) line(H(x, 12), H(x + 1, 6), 2.2, '#d2382f');
+    },
+  },
+  1170, 420,
+);
+function stitches([a, b, c], col) {
+  for (const t of [0.35, 0.6]) {
+    const p = lerp(a, b, t);
+    line(add(p, { x: -1, y: 0 }, 5), add(p, { x: 1, y: 0 }, 5), 2.2, col);
+  }
+  const p = lerp(b, c, 0.5);
+  line(add(p, { x: 0, y: -1 }, 4), add(p, { x: 0, y: 1 }, 4), 2.2, col);
+}
+
+const names = [['Viviano Westwood', 140], ['Sale', 395], ['Ringo Roadagain', 650], ["N'Doul", 905], ['Secco', 1170]];
+document.getElementById('stage').innerHTML =
+  `<ellipse cx="670" cy="420" rx="635" ry="10" fill="#8f7bbd"/>` +
+  westwood + sale + ringo + ndoul + secco +
+  names.map(([n, x]) => `<text x="${x}" y="448" text-anchor="middle" font-size="17" font-weight="600" fill="#2b2140">${n}</text>`).join('');
+// ---------- Stand ----------
+const ell = (c, rx, ry, rot, col, op = 1) => (out += `<ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="${col}" opacity="${op}" transform="translate(${f2(c.x)} ${f2(c.y)}) rotate(${rot})"/>`);
+const wrap = (x, draw) => { out = ''; draw(); return `<g transform="translate(${x} 0)">${out}</g>`; };
+// thớ cơ: vài nét song song dọc một khúc
+function fibers(a, b, w, col) {
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const n = { x: -(b.y - a.y) / d, y: (b.x - a.x) / d };
+  for (const k of [-0.45, 0, 0.45]) line(add(lerp(a, b, 0.15), n, w * k), add(lerp(a, b, 0.85), n, w * k), 1.4, col, 0.8);
+}
+
+// Planet Waves: người cao gầy cơ bắp đỏ cam, thớ cơ lộ rõ, đầu nhỏ có ống động mạch vàng, đệm vàng ở vai, khuỷu, gối, cổ chân
+const PW = { red: '#dd5a3e', fib: '#a8301f', hi: '#f08a68', gold: '#eab532' };
+const planetWaves = figure(
+  { torso: 2, head: 4, armF: [14, 6], armB: [-14, -4], legF: [18, -2], legB: [-20, 2], footB: 80 },
+  {
+    build: 1.22, chest: 1.32, scale: 1.08, skin: PW.red, torso: PW.red, hips: PW.red, uArm: PW.red, fArm: PW.red, hand: PW.red,
+    thigh: PW.red, shin: PW.red, foot: PW.red, neckC: PW.red,
+    armDeco: ([sh, el, hd], back, c) => {
+      fibers(sh, el, 7, c(PW.fib));
+      fibers(el, hd, 5.5, c(PW.fib));
+      circ(sh, 4, c(PW.gold)); // đệm vai
+      circ(el, 3.6, c(PW.gold)); // đệm khuỷu
+      circ(hd, 3, c(PW.gold)); // đệm nắm đấm
+    },
+    legDeco: ([hp, kn, ft], back, c) => {
+      fibers(hp, kn, 8, c(PW.fib));
+      fibers(kn, ft, 6, c(PW.fib));
+      seg(add(kn, { x: 0, y: -1 }, 2), add(kn, { x: 0, y: 1 }, 4), 6, 5, c(PW.gold)); // đệm gối to
+      seg(lerp(kn, ft, 0.84), lerp(kn, ft, 0.95), 4.6, 4.6, c(PW.gold)); // đệm cổ chân
+    },
+    torsoDeco: ({ T }) => {
+      poly([T(-10, 52), T(12, 52), T(9, 38), T(-9, 40)], PW.hi, 0.5); // ngực
+      for (const x of [-6, -1, 4]) line(T(x, 8), T(x * 1.4, 48), 1.3, PW.fib, 0.85);
+      for (const y of [16, 24, 32]) line(T(-4, y), T(7, y), 1.3, PW.fib, 0.85); // cơ bụng
+    },
+    headDeco: ({ H }) => {
+      for (const x of [-7, -2, 3, 8]) line(H(x, -12), H(x * 0.9, 9), 1.2, PW.fib, 0.85);
+      seg(H(-5, 10), H(-6, 20), 2.6, 2.2, PW.gold); // ống động mạch vàng trên đỉnh
+      seg(H(1, 12), H(2, 23), 2.8, 2.4, PW.gold);
+      seg(H(7, 10), H(10, 18), 2.4, 2, PW.gold);
+      seg(H(-6, 20), H(-10, 22), 2.2, 1.8, PW.gold);
+      seg(H(9, 13), H(13, 7), 2, 1.8, PW.gold); // vòng vàng ôm sau gáy
+      circ(H(11, -1), 2.6, PW.gold); // mắt vàng
+    },
+  },
+  0, 420,
+);
+
+// Kraft Work (theo anime): giáp xanh lá trơn chia đốt bằng vạch sẫm, đầu có mào sọc, gai hai bên đầu, miệng nhe răng, mắt vàng
+const KW = { g: '#78b35e', d: '#355f31', l: '#b5dc92', y: '#f0c63c' };
+const bands = (a, b, w, col, ts) => {
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 1, n = { x: -(b.y - a.y) / d, y: (b.x - a.x) / d };
+  for (const t of ts) { const m = lerp(a, b, t); line(add(m, n, w), add(m, n, -w), 1.4, col); }
+};
+const kraftWork = figure(
+  { torso: 8, head: -4, armF: [92, 86], armB: [50, 132], legF: [24, 0], legB: [-22, -8], footB: 80 },
+  {
+    build: 0.9, chest: 1.05, scale: 0.98, skin: KW.g, torso: KW.g, hips: KW.d, uArm: KW.g, fArm: KW.g, hand: KW.g,
+    thigh: KW.g, shin: KW.g, foot: KW.d, neckC: KW.d,
+    armDeco: ([sh, el, hd], back, c) => {
+      seg(sh, lerp(sh, el, 0.3), 7.5, 6.5, c(KW.l)); // tấm vai
+      const s = add(sh, { x: 0, y: -1 }, 7);
+      poly([add(sh, { x: -1, y: 0 }, 4), add(s, { x: 0, y: -1 }, 5), add(sh, { x: 1, y: 0 }, 4)], c(KW.l)); // gai vai
+      bands(sh, el, 4, c(KW.d), [0.45, 0.7]);
+      bands(el, hd, 3.6, c(KW.d), [0.25, 0.5, 0.75]);
+    },
+    legDeco: ([hp, kn, ft], back, c) => {
+      bands(hp, kn, 5, c(KW.d), [0.3, 0.6]);
+      circ(kn, 4.2, c(KW.l));
+      bands(kn, ft, 4, c(KW.d), [0.3, 0.55, 0.8]);
+    },
+    torsoDeco: ({ T }) => {
+      poly([T(-8, 52), T(10, 52), T(8, 40), T(-8, 40)], KW.l); // tấm ngực
+      line(T(1, 40), T(1, 8), 1.4, KW.d); // đường giữa
+      for (const y of [14, 22, 30]) line(T(-7, y), T(9, y), 1.4, KW.d); // đốt bụng
+      poly([T(-9, 30), T(-17, 34), T(-9, 36)], KW.l); // gai sau lưng
+      poly([T(-9, 18), T(-16, 21), T(-9, 24)], KW.l);
+    },
+    headDeco: ({ H }) => {
+      poly([H(-14, 4), H(-10, 17), H(2, 21), H(12, 15), H(14, 4)], KW.l); // mào trên đầu
+      for (const x of [-8, -3, 2, 7]) line(H(x, 7), H(x + 1, 19), 1.4, KW.d); // sọc mào
+      poly([H(-12, -2), H(-21, 3), H(-12, 6)], KW.l); // gai bên đầu
+      line(H(5, 2), H(14, 2), 2.2, KW.y); // mắt vàng
+      poly([H(4, -6), H(15, -6), H(14, -12), H(5, -12)], '#f4f4ea'); // miệng nhe răng
+      for (const x of [7, 10, 13]) line(H(x, -6), H(x, -12), 1, KW.d);
+    },
+  },
+  0, 420,
+);
+
+// Mandom: đầu hồng sẫm gắn hạt vàng nối thành hình thoi, các tấm vai ghép đốt, hai xúc tu ngắn
+const mandom = wrap(865, () => {
+  const MD = { head: '#b8476f', dark: '#7e2c4c', plate: '#e08a74', plateD: '#b5634f', bead: '#f2c14e', tent: '#cf6b8e' };
+  // bóng mờ của Ringo để thấy Mandom bám vào đâu
+  const hy = +ringo.match(/translate\(650 ([-\d.]+)\)/)[1];
+  out += `<g opacity="0.3" transform="translate(-650 0)">${ringo}</g>`;
+  const sh = { x: 2, y: hy - 50 };
+  // hai xúc tu ngắn ôm sát ngực và hông
+  seg({ x: -12, y: hy - 40 }, { x: 0, y: hy - 32 }, 3.6, 3, MD.tent);
+  seg({ x: 0, y: hy - 32 }, { x: 11, y: hy - 36 }, 3, 2.4, MD.tent);
+  seg({ x: -13, y: hy - 12 }, { x: -2, y: hy - 6 }, 3.6, 3, MD.tent);
+  seg({ x: -2, y: hy - 6 }, { x: 9, y: hy - 9 }, 3, 2.4, MD.tent);
+  // các tấm ghép đốt ôm quanh vai, nối xuống lưng
+  for (let k = 0; k < 7; k++) {
+    const a = rad(150 + k * 34);
+    ell({ x: sh.x + Math.cos(a) * 15, y: sh.y + Math.sin(a) * 13 }, 8, 5.5, (a * 180) / Math.PI + 90, k % 2 ? MD.plate : MD.plateD);
+  }
+  for (let k = 0; k < 3; k++) ell({ x: -15 + k, y: hy - 30 + k * 10 }, 7, 5, 8, k % 2 ? MD.plateD : MD.plate);
+  // đầu sau vai, hạt vàng nối thành hình thoi
+  const c = { x: -22, y: hy - 74 };
+  for (const [x, y, r] of [[-8, 10, 9], [7, 11, 8], [-12, -4, 9], [0, 0, 10], [11, -3, 8], [-6, -14, 8], [7, -14, 7.5], [0, -22, 6]]) {
+    circ({ x: c.x + x, y: c.y + y }, r, MD.head); // đầu là chùm bầu tròn
+    circ({ x: c.x + x - r * 0.3, y: c.y + y - r * 0.35 }, r * 0.35, '#d97a9c', 0.7);
+  }
+  const beads = [[0, -14], [-6, -8], [6, -8], [-10, 0], [0, -3], [10, 0], [-6, 6], [6, 6], [0, 12]];
+  const at = ([x, y]) => { const r = rad(-14); return { x: c.x + x * Math.cos(r) - y * Math.sin(r), y: c.y + x * Math.sin(r) + y * Math.cos(r) }; };
+  for (const [a, b] of [[0, 1], [0, 2], [1, 4], [2, 4], [1, 3], [2, 5], [3, 6], [4, 6], [4, 7], [5, 7], [6, 8], [7, 8]]) line(at(beads[a]), at(beads[b]), 1.2, MD.dark);
+  for (const b of beads) circ(at(b), 2.2, MD.bead);
+  ell({ x: c.x - 6, y: c.y - 8 }, 3, 7, -30, '#ffffff', 0.25);
+});
+
+// Geb: xúc tu nước uốn cong, đầu là bàn tay có vuốt, mọc lên từ vũng nước
+const geb = wrap(1205, () => {
+  const G = { w: '#55c3ea', hi: '#c6f2ff', deep: '#2b86c0', claw: '#1f5f96' };
+  ell({ x: 20, y: 418 }, 58, 9, 0, G.w);
+  ell({ x: 16, y: 416 }, 38, 4.5, 0, G.hi, 0.8);
+  const pts = [[34, 416], [24, 380], [34, 340], [46, 300], [34, 262], [10, 246], [-14, 256], [-24, 280]].map(([x, y]) => ({ x, y }));
+  for (let i = 1; i < pts.length; i++) {
+    const t = i / pts.length;
+    seg(pts[i - 1], pts[i], 15 - t * 6, 15 - (t + 1 / pts.length) * 6, G.w);
+  }
+  for (let i = 2; i < 6; i++) line(add(pts[i - 1], { x: 1, y: 0 }, 4), add(pts[i], { x: 1, y: 0 }, 4), 3, G.hi, 0.8);
+  // bàn tay và bốn ngón có đốt, vuốt sẫm
+  ell({ x: -28, y: 298 }, 15, 18, 10, G.w);
+  for (const [a, b, c] of [[[-40, 304], [-50, 322], [-48, 338]], [[-32, 312], [-36, 334], [-33, 350]], [[-22, 312], [-20, 334], [-24, 350]], [[-14, 304], [-6, 320], [-10, 336]]]) {
+    const A = { x: a[0], y: a[1] }, B = { x: b[0], y: b[1] }, C = { x: c[0], y: c[1] };
+    seg(A, B, 4.6, 3.8, G.w);
+    seg(B, C, 3.8, 3, G.w);
+    const d = { x: C.x - B.x, y: C.y - B.y }, n = Math.hypot(d.x, d.y);
+    poly([add(C, { x: -d.y / n, y: d.x / n }, 3), add(C, { x: d.x / n, y: d.y / n }, 10), add(C, { x: d.y / n, y: -d.x / n }, 3)], G.claw);
+  }
+  line({ x: -38, y: 290 }, { x: -18, y: 286 }, 3, G.hi, 0.8);
+  for (const [x, y, r] of [[56, 390, 4], [-50, 404, 3], [4, 370, 2.6], [64, 360, 2.4]]) circ({ x, y }, r, G.w);
+  circ({ x: 30, y: 320 }, 2.5, '#ffffff');
+});
+
+document.getElementById('stands').innerHTML =
+  `<ellipse cx="700" cy="420" rx="640" ry="10" fill="#8f7bbd"/>` +
+  `<g opacity="0.28" transform="translate(115 0)">${westwood}</g><g transform="translate(175 0)">${planetWaves}</g>` +
+  `<g opacity="0.28" transform="translate(80 0)">${sale}</g><g transform="translate(520 0)">${kraftWork}</g>` + mandom + geb +
+  [['Planet Waves', 175], ['Kraft Work', 520], ['Mandom', 865], ['Geb', 1205]].map(([n, x]) => `<text x="${x}" y="448" text-anchor="middle" font-size="17" font-weight="600" fill="#2b2140">${n}</text>`).join('');
+</script>
+</body>
+</html>

@@ -518,7 +518,7 @@ export default class Fighter {
   standBody(now) {
     if (this.char.standCling || !this.standVisible(now)) return [];
     const { x, y } = this.standBase(now);
-    if (this.char.standLook.draw === 'geb') {
+    if (this.char.standLook.sn === 'geb') {
       // Cột nước của Geb mọc lên từ mặt đất
       return [35, 80, 125].map((h) => ({ x: x - this.face * 30, y: this.floorY - h }));
     }
@@ -657,7 +657,7 @@ export default class Fighter {
 const flashCache = new Map();
 function flashLook(look) {
   if (!flashCache.has(look)) {
-    const w = {};
+    const w = { flash: true };
     for (const [k, v] of Object.entries(look)) w[k] = typeof v === 'number' && k !== 'build' ? 0xffffff : v;
     flashCache.set(look, w);
   }
