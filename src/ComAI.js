@@ -9,6 +9,7 @@
 
 const REACT_MS = 260; // mất bao lâu mới phản ứng với đòn của đối thủ
 const THINK_MS = 180; // bao lâu đổi ý một lần
+const PERFECT_TRY = 0.2; // tỉ lệ máy canh nhịp đỡ Perfect
 
 export default class ComAI {
   constructor() {
@@ -36,11 +37,19 @@ export default class ComAI {
       this.seenAttack = atk.no;
       const near = dist < (atk.special ? 420 : 230);
       if (near && Math.random() < (atk.special ? 0.55 : 0.4)) {
-        this.guardFrom = now + REACT_MS;
-        this.guardUntil = now + REACT_MS + 520;
+        // Thỉnh thoảng canh đúng nhịp: bật thế đỡ sát lúc trúng đòn để ăn Perfect
+        const react = !this.guardingNow && Math.random() < PERFECT_TRY ? 40 : REACT_MS;
+        this.guardFrom = now + react;
+        this.guardUntil = now + react + 520;
       }
     }
-    if (now >= (this.guardFrom || 0) && now < this.guardUntil && this.chargeStart < 0) {
+    // Guard sắp vỡ: thôi đỡ, lùi ra
+    if (me.guardPts < me.guardMax * 0.3 && now < this.guardUntil) {
+      this.guardUntil = 0;
+      this.retreatUntil = now + 500;
+    }
+    this.guardingNow = now >= (this.guardFrom || 0) && now < this.guardUntil && this.chargeStart < 0;
+    if (this.guardingNow) {
       out.guard = true;
       return out;
     }

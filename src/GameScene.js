@@ -113,8 +113,15 @@ export default class GameScene extends Phaser.Scene {
     // Hệ số sát thương trong Settings (bản sao để không đổi số liệu gốc của chiêu)
     const mul = this.settings.dmgMul;
     if (mul !== 1) atk = { ...atk, damage: Math.max(1, Math.round(atk.damage * mul)) };
-    const { blocked } = target.takeHit(attacker, atk, now);
-    if (blocked) this.popText(target, 'BLOCK!', '#ffffff');
+    const { blocked, perfect, broke, iframe } = target.takeHit(attacker, atk, now);
+    if (iframe) return; // vừa bị đánh văng: miễn đòn
+    if (perfect) {
+      this.popText(target, 'PERFECT!', '#ffe14a');
+      this.burst(target.x + target.face * 30, target.torso.position.y - 20, 16, 0xffe14a);
+    } else if (broke) {
+      this.popText(target, 'GUARD BREAK!', '#ff7a2a');
+      this.cameras.main.shake(180, 0.01);
+    } else if (blocked) this.popText(target, 'BLOCK!', '#ffffff');
     else {
       this.cameras.main.shake(atk.special ? 140 : 80, atk.special ? 0.008 : 0.004);
       if (atk.onHit) atk.onHit(target, now);
@@ -765,6 +772,26 @@ export default class GameScene extends Phaser.Scene {
     bar((this.p1.hp / this.p1.maxHp) * 100, 0);
     bar((this.p2.hp / this.p2.maxHp) * 100, 1);
 
+    // Thanh guard mảnh dưới chân nhân vật: chỉ hiện khi đang đỡ hoặc guard chưa đầy
+    for (const f of this.fighters) {
+      const broken = now < f.guardBrokenUntil;
+      if (!f.guarding && !broken && f.guardPts >= f.guardMax) continue;
+      const w = 70;
+      const x = f.x - w / 2;
+      const y = f.floorY + 10;
+      const r = f.guardPts / f.guardMax;
+      g.fillStyle(INK, 0.75);
+      g.fillRect(x - 2, y - 2, w + 4, 9);
+      if (broken) {
+        g.fillStyle(0xff4a2a, Math.floor(now / 120) % 2 ? 0.9 : 0.4);
+        g.fillRect(x, y, w, 5);
+        continue;
+      }
+      const low = r < 0.3;
+      g.fillStyle(low && Math.floor(now / 140) % 2 ? 0xff8a3a : 0x7fd8ff, 1);
+      g.fillRect(x, y, w * r, 5);
+    }
+
     // Thanh chiêu đặc biệt: xanh xám là đang hồi chiêu, trắng là đang tích tụ, vàng là thả ra được
     const cw = 200;
     const charge = (x, c, ready) => {
@@ -784,6 +811,11 @@ export default class GameScene extends Phaser.Scene {
   }
 
   popText(target, msg, color) {
+    // Nhiều phát trúng cùng lúc (Meteor Shower) thì chỉ hiện một chữ
+    const now = this.time.now;
+    if (target._pop === msg && now < target._popUntil) return;
+    target._pop = msg;
+    target._popUntil = now + 250;
     const p = target.head.position;
     const t = this.add.text(p.x, p.y - 40, msg, { fontSize: '26px', color, fontStyle: 'bold' }).setOrigin(0.5).setDepth(15);
     this.tweens.add({ targets: t, y: t.y - 40, alpha: 0, duration: 600, onComplete: () => t.destroy() });

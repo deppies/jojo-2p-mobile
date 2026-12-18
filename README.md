@@ -29,7 +29,7 @@ Mở game là vào **màn Start**:
 - Điện thoại: chạm vào nút; ở dòng HEALTH/DAMAGE/STAGE chạm mũi tên trái/phải để đổi. Bàn phím: W/S hoặc ↑/↓ chọn, Enter chọn, A/D hoặc ←/→ đổi giá trị, Esc quay lại.
 - Màn chọn nhân vật có nút **◀ BACK** (Esc) để về menu. Hết trận có thêm nút **Main menu** (phím M).
 
-Máy (COM) đánh đơn giản: đi tới đấm, thỉnh thoảng lùi, nhảy, có lúc đỡ khi thấy bạn ra đòn, hồi chiêu xong thì tung chiêu đặc biệt.
+Máy (COM) đánh đơn giản: đi tới đấm, thỉnh thoảng lùi, nhảy, có lúc đỡ khi thấy bạn ra đòn (guard sắp vỡ thì thôi đỡ), hồi chiêu xong thì tung chiêu đặc biệt.
 
 Trước mỗi trận, mỗi người chọn một nhân vật (chạm vào thẻ, hoặc dùng phím: người 1 A/D đổi, F chọn; người 2 mũi tên đổi, L chọn).
 Hai người que mềm oặt kiểu ragdoll đánh nhau. Hết máu (100) là thua. Hết trận bấm "Play again" (Enter) hoặc "Change characters" (Esc). Chữ trong game là tiếng Anh.
@@ -77,6 +77,11 @@ Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand
 - Đòn thường: 10 máu.
 - Chiêu đặc biệt: xem bảng nhân vật ở trên.
 - Đang đỡ đòn (quay mặt về phía đối thủ): đòn thường còn 30% sát thương, chiêu đặc biệt còn một nửa. Kraft Work đỡ thay Sale và đứng sát người.
+- Thanh Guard (thanh mảnh dưới chân, chỉ hiện khi đang đỡ hoặc chưa đầy): Stand cận chiến 120, người tự đỡ 100. Mỗi cú bị đỡ trừ guard (đòn thường ×1,5, chiêu ×2 sát thương gốc); thôi đỡ 1 giây thì hồi (20/giây hoặc 30/giây).
+- GUARD BREAK: hết guard thì vỡ thế. Người tự đỡ choáng 0,8 giây; Stand cận chiến bị đánh bật lùi, người dùng choáng 0,6 giây và không đỡ được 1 giây.
+- PERFECT: thế đỡ vừa bật lên trong 150ms trước khi trúng đòn thì không mất gì, kẻ đánh cận chiến bị khựng 0,4 giây.
+- Đỡ có giá: thả đỡ phải chờ 0,15 giây mới đánh được; đỡ chiêu đặc biệt bị đẩy lùi xa hơn.
+- Bị đánh văng thì tới lúc đứng dậy + 0,3 giây miễn mọi đòn (không mất máu, không bị văng, ghim hay túm lại).
 - Đánh trúng Stand đang hiện ra thì người dùng cũng mất máu.
 - Chiêu tối thượng: chưa làm (điều kiện mở chưa chốt).
 
@@ -96,6 +101,7 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [x] Menu chọn nhân vật kiểu JoJo: nền tím chấm lưới, chữ vàng viền đen, vạch sét chia đôi; thẻ hai bên là bóng đen có dấu hỏi trắng trên ngực
 - [x] Màn chọn nhân vật chạy nhẹ: nền và hình nhân vật vẽ một lần rồi lưu thành ảnh (trước ~147 ms/khung, giờ ~1,5 ms); thêm chữ ゴゴゴ rung rinh, chữ VS, chớp sáng khi chốt nhân vật
 - [x] Thanh máu kiểu truyện tranh: khung nghiêng vàng viền mực, vệt hồng cho thấy máu vừa mất, dưới 30% thì đỏ nhấp nháy; băng tên nhân vật và Stand; bỏ chữ BLUE/RED (màn thắng hiện tên nhân vật)
+- [x] Hệ thống đỡ đòn: thanh Guard, GUARD BREAK, PERFECT, chống stun lock; máy biết thả đỡ khi guard sắp vỡ
 - [ ] Chiêu đặc biệt của N'Doul (Geb) và Secco (Oasis)
 - [ ] Thêm nhân vật JoJo, chiêu tối thượng
 - [x] Màn Start: Versus (PvP, Player vs COM), Settings (hệ số máu, hệ số sát thương); máy đánh cơ bản
