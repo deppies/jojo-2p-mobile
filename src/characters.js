@@ -78,21 +78,24 @@ const westwood = {
 };
 
 // ---------- Sale — Kraft Work ----------
-// Stand điều khiển động năng: ghim chặt vật (hay người) đứng yên giữa không trung,
-// tích dần năng lượng rồi thả ra cùng lúc.
+// Stand điều khiển động năng: hút hết động năng của vật (hay người) nó chạm vào, ghim chặt giữa không trung,
+// rồi gõ nhẹ nhiều lần để nạp lại năng lượng và thả ra cùng lúc (trận Sale đấu Mista trên xe tải, Capri).
 const sale = {
   id: 'sale',
   name: 'Sale',
   stand: 'Kraft Work',
   standColor: 0x3fb8e8,
-  // Đòn thường trúng đạn/thiên thạch thì ghim nó lại giữa không trung; đánh tiếp đủ số lần thì nó bay vào đối thủ
+  // Đòn thường trúng đạn/thiên thạch thì ghim nó lại giữa không trung; đánh tiếp đủ số lần thì nó bay vào đối thủ.
+  // Hết thời gian ghim thì vật mất hết động năng, rơi xuống (rơi trúng người thì gây sát thương nhỏ).
   pinShots: {
     hits: 3, // số cú đánh nạp lực trước khi bay
     power: 4, // mỗi cú thêm bấy nhiêu sát thương
     maxDamage: 28,
     speed: 22,
-    hold: 4000, // không ai đánh tiếp trong 4 giây thì tan biến
+    hold: 10000, // ghim bấy lâu rồi rơi xuống
   },
+  // Kinetic Guard: thủ thế bấy lâu; đạn chạm vào thì ghim lại, kẻ đánh cận chiến thì bị ghim cứng
+  kineticGuard: { ms: 800, pinMs: 10000, freezeMs: 4000, damage: 0.2 },
   standMelee: true, // Kraft Work là Stand cận chiến: Stand ra đánh và đỡ thay Sale
   // Người gầy, tóc cam dựng nhọn, áo trắng, quần xanh lá đậm, cổ tay hình sao vàng
   look: { sn: 'sale' }, // hình vẽ trong src/sticknodes.js
@@ -100,50 +103,90 @@ const sale = {
   basic: { ...BASIC },
   specials: [
     {
-      name: 'Kinetic Lock',
+      name: 'Pebble Trap',
       duration: 450,
-      run(f, opp, now) {
-        // Đánh trúng thì đối thủ bị ghim cứng 1,6 giây; mọi cú đánh trong lúc bị ghim được tích lại, thả ra một lần
-        f.punch(opp, now, {
-          damage: 8,
-          speed: 26,
-          knock: 4,
-          lunge: 7,
-          active: 320,
-          cooldown: 600,
-          special: true,
-          onHit: (target, t) => target.freeze(t, 1600, f.char.standColor),
-        });
+      run(f, opp, now, scene) {
+        // Kraft Work ném thấp 4 viên sỏi dẹt; mỗi viên bay tới chỗ định sẵn thì khựng lại giữa trời (ghim trễ, như truyện),
+        // xếp thành một hàng thẳng chéo lên làm bậc thang cho Sale leo (như cảnh Sale ghim sỏi bên đường để leo lại lên xe).
+        // Sỏi không làm gì ai chạm vào, chỉ Sale đứng lên được; Sale đánh thường 2 cú vào một viên thì nó bay vào đối thủ.
+        const aim = f.aimInput;
+        const side = (aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : Math.sign(opp.x - f.x)) || f.face;
+        f.face = side;
+        const x = f.x + side * 30;
+        const y = f.torso.position.y + 15;
+        for (let i = 0; i < 4; i++) {
+          const to = { x: f.x + side * (70 + i * 44), y: f.floorY - 20 - i * 26 };
+          const dx = to.x - x;
+          const dy = to.y - y;
+          const len = Math.hypot(dx, dy) || 1;
+          const speed = 14;
+          scene.spawnProjectile({
+            kind: 'pebble',
+            owner: f,
+            x,
+            y,
+            vx: (dx / len) * speed,
+            vy: (dy / len) * speed,
+            r: 12,
+            damage: 6,
+            knock: 7,
+            harmless: true,
+            need: 2,
+            stopAt: to,
+            pinHold: 20000,
+            seed: Math.random() * 1000 + i,
+          });
+        }
+        scene.burst(x, y, 12, f.char.standColor);
       },
     },
     {
-      name: 'Charged Bullets',
-      duration: 700,
+      name: 'Tap Shot',
+      duration: 750,
       run(f, opp, now, scene) {
-        // Ghim 3 viên đạn lơ lửng trước mặt, tích năng lượng rồi bắn cùng lúc
-        for (let i = 0; i < 3; i++) {
-          scene.spawnProjectile({
-            kind: 'bullet',
-            owner: f,
-            x: f.x + f.face * 50,
-            y: f.head.position.y - 10 + i * 28,
-            vx: 0,
-            vy: 0,
-            r: 6,
-            damage: 7,
-            knock: 7,
-            holdUntil: now + 700 + i * 90,
-            target: opp,
-            speed: 20,
+        // Kraft Work giữ một viên đạn lơ lửng trước mặt, gõ nhẹ 4 cú nạp lực rồi thả ra (cảnh bắn trúng bụng Mista).
+        // Sale bị đánh trúng trong lúc gõ thì viên đạn mất lực, rơi xuống.
+        const taps = 4;
+        const gap = 150;
+        f.rootUntil = now + 700;
+        const p = scene.spawnProjectile({
+          kind: 'bullet',
+          owner: f,
+          x: f.x + f.face * 95,
+          y: f.torso.position.y - 30,
+          vx: 0,
+          vy: 0,
+          r: 5,
+          damage: 18,
+          knock: 12,
+          holdUntil: now + 700,
+          target: opp,
+          speed: 26,
+          tapStart: now,
+          taps,
+          tapGap: gap,
+        });
+        f.tapShot = p;
+        for (let i = 0; i < taps; i++) {
+          f.later(now + i * gap, (t) => {
+            if (f.tapShot !== p) return;
+            // Cú gõ: Stand vươn tay chạm viên đạn (không tính trúng người)
+            f.attack = { melee: true, tap: true, no: ++f.punchNo, arm: i % 2 ? 'L' : 'R', start: t, until: t, damage: 0, knock: 0 };
+            f.later(t + 90, () => {
+              if (f.tapShot === p) scene.burst(p.x, p.y, 7 + i * 2, i === taps - 1 ? 0xffd84a : f.char.standColor);
+            });
           });
         }
       },
     },
     {
-      name: 'Kinetic Punch',
-      duration: 450,
+      name: 'Kinetic Guard',
+      duration: 800,
       run(f, opp, now) {
-        f.punch(opp, now, { damage: 18, speed: 28, knock: 17, lunge: 9, active: 320, cooldown: 600, special: true });
+        // Thủ thế: đạn/thiên thạch chạm vào Sale hay Kraft Work thì bị ghim lại (như viên đạn khựng ở hộp sọ, há miệng đón đạn);
+        // đánh cận chiến vào thì Sale chỉ chịu 20%, kẻ đánh bị ghim cứng (như Mista dính vào tay nắm cửa xe tải).
+        f.rootUntil = now + f.char.kineticGuard.ms;
+        f.kineticGuardUntil = now + f.char.kineticGuard.ms;
       },
     },
   ],

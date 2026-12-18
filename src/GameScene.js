@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
-import Fighter, { SPECIAL_COOLDOWN_MS } from './Fighter.js';
+import Fighter, { SPECIAL_COOLDOWN_MS, STEP_CAT } from './Fighter.js';
 import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
 import ComAI from './ComAI.js';
 import { loadSettings } from './settings.js';
 
 const FLOOR_Y = 640;
+const STEP_W = 36; // bậc sỏi Pebble Trap: rộng, dày
+const STEP_H = 12;
 const REWIND_MS = 6000; // Mandom quay lại bao xa
 const REWIND_PLAY_MS = 800; // cảnh tua ngược chiếu trong bao lâu
 const SNAP_MS = 50; // cách bao lâu lưu trạng thái một lần
@@ -37,6 +39,8 @@ export default class GameScene extends Phaser.Scene {
     this.over = false;
     this.projectiles = [];
     this.warnings = [];
+    this.steps = new Map(); // id viên sỏi -> thân vật lý bậc đứng
+    this.projectileNo = 0;
     this.history = [];
     this.rewind = null;
 
@@ -95,6 +99,46 @@ export default class GameScene extends Phaser.Scene {
     this.matter.world.on('collisionactive', onCollide);
   }
 
+  // Mặt trên bậc sỏi ngay dưới bàn chân ở (x, y), hoặc null. own: chỉ xét sỏi của chính f.
+  // Sale (chủ viên sỏi): chân thấp hơn mặt bậc một chút (đang bước lên) vẫn tính, để đi lên được từng bậc.
+  stepTopUnder(f, x, y, own = false) {
+    let best = null;
+    for (const p of this.projectiles) {
+      if (p.kind !== 'pebble' || !p.pinned || (own && p.owner !== f)) continue;
+      const top = p.y - STEP_H / 2;
+      const below = p.owner === f ? 30 : 4;
+      if (Math.abs(x - p.x) > STEP_W / 2 + 4 || y < top - 12 || y > top + below) continue;
+      if (best === null || top < best) best = top;
+    }
+    return best;
+  }
+
+  // Thân vật lý cho các bậc sỏi đang ghim (thêm/bớt theo danh sách đạn, nên tua thời gian cũng khớp).
+  // Đối thủ va vào như vật cản rắn, không đi xuyên qua được; Sale thì không va (Fighter.standOnSteps tự đỡ chân Sale),
+  // nên Sale bước lên được từng bậc và nhảy từ dưới lên xuyên qua.
+  syncSteps() {
+    const want = new Set();
+    for (const p of this.projectiles) {
+      if (p.kind !== 'pebble' || !p.pinned || p.dead) continue;
+      want.add(p.id);
+      if (this.steps.has(p.id)) continue;
+      const b = this.matter.add.rectangle(p.x, p.y, STEP_W, STEP_H, {
+        isStatic: true,
+        chamfer: { radius: 4 },
+        friction: 0.9,
+        collisionFilter: { group: 0, category: STEP_CAT, mask: this.fighters.filter((f) => f !== p.owner).reduce((m, f) => m | f.category, 0) },
+      });
+      b.step = true;
+      b.owner = p.owner;
+      this.steps.set(p.id, b);
+    }
+    for (const [id, b] of this.steps) {
+      if (want.has(id)) continue;
+      this.matter.world.remove(b);
+      this.steps.delete(id);
+    }
+  }
+
   checkHit(a, b) {
     const attacker = a.fighter;
     const target = b.fighter;
@@ -111,8 +155,10 @@ export default class GameScene extends Phaser.Scene {
     // Hệ số sát thương trong Settings (bản sao để không đổi số liệu gốc của chiêu)
     const mul = this.settings.dmgMul;
     if (mul !== 1) atk = { ...atk, damage: Math.max(1, Math.round(atk.damage * mul)) };
-    const { blocked, countered } = target.takeHit(attacker, atk, now);
-    if (blocked) this.popText(target, 'BLOCK!', '#ffffff');
+    const { blocked, countered, locked } = target.takeHit(attacker, atk, now);
+    if (locked) {
+      // Kinetic Guard đã ghim kẻ đánh (chữ LOCK! hiện trên đầu kẻ đó)
+    } else if (blocked) this.popText(target, 'BLOCK!', '#ffffff');
     else if (countered) this.popText(target, 'COUNTER!', '#ffd84a');
     else {
       this.cameras.main.shake(atk.special ? 140 : 80, atk.special ? 0.008 : 0.004);
@@ -188,12 +234,17 @@ export default class GameScene extends Phaser.Scene {
 
   // ---------- Kraft Work ghim đạn ----------
 
-  // Viên đạn gần nhất mà người này đấm được: đạn của đối thủ, hoặc đạn chính mình đang ghim
-  // aim: hướng joystick, nếu có thì chỉ lấy đạn nằm về phía đó
+  // Vật đang bay của chính mình thì không đấm được; đang ghim hay đang rơi (hết động năng) thì được
+  ownLoose(f, p) {
+    return p.owner === f && !p.pinned && !p.falling;
+  }
+
+  // Viên đạn gần nhất mà người này đấm được: đạn của đối thủ, hoặc đạn chính mình đang ghim/đang rơi
+  // (cả viên đạn Kraft Work đang gõ nạp trong Tap Shot). aim: hướng joystick, nếu có thì chỉ lấy đạn nằm về phía đó
   nearestPinnable(f, from, range, aim) {
     let best = null;
     for (const p of this.projectiles) {
-      if (p.dead || (p.owner === f && !p.pinned)) continue;
+      if (p.dead || (this.ownLoose(f, p) && !p.holdUntil)) continue;
       const d = Phaser.Math.Distance.Between(from.x, from.y, p.x, p.y) - p.r;
       if (aim && (p.x - from.x) * aim.x + (p.y - from.y) * aim.y < 0.4 * (d + p.r)) continue;
       if (d < range) {
@@ -207,33 +258,60 @@ export default class GameScene extends Phaser.Scene {
   // Cú đầu ghim đạn lại, các cú sau nạp lực, đủ lực thì đạn bay vào đối thủ
   punchShots(f, fist, atk, now) {
     const k = f.char.pinShots;
-    for (const p of this.projectiles) {
-      if (p.dead || (p.owner === f && !p.pinned) || (p.hitNo === atk.no && p.owner === f)) continue;
-      if (Phaser.Math.Distance.Between(fist.x, fist.y, p.x, p.y) > p.r + 22) continue;
-      p.hitNo = atk.no;
-      p.owner = f;
-      p.pinUntil = now + k.hold;
-      this.burst(p.x, p.y, p.r + 6, f.char.standColor);
-      if (!p.pinned) {
-        p.pinned = true;
-        p.energy = 0;
-        p.holdUntil = 0;
-        p.vx = p.vy = p.gravity = 0;
-        continue;
+    if (this.projectiles.some((p) => p.hitNo === atk.no && p.owner === f)) return; // cú này đã trúng một viên rồi
+    let p = null;
+    let best = Infinity;
+    for (const q of this.projectiles) {
+      if (q.dead || this.ownLoose(f, q)) continue;
+      const d = Phaser.Math.Distance.Between(fist.x, fist.y, q.x, q.y) - q.r;
+      if (d <= 22 && d < best) {
+        best = d;
+        p = q;
       }
-      p.energy += 1;
-      if (p.energy < k.hits) continue;
-      const o = f.opponent;
-      const dx = o.x - p.x;
-      const dy = o.torso.position.y - 15 - p.y;
-      const len = Math.hypot(dx, dy) || 1;
-      p.pinned = false;
-      p.vx = (dx / len) * k.speed;
-      p.vy = (dy / len) * k.speed;
-      p.dir = Math.sign(dx) || f.face;
-      p.damage = Math.max(p.damage, Math.min(k.maxDamage, p.damage + p.energy * k.power));
-      p.knock += p.energy * 2;
     }
+    if (!p) return;
+    p.hitNo = atk.no;
+    this.burst(p.x, p.y, p.r + 6, f.char.standColor);
+    if (!p.pinned) {
+      this.pinProjectile(p, f, now, k.hold, 0);
+      return;
+    }
+    p.pinUntil = Math.max(p.pinUntil, now + k.hold);
+    p.energy += 1;
+    if (p.energy < (p.need ?? k.hits)) return;
+    const o = f.opponent;
+    const dx = o.x - p.x;
+    const dy = o.torso.position.y - 15 - p.y;
+    const len = Math.hypot(dx, dy) || 1;
+    p.pinned = false;
+    p.harmless = false;
+    p.vx = (dx / len) * k.speed;
+    p.vy = (dy / len) * k.speed;
+    p.dir = Math.sign(dx) || f.face;
+    p.damage = Math.max(p.damage, Math.min(k.maxDamage, p.damage + p.energy * k.power));
+    p.knock += p.energy * 2;
+  }
+
+  // Kraft Work ghim một vật đang bay: hút hết động năng, đứng im giữa không trung bấy lâu (ms), đã nạp sẵn energy nấc
+  pinProjectile(p, f, now, ms, energy) {
+    if (p.holdUntil && p.owner && p.owner.tapShot === p) p.owner.tapShot = null;
+    p.owner = f;
+    p.pinned = true;
+    p.falling = false;
+    p.energy = energy;
+    p.holdUntil = 0;
+    p.pinUntil = now + ms;
+    p.vx = p.vy = p.gravity = 0;
+  }
+
+  // Vật mất hết động năng: rơi thẳng xuống, rơi trúng người thì gây sát thương nhỏ
+  dropProjectile(p) {
+    p.pinned = false;
+    p.falling = true;
+    p.energy = 0;
+    p.vx = 0;
+    p.vy = 0;
+    p.gravity = 0.45;
   }
 
   // ---------- Six Second Rewind: tua ngược cả trận ----------
@@ -253,7 +331,7 @@ export default class GameScene extends Phaser.Scene {
   restore(snap, now) {
     const shift = now - snap.t;
     this.fighters.forEach((f, i) => f.restore(snap.fighters[i], shift));
-    this.projectiles = snap.projectiles.map((p) => ({ ...p, holdUntil: p.holdUntil ? p.holdUntil + shift : 0, pinUntil: (p.pinUntil || 0) + shift }));
+    this.projectiles = snap.projectiles.map((p) => ({ ...p, holdUntil: p.holdUntil ? p.holdUntil + shift : 0, pinUntil: (p.pinUntil || 0) + shift, tapStart: (p.tapStart || 0) + shift }));
     this.warnings = snap.warnings.map((w) => ({ ...w, until: w.until + shift }));
   }
 
@@ -307,7 +385,9 @@ export default class GameScene extends Phaser.Scene {
 
   // ---------- Đạn và thiên thạch ----------
   spawnProjectile(p) {
-    this.projectiles.push({ gravity: 0, ...p, dead: false });
+    const proj = { gravity: 0, ...p, id: ++this.projectileNo, dead: false };
+    this.projectiles.push(proj);
+    return proj;
   }
 
   // Thiên thạch Planet Waves (giống truyện): Westwood hút thiên thạch về chính mình, đối thủ đứng chắn giữa đường
@@ -420,13 +500,19 @@ export default class GameScene extends Phaser.Scene {
       if (p.dead) continue;
       const target = p.owner === this.p1 ? this.p2 : this.p1;
 
+      if (p.stopAt && Phaser.Math.Distance.Between(p.x, p.y, p.stopAt.x, p.stopAt.y) <= Math.hypot(p.vx, p.vy)) {
+        // Sỏi Pebble Trap: bay tới chỗ định sẵn thì khựng lại giữa trời
+        p.x = p.stopAt.x;
+        p.y = p.stopAt.y;
+        p.stopAt = null;
+        this.pinProjectile(p, p.owner, now, p.pinHold, 0);
+        this.burst(p.x, p.y, p.r + 4, p.owner.char.standColor);
+      }
+
       if (p.pinned) {
-        // Đang bị Kraft Work ghim giữa không trung
-        if (now >= p.pinUntil) {
-          p.dead = true;
-          this.burst(p.x, p.y, p.r, 0xffffff);
-        }
-        continue;
+        // Đang bị Kraft Work ghim giữa không trung; hết giờ thì mất hết động năng, rơi xuống
+        if (now >= p.pinUntil) this.dropProjectile(p);
+        else continue;
       }
 
       if (p.holdUntil) {
@@ -439,9 +525,10 @@ export default class GameScene extends Phaser.Scene {
         p.vx = (dx / len) * p.speed;
         p.vy = (dy / len) * p.speed;
         p.holdUntil = 0;
+        if (p.owner.tapShot === p) p.owner.tapShot = null;
       }
 
-      if (p.pull && !p.energy) {
+      if (p.pull && !p.energy && !p.falling) {
         // Thiên thạch Planet Waves bay về Westwood (đã bị Kraft Work nạp lực thì bay thẳng như đạn thường)
         if (this.stepPull(p)) {
           p.dead = true;
@@ -454,23 +541,30 @@ export default class GameScene extends Phaser.Scene {
         p.y += p.vy;
       }
 
-      if (p.pull && !p.energy && p.frame <= p.frames) {
+      if (p.pull && !p.energy && !p.falling && p.frame <= p.frames) {
         // còn đang lượn từ ngoài màn hình vào: chưa xét chạm đất, ra khỏi màn hình
       } else if (p.y > FLOOR_Y - p.r * 0.5 || p.x < -50 || p.x > this.scale.width + 50) {
         p.dead = true;
-        if (p.kind === 'meteor') this.impact(p.x, p.r);
+        if (p.kind === 'meteor') this.impact(p.x, p.falling ? p.r * 0.6 : p.r);
         if (p.onEnd) p.onEnd();
         continue;
       }
 
-      if (this.over) continue;
+      if (this.over || p.harmless) continue; // sỏi Pebble Trap chưa nạp lực: ai chạm vào cũng không sao
       const touched = target.standTouch(p.x, p.y, p.r, now);
       const hit = touched || [target.head, target.torso, target.uLegL, target.uLegR].some(
         (b) => Phaser.Math.Distance.Between(p.x, p.y, b.position.x, b.position.y) < p.r + 18,
       );
       if (!hit) continue;
+      if (now < target.kineticGuardUntil) {
+        // Kinetic Guard: vật chạm vào Sale hay Kraft Work thì bị ghim lại, thành của Sale, nạp sẵn 1 nấc
+        this.pinProjectile(p, target, now, target.char.kineticGuard.pinMs, 1);
+        this.burst(p.x, p.y, p.r + 8, target.char.standColor);
+        this.popText(target, 'LOCK!', '#4dff7a');
+        continue;
+      }
       p.dead = true;
-      if (p.kind === 'meteor' && target.char.meteorImmune && !p.energy) {
+      if (p.kind === 'meteor' && target.char.meteorImmune && !p.energy && !p.falling) {
         // (thiên thạch đã bị Kraft Work nạp lực thì không còn nghe lời Planet Waves)
         // Thiên thạch nhắm vào người dùng Planet Waves tan biến trước khi chạm
         this.burst(p.x, p.y, p.r, 0xffffff);
@@ -479,6 +573,12 @@ export default class GameScene extends Phaser.Scene {
       if (touched) this.hitStand(target, touched, now);
       this.burst(p.x, p.y, p.r, p.kind === 'meteor' ? 0xffa24a : p.owner.char.standColor);
       const dir = p.dir || Math.sign(target.x - p.x) || p.owner.face;
+      if (p.falling) {
+        // Rơi trúng (hết động năng): sát thương nhỏ
+        const damage = p.kind === 'meteor' ? (p.r >= 20 ? 8 : 5) : 3;
+        this.applyHit(p.owner, target, { damage, knock: 3, special: false, dir: Math.sign(target.x - p.x) || dir, onHit: p.onHit }, now);
+        continue;
+      }
       this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: true, dir, onHit: p.onHit }, now);
     }
     this.projectiles = this.projectiles.filter((p) => !p.dead);
@@ -514,17 +614,40 @@ export default class GameScene extends Phaser.Scene {
         g.lineBetween(p.x, p.y, p.x - p.vx * 2, p.y - p.vy * 2);
         g.fillStyle(0xfff1c4, 1);
         g.fillCircle(p.x, p.y, p.r);
+      } else if (p.kind === 'pebble') {
+        // Hòn sỏi dẹt lởm chởm màu xám nâu (đứng lên được), mặt trên sáng hơn
+        const seed = p.seed || 0;
+        const pts = [];
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 9) * Math.PI * 2 + seed;
+          const rr = 0.8 + 0.25 * Math.abs(Math.sin(seed * 3 + i * 1.9));
+          pts.push({ x: p.x + Math.cos(a) * (STEP_W / 2) * rr, y: p.y + Math.sin(a) * (STEP_H / 2 + 1) * rr });
+        }
+        g.fillStyle(0x7d7368, 1);
+        g.fillPoints(pts, true);
+        g.fillStyle(0xb3a99c, 1);
+        g.fillEllipse(p.x - 2, p.y - STEP_H * 0.22, STEP_W * 0.7, STEP_H * 0.4);
       } else {
         g.fillStyle(0xe0e0e0, 1);
         g.fillCircle(p.x, p.y, p.r);
-        if (p.holdUntil) {
+        if (p.holdUntil && p.taps) {
+          // Tap Shot: mỗi cú gõ của Kraft Work sáng thêm một đoạn
+          const done = Phaser.Math.Clamp(Math.floor((now - p.tapStart - 90) / p.tapGap) + 1, 0, p.taps);
+          for (let i = 0; i < p.taps; i++) {
+            const a = -Math.PI / 2 + (i * Math.PI * 2) / p.taps;
+            g.lineStyle(i < done ? 4 : 2, i < done ? 0xffd84a : p.owner.char.standColor, 1);
+            g.beginPath();
+            g.arc(p.x, p.y, p.r + 8, a + 0.2, a + (Math.PI * 2) / p.taps - 0.2);
+            g.strokePath();
+          }
+        } else if (p.holdUntil) {
           g.lineStyle(2, p.owner.char.standColor, 0.9);
           g.strokeCircle(p.x, p.y, p.r + 5);
         }
       }
       if (p.pinned) {
         // Vòng ghim; mỗi cú nạp lực sáng thêm một đoạn
-        const { hits } = p.owner.char.pinShots;
+        const hits = p.need ?? p.owner.char.pinShots.hits;
         for (let i = 0; i < hits; i++) {
           const a = -Math.PI / 2 + (i * Math.PI * 2) / hits;
           g.lineStyle(i < p.energy ? 5 : 3, i < p.energy ? 0xffd84a : p.owner.char.standColor, 1);
@@ -660,6 +783,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.rewind) this.playRewind(time);
     else {
       this.updateProjectiles(time);
+      this.syncSteps();
       this.checkStandHits(time);
       this.record(time);
     }

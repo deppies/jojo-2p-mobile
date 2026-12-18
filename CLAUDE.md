@@ -37,10 +37,16 @@ Quy tắc Stand:
 - Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
   Ngoại hình: gầy, tóc cam dựng nhọn hai bên, vết đạn đỏ trên mắt trái, áo trắng dài không tay cổ chữ V sâu, băng tay và quần xanh lá đậm có sao vàng, giày nâu.
   Kraft Work: màu xanh lá như anime (người dùng chọn), giáp chia đốt bằng vạch sẫm, mào sọc trên đầu, gai ở đầu, vai, lưng, miệng nhe răng, mắt vàng.
-  Chiêu đặc biệt: Kinetic Lock (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
-  Charged Bullets (3 viên đạn lơ lửng rồi bắn), Kinetic Punch.
-  Cơ chế riêng: đòn thường trúng đạn/thiên thạch của đối thủ thì ghim nó lại; đánh thêm 3 cú nạp lực (mỗi cú +4 sát thương, tối đa 28) thì nó bay vào đối thủ.
-  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots trong characters.js.
+  Chiêu đặc biệt (lấy từ trận Sale đấu Mista trên xe tải ở Capri):
+  Pebble Trap (ném thấp 4 viên sỏi dẹt, khựng giữa trời 20 giây, xếp thành hàng thẳng chéo lên làm bậc thang; như cảnh ghim sỏi để leo lại lên xe.
+  Sale bước lên được, nhảy từ dưới thì xuyên qua; đối thủ va vào như vật rắn, không đi qua được; chạm vào không mất máu. Đánh thường 2 cú vào một viên thì nó bay vào đối thủ),
+  Tap Shot (Kraft Work gõ 4 cú nạp lực vào viên đạn rồi bắn, 18; như cảnh bắn trúng bụng Mista; Sale bị đánh lúc đang gõ thì đạn rơi),
+  Kinetic Guard (thủ thế 0,8 giây: đạn/thiên thạch chạm vào thì bị ghim 10 giây và thành của Sale, nạp sẵn 1 nấc; như cảnh đạn khựng ở hộp sọ, há miệng đón đạn.
+  Đánh cận chiến, đá hay vồ vào thì Sale chỉ chịu 20%, kẻ đánh bị ghim 4 giây; như Mista dính vào tay nắm cửa xe tải).
+  Cơ chế riêng: đòn thường trúng đạn/thiên thạch thì ghim nó lại 10 giây; mỗi cú đấm chỉ tác động một viên gần nắm đấm nhất;
+  đánh thêm 3 cú nạp lực (mỗi cú +4 sát thương, tối đa 28) thì nó bay vào đối thủ.
+  Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ). Người bị ghim: trúng đủ 3 phát thì văng theo hướng phát cuối.
+  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots, kineticGuard trong characters.js.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
   Ngoại hình: tóc bạc vuốt ngược, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, gấu quần loe có đinh tán.
   Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi dùng chiêu tua thời gian (Six Second Rewind).

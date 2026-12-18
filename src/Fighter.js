@@ -17,14 +17,16 @@ const LOWER_LEG = 36;
 const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'lLegR'];
 
 // Trạng thái được lưu lại để Mandom tua ngược thời gian
-const STATE = ['hp', 'face', 'guarding', 'special', 'nextArm', 'storedKnock', 'frozenColor', 'aiming', 'aimDir', 'gripTarget', 'heldBy'];
-const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'aimLockAt', 'counterUntil', 'gunUntil', 'specialReadyAt', 'heldUntil', 'reachUntil', 'walkFaceUntil'];
+const STATE = ['hp', 'face', 'guarding', 'special', 'nextArm', 'storedKnock', 'frozenColor', 'aiming', 'aimDir', 'gripTarget', 'heldBy', 'frozenHits'];
+const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'aimLockAt', 'counterUntil', 'gunUntil', 'specialReadyAt', 'heldUntil', 'reachUntil', 'walkFaceUntil', 'kineticGuardUntil'];
 
 export const SPECIAL_COOLDOWN_MS = 3500; // hồi chiêu đặc biệt, tính từ lúc tung chiêu
 const TURN_BACK_MS = 250; // dừng đi bấy lâu rồi mới quay mặt lại về đối thủ
 const WAKE_MS = 700; // hết choáng thì người cứng lại dần trong bấy lâu (vẫn điều khiển được ngay)
 const STAND_GAP = 44; // Stand cận chiến đứng cách người dùng bao xa lúc ra đánh
 const STAND_GUARD_GAP = 24; // lúc đỡ đòn thì đứng sát người dùng
+export const STEP_CAT = 0x0010; // nhóm va chạm của bậc sỏi Pebble Trap
+const FROZEN_HITS = 3; // người bị Kraft Work ghim: trúng đủ bấy nhiêu phát thì văng theo hướng phát cuối
 const STAND_ARM = 52; // tay Stand duỗi thẳng dài bấy nhiêu; đấm xa hơn thì cả thân Stand lao tới
 
 // Độ duỗi của một cú đấm theo thời gian t (0..1): đấm ra nhanh, giữ một chút, thu về
@@ -61,6 +63,9 @@ export default class Fighter {
     this.char = char;
     this.frozenUntil = 0;
     this.storedKnock = 0;
+    this.frozenHits = 0; // số phát đã trúng lúc bị ghim
+    this.kineticGuardUntil = 0; // đang thủ thế Kinetic Guard (Sale)
+    this.tapShot = null; // viên đạn Kraft Work đang gõ nạp (Tap Shot)
     this.standAlpha = 0;
     this.opponent = null;
     this.color = color;
@@ -98,8 +103,10 @@ export default class Fighter {
     this.reachUntil = 0; // đang vồ tới, hai tay vươn ra trước
     this.parts = [];
 
+    // Mỗi người một nhóm va chạm riêng, để bậc sỏi Pebble Trap chặn được đối thủ mà không chặn người ném
+    this.category = group === -1 ? 0x0002 : 0x0004;
     const opts = (extra = {}) => ({
-      collisionFilter: { group },
+      collisionFilter: { group, category: this.category },
       friction: 0.8,
       frictionAir: 0.02,
       restitution: 0.1,
@@ -151,12 +158,41 @@ export default class Fighter {
     return now < this.stunUntil;
   }
 
+  // Bàn chân (đầu dưới cẳng chân)
+  foot(leg) {
+    const h = LOWER_LEG / 2;
+    return { x: leg.position.x - Math.sin(leg.angle) * h, y: leg.position.y + Math.cos(leg.angle) * h };
+  }
+
+  // Mặt đất dưới bàn chân: sàn, hoặc mặt trên bậc sỏi Kraft Work (Pebble Trap) của chính mình
+  groundAt(foot) {
+    const top = this.scene.stepTopUnder(this, foot.x, foot.y);
+    return top ?? this.floorY;
+  }
+
   isGrounded() {
     for (const leg of [this.lLegL, this.lLegR]) {
-      const footY = leg.position.y + Math.cos(leg.angle) * (LOWER_LEG / 2);
-      if (footY > this.floorY - 8) return true;
+      const foot = this.foot(leg);
+      if (foot.y > this.groundAt(foot) - 8) return true;
     }
     return false;
+  }
+
+  // Đứng trên bậc sỏi của chính mình (Pebble Trap): bậc không va chạm vật lý với người ném,
+  // nên tự đẩy bàn chân lên mặt bậc và chặn rơi xuống. Chân thấp hơn mặt bậc một chút thì được nâng lên dần (bước lên bậc).
+  standOnSteps() {
+    for (const leg of [this.lLegL, this.lLegR]) {
+      const foot = this.foot(leg);
+      const top = this.scene.stepTopUnder(this, foot.x, foot.y, true);
+      if (top === null || foot.y < top - 1 || leg.velocity.y < -4) continue; // nhảy lên thì xuyên qua
+      M.Body.translate(leg, { x: 0, y: -Math.min(foot.y - top, 5) });
+      M.Body.setVelocity(leg, { x: leg.velocity.x, y: Math.min(leg.velocity.y, 0) });
+    }
+  }
+
+  // Chỗ đứng cao nhất dưới hai bàn chân
+  groundY() {
+    return Math.min(this.groundAt(this.foot(this.lLegL)), this.groundAt(this.foot(this.lLegR)));
   }
 
   // Lò xo xoay: kéo một khúc về góc mong muốn
@@ -210,7 +246,7 @@ export default class Fighter {
       this.face = Math.sign(this.gripTarget.x - this.x) || this.face;
     }
 
-    const gap = this.guarding ? STAND_GUARD_GAP : STAND_GAP;
+    const gap = this.guarding || now < this.kineticGuardUntil ? STAND_GUARD_GAP : STAND_GAP;
     this.standGap += (gap - this.standGap) * 0.35;
 
     // Bị ghim cứng: không làm gì được cho tới khi hết ghim
@@ -220,6 +256,7 @@ export default class Fighter {
     }
 
     const stunned = this.isStunned(now);
+    this.standOnSteps();
     const grounded = this.isGrounded();
     const f = this.face;
     const busy = now < this.busyUntil;
@@ -264,7 +301,7 @@ export default class Fighter {
 
     // Đỡ thân ở độ cao đứng khi chân chạm đất, để không bị khuỵu
     if (grounded) {
-      const standY = this.floorY - UPPER_LEG - LOWER_LEG - TORSO_H / 2 - 2 + gt * 7; // thủ thế thì hạ thấp người
+      const standY = this.groundY() - UPPER_LEG - LOWER_LEG - TORSO_H / 2 - 2 + gt * 7; // thủ thế thì hạ thấp người
       const v = this.torso.velocity;
       const push = Phaser.Math.Clamp((standY - this.torso.position.y) * 0.06, -1.5, 1.5) * wake;
       if (this.torso.position.y > standY - 4) M.Body.setVelocity(this.torso, { x: v.x, y: v.y * 0.8 + push });
@@ -471,6 +508,13 @@ export default class Fighter {
       const stand = o.standTouch(front.x, front.y, 30, t);
       if (!stand && (dx < -20 || dx > opts.reach || dy > 120)) return this.whiff(t);
       if (stand) this.scene.hitStand(o, stand, t);
+      if (t < o.kineticGuardUntil) {
+        // Vồ trúng Sale đang thủ thế Kinetic Guard: kẻ vồ bị ghim cứng
+        this.reachUntil = 0;
+        o.lockAttacker(this, t);
+        return;
+      }
+      o.dropTapShot();
       this.gripTarget = o;
       o.heldBy = this;
       o.heldUntil = t + opts.hold;
@@ -630,6 +674,16 @@ export default class Fighter {
       }
       return { damage, blocked: false, countered: true };
     }
+    if (now < this.kineticGuardUntil && attacker !== this) {
+      // Kinetic Guard: chỉ chịu một phần sát thương, kẻ đánh bị ghim cứng
+      const damage = Math.ceil(atk.damage * this.char.kineticGuard.damage);
+      this.hp = Math.max(0, this.hp - damage);
+      this.flashUntil = now + 120;
+      this.lockAttacker(attacker, now);
+      if (this.hp <= 0) this.stunUntil = Infinity;
+      return { damage, blocked: false, locked: true };
+    }
+    this.dropTapShot();
     if (this.gripTarget) this.releaseGrip(); // bị đánh lúc đang khóa cổ thì buông tay
     const blocked = this.guarding && this.face === -dir;
     let damage = atk.damage;
@@ -645,8 +699,10 @@ export default class Fighter {
     const lift = atk.aim ? atk.aim.y * 0.6 : 0; // đánh lên thì hất cao hơn, đánh xuống thì dìm
     const k = blocked ? atk.knock * 0.3 : atk.knock;
     if (this.isFrozen(now)) {
-      // Đang bị Kraft Work ghim: lực đánh được tích lại, thả ra khi hết ghim
-      this.storedKnock += dir * k;
+      // Đang bị Kraft Work ghim: như vật bị ghim, trúng đủ số phát thì văng theo hướng phát cuối
+      this.frozenHits += 1;
+      this.storedKnock += k;
+      if (this.frozenHits >= FROZEN_HITS) this.unfreeze(now, dir);
     } else {
       if (atk.launch && !blocked) {
         // Hất bay thẳng lên trời, cả người lộn theo
@@ -689,6 +745,7 @@ export default class Fighter {
   freeze(now, ms, color) {
     if (!this.isFrozen(now)) {
       this.storedKnock = 0;
+      this.frozenHits = 0;
       for (const p of this.parts) {
         M.Body.setVelocity(p, { x: 0, y: 0 });
         M.Body.setStatic(p, true);
@@ -698,16 +755,42 @@ export default class Fighter {
     this.frozenColor = color;
   }
 
-  unfreeze(now) {
+  // Hết ghim. dir: trúng đủ số phát thì văng theo hướng này với toàn bộ lực đã tích; hết giờ thì chỉ rơi xuống
+  unfreeze(now, dir = 0) {
     this.frozenUntil = 0;
     for (const p of this.parts) M.Body.setStatic(p, false);
     const k = this.storedKnock;
     this.storedKnock = 0;
-    if (Math.abs(k) > 0.1) {
-      const vx = Phaser.Math.Clamp(k, -30, 30);
-      for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: vx, y: -Math.abs(vx) * 0.5 });
-      this.flail(Math.sign(vx), Math.abs(vx));
-      this.stunUntil = Math.max(this.stunUntil, now + 700);
+    this.frozenHits = 0;
+    if (dir) {
+      const v = Phaser.Math.Clamp(k * 0.85, 14, 30);
+      for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: dir * v, y: -v * 0.45 });
+      this.flail(dir, v);
+      this.stunUntil = Math.max(this.stunUntil, now + 900);
+      this.scene.burst(this.torso.position.x, this.torso.position.y, 26, 0xffd84a);
+    }
+  }
+
+  // Kinetic Guard bắt được kẻ đánh cận chiến: ghim cứng kẻ đó, hết thế thủ
+  lockAttacker(attacker, now) {
+    const kg = this.char.kineticGuard;
+    this.kineticGuardUntil = 0;
+    this.rootUntil = 0;
+    this.busyUntil = now + 250;
+    attacker.attack = null;
+    attacker.freeze(now, kg.freezeMs, this.char.standColor);
+    this.scene.popText(attacker, 'LOCK!', '#4dff7a');
+  }
+
+  // Bị đánh (hay bị khóa) lúc Kraft Work đang gõ nạp đạn: viên đạn mất lực, rơi xuống
+  dropTapShot() {
+    const p = this.tapShot;
+    if (!p) return;
+    this.tapShot = null;
+    this.rootUntil = 0;
+    if (!p.dead && p.holdUntil) {
+      p.holdUntil = 0;
+      this.scene.dropProjectile(p);
     }
   }
 
@@ -838,7 +921,13 @@ export default class Fighter {
       pose['hand' + back] = { x: x - f * 2, y: y + 54 };
       return pose;
     }
-    if (this.guarding) {
+    if (now < this.kineticGuardUntil) {
+      // Kinetic Guard: Kraft Work dang rộng hai bàn tay ra trước, chực chộp lấy mọi thứ chạm vào
+      pose.elbowL = { x: x + f * 20, y: y - 6 };
+      pose.handL = { x: x + f * 40, y: y - 28 };
+      pose.elbowR = { x: x + f * 22, y: y + 26 };
+      pose.handR = { x: x + f * 42, y: y + 34 };
+    } else if (this.guarding) {
       // Kraft Work bắt chéo hai tay che trước mặt
       pose.elbowL = { x: x + f * 22, y: y + 22 };
       pose.handL = { x: x + f * 30, y: y - 14 };
@@ -965,6 +1054,20 @@ export default class Fighter {
       // Bị ghim: khung màu Stand bao quanh
       g.lineStyle(3, this.frozenColor || 0x3fb8e8, 0.9);
       g.strokeRect(p.neck.x - 45, h.y - 34, 90, this.floorY - h.y + 34);
+      // Vòng trên đầu: mỗi phát trúng sáng thêm một đoạn, đủ thì văng
+      for (let i = 0; i < FROZEN_HITS; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / FROZEN_HITS;
+        g.lineStyle(i < this.frozenHits ? 5 : 3, i < this.frozenHits ? 0xffd84a : this.frozenColor || 0x3fb8e8, 1);
+        g.beginPath();
+        g.arc(h.x, h.y - 70, 12, a + 0.2, a + (Math.PI * 2) / FROZEN_HITS - 0.2);
+        g.strokePath();
+      }
+    }
+    if (now < this.kineticGuardUntil) {
+      // Kinetic Guard: vòng xanh lá nhấp nháy bao cả Sale và Kraft Work
+      const c = this.torso.position;
+      g.lineStyle(4, 0x4dff7a, 0.5 + 0.4 * Math.sin(now / 45));
+      g.strokeEllipse(c.x + this.face * 26, c.y + 8, 170, 200);
     }
   }
 
