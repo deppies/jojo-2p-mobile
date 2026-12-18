@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addFullscreenButton } from './screen.js';
 import { CHARACTERS } from './characters.js';
 import { standingPose } from './render.js';
 import { drawStickNodes } from './sticknodes.js';
@@ -125,6 +126,7 @@ export default class SelectScene extends Phaser.Scene {
     on('L', () => this.confirm(1));
     on('ESC', () => this.goBack());
     this.addBackButton();
+    addFullscreenButton(this, width - 48, 44);
     this.layout(false);
     this.refresh();
   }

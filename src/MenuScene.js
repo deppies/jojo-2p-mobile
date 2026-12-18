@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addFullscreenButton } from './screen.js';
 import { loadSettings, saveSettings, stepMultiplier, stepStage, fmtMul, DEFAULTS } from './settings.js';
 
 // Cùng phong cách màn chọn nhân vật: nền tím, chữ vàng viền mực, bóng hồng, khung nghiêng
@@ -27,6 +28,7 @@ export default class MenuScene extends Phaser.Scene {
     const { width } = this.scale;
     this.settings = loadSettings();
     this.drawBackground();
+    addFullscreenButton(this, width - 48, 44);
 
     const title = this.add.text(width / 2, 120, 'JOJO 2P', bold(118, '#ffd84a', 16)).setOrigin(0.5).setRotation(-0.04);
     title.setShadow(9, 9, '#d0347f', 0, true, true);

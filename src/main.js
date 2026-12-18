@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import MenuScene from './MenuScene.js';
 import SelectScene from './SelectScene.js';
 import GameScene from './GameScene.js';
+import { watchScreenSize } from './screen.js';
 
 // Cấu hình game: màn hình ngang 1280x720, tự co giãn vừa màn hình.
 // Vật lý dùng Matter.js có sẵn trong Phaser 3.
@@ -14,6 +15,7 @@ const config = {
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
+    fullscreenTarget: document.documentElement, // cả trang, để lời nhắc xoay máy vẫn hiện được
   },
   input: { activePointers: 6 }, // nhiều ngón tay chạm cùng lúc cho 2 người chơi
   fps: { target: 60 },
@@ -31,4 +33,5 @@ const config = {
 };
 
 const game = new Phaser.Game(config);
+watchScreenSize(game);
 if (import.meta.env.DEV) window.game = game; // chỉ để kiểm tra khi phát triển

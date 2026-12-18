@@ -51,6 +51,8 @@ Tên chiêu đặc biệt đang có hiện dưới thanh máu. Dùng xong sẽ b
 
 ### Trên điện thoại
 
+Nút **bốn góc vuông** (góc trên phải ở menu và màn chọn nhân vật, giữa phía trên khi đang đấu) bật/tắt **toàn màn hình**; trên Android còn giữ màn hình nằm ngang. Safari trên iPhone không hỗ trợ nên không hiện nút này.
+
 Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phía trong), ở góc dưới bên mình.
 
 - Joystick: kéo trái/phải để đi; giữ lên khoảng 0,25 giây để nhảy; giữ xuống khoảng 0,25 giây để đỡ đòn, thả ra là hết đỡ.

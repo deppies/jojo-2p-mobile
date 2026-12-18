@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { addFullscreenButton } from './screen.js';
 import Fighter, { SPECIAL_COOLDOWN_MS, STEP_CAT } from './Fighter.js';
 import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
@@ -88,6 +89,7 @@ export default class GameScene extends Phaser.Scene {
       this.add.text(width - 40, 108, '', { fontFamily: FONT, fontSize: '15px', color: '#e8dcff', stroke: '#14081f', strokeThickness: 4 }).setOrigin(1, 0).setDepth(5),
     ];
     this.fpsText = this.add.text(width / 2, 24, '', { fontSize: '16px', color: '#9aa4b8' }).setOrigin(0.5, 0).setDepth(5);
+    addFullscreenButton(this, width / 2, 72);
 
     // Phát hiện cú đấm trúng
     // (cả lúc mới chạm và lúc đang chạm, để đấm liên tiếp vẫn tính từng cú)
