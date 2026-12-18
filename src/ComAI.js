@@ -28,7 +28,7 @@ export default class ComAI {
     const dx = foe.x - me.x;
     const dist = Math.abs(dx);
     const toward = Math.sign(dx) || 1;
-    const reach = me.char.standMelee ? 190 : 125;
+    const reach = me.char.basic.shot ? 420 : me.char.standMelee ? 190 : 125; // tay súng (Ringo) đứng xa mà bắn
 
     // Thấy đối thủ vừa ra đòn ở gần: sau một nhịp phản ứng, có lúc đỡ
     const atk = foe.attack;
@@ -75,6 +75,12 @@ export default class ComAI {
       this.wantJump = false;
     }
 
+    // Turn of the Watch: bị mất máu sau lúc vặn đồng hồ thì tua về (không thì để Mandom tự tua khi hết 6 giây)
+    const mark = me.scene.markOf(me);
+    if (mark && me.hp < mark.hp && now >= this.nextAttack) {
+      this.chargeStart = now;
+      return out;
+    }
     const ready = me.special && me.specialReady(now) >= 1;
     if (ready && now >= this.nextAttack && Math.random() < 0.02) {
       this.chargeStart = now;

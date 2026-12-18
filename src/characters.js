@@ -150,7 +150,7 @@ const sale = {
 };
 
 // ---------- Ringo Roadagain — Mandom ----------
-// Mandom quay ngược thời gian đúng 6 giây. Ringo đấu súng tay đôi, tự đánh, tự đỡ.
+// Mandom quay ngược thời gian đúng 6 giây. Ringo là tay súng đấu tay đôi: tự bắn, tự đỡ.
 const ringo = {
   id: 'ringo',
   name: 'Ringo Roadagain',
@@ -159,43 +159,50 @@ const ringo = {
   standMelee: false,
   rewinds: true, // trận có Ringo thì lưu lại 6 giây gần nhất
   standCling: true, // Mandom bám trên vai Ringo
-  standMoves: ['Six Second Rewind'], // Mandom chỉ hiện khi dùng các chiêu này
+  standMoves: ['Six Second Rewind', 'Turn of the Watch'], // Mandom chỉ hiện khi tua thời gian
   look: { sn: 'ringo' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'mandom', aura: 0xd06cff },
-  basic: { ...BASIC },
+  // Quick Draw: đòn thường là rút khẩu Colt bắn một phát nhanh (theo joystick, không đẩy thì nhắm đối thủ)
+  basic: { ...BASIC, shot: true, damage: 7, knock: 6, cooldown: 450 },
   specials: [
     {
       name: 'Six Second Rewind',
       duration: 400,
       run(f, opp, now, scene) {
         // Vặn đồng hồ 0,4 giây, rồi cả trận (máu, vị trí, đạn của hai bên) quay về 6 giây trước
-        f.rootUntil = now + 400;
+        f.windWatch(now, 400);
         f.later(now + 400, (t) => scene.startRewind(f, t));
       },
     },
     {
-      name: 'Duel Shot',
-      duration: 750,
+      name: 'Fair Duel',
+      duration: 1000,
       run(f, opp, now) {
-        // Đứng ngắm 0,6 giây; 0,2 giây cuối hướng ngắm cố định nên né được. Bị đánh trúng lúc ngắm thì mất phát bắn
-        f.rootUntil = now + 600;
+        // Như cảnh đấu Gaucho: cúi chào, lùi 5 bước giãn khoảng cách, rồi bắn liền 3 phát (như lúc hạ ba người
+        // liền một lúc). Bị đánh trúng trước khi bắn xong thì mất các phát còn lại.
+        f.rootUntil = now + 1000;
+        f.bowUntil = now + 250;
         f.aiming = true;
-        f.aimDir = f.aimAt(opp);
-        f.aimLockAt = now + 400;
-        f.gunUntil = now + 750;
-        f.later(now + 600, (t) => {
-          if (f.aiming) f.shoot(t, 20, 14);
+        f.aimLockAt = now + 1000; // hướng ngắm bám theo đối thủ (hoặc joystick) suốt chiêu
+        f.gunUntil = now + 1000;
+        f.later(now + 250, () => f.hop(-f.face, 9, -8));
+        [550, 700, 850].forEach((at, i) => {
+          f.later(now + at, (t) => {
+            if (!f.aiming) return;
+            const last = i === 2;
+            f.shoot(t, 9, last ? 14 : 5, { special: true, keepAim: !last });
+          });
         });
       },
     },
     {
-      name: "True Man's Counter",
-      duration: 800,
-      run(f, opp, now) {
-        // Thủ thế 0,8 giây: trúng đòn thì chỉ chịu 20% sát thương và bắn trả 24 (xem Fighter.takeHit)
-        f.rootUntil = now + 800;
-        f.counterUntil = now + 800;
-        f.gunUntil = now + 800;
+      name: 'Turn of the Watch',
+      duration: 400,
+      run(f, opp, now, scene) {
+        // Vặn đồng hồ đánh dấu khoảnh khắc này. Trong 6 giây sau, giữ nút chiêu rồi thả là cả trận quay về
+        // đúng lúc vặn; hết 6 giây mà chưa dùng thì Mandom tự tua. Không có dấu hiệu gì cho đối thủ thấy.
+        f.windWatch(now, 400);
+        f.later(now + 400, (t) => scene.markTime(f, t));
       },
     },
   ],

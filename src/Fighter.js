@@ -18,7 +18,7 @@ const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'l
 
 // Trạng thái được lưu lại để Mandom tua ngược thời gian
 const STATE = ['hp', 'face', 'guarding', 'special', 'nextArm', 'storedKnock', 'frozenColor', 'aiming', 'aimDir', 'gripTarget', 'heldBy'];
-const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'aimLockAt', 'counterUntil', 'gunUntil', 'specialReadyAt', 'heldUntil', 'reachUntil', 'walkFaceUntil'];
+const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'aimLockAt', 'bowUntil', 'windUntil', 'gunUntil', 'specialReadyAt', 'heldUntil', 'reachUntil', 'walkFaceUntil'];
 
 export const SPECIAL_COOLDOWN_MS = 3500; // hồi chiêu đặc biệt, tính từ lúc tung chiêu
 const TURN_BACK_MS = 250; // dừng đi bấy lâu rồi mới quay mặt lại về đối thủ
@@ -85,10 +85,11 @@ export default class Fighter {
     this.nextArm = 'R';
     this.rootUntil = 0; // đứng yên tại chỗ tới lúc này
     this.walkFaceUntil = 0; // vừa đi xong thì giữ hướng đi tới lúc này
-    this.aiming = false; // đang ngắm súng (Duel Shot)
+    this.aiming = false; // đang ngắm súng (Fair Duel)
     this.aimLockAt = 0; // sau lúc này hướng ngắm không đổi nữa
     this.aimDir = { x: face, y: 0 };
-    this.counterUntil = 0; // đang thủ thế phản đòn (True Man's Counter)
+    this.bowUntil = 0; // đang cúi chào trước khi đấu súng (Fair Duel)
+    this.windUntil = 0; // đang vặn đồng hồ (Mandom)
     this.aimInput = null; // hướng người chơi đang đẩy joystick (null: tự nhắm đối thủ)
     this.gunUntil = 0; // còn cầm súng trên tay
     this.punchNo = 0; // số thứ tự cú đấm, để mỗi cú chỉ tính một lần trên mỗi viên đạn
@@ -241,7 +242,10 @@ export default class Fighter {
       }
       if (opponent && !busy && !this.guarding) {
         if (input.special) this.useSpecial(opponent, now);
-        else if (input.basic && now >= this.cooldownUntil) this.punch(opponent, now, this.char.basic);
+        else if (input.basic && now >= this.cooldownUntil) {
+          if (this.char.basic.shot) this.quickDraw(opponent, now, this.char.basic);
+          else this.punch(opponent, now, this.char.basic);
+        }
       }
     }
 
@@ -261,6 +265,11 @@ export default class Fighter {
     const tilt = Phaser.Math.Clamp(this.torso.velocity.x * 0.035, -0.3, 0.3) + Math.sin(now / 340) * 0.05 * (1 - gt * 0.6);
     this.spring(this.torso, f * (this.char.lean || 0) + tilt + f * 0.14 * gt, 0.07 * tone, 0.88);
     this.spring(this.head, tilt * 0.5 + f * 0.1 * gt, 0.03 * tone, 0.92);
+    if (now < this.bowUntil) {
+      // Cúi chào đối thủ trước khi đấu súng (Fair Duel)
+      this.spring(this.torso, f * 0.8, 0.5 * tone, 0.55);
+      this.spring(this.head, f * 1.1, 0.5 * tone, 0.55);
+    }
 
     // Đỡ thân ở độ cao đứng khi chân chạm đất, để không bị khuỵu
     if (grounded) {
@@ -297,6 +306,8 @@ export default class Fighter {
           ? { x: neck.x - f * (s === 'L' ? 2 : -2), y: neck.y + (s === 'L' ? -4 : 6) }
           : { x: T.x + f * 62, y: T.y - 26 + (s === 'L' ? -6 : 6) };
         this.driveArmTo(up, low, hand);
+      } else if (now < this.windUntil) {
+        this.driveArmTo(up, low, this.windHand(s, now));
       } else if (punching && s === atk.arm) {
         this.drivePunch(up, low, atk, now);
       } else if (punching) {
@@ -304,8 +315,8 @@ export default class Fighter {
         this.spring(up, -f * 0.15, 0.03 * tone, 0.9);
         this.spring(low, -f * 0.35, 0.025 * tone, 0.9);
       } else if (now < this.gunUntil && s === this.gunArm) {
-        // Đang ngắm/bắn thì duỗi thẳng tay súng; đang thủ thế thì để súng ngang hông
-        const a = now < this.counterUntil ? -f * 0.45 : Fighter.pointAngle(this.aimDir.x, this.aimDir.y);
+        // Đang ngắm/bắn thì duỗi thẳng tay súng; đang cúi chào thì để súng ngang hông
+        const a = now < this.bowUntil ? -f * 0.45 : Fighter.pointAngle(this.aimDir.x, this.aimDir.y);
         this.spring(up, a, 0.35);
         this.spring(low, a, 0.35);
       } else if (selfGuard) {
@@ -474,11 +485,10 @@ export default class Fighter {
       this.gripTarget = o;
       o.heldBy = this;
       o.heldUntil = t + opts.hold;
-      // Bị khóa thì mọi thế đều vỡ: không đỡ, không ngắm, không phản đòn, đòn đang ra bị hủy
+      // Bị khóa thì mọi thế đều vỡ: không đỡ, không ngắm, đòn đang ra bị hủy
       o.guarding = false;
       o.aiming = false;
       o.gunUntil = 0;
-      o.counterUntil = 0;
       o.rootUntil = 0;
       o.attack = null;
       this.rootUntil = t + opts.hold;
@@ -536,6 +546,13 @@ export default class Fighter {
       if (showStand) this.standUntil = now + 900;
       return;
     }
+    // Turn of the Watch đang đánh dấu: giữ nút chiêu rồi thả là tua về lúc vặn đồng hồ (không cần hồi chiêu)
+    if (this.scene.markOf(this)) {
+      this.windWatch(now, 250);
+      this.busyUntil = now + 250;
+      this.later(now + 250, (t) => this.scene.rewindToMark(t));
+      return;
+    }
     if (now < this.specialReadyAt) return; // chưa hồi chiêu xong
     this.specialReadyAt = now + SPECIAL_COOLDOWN_MS;
     if (showStand) this.standUntil = now + sp.duration;
@@ -563,11 +580,41 @@ export default class Fighter {
     return { x: dx / len, y: dy / len };
   }
 
-  // Bắn một viên đạn rất nhanh theo hướng đang ngắm
-  shoot(now, damage, knock) {
+  // Vặn đồng hồ (Mandom): tay đeo đồng hồ đưa ngang ngực, tay kia vặn núm
+  windWatch(now, ms) {
+    this.windUntil = now + ms;
+    this.rootUntil = Math.max(this.rootUntil, now + ms);
+  }
+
+  // Vị trí bàn tay s lúc vặn đồng hồ. Tay trước (đeo đồng hồ) gập ngang ngực; tay sau véo núm, xoay qua lại
+  windHand(s, now) {
+    const f = this.face;
+    const sh = this.shoulder();
+    const watch = { x: sh.x + f * 30, y: sh.y + 24 };
+    if (s === this.gunArm) return { x: sh.x + f * 38, y: sh.y + 22 };
+    const k = Math.sin(now / 35);
+    return { x: watch.x - f * 3 + f * 3 * k, y: watch.y - 11 + 2 * k }; // véo núm từ phía trên, không bị cẳng tay trước che
+  }
+
+  // Quick Draw (đòn thường): rút súng bắn ngay một phát theo joystick, không đẩy thì nhắm đối thủ
+  quickDraw(opponent, now, opts) {
+    this.cooldownUntil = now + opts.cooldown;
+    this.aimDir = this.aimInput || this.aimAt(opponent);
+    if (Math.abs(this.aimDir.x) > 0.3) this.face = Math.sign(this.aimDir.x);
+    this.shoot(now, opts.damage, opts.knock);
+  }
+
+  // Nhảy bật cả người theo hướng dir (Fair Duel: lùi 5 bước)
+  hop(dir, vx, vy) {
+    for (const p of this.parts) M.Body.setVelocity(p, { x: dir * vx, y: vy });
+  }
+
+  // Bắn một viên đạn rất nhanh theo hướng đang ngắm. opts.keepAim: còn bắn tiếp (vẫn ngắm), opts.special: đạn của chiêu đặc biệt
+  shoot(now, damage, knock, opts = {}) {
+    if (opts.keepAim && this.opponent && !this.aimInput) this.aimDir = this.aimAt(this.opponent);
     const { x, y } = this.aimDir;
-    this.aiming = false;
-    this.gunUntil = now + 350;
+    this.aiming = !!opts.keepAim;
+    this.gunUntil = Math.max(this.gunUntil, now + 350);
     this.scene.spawnProjectile({
       kind: 'shot',
       owner: this,
@@ -578,6 +625,7 @@ export default class Fighter {
       r: 5,
       damage,
       knock,
+      special: !!opts.special,
       dir: Math.sign(x) || this.face,
     });
   }
@@ -615,21 +663,6 @@ export default class Fighter {
   // atk.dir: hướng đòn (mặc định là hướng mặt kẻ đánh; đạn/thiên thạch tự đặt).
   takeHit(attacker, atk, now) {
     const dir = atk.dir ?? attacker.face;
-    if (now < this.counterUntil) {
-      // True Man's Counter: chỉ chịu 20% sát thương, không ngã, bắn trả ngay
-      const damage = Math.ceil(atk.damage * 0.2);
-      this.counterUntil = 0;
-      this.rootUntil = 0;
-      this.busyUntil = now + 350;
-      this.flashUntil = now + 120;
-      this.hp = Math.max(0, this.hp - damage);
-      if (this.hp <= 0) this.stunUntil = Infinity;
-      else {
-        this.aimDir = this.aimAt(attacker);
-        this.shoot(now, 24, 15);
-      }
-      return { damage, blocked: false, countered: true };
-    }
     if (this.gripTarget) this.releaseGrip(); // bị đánh lúc đang khóa cổ thì buông tay
     const blocked = this.guarding && this.face === -dir;
     let damage = atk.damage;
@@ -955,6 +988,7 @@ export default class Fighter {
     drawFigure(g, p, look);
 
     if (now < this.gunUntil && !this.isStunned(now)) this.drawGun(g, p, now);
+    if (now < this.windUntil && !this.isStunned(now)) this.drawWind(g, p, now);
 
     // Dấu màu người chơi trên đầu (XANH / ĐỎ)
     const h = p.head;
@@ -968,20 +1002,26 @@ export default class Fighter {
     }
   }
 
-  // Súng lục trên tay, vạch ngắm và vòng báo thế phản đòn
+  // Tia vàng xoay quanh mặt đồng hồ lúc đang vặn
+  drawWind(g, p, now) {
+    const el = p['elbow' + this.gunArm];
+    const hd = p['hand' + this.gunArm];
+    const w = { x: el.x + (hd.x - el.x) * 0.8, y: el.y + (hd.y - el.y) * 0.8 };
+    const a = -now / 40;
+    g.lineStyle(1, 0xffe27a, 0.9);
+    g.strokeCircle(w.x, w.y, 3.5);
+    g.lineBetween(w.x, w.y, w.x + Math.cos(a) * 3, w.y + Math.sin(a) * 3);
+  }
+
+  // Súng lục trên tay và vạch ngắm
   drawGun(g, p, now) {
     const hand = p['hand' + this.gunArm];
-    const d = now < this.counterUntil ? { x: this.face * 0.5, y: 0.87 } : this.aimDir;
+    const d = now < this.bowUntil ? { x: this.face * 0.5, y: 0.87 } : this.aimDir;
     const tip = { x: hand.x + d.x * 22, y: hand.y + d.y * 22 };
-    if (this.aiming) {
+    if (this.aiming && now >= this.bowUntil) {
       const locked = now >= this.aimLockAt;
       g.lineStyle(locked ? 4 : 2, 0xff5a3a, locked ? 0.9 : 0.45);
       g.lineBetween(tip.x, tip.y, tip.x + d.x * 1300, tip.y + d.y * 1300);
-    }
-    if (now < this.counterUntil) {
-      const c = this.torso.position;
-      g.lineStyle(4, 0xffd84a, 0.55 + 0.35 * Math.sin(now / 50));
-      g.strokeEllipse(c.x, c.y + 10, 110, 190);
     }
     limb(g, hand, tip, 5, 0xb9bfce, 1);
     limb(g, hand, { x: hand.x - d.y * this.face * 3, y: hand.y + Math.abs(d.x) * 9 }, 5, 0x6b452c, 1);
