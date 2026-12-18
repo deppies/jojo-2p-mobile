@@ -24,7 +24,18 @@ Quy tắc Stand:
 - Stand tầm xa/đặc biệt (ví dụ Planet Waves): người dùng tự đánh, tự đỡ; Stand chỉ hiện sau lưng khi tung chiêu đặc biệt.
 - Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh, tự đỡ.
 - Đánh trúng Stand đang hiện ra thì người dùng mất máu như trúng người (Mandom, Oasis không có thân riêng).
-- Đang đỡ (mọi nhân vật): đòn thường còn 30% sát thương, chiêu đặc biệt còn 50%.
+- Đang đỡ (mọi nhân vật): đòn thường còn 30% sát thương, chiêu đặc biệt còn 50%. Đỡ chiêu thì bị đẩy lùi 60% lực (đòn thường 30%).
+- Thanh Guard (số liệu đầu src/Fighter.js): Stand cận chiến 120, người tự đỡ 100. Mỗi cú bị đỡ trừ guard = sát thương gốc ×1,5 (đòn thường) / ×2 (chiêu).
+  Thôi đỡ và không bị đánh 1 giây thì hồi: Stand cận chiến 20/giây, người tự đỡ 30/giây. Thanh mảnh dưới chân nhân vật, chỉ hiện khi đang đỡ hoặc guard chưa đầy.
+  Hết guard: GUARD BREAK. Người tự đỡ choáng 0,8 giây; Stand cận chiến bị đánh bật lùi, người dùng choáng 0,6 giây và không đỡ được 1 giây. Hết vỡ thế thì guard về 50%.
+- Perfect Guard: thế đỡ THỰC SỰ bật lên (sau thời gian giữ joystick xuống, không tính lúc bắt đầu đẩy) trong 150ms trước khi trúng đòn:
+  0 sát thương, không trừ guard, không bị đẩy; đòn cận chiến thì kẻ đánh bị khựng 0,4 giây. Hiện chữ PERFECT!.
+- Thả đỡ phải chờ 0,15 giây mới đánh được.
+- Iframe chống stun lock: bị đánh văng (ngã ragdoll) thì tới lúc đứng dậy + 0,3 giây miễn hẳn mọi đòn: không mất máu, không bị văng, choáng
+  hay túm (Meteor Grip). Không nhấp nháy hay hiện dấu hiệu gì (người dùng chọn).
+- Kinetic Guard của Sale là thế thủ riêng của chiêu, KHÔNG phải đỡ thường: tính trước thanh Guard, không trừ guard, không có Perfect.
+  Kẻ đang iframe mà đánh vào Kinetic Guard vẫn bị ghim (iframe chỉ chống bị đánh, không chống tự lao vào bẫy).
+- Máy: guard dưới 30% thì thôi đỡ, lùi ra; khoảng 20% số lần đỡ thì canh nhịp để ăn Perfect.
 
 - Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ về phía chính Westwood (như truyện);
   thiên thạch lượn từ trời phía bên kia đối thủ, đi qua người đối thủ rồi lao về Westwood và tan biến trước khi chạm hắn (miễn nhiễm thiên thạch). Đối thủ đứng chắn giữa đường thì lãnh đòn, tránh khỏi đường bay thì né được.
