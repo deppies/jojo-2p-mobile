@@ -5,7 +5,7 @@ import Phaser from 'phaser';
 // Bàn phím: người 1 A/D đi, W nhảy, S đỡ, F chiêu; người 2 mũi tên trái/phải đi, lên nhảy, xuống đỡ, L chiêu.
 //
 // Joystick: kéo trái/phải để đi; giữ lên 0,25 giây để nhảy; giữ xuống 0,25 giây để đỡ đòn.
-// Nút chiêu: chạm nhanh là đòn thường; giữ từ 1 giây trở lên rồi thả là chiêu đặc biệt.
+// Nút chiêu: chạm nhanh là đòn thường; giữ đủ 1 giây thì chiêu đặc biệt tự tung ngay (không cần thả).
 
 export const HOLD_DIR_MS = 250; // giữ joystick lên/xuống bao lâu thì nhảy/đỡ
 export const SPECIAL_HOLD_MS = 1000; // giữ nút chiêu bao lâu thì thành chiêu đặc biệt
@@ -38,6 +38,8 @@ export default class Controls {
       upFired: false,
       downSince: -1,
       pressSince: -1,
+      chargeFrom: -1, // thanh tích tụ bắt đầu đầy từ lúc này (đang hồi chiêu thì chưa tính)
+      fired: false, // lần giữ này đã tung chiêu rồi: thả ra mới bấm lại được
       charge: 0,
     }));
 
@@ -125,7 +127,9 @@ export default class Controls {
 
   // Trả về điều khiển của 2 người: { move, jump, guard, basic, special, charge, aim }
   // aim: hướng đang đẩy joystick (vector dài 1), null nếu không đẩy
-  read(now) {
+  // gates[i]: { ready, canAct } — ready: hết hồi chiêu (hoặc đang có dấu Turn of the Watch);
+  // canAct: không choáng/bận/đỡ, tung được ngay. Thiếu thì coi như được.
+  read(now, gates = []) {
     const touch = this.touch ? this.readTouch() : [{ vx: 0, vy: 0, btn: false }, { vx: 0, vy: 0, btn: false }];
     return [0, 1].map((i) => {
       const k = this.keys[i];
@@ -168,16 +172,36 @@ export default class Controls {
       } else st.downSince = -1;
       const guard = downHeld && now - st.downSince >= HOLD_DIR_MS;
 
-      // Nút chiêu: thả ra trước 1 giây là đòn thường, từ 1 giây trở lên là chiêu đặc biệt
+      // Nút chiêu: thả ra trước 1 giây là đòn thường; giữ đủ 1 giây thì chiêu đặc biệt tự tung ngay.
+      // Đang hồi chiêu thì giữ không tích tụ; giữ quá 1 giây rồi thả cũng không ra đòn thường.
+      // Đầy thanh mà đang choáng/bận/đỡ thì chờ, hết là tung (nếu vẫn giữ). Mỗi lần giữ chỉ tung một lần.
+      const gate = gates[i] || {};
+      const ready = gate.ready !== false;
+      const canAct = gate.canAct !== false;
       let basic = false;
       let special = false;
       if (held) {
-        if (st.pressSince < 0) st.pressSince = now;
-        st.charge = Math.min(1, (now - st.pressSince) / SPECIAL_HOLD_MS);
+        if (st.pressSince < 0) {
+          st.pressSince = now;
+          st.chargeFrom = now;
+          st.fired = false;
+        }
+        if (st.fired) st.charge = 0;
+        else if (!ready) {
+          st.chargeFrom = now;
+          st.charge = 0;
+        } else {
+          st.charge = Math.min(1, (now - st.chargeFrom) / SPECIAL_HOLD_MS);
+          if (st.charge >= 1 && canAct) {
+            special = true;
+            st.fired = true;
+            st.charge = 0;
+          }
+        }
       } else if (st.pressSince >= 0) {
-        if (now - st.pressSince >= SPECIAL_HOLD_MS) special = true;
-        else basic = true;
+        if (!st.fired && now - st.pressSince < SPECIAL_HOLD_MS) basic = true;
         st.pressSince = -1;
+        st.fired = false;
         st.charge = 0;
       }
 

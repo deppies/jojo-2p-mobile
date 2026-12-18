@@ -356,6 +356,14 @@ export default class GameScene extends Phaser.Scene {
     this.watchMark = { owner, snap, until: now + REWIND_MS, hp: owner.hp };
   }
 
+  // Nút chiêu tự tung chiêu đặc biệt khi đầy: ready = hết hồi chiêu (hoặc có dấu Turn of the Watch), canAct = tung được ngay
+  specialGate(f, now) {
+    return {
+      ready: !!this.markOf(f) || now >= f.specialReadyAt,
+      canAct: !this.rewind && !this.over && now >= f.busyUntil && !f.isStunned(now) && !f.guarding,
+    };
+  }
+
   // Dấu đang còn hiệu lực của người này (không hiện gì cho đối thủ thấy)
   markOf(f) {
     const m = this.watchMark;
@@ -802,7 +810,7 @@ export default class GameScene extends Phaser.Scene {
 
   update(time) {
     this.stage.update(time);
-    const inputs = this.controls.read(time);
+    const inputs = this.controls.read(time, this.fighters.map((f) => this.specialGate(f, time)));
     if (this.ai) inputs[1] = this.ai.read(this.p2, this.p1, time);
     this.inputs = inputs;
     const active = !this.over;
