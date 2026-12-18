@@ -31,8 +31,10 @@ Quy tắc Stand:
 - Perfect Guard: thế đỡ THỰC SỰ bật lên (sau thời gian giữ joystick xuống, không tính lúc bắt đầu đẩy) trong 150ms trước khi trúng đòn:
   0 sát thương, không trừ guard, không bị đẩy; đòn cận chiến thì kẻ đánh bị khựng 0,4 giây. Hiện chữ PERFECT!.
 - Thả đỡ phải chờ 0,15 giây mới đánh được.
-- Iframe chống stun lock: bị đánh văng (ngã ragdoll) thì tới lúc đứng dậy + 0,3 giây miễn hẳn mọi đòn: không mất máu, không bị văng, choáng,
-  ghim (Kinetic Lock) hay túm (Meteor Grip). Không nhấp nháy hay hiện dấu hiệu gì (người dùng chọn).
+- Iframe chống stun lock: bị đánh văng (ngã ragdoll) thì tới lúc đứng dậy + 0,3 giây miễn hẳn mọi đòn: không mất máu, không bị văng, choáng
+  hay túm (Meteor Grip). Không nhấp nháy hay hiện dấu hiệu gì (người dùng chọn).
+- Kinetic Guard của Sale là thế thủ riêng của chiêu, KHÔNG phải đỡ thường: tính trước thanh Guard, không trừ guard, không có Perfect.
+  Kẻ đang iframe mà đánh vào Kinetic Guard vẫn bị ghim (iframe chỉ chống bị đánh, không chống tự lao vào bẫy).
 - Máy: guard dưới 30% thì thôi đỡ, lùi ra; khoảng 20% số lần đỡ thì canh nhịp để ăn Perfect.
 
 - Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ về phía chính Westwood (như truyện);
@@ -46,10 +48,16 @@ Quy tắc Stand:
 - Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
   Ngoại hình: gầy, tóc cam dựng nhọn hai bên, vết đạn đỏ trên mắt trái, áo trắng dài không tay cổ chữ V sâu, băng tay và quần xanh lá đậm có sao vàng, giày nâu.
   Kraft Work: màu xanh lá như anime (người dùng chọn), giáp chia đốt bằng vạch sẫm, mào sọc trên đầu, gai ở đầu, vai, lưng, miệng nhe răng, mắt vàng.
-  Chiêu đặc biệt: Kinetic Lock (ghim đối thủ 1,6 giây, các cú đánh trong lúc ghim được tích lại rồi thả ra một lần),
-  Charged Bullets (3 viên đạn lơ lửng rồi bắn), Kinetic Punch.
-  Cơ chế riêng: đòn thường trúng đạn/thiên thạch của đối thủ thì ghim nó lại; đánh thêm 3 cú nạp lực (mỗi cú +4 sát thương, tối đa 28) thì nó bay vào đối thủ.
-  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots trong characters.js.
+  Chiêu đặc biệt (lấy từ trận Sale đấu Mista trên xe tải ở Capri):
+  Pebble Trap (ném thấp 4 viên sỏi dẹt, khựng giữa trời 20 giây, xếp thành hàng thẳng chéo lên làm bậc thang; như cảnh ghim sỏi để leo lại lên xe.
+  Sale bước lên được, nhảy từ dưới thì xuyên qua; đối thủ va vào như vật rắn, không đi qua được; chạm vào không mất máu. Đánh thường 2 cú vào một viên thì nó bay vào đối thủ),
+  Tap Shot (Kraft Work gõ 4 cú nạp lực vào viên đạn rồi bắn, 18; như cảnh bắn trúng bụng Mista; Sale bị đánh lúc đang gõ thì đạn rơi),
+  Kinetic Guard (thủ thế 0,8 giây: đạn/thiên thạch chạm vào thì bị ghim 10 giây và thành của Sale, nạp sẵn 1 nấc; như cảnh đạn khựng ở hộp sọ, há miệng đón đạn.
+  Đánh cận chiến, đá hay vồ vào thì Sale chỉ chịu 20%, kẻ đánh bị ghim 4 giây; như Mista dính vào tay nắm cửa xe tải).
+  Cơ chế riêng: đòn thường trúng đạn/thiên thạch thì ghim nó lại 10 giây; mỗi cú đấm chỉ tác động một viên gần nắm đấm nhất;
+  đánh thêm 3 cú nạp lực (mỗi cú +4 sát thương, tối đa 28) thì nó bay vào đối thủ.
+  Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ). Người bị ghim: trúng đủ 3 phát thì văng theo hướng phát cuối.
+  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots, kineticGuard trong characters.js.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
   Ngoại hình: tóc bạc vuốt ngược, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, gấu quần loe có đinh tán.
   Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi tua thời gian (Six Second Rewind, Turn of the Watch).
@@ -57,7 +65,7 @@ Quy tắc Stand:
   Mỗi lần tua thời gian Ringo làm động tác vặn đồng hồ: tay đeo đồng hồ gập ngang ngực, tay kia véo núm, đồng hồ vàng nhỏ có kim quay.
   Chiêu đặc biệt: Six Second Rewind (vặn đồng hồ 0,4 giây rồi tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
   Fair Duel (như cảnh đấu Gaucho: cúi chào, nhảy lùi 5 bước, rồi bắn liền 3 phát 9 sát thương; bị đánh trúng trước khi bắn xong thì mất các phát còn lại),
-  Turn of the Watch (vặn đồng hồ đánh dấu thời điểm; trong 6 giây sau, giữ nút chiêu rồi thả là vặn đồng hồ 0,25 giây rồi cả trận tua về lúc đánh dấu, không cần hồi chiêu;
+  Turn of the Watch (vặn đồng hồ đánh dấu thời điểm; trong 6 giây sau, giữ nút chiêu đủ 1 giây là vặn đồng hồ 0,25 giây rồi cả trận tua về lúc đánh dấu, không cần hồi chiêu;
   hết 6 giây chưa dùng thì Mandom tự tua. KHÔNG hiện dấu hiệu gì (như đồng hồ đếm ngược) để đối thủ khỏi biết).
 - N'Doul (Stardust Crusaders) — Stand Geb: đã duyệt hình dạng, CHƯA duyệt chiêu.
   Ngoại hình: tóc đen dài vuốt ra sau, băng trán và băng tay vàng, khuyên tròn, râu cằm, khăn choàng xám, gi lê sọc đỏ đen, quần nâu nhạt, bốt quấn, gậy gỗ đầu cong.
@@ -85,13 +93,15 @@ Quy tắc Stand:
 ## Điều khiển và hiệu năng
 - Điện thoại: mỗi người chỉ có 1 joystick và 1 nút chiêu, đặt ở góc dưới bên mình.
   - Joystick: kéo trái/phải để đi; giữ hướng lên khoảng 0,2-0,3 giây để nhảy; giữ hướng xuống khoảng 0,2-0,3 giây để đỡ đòn (guard), thả ra là hết guard.
-  - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, phát bắn của Ringo, Charged Bullets): đẩy hướng nào lúc thả nút thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood qua người đối thủ.
+  - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, phát bắn của Ringo): đẩy hướng nào lúc ra đòn (thả nút với đòn thường, lúc chiêu tự tung với chiêu đặc biệt) thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood qua người đối thủ.
     Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
   - Nút chiêu:
     - Chạm nhanh: đòn thường (basic attack).
-    - Giữ 1-2 giây rồi thả: chiêu đặc biệt (special). Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
+    - Giữ đủ 1 giây (SPECIAL_HOLD_MS trong src/Controls.js): chiêu đặc biệt (special) tự tung ngay lúc thanh tích tụ đầy, không cần thả.
+      Đã tung rồi mà vẫn giữ thì không ra thêm gì, phải thả ra bấm lại. Đang hồi chiêu thì giữ không tích tụ, giữ quá 1 giây rồi thả cũng không ra đòn thường.
+      Đầy thanh mà đang choáng/bận/đỡ thì chiêu chờ, hết là tự tung nếu vẫn giữ nút. Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
       Hồi chiêu 3,5 giây tính từ lúc tung chiêu (SPECIAL_COOLDOWN_MS trong src/Fighter.js); trong lúc hồi vẫn đánh thường được.
-    - Chiêu tối thượng (ultimate): cũng giữ 1-2 giây rồi thả, nhưng chỉ dùng được khi đạt điều kiện đặc biệt để cân bằng (ví dụ gây đủ sát thương hoặc nhặt đủ vật phẩm). Điều kiện cụ thể chưa chốt.
+    - Chiêu tối thượng (ultimate): cũng giữ nút cho đầy thanh, nhưng chỉ dùng được khi đạt điều kiện đặc biệt để cân bằng (ví dụ gây đủ sát thương hoặc nhặt đủ vật phẩm). Điều kiện cụ thể chưa chốt.
       Khi đã đủ điều kiện, chiêu tối thượng xuất hiện sau khi dùng xong chiêu đặc biệt hiện tại (thay cho lần bốc chiêu ngẫu nhiên kế tiếp).
   - Không có nút đấm hay nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Máy tính (bàn phím, tương ứng): người 1 A/D đi, W nhảy, S đỡ, F chiêu; người 2 mũi tên trái/phải đi, lên nhảy, xuống đỡ, L chiêu.

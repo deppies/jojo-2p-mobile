@@ -39,8 +39,8 @@ Hai người que mềm oặt kiểu ragdoll đánh nhau. Hết máu (100) là th
 | Nhân vật | Stand | Chiêu đặc biệt |
 |---|---|---|
 | Viviano Westwood (tóc húi cua, áo xanh nhạt tay ngắn, tự đánh và đỡ) | Planet Waves (người cơ bắp đỏ cam, chỉ hiện khi gọi thiên thạch: một tay chỉ lên trời, ngửa đầu nhìn lên) | Lối đánh vật túm. Meteor Shower (6 viên x 6, xòe hình quạt quanh đối thủ rồi chụm về Westwood), Meteor Grip (hai tay khóa cổ đối thủ, túm qua cả Stand và thế đỡ, rồi gọi 1 thiên thạch to gấp đôi lao xuyên qua người bị khóa: 22; vồ hụt thì khựng 0,45 giây; bị đánh lúc đang khóa thì buông), Sky Kick (16, đá hất đối thủ bay thẳng lên trời). Thiên thạch bay về chính Westwood (như truyện), đi qua người đối thủ trên đường; trượt thì tan biến sát người hắn (miễn nhiễm thiên thạch). |
-| Sale (tóc cam dựng, áo trắng dài không tay) | Kraft Work (giáp xanh lá; Stand cận chiến: ra đánh và đỡ thay Sale) | Kinetic Lock (8, ghim cứng đối thủ 1,6 giây, lực đánh trong lúc ghim tích lại rồi hất văng), Charged Bullets (3 viên x 7), Kinetic Punch (18). Đòn thường trúng đạn hay thiên thạch của đối thủ thì ghim nó giữa không trung; đánh thêm 3 cú để nạp lực thì nó bay vào đối thủ (sát thương gốc + 12, tối đa 28). |
-| Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo, chỉ hiện khi tua thời gian) | Đòn thường Quick Draw (bắn một phát nhanh, 7). Six Second Rewind (vặn đồng hồ rồi cả trận quay về 6 giây trước: máu, vị trí, đạn của cả hai), Fair Duel (cúi chào, nhảy lùi 5 bước, bắn liền 3 phát 9; bị đánh trúng trước khi bắn xong thì mất các phát còn lại), Turn of the Watch (vặn đồng hồ đánh dấu thời điểm; trong 6 giây giữ nút chiêu rồi thả để cả trận tua về lúc đó, hết 6 giây thì tự tua; không hiện gì cho đối thủ thấy). |
+| Sale (tóc cam dựng, áo trắng dài không tay) | Kraft Work (giáp xanh lá; Stand cận chiến: ra đánh và đỡ thay Sale) | Pebble Trap (ném thấp 4 viên sỏi dẹt, khựng giữa trời 20 giây thành bậc thang chéo lên: Sale bước lên được, đối thủ bị chặn không đi qua, chạm vào không mất máu; đánh thường 2 cú vào một viên thì nó bay vào đối thủ, 6 lên 14), Tap Shot (Kraft Work gõ 4 cú vào viên đạn rồi bắn, 18; Sale bị đánh lúc đang gõ thì đạn rơi), Kinetic Guard (thủ thế 0,8 giây: đạn/thiên thạch chạm vào thì bị ghim 10 giây thành của Sale; đánh cận chiến hay vồ vào thì Sale chỉ chịu 20%, kẻ đánh bị ghim 4 giây). Đòn thường trúng đạn hay thiên thạch thì ghim nó 10 giây; mỗi cú đấm chỉ tác động một viên gần nhất; đánh thêm 3 cú để nạp lực thì nó bay vào đối thủ (sát thương gốc + 12, tối đa 28). Vật hết thời gian ghim thì mất động năng, rơi xuống (rơi trúng: 3, thiên thạch 5-8). Người bị ghim trúng đủ 3 phát thì văng theo hướng phát cuối; hết giờ mà chưa đủ thì chỉ rơi xuống. |
+| Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo, chỉ hiện khi tua thời gian) | Đòn thường Quick Draw (bắn một phát nhanh, 7). Six Second Rewind (vặn đồng hồ rồi cả trận quay về 6 giây trước: máu, vị trí, đạn của cả hai), Fair Duel (cúi chào, nhảy lùi 5 bước, bắn liền 3 phát 9; bị đánh trúng trước khi bắn xong thì mất các phát còn lại), Turn of the Watch (vặn đồng hồ đánh dấu thời điểm; trong 6 giây giữ nút chiêu đủ 1 giây để cả trận tua về lúc đó, hết 6 giây thì tự tua; không hiện gì cho đối thủ thấy). |
 | N'Doul (tóc xòe, băng trán vàng, khăn choàng, gậy) | Geb (xúc tu nước có bàn tay vuốt) | Chưa có. |
 | Secco (dáng khom, luôn mặc Oasis) | Oasis (bộ đồ kaki khâu chỉ đỏ) | Chưa có. |
 
@@ -54,9 +54,9 @@ Tên chiêu đặc biệt đang có hiện dưới thanh máu. Dùng xong sẽ b
 Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phía trong), ở góc dưới bên mình.
 
 - Joystick: kéo trái/phải để đi; giữ lên khoảng 0,25 giây để nhảy; giữ xuống khoảng 0,25 giây để đỡ đòn, thả ra là hết đỡ.
-- Hướng đánh: đẩy joystick hướng nào lúc thả nút thì đánh hướng đó (lên, xuống, chéo, ra sau); không đẩy thì tự nhắm đối thủ. Đánh lên hất đối thủ cao hơn. Trên máy tính dùng phím đi/nhảy/đỡ để chọn 8 hướng.
+- Hướng đánh: đẩy joystick hướng nào lúc ra đòn (thả nút với đòn thường, lúc chiêu tự tung với chiêu đặc biệt) thì đánh hướng đó (lên, xuống, chéo, ra sau); không đẩy thì tự nhắm đối thủ. Đánh lên hất đối thủ cao hơn. Trên máy tính dùng phím đi/nhảy/đỡ để chọn 8 hướng.
 - Muốn ngắm lên/xuống mà không nhảy hay đỡ: nhấn nút chiêu trước, rồi mới đẩy joystick (mũi tên chỉ hướng hiện quanh người). Thiên thạch không cần ngắm: luôn bay về Westwood qua người đối thủ.
-- Nút chiêu: chạm nhanh là đòn thường; giữ từ 1 giây trở lên (vòng quanh nút chuyển vàng) rồi thả là chiêu đặc biệt.
+- Nút chiêu: chạm nhanh là đòn thường; giữ đủ 1 giây thì chiêu đặc biệt tự tung ngay lúc vòng quanh nút đầy, không cần thả. Đã tung rồi mà vẫn giữ thì không ra thêm gì, thả ra bấm lại mới đánh tiếp. Đang hồi chiêu thì giữ nút không làm gì (chạm nhanh vẫn là đòn thường). Đầy thanh lúc đang bị choáng, đang bận hay đang đỡ thì chiêu chờ, hết là tự tung nếu vẫn giữ nút.
 - Dùng chiêu đặc biệt xong phải chờ hồi chiêu 3,5 giây (vòng quanh nút màu xanh xám đầy dần, số giây hiện cạnh tên chiêu). Đòn thường không bị ảnh hưởng.
 
 ### Trên máy tính
@@ -81,7 +81,8 @@ Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand
 - GUARD BREAK: hết guard thì vỡ thế. Người tự đỡ choáng 0,8 giây; Stand cận chiến bị đánh bật lùi, người dùng choáng 0,6 giây và không đỡ được 1 giây.
 - PERFECT: thế đỡ vừa bật lên trong 150ms trước khi trúng đòn thì không mất gì, kẻ đánh cận chiến bị khựng 0,4 giây.
 - Đỡ có giá: thả đỡ phải chờ 0,15 giây mới đánh được; đỡ chiêu đặc biệt bị đẩy lùi xa hơn.
-- Bị đánh văng thì tới lúc đứng dậy + 0,3 giây miễn mọi đòn (không mất máu, không bị văng, ghim hay túm lại).
+- Bị đánh văng thì tới lúc đứng dậy + 0,3 giây miễn mọi đòn (không mất máu, không bị văng hay túm lại).
+- Kinetic Guard của Sale là thế thủ riêng: không dùng thanh Guard, không có Perfect.
 - Đánh trúng Stand đang hiện ra thì người dùng cũng mất máu.
 - Chiêu tối thượng: chưa làm (điều kiện mở chưa chốt).
 
