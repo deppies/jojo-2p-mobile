@@ -43,9 +43,13 @@ Quy tắc Stand:
   Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots trong characters.js.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
   Ngoại hình: tóc bạc vuốt ngược, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, gấu quần loe có đinh tán.
-  Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi dùng chiêu tua thời gian (Six Second Rewind).
-  Chiêu đặc biệt: Six Second Rewind (tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
-  Duel Shot (ngắm 0,6 giây rồi bắn, 20), True Man's Counter (thủ thế 0,8 giây, giảm 80% sát thương chứ không chặn hết, bắn trả 24).
+  Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi tua thời gian (Six Second Rewind, Turn of the Watch).
+  Lối đánh: tay súng (khẩu Colt). Đòn thường Quick Draw: bắn một phát nhanh (7), ngắm theo joystick.
+  Mỗi lần tua thời gian Ringo làm động tác vặn đồng hồ: tay đeo đồng hồ gập ngang ngực, tay kia véo núm, đồng hồ vàng nhỏ có kim quay.
+  Chiêu đặc biệt: Six Second Rewind (vặn đồng hồ 0,4 giây rồi tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
+  Fair Duel (như cảnh đấu Gaucho: cúi chào, nhảy lùi 5 bước, rồi bắn liền 3 phát 9 sát thương; bị đánh trúng trước khi bắn xong thì mất các phát còn lại),
+  Turn of the Watch (vặn đồng hồ đánh dấu thời điểm; trong 6 giây sau, giữ nút chiêu rồi thả là vặn đồng hồ 0,25 giây rồi cả trận tua về lúc đánh dấu, không cần hồi chiêu;
+  hết 6 giây chưa dùng thì Mandom tự tua. KHÔNG hiện dấu hiệu gì (như đồng hồ đếm ngược) để đối thủ khỏi biết).
 - N'Doul (Stardust Crusaders) — Stand Geb: đã duyệt hình dạng, CHƯA duyệt chiêu.
   Ngoại hình: tóc đen dài vuốt ra sau, băng trán và băng tay vàng, khuyên tròn, râu cằm, khăn choàng xám, gi lê sọc đỏ đen, quần nâu nhạt, bốt quấn, gậy gỗ đầu cong.
   Geb: xúc tu nước mọc từ vũng nước, đầu là bàn tay 4 ngón vuốt sẫm.
@@ -66,7 +70,7 @@ Quy tắc Stand:
 ## Điều khiển và hiệu năng
 - Điện thoại: mỗi người chỉ có 1 joystick và 1 nút chiêu, đặt ở góc dưới bên mình.
   - Joystick: kéo trái/phải để đi; giữ hướng lên khoảng 0,2-0,3 giây để nhảy; giữ hướng xuống khoảng 0,2-0,3 giây để đỡ đòn (guard), thả ra là hết guard.
-  - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, Duel Shot, Charged Bullets): đẩy hướng nào lúc thả nút thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood qua người đối thủ.
+  - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, phát bắn của Ringo, Charged Bullets): đẩy hướng nào lúc thả nút thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood qua người đối thủ.
     Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
   - Nút chiêu:
     - Chạm nhanh: đòn thường (basic attack).

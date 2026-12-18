@@ -39,6 +39,7 @@ export default class GameScene extends Phaser.Scene {
     this.warnings = [];
     this.history = [];
     this.rewind = null;
+    this.watchMark = null; // Turn of the Watch đang đánh dấu
 
     // Sàn đấu và tường hai bên
     this.matter.world.setBounds(0, -600, width, FLOOR_Y + 600, 100);
@@ -111,9 +112,8 @@ export default class GameScene extends Phaser.Scene {
     // Hệ số sát thương trong Settings (bản sao để không đổi số liệu gốc của chiêu)
     const mul = this.settings.dmgMul;
     if (mul !== 1) atk = { ...atk, damage: Math.max(1, Math.round(atk.damage * mul)) };
-    const { blocked, countered } = target.takeHit(attacker, atk, now);
+    const { blocked } = target.takeHit(attacker, atk, now);
     if (blocked) this.popText(target, 'BLOCK!', '#ffffff');
-    else if (countered) this.popText(target, 'COUNTER!', '#ffd84a');
     else {
       this.cameras.main.shake(atk.special ? 140 : 80, atk.special ? 0.008 : 0.004);
       if (atk.onHit) atk.onHit(target, now);
@@ -257,15 +257,42 @@ export default class GameScene extends Phaser.Scene {
     this.warnings = snap.warnings.map((w) => ({ ...w, until: w.until + shift }));
   }
 
-  startRewind(owner, now) {
-    if (this.over || this.rewind || !this.history.length) return;
-    this.rewind = { owner, start: now, special: owner.special };
+  // snaps: các bản lưu sẽ tua qua, từ cũ tới mới, tua về bản đầu tiên (mặc định: cả 6 giây đã lưu)
+  startRewind(owner, now, snaps = this.history) {
+    if (this.over || this.rewind || !snaps.length) return;
+    this.watchMark = null;
+    this.rewind = { owner, start: now, special: owner.special, snaps };
     this.matter.world.pause();
+  }
+
+  // ---------- Turn of the Watch: đánh dấu một khoảnh khắc, tua về đó lúc nào cũng được trong 6 giây ----------
+  markTime(owner, now) {
+    if (this.over || this.rewind) return;
+    const snap = {
+      t: now,
+      fighters: this.fighters.map((f) => f.snapshot()),
+      projectiles: this.projectiles.map((p) => ({ ...p })),
+      warnings: this.warnings.map((w) => ({ ...w })),
+    };
+    this.watchMark = { owner, snap, until: now + REWIND_MS, hp: owner.hp };
+  }
+
+  // Dấu đang còn hiệu lực của người này (không hiện gì cho đối thủ thấy)
+  markOf(f) {
+    const m = this.watchMark;
+    return m && m.owner === f ? m : null;
+  }
+
+  // Tua cả trận về lúc vặn đồng hồ, đi ngược qua các bản lưu từ lúc đó tới giờ
+  rewindToMark(now) {
+    const m = this.watchMark;
+    if (!m) return;
+    this.startRewind(m.owner, now, [m.snap, ...this.history.filter((s) => s.t > m.snap.t)]);
   }
 
   playRewind(now) {
     const { owner, start, special } = this.rewind;
-    const h = this.history;
+    const h = this.rewind.snaps;
     const t = Math.min(1, (now - start) / REWIND_PLAY_MS);
     this.restore(h[Math.round((h.length - 1) * (1 - t))], now);
     // Người dùng Mandom giữ chiêu mới bốc và phải hồi chiêu lại, nếu không sẽ tua lại mãi
@@ -275,6 +302,7 @@ export default class GameScene extends Phaser.Scene {
     if (t < 1) return;
     this.rewind = null;
     this.history = [];
+    this.watchMark = null;
     this.matter.world.resume();
   }
 
@@ -479,7 +507,7 @@ export default class GameScene extends Phaser.Scene {
       if (touched) this.hitStand(target, touched, now);
       this.burst(p.x, p.y, p.r, p.kind === 'meteor' ? 0xffa24a : p.owner.char.standColor);
       const dir = p.dir || Math.sign(target.x - p.x) || p.owner.face;
-      this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: true, dir, onHit: p.onHit }, now);
+      this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: p.special ?? true, dir, onHit: p.onHit }, now);
     }
     this.projectiles = this.projectiles.filter((p) => !p.dead);
     this.warnings = this.warnings.filter((w) => now < w.until);
@@ -657,6 +685,8 @@ export default class GameScene extends Phaser.Scene {
       this.p1.update(active ? inputs[0] : null, this.p2, time);
       this.p2.update(active ? inputs[1] : null, this.p1, time);
     }
+    // Hết 6 giây mà chưa tua về chỗ đánh dấu thì Mandom tự tua
+    if (!this.rewind && this.watchMark && time >= this.watchMark.until) this.rewindToMark(time);
     if (this.rewind) this.playRewind(time);
     else {
       this.updateProjectiles(time);
