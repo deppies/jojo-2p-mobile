@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
+import './lightarc.js';
 import MenuScene from './MenuScene.js';
 import SelectScene from './SelectScene.js';
+import StageScene from './StageScene.js';
 import GameScene from './GameScene.js';
+import PauseScene from './PauseScene.js';
 import { watchScreenSize } from './screen.js';
 
 // Cấu hình game: màn hình ngang 1280x720, tự co giãn vừa màn hình.
@@ -29,9 +32,25 @@ const config = {
       debug: false,
     },
   },
-  scene: [MenuScene, SelectScene, GameScene],
+  scene: [MenuScene, SelectScene, StageScene, GameScene, PauseScene],
 };
 
 const game = new Phaser.Game(config);
 watchScreenSize(game);
-if (import.meta.env.DEV) window.game = game; // chỉ để kiểm tra khi phát triển
+if (import.meta.env.DEV) {
+  // Chỉ để kiểm tra khi phát triển (không có trong bản game): skill web-game-playtest đọc trạng thái trận ở đây
+  window.game = game;
+  window.render_game_to_text = () => {
+    const active = game.scene.getScenes(true).map((q) => q.scene.key);
+    const g = game.scene.getScene('GameScene');
+    const out = { scene: active.includes('PauseScene') ? 'PauseScene' : active[0] || '' };
+    if (!g || !g.p1 || !(active.includes('GameScene') || active.includes('PauseScene'))) return JSON.stringify(out);
+    const now = g.now;
+    const one = (f, k) => ({
+      [k + 'Char']: f.char.id, [k + 'Hurt']: f.hp < f.maxHp, [k + 'Air']: !f.isGrounded(), [k + 'Guard']: f.guarding,
+      [k + 'BasicReady']: f.basicReady(now) >= 1, [k + 'SpecialReady']: f.specialReady(now) >= 1, [k + 'Held']: !!f.heldBy, [k + 'Stuck']: now < f.stuckUntil,
+      [k + 'Sprint']: Math.abs(f.torso.velocity.x) > 7.2,
+    });
+    return JSON.stringify({ ...out, mode: g.mode, stage: g.stage.def.id, over: g.over, ...one(g.p1, 'p1'), ...one(g.p2, 'p2') });
+  };
+}

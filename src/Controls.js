@@ -4,11 +4,13 @@ import Phaser from 'phaser';
 // Điện thoại: mỗi người 1 joystick (góc dưới phía ngoài) + 1 nút chiêu (góc dưới phía trong).
 // Bàn phím: người 1 A/D đi, W nhảy, S đỡ, F chiêu; người 2 mũi tên trái/phải đi, lên nhảy, xuống đỡ, L chiêu.
 //
-// Joystick: kéo trái/phải để đi; giữ lên 0,25 giây để nhảy; giữ xuống 0,25 giây để đỡ đòn.
-// Nút chiêu: chạm nhanh là đòn thường; giữ đủ 1 giây thì chiêu đặc biệt tự tung ngay (không cần thả).
+// Joystick: kéo trái/phải để đi (chạy liền một hướng thì tự tăng tốc); giữ lên 0,16 giây để nhảy;
+// giữ xuống 0,15 giây để đỡ đòn, gạt xuống rồi thả ngay để tụt khỏi bục. Bàn phím thì nhạy hơn (0,06 giây).
+// Nút chiêu: chạm nhanh là chiêu thường; giữ đủ 0,5 giây thì chiêu đặc biệt tự tung ngay (không cần thả).
 
-export const HOLD_DIR_MS = 250; // giữ joystick lên/xuống bao lâu thì nhảy/đỡ
-export const SPECIAL_HOLD_MS = 1000; // giữ nút chiêu bao lâu thì thành chiêu đặc biệt
+export const HOLD_UP_MS = 160; // giữ joystick lên bao lâu thì nhảy
+export const HOLD_DOWN_MS = 150; // giữ xuống bao lâu thì đỡ; gạt nhanh hơn thế rồi thả là tụt qua bục
+export const SPECIAL_HOLD_MS = 500; // giữ nút chiêu bao lâu thì thành chiêu đặc biệt
 
 const KEYS = [
   { left: 'A', right: 'D', up: 'W', down: 'S', action: 'F' },
@@ -86,6 +88,11 @@ export default class Controls {
     });
   }
 
+  // Chơi tiếp sau khi tạm dừng: quên nút đang giữ dở, để không tự ra đòn
+  reset() {
+    for (const st of this.state) Object.assign(st, { upSince: -1, upFired: false, downSince: -1, pressSince: -1, chargeFrom: -1, fired: false, charge: 0 });
+  }
+
   findPointer(id) {
     if (id === null) return null;
     const ptr = this.scene.input.manager.pointers.find((q) => q.id === id);
@@ -156,7 +163,7 @@ export default class Controls {
       if (upHeld) {
         if (aimOnly(st.upSince)) st.upFired = true;
         if (st.upSince < 0) st.upSince = now;
-        if (!st.upFired && now - st.upSince >= HOLD_DIR_MS) {
+        if (!st.upFired && now - st.upSince >= (k.up.isDown ? 60 : HOLD_UP_MS)) {
           jump = true;
           st.upFired = true;
         }
@@ -169,11 +176,14 @@ export default class Controls {
       const downHeld = k.down.isDown || t.vy > 0.55;
       if (downHeld) {
         if (st.downSince < 0 || aimOnly(st.downSince)) st.downSince = now;
-      } else st.downSince = -1;
-      const guard = downHeld && now - st.downSince >= HOLD_DIR_MS;
+      }
+      const guard = downHeld && now - st.downSince >= (k.down.isDown ? 60 : HOLD_DOWN_MS);
+      // Gạt xuống rồi thả ngay (chưa kịp thành đỡ): tụt xuống khỏi bục. Bàn phím: chạm nhanh phím xuống.
+      const drop = !downHeld && st.downSince >= 0 && now - st.downSince < 200 && !held;
+      if (!downHeld) st.downSince = -1;
 
-      // Nút chiêu: thả ra trước 1 giây là đòn thường; giữ đủ 1 giây thì chiêu đặc biệt tự tung ngay.
-      // Đang hồi chiêu thì giữ không tích tụ; giữ quá 1 giây rồi thả cũng không ra đòn thường.
+      // Nút chiêu: thả ra trước 0,5 giây là chiêu thường; giữ đủ 0,5 giây thì chiêu đặc biệt tự tung ngay.
+      // Đang hồi chiêu thì giữ không tích tụ; giữ quá 0,5 giây rồi thả cũng không ra chiêu thường.
       // Đầy thanh mà đang choáng/bận/đỡ thì chờ, hết là tung (nếu vẫn giữ). Mỗi lần giữ chỉ tung một lần.
       const gate = gates[i] || {};
       const ready = gate.ready !== false;
@@ -205,15 +215,22 @@ export default class Controls {
         st.charge = 0;
       }
 
-      return { move, jump, guard, basic, special, charge: st.charge, aim };
+      return { move, jump, guard, drop, basic, special, charge: st.charge, aim };
     });
   }
 
   // Vòng quanh nút chiêu: đang hồi chiêu thì xanh xám đầy dần, xong rồi mới hiện vòng tích tụ
-  drawCharge(p, charge, ready) {
+  // Vòng mảnh bên trong: chiêu thường đang hồi
+  drawCharge(p, charge, ready, basic = 1) {
     const b = this.buttons.find((q) => q.p === p);
     if (!b) return;
     b.ring.clear();
+    if (basic < 1) {
+      b.ring.lineStyle(5, 0xffd84a, 0.75);
+      b.ring.beginPath();
+      b.ring.arc(b.x, b.y, BTN_R - 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * basic);
+      b.ring.strokePath();
+    }
     const cooling = ready < 1;
     const part = cooling ? ready : charge;
     if (part <= 0) return;

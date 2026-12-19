@@ -41,7 +41,7 @@ export default class SelectScene extends Phaser.Scene {
   }
 
   init(data) {
-    this.mode = (data && data.mode) || 'pvp'; // 'pvp' hoặc 'com' (người 2 là máy)
+    this.mode = (data && data.mode) || 'pvp'; // 'pvp', 'com' (người 2 là máy) hoặc 'cvc' (hai máy tự đấu: bạn chọn nhân vật cho cả hai)
     this.com = this.mode === 'com';
   }
 
@@ -70,7 +70,7 @@ export default class SelectScene extends Phaser.Scene {
       band.fillPoints([{ x: cx - bw / 2 - 6, y: 152 }, { x: cx + bw / 2 + 20, y: 152 }, { x: cx + bw / 2 + 6, y: 106 }, { x: cx - bw / 2 - 20, y: 106 }], true);
       band.fillStyle(P_COLORS[p], 1);
       band.fillPoints([{ x: cx - bw / 2, y: 146 }, { x: cx + bw / 2 + 12, y: 146 }, { x: cx + bw / 2, y: 112 }, { x: cx - bw / 2 - 12, y: 112 }], true);
-      this.add.text(cx, 129, p === 0 ? 'PLAYER 1' : this.com ? 'COM' : 'PLAYER 2', bold(28, '#ffffff', 7)).setOrigin(0.5);
+      this.add.text(cx, 129, this.mode === 'cvc' ? 'COM ' + (p + 1) : p === 0 ? 'PLAYER 1' : this.com ? 'COM' : 'PLAYER 2', bold(28, '#ffffff', 7)).setOrigin(0.5);
       CHARACTERS.forEach((ch) => this.cards[p].push(this.makeCard(cx, ch, p)));
 
       // Mũi tên hai bên
@@ -378,7 +378,7 @@ export default class SelectScene extends Phaser.Scene {
     if (this.ready[0] && this.ready[1] && !this.starting) {
       this.starting = true;
       const chars = this.cursor.map((i) => CHARACTERS[i].id);
-      this.time.delayedCall(600, () => this.scene.start('GameScene', { chars, mode: this.mode }));
+      this.time.delayedCall(600, () => this.scene.start('StageScene', { chars, mode: this.mode }));
     }
   }
 

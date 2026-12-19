@@ -6,8 +6,8 @@
 
 import { drawStickNodes } from './sticknodes.js';
 
-export function drawFigure(g, p, look, alpha = 1) {
-  drawStickNodes(g, p, look.sn, alpha, !!look.flash);
+export function drawFigure(g, p, look, alpha = 1, lock = null) {
+  drawStickNodes(g, p, look.sn, alpha, !!look.flash, lock);
 }
 
 export function drawStandFigure(g, p, st, alpha = 1) {

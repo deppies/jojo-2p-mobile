@@ -21,3 +21,30 @@ export function roundLine(g, a, b, w, color, alpha = 1) {
   g.fillCircle(a.x, a.y, w / 2);
   g.fillCircle(b.x, b.y, w / 2);
 }
+
+// Phủ một màu lên mọi thứ vẽ trong fn (vật hay người bị Kraft Work ghim): giữ độ sáng tối của màu gốc nên vẫn nhận ra hình
+const tintCache = new Map();
+function tintOf(c, color) {
+  const key = c * 0x1000000 + color;
+  let t = tintCache.get(key);
+  if (t === undefined) {
+    const lum = (((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + (c & 255) * 0.11) / 255;
+    const ch = (s) => {
+      const v = (color >> s) & 255;
+      return Math.round(lum < 0.75 ? v * (0.32 + lum * 0.9) : v + (255 - v) * (lum - 0.75) * 1.4);
+    };
+    t = (ch(16) << 16) | (ch(8) << 8) | ch(0);
+    tintCache.set(key, t);
+  }
+  return t;
+}
+export function tinted(g, color, fn) {
+  const fill = g.fillStyle;
+  const line = g.lineStyle;
+  g.fillStyle = (c, a) => fill.call(g, tintOf(c, color), a);
+  g.lineStyle = (w, c, a) => line.call(g, w, tintOf(c, color), a);
+  fn();
+  // trả lại hàm gốc của Phaser
+  g.fillStyle = fill;
+  g.lineStyle = line;
+}

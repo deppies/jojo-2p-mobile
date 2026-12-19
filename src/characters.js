@@ -20,10 +20,12 @@ const westwood = {
   look: { sn: 'westwood' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'planetWaves', aura: 0xff6a2a },
   standMoves: ['Meteor Shower', 'Meteor Grip'], // Planet Waves chỉ hiện khi gọi thiên thạch
-  basic: { ...BASIC, damage: 10, knock: 10 },
+  // Cell Lock: lao tới khóa đối thủ lại như quản ngục ghì tù nhân (Westwood kẹp cổ Jolyne), ghì 0,7 giây rồi quật ra. Đỡ được.
+  basic: { kind: 'rush', name: 'Cell Lock', damage: 4, slam: 7, knock: 12, speed: 16, windup: 130, active: 280, hold: 700, lag: 350, cooldown: 2500 },
   specials: [
     {
       name: 'Meteor Shower',
+      lock: 1150, // tung lúc đang Cell Lock: ghì đối thủ lại tới khi thiên thạch tới
       duration: 700,
       run(f, opp, now, scene) {
         // Westwood hút một loạt thiên thạch về chính mình: các viên xòe hình quạt, mỗi viên lượn từ trời phía
@@ -32,13 +34,15 @@ const westwood = {
         const side = Math.sign(opp.x - f.x) || f.face;
         const oy = opp.torso.position.y;
         for (let i = 0; i < n; i++) {
-          const s = (i - (n - 1) / 2) / ((n - 1) / 2); // -1..1
+          const last = i === n - 1;
+          const s = last ? 0 : (i - (n - 2) / 2) / ((n - 2) / 2); // -1..1 (viên cuối nhắm thẳng giữa người)
           // Điểm nhắm rải dọc và ngang quanh đối thủ, nhưng không vượt qua phía Westwood
           let ax = opp.x + s * 45 + rand(-10, 10);
           if ((ax - f.x) * side < 50) ax = f.x + side * 50;
           const ay = Math.min(oy + 40, oy - s * 70 + rand(-10, 10));
-          scene.pullMeteor(f, ax, ay, 46 + Math.round(rand(-3, 3)), {
-            r: 12, damage: 6, knock: 6, y0: -60 - rand(0, 200), spread: 160 + rand(0, 160),
+          // Năm viên đầu chỉ làm khựng (dính nhiều viên được), viên cuối tới sau một nhịp và hất văng
+          scene.pullMeteor(f, ax, ay, last ? 54 : 44 + Math.round(rand(-3, 3)), {
+            r: last ? 15 : 12, damage: last ? 8 : 4, knock: last ? 12 : 2, light: !last, chain: !last, y0: -60 - rand(0, 200), spread: 160 + rand(0, 160),
           });
         }
       },
@@ -46,11 +50,12 @@ const westwood = {
     {
       name: 'Meteor Grip',
       duration: 1100,
+      range: 125, // máy chỉ tung khi đối thủ ở trong tầm này
       run(f, opp, now, scene) {
         // Lao tới khóa cổ đối thủ bằng hai tay (túm cả qua Stand và thế đỡ), rồi Planet Waves gọi một
         // thiên thạch to gấp đôi rơi xuống. Westwood miễn nhiễm nên chỉ người bị khóa lãnh đòn.
         f.grab(opp, now, {
-          reach: 100,
+          reach: 125,
           hold: 2500, // giữ tới khi thiên thạch rơi trúng hoặc chạm đất (máy chậm vẫn kịp)
           onGrab(t) {
             scene.spawnWarning(opp.x, t + 760, 0xff5a3a);
@@ -58,7 +63,7 @@ const westwood = {
               if (f.gripTarget !== opp) return; // bị đánh bật ra trước khi kịp gọi
               // Thiên thạch to lao về Westwood, đi xuyên qua đúng người đang bị hắn khóa cổ
               scene.pullMeteor(f, opp.x, opp.torso.position.y - 10, 26, {
-                r: 24, damage: 22, knock: 15, speed: 13, spread: 180,
+                r: 24, damage: 20, knock: 15, speed: 13, spread: 180,
                 onHit: () => f.releaseGrip(), onEnd: () => f.releaseGrip(),
               });
             });
@@ -68,7 +73,9 @@ const westwood = {
     },
     {
       name: 'Sky Kick',
+      lock: 0, // tung lúc đang Cell Lock: buông ra rồi đá luôn
       duration: 500,
+      range: 115,
       run(f, opp, now) {
         // Đá vút chân lên, hất đối thủ bay thẳng lên trời
         f.kick(opp, now, { damage: 16, knock: 14, launch: { x: 2.5, y: -21 }, lunge: 8, active: 320, cooldown: 650 });
@@ -84,23 +91,32 @@ const sale = {
   id: 'sale',
   name: 'Sale',
   stand: 'Kraft Work',
-  standColor: 0x3fb8e8,
-  // Đòn thường trúng đạn/thiên thạch thì ghim nó lại giữa không trung; đánh tiếp đủ số lần thì nó bay vào đối thủ.
+  standColor: 0x4dff7a,
+  // Đòn thường trúng đạn/thiên thạch thì ghim nó lại giữa không trung; đánh thêm một cú thì nó bay vào đối thủ.
   // Hết thời gian ghim thì vật mất hết động năng, rơi xuống (rơi trúng người thì gây sát thương nhỏ).
   pinShots: {
-    hits: 3, // số cú đánh nạp lực trước khi bay
-    power: 4, // mỗi cú thêm bấy nhiêu sát thương
+    hits: 1, // số cú đánh nạp lực trước khi bay
+    power: 8, // mỗi cú thêm bấy nhiêu sát thương
     maxDamage: 28,
     speed: 22,
     hold: 10000, // ghim bấy lâu rồi rơi xuống
   },
   // Kinetic Guard: thủ thế bấy lâu; đạn chạm vào thì ghim lại, kẻ đánh cận chiến thì bị ghim cứng
-  kineticGuard: { ms: 800, pinMs: 10000, freezeMs: 4000, damage: 0.2 },
+  kineticGuard: { ms: 800, pinMs: 10000, freezeMs: 2500, damage: 0.2 },
   standMelee: true, // Kraft Work là Stand cận chiến: Stand ra đánh và đỡ thay Sale
   // Người gầy, tóc cam dựng nhọn, áo trắng, quần xanh lá đậm, cổ tay hình sao vàng
   look: { sn: 'sale' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'kraftWork', aura: 0x4dff7a },
-  basic: { ...BASIC },
+  // Tay Stand dài gần gấp đôi tay người nên đòn nhẹ hơn và chậm hơn một chút
+  // Lock Punch: Kraft Work đấm, hai chân đối thủ dính chặt xuống đất một lúc (như Mista dính vào xe tải rồi bị đấm)
+  basic: {
+    kind: 'punch', name: 'Lock Punch', damage: 9, knock: 4, light: true, lunge: 4, windup: 120, active: 240, lag: 320, cooldown: 3000,
+    onHit(o, now) {
+      if (o.hp <= 0 || o.isFrozen(now)) return;
+      o.stuckUntil = now + 2000; // chỉ khóa chân: không đi, không nhảy; tay vẫn đánh và đỡ được
+      o.scene.popText(o, 'STUCK!', '#4dff7a');
+    },
+  },
   specials: [
     {
       name: 'Pebble Trap',
@@ -108,7 +124,7 @@ const sale = {
       run(f, opp, now, scene) {
         // Kraft Work ném thấp 4 viên sỏi dẹt; mỗi viên bay tới chỗ định sẵn thì khựng lại giữa trời (ghim trễ, như truyện),
         // xếp thành một hàng thẳng chéo lên làm bậc thang cho Sale leo (như cảnh Sale ghim sỏi bên đường để leo lại lên xe).
-        // Sỏi không làm gì ai chạm vào, chỉ Sale đứng lên được; Sale đánh thường 2 cú vào một viên thì nó bay vào đối thủ.
+        // Sỏi không làm gì ai chạm vào, chỉ Sale đứng lên được; Sale đấm Lock Punch vào một viên thì nó bay vào đối thủ.
         const aim = f.aimInput;
         const side = (aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : Math.sign(opp.x - f.x)) || f.face;
         f.face = side;
@@ -131,7 +147,6 @@ const sale = {
             damage: 6,
             knock: 7,
             harmless: true,
-            need: 2,
             stopAt: to,
             pinHold: 20000,
             seed: Math.random() * 1000 + i,
@@ -182,6 +197,7 @@ const sale = {
     {
       name: 'Kinetic Guard',
       duration: 800,
+      range: 200,
       run(f, opp, now) {
         // Thủ thế: đạn/thiên thạch chạm vào Sale hay Kraft Work thì bị ghim lại (như viên đạn khựng ở hộp sọ, há miệng đón đạn);
         // đánh cận chiến vào thì Sale chỉ chịu 20%, kẻ đánh bị ghim cứng (như Mista dính vào tay nắm cửa xe tải).
@@ -206,7 +222,7 @@ const ringo = {
   look: { sn: 'ringo' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'mandom', aura: 0xd06cff },
   // Quick Draw: đòn thường là rút khẩu Colt bắn một phát nhanh (theo joystick, không đẩy thì nhắm đối thủ)
-  basic: { ...BASIC, shot: true, damage: 7, knock: 6, cooldown: 450 },
+  basic: { kind: 'shot', name: 'Quick Draw', damage: 10, knock: 5, cooldown: 2000 },
   specials: [
     {
       name: 'Six Second Rewind',
@@ -233,7 +249,7 @@ const ringo = {
           f.later(now + at, (t) => {
             if (!f.aiming) return;
             const last = i === 2;
-            f.shoot(t, 9, last ? 14 : 5, { special: true, keepAim: !last });
+            f.shoot(t, last ? 11 : 6, last ? 14 : 3, { special: true, keepAim: !last, light: !last });
           });
         });
       },
@@ -262,7 +278,7 @@ const ndoul = {
   standMelee: false,
   look: { sn: 'ndoul' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'geb', aura: 0x4fd8ff },
-  basic: { ...BASIC },
+  basic: { ...BASIC }, // tạm dùng cú đấm chung, chiêu riêng chưa duyệt
   specials: [],
 };
 
@@ -276,7 +292,7 @@ const secco = {
   standWorn: true, // Oasis là bộ đồ mặc trên người, vẽ chung với Secco
   lean: 0.2, // dáng khom
   look: { sn: 'secco' }, // hình vẽ trong src/sticknodes.js
-  basic: { ...BASIC },
+  basic: { ...BASIC }, // tạm dùng cú đấm chung, chiêu riêng chưa duyệt
   specials: [],
 };
 
