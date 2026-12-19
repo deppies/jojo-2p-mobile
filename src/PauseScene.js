@@ -1,0 +1,89 @@
+import Phaser from 'phaser';
+
+const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
+const GOLD = 0xffd84a;
+const INK = 0x14081f;
+const PINK = 0xd0347f;
+const bold = (size, color, stroke = 6) => ({ fontFamily: FONT, fontSize: size + 'px', color, stroke: '#14081f', strokeThickness: stroke });
+
+// Menu tạm dừng, mở đè lên trận đấu (GameScene đang dừng hẳn: hồi chiêu, cơ chế của màn, vật lý đều đứng yên).
+// Chạm nút; hoặc W/S hay mũi tên lên/xuống để chọn, Enter để bấm, P hay Esc để chơi tiếp.
+export default class PauseScene extends Phaser.Scene {
+  constructor() {
+    super('PauseScene');
+  }
+
+  init(data) {
+    this.info = data;
+  }
+
+  create() {
+    const { width, height } = this.scale;
+    const { chars, mode, stage, stageName, tip } = this.info;
+    // Nền mờ, đồng thời chặn mọi cú chạm lọt xuống trận đấu
+    this.add.rectangle(width / 2, height / 2, width, height, 0x14081f, 0.72).setInteractive();
+    this.add.text(width / 2, 96, 'PAUSED', bold(78, '#ffd84a', 13)).setOrigin(0.5).setRotation(-0.04).setShadow(6, 6, '#d0347f', 0, true, true);
+    this.add.text(width / 2, 162, stageName, bold(26, '#ffffff')).setOrigin(0.5);
+    if (tip) this.add.text(width / 2, 194, tip, bold(18, '#d9c8ff', 4)).setOrigin(0.5);
+
+    const leave = (key, data) => {
+      this.scene.stop('GameScene');
+      this.scene.start(key, data);
+    };
+    const defs = [
+      ['RESUME', () => this.resume()],
+      ['RESTART', () => leave('GameScene', { chars, mode, stage })],
+      ['CHANGE STAGE', () => leave('StageScene', { chars, mode })],
+      ['CHANGE CHARACTERS', () => leave('SelectScene', { mode })],
+      ['MAIN MENU', () => leave('MenuScene')],
+    ];
+    this.items = defs.map(([label, go], i) => {
+      const y = 262 + i * 72;
+      const g = this.add.graphics({ x: width / 2, y });
+      const text = this.add.text(width / 2, y, label, bold(31, '#ffd84a', 0)).setOrigin(0.5);
+      const zone = this.add.zone(width / 2, y, 430, 68).setInteractive({ useHandCursor: true });
+      zone.on('pointerover', () => this.select(i));
+      zone.on('pointerdown', () => {
+        this.select(i);
+        go();
+      });
+      return { g, text, go };
+    });
+    this.select(0);
+
+    const help = mode === 'cvc' ? '' : mode === 'com'
+      ? 'P1: A/D move · W jump · S guard, tap to drop · F normal move, hold 0.5s for special'
+      : 'P1: A/D · W · S · F      P2: ←/→ · ↑ · ↓ · L\nTap down: drop through   ·   Tap attack: normal move   ·   Hold 0.5s: special';
+    this.add.text(width / 2, height - 62, help, { ...bold(17, '#d9c8ff', 4), align: 'center', lineSpacing: 5 }).setOrigin(0.5);
+
+    const kb = this.input.keyboard;
+    const on = (keys, fn) => keys.forEach((k) => kb.on('keydown-' + k, (e) => !e.repeat && fn()));
+    on(['W', 'UP'], () => this.select(this.sel - 1));
+    on(['S', 'DOWN'], () => this.select(this.sel + 1));
+    on(['ENTER', 'SPACE'], () => this.items[this.sel].go());
+    // Đợi một nhịp để phím vừa dùng để dừng không mở lại trận ngay
+    this.time.delayedCall(120, () => on(['P', 'ESC'], () => this.resume()));
+  }
+
+  resume() {
+    this.scene.resume('GameScene');
+    this.scene.stop();
+  }
+
+  select(i) {
+    const n = this.items.length;
+    this.sel = (i + n) % n;
+    this.items.forEach((it, k) => {
+      const on = k === this.sel;
+      const box = (dx, dy, w, h, c) => {
+        it.g.fillStyle(c, 1);
+        it.g.fillPoints([{ x: -w / 2 - 8 + dx, y: h / 2 + dy }, { x: w / 2 - 8 + dx, y: h / 2 + dy }, { x: w / 2 + 8 + dx, y: -h / 2 + dy }, { x: -w / 2 + 8 + dx, y: -h / 2 + dy }], true);
+      };
+      it.g.clear();
+      box(6, 6, 400, 54, PINK);
+      box(0, 0, 410, 62, INK);
+      box(0, 0, 400, 54, on ? GOLD : 0x2a1640);
+      it.text.setColor(on ? '#14081f' : '#ffd84a');
+    });
+  }
+}

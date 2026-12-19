@@ -1,17 +1,16 @@
 // Cài đặt trận đấu, lưu trong máy (localStorage) để lần sau mở game vẫn còn.
-// hpMul: nhân máu tối đa (100 x hpMul). dmgMul: nhân mọi sát thương.
-// stage: màn đấu (xem stages.js), 'random' thì mỗi trận bốc một màn.
+// hpMul: nhân máu tối đa (180 x hpMul). dmgMul: nhân mọi sát thương.
+// stage: màn đấu chọn lần trước (xem stages/index.js), 'random' thì mỗi trận bốc một màn.
+// gimmicks: bật/tắt cơ chế riêng của màn và Mũi tên Stand.
 
 export const MULTIPLIERS = [0.5, 0.75, 1, 1.5, 2, 3];
 const KEY = 'jojo2p-settings';
-export const STAGES = ['arizona', 'classic', 'random'];
-export const DEFAULTS = { hpMul: 1, dmgMul: 1, stage: 'arizona' };
+export const DEFAULTS = { hpMul: 1, dmgMul: 1, stage: 'arizona', gimmicks: true };
 
 export function loadSettings() {
   try {
     const s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
     for (const k of ['hpMul', 'dmgMul']) if (!MULTIPLIERS.includes(s[k])) s[k] = DEFAULTS[k];
-    if (!STAGES.includes(s.stage)) s.stage = DEFAULTS.stage;
     return s;
   } catch {
     return { ...DEFAULTS };
@@ -30,12 +29,6 @@ export function saveSettings(s) {
 export function stepMultiplier(v, d) {
   const i = MULTIPLIERS.indexOf(v);
   return MULTIPLIERS[Math.max(0, Math.min(MULTIPLIERS.length - 1, (i < 0 ? 2 : i) + d))];
-}
-
-// Màn đấu kế tiếp / trước đó, quay vòng
-export function stepStage(v, d) {
-  const i = Math.max(0, STAGES.indexOf(v));
-  return STAGES[(i + d + STAGES.length) % STAGES.length];
 }
 
 export const fmtMul = (v) => '×' + v;

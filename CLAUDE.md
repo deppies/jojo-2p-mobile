@@ -24,13 +24,13 @@ Quy tắc Stand:
 - Stand tầm xa/đặc biệt (ví dụ Planet Waves): người dùng tự đánh, tự đỡ; Stand chỉ hiện sau lưng khi tung chiêu đặc biệt.
 - Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh, tự đỡ.
 - Đánh trúng Stand đang hiện ra thì người dùng mất máu như trúng người (Mandom, Oasis không có thân riêng).
-- Đang đỡ (mọi nhân vật): đòn thường còn 30% sát thương, chiêu đặc biệt còn 50%. Đỡ chiêu thì bị đẩy lùi 60% lực (đòn thường 30%).
-- Thanh Guard (số liệu đầu src/Fighter.js): Stand cận chiến 120, người tự đỡ 100. Mỗi cú bị đỡ trừ guard = sát thương gốc ×1,5 (đòn thường) / ×2 (chiêu).
+- Đang đỡ (mọi nhân vật): chiêu thường còn 30% sát thương, chiêu đặc biệt còn 40%. Đỡ chiêu đặc biệt thì bị đẩy lùi 60% lực (chiêu thường 30%).
+- Thanh Guard (số liệu đầu src/Fighter.js): Stand cận chiến 120, người tự đỡ 100. Mỗi cú bị đỡ trừ guard = sát thương gốc ×1,5 (chiêu thường) / ×2 (chiêu đặc biệt).
   Thôi đỡ và không bị đánh 1 giây thì hồi: Stand cận chiến 20/giây, người tự đỡ 30/giây. Thanh mảnh dưới chân nhân vật, chỉ hiện khi đang đỡ hoặc guard chưa đầy.
   Hết guard: GUARD BREAK. Người tự đỡ choáng 0,8 giây; Stand cận chiến bị đánh bật lùi, người dùng choáng 0,6 giây và không đỡ được 1 giây. Hết vỡ thế thì guard về 50%.
-- Perfect Guard: thế đỡ THỰC SỰ bật lên (sau thời gian giữ joystick xuống, không tính lúc bắt đầu đẩy) trong 150ms trước khi trúng đòn:
-  0 sát thương, không trừ guard, không bị đẩy; đòn cận chiến thì kẻ đánh bị khựng 0,4 giây. Hiện chữ PERFECT!.
-- Thả đỡ phải chờ 0,15 giây mới đánh được.
+- Perfect Guard: thế đỡ THỰC SỰ bật lên (sau thời gian giữ joystick xuống, không tính lúc bắt đầu đẩy) trong 180ms trước khi trúng đòn:
+  0 sát thương, không trừ guard, không bị đẩy; đòn cận chiến thì kẻ đánh bị khựng 0,5 giây, đạn thì dội ngược về kẻ bắn. Hiện chữ PERFECT!. Trong 1,2 giây sau đó đòn kế tiếp ×1,5 (COUNTER!).
+- Thả đỡ phải chờ 0,09 giây mới đánh được.
 - Iframe chống stun lock: bị đánh văng (ngã ragdoll) thì tới lúc đứng dậy + 0,3 giây miễn hẳn mọi đòn: không mất máu, không bị văng, choáng
   hay túm (Meteor Grip). Không nhấp nháy hay hiện dấu hiệu gì (người dùng chọn).
 - Kinetic Guard của Sale là thế thủ riêng của chiêu, KHÔNG phải đỡ thường: tính trước thanh Guard, không trừ guard, không có Perfect.
@@ -41,8 +41,10 @@ Quy tắc Stand:
   thiên thạch lượn từ trời phía bên kia đối thủ, đi qua người đối thủ rồi lao về Westwood và tan biến trước khi chạm hắn (miễn nhiễm thiên thạch). Đối thủ đứng chắn giữa đường thì lãnh đòn, tránh khỏi đường bay thì né được.
   Ngoại hình: to vai, tóc húi cua, mặt vuông, áo sơ mi xanh nhạt tay ngắn có phù hiệu vai, ống tay xanh navy, thắt lưng khóa vàng, quần navy, bốt đen cao.
   Planet Waves: người cao cơ bắp đỏ cam lộ thớ cơ, đầu nhỏ có ống động mạch vàng, đệm vàng ở vai, khuỷu, gối, cổ chân; khi gọi thiên thạch thì một tay chỉ lên trời và ngửa đầu nhìn lên trời. Chỉ hiện khi gọi thiên thạch.
-  Lối đánh: vật túm, khóa mục tiêu lại bằng tay.
-  Chiêu đặc biệt: Meteor Shower (6 viên xòe hình quạt quanh đối thủ, đi qua đối thủ gần như cùng lúc rồi chụm về Westwood),
+  Lối đánh: vật túm, khóa mục tiêu lại bằng tay. Chiêu thường Cell Lock (4 + 7, hồi 2,5 giây): nhún lấy đà 0,13 giây, lao tới kẹp cổ đối thủ từ sau lưng, cúi người ghì sát ngực 0,7 giây như cảnh khóa Jolyne (LOCKED!) rồi quật ra; đỡ được và né được, hụt thì khựng (khác Meteor Grip túm qua thế đỡ).
+  Đang khóa Cell Lock vẫn tung được chiêu đặc biệt (như cảnh vừa kẹp cổ Jolyne vừa gọi thiên thạch): Meteor Shower ghì thêm tới khi thiên thạch tới, Meteor Grip khỏi vồ mà khóa luôn, Sky Kick buông ra đá ngay
+  (số liệu: lock trong characters.js). Bộ chiêu Westwood người dùng sẽ sửa sau.
+  Chiêu đặc biệt: Meteor Shower (5 viên x 4 xòe hình quạt quanh đối thủ làm khựng, viên thứ 6 nhắm giữa người 8 hất văng, rồi chụm về Westwood),
   Meteor Grip (hai tay khóa cổ, túm qua cả Stand và thế đỡ, Planet Waves gọi 1 thiên thạch to gấp đôi lao về Westwood, xuyên qua người bị khóa),
   Sky Kick (đá hất đối thủ bay thẳng lên trời).
 - Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
@@ -50,22 +52,25 @@ Quy tắc Stand:
   Kraft Work: màu xanh lá như anime (người dùng chọn), giáp chia đốt bằng vạch sẫm, mào sọc trên đầu, gai ở đầu, vai, lưng, miệng nhe răng, mắt vàng.
   Chiêu đặc biệt (lấy từ trận Sale đấu Mista trên xe tải ở Capri):
   Pebble Trap (ném thấp 4 viên sỏi dẹt, khựng giữa trời 20 giây, xếp thành hàng thẳng chéo lên làm bậc thang; như cảnh ghim sỏi để leo lại lên xe.
-  Sale bước lên được, nhảy từ dưới thì xuyên qua; đối thủ va vào như vật rắn, không đi qua được; chạm vào không mất máu. Đánh thường 2 cú vào một viên thì nó bay vào đối thủ),
+  Sale bước lên được, nhảy từ dưới thì xuyên qua; đối thủ va vào như vật rắn, không đi qua được; chạm vào không mất máu. Đấm Lock Punch một cú vào một viên thì nó bay vào đối thủ),
   Tap Shot (Kraft Work gõ 4 cú nạp lực vào viên đạn rồi bắn, 18; như cảnh bắn trúng bụng Mista; Sale bị đánh lúc đang gõ thì đạn rơi),
   Kinetic Guard (thủ thế 0,8 giây: đạn/thiên thạch chạm vào thì bị ghim 10 giây và thành của Sale, nạp sẵn 1 nấc; như cảnh đạn khựng ở hộp sọ, há miệng đón đạn.
-  Đánh cận chiến, đá hay vồ vào thì Sale chỉ chịu 20%, kẻ đánh bị ghim 4 giây; như Mista dính vào tay nắm cửa xe tải).
-  Cơ chế riêng: đòn thường trúng đạn/thiên thạch thì ghim nó lại 10 giây; mỗi cú đấm chỉ tác động một viên gần nắm đấm nhất;
-  đánh thêm 3 cú nạp lực (mỗi cú +4 sát thương, tối đa 28) thì nó bay vào đối thủ.
-  Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ). Người bị ghim: trúng đủ 3 phát thì văng theo hướng phát cuối.
+  Đánh cận chiến, đá hay vồ vào thì Sale chỉ chịu 20%, kẻ đánh bị ghim 2,5 giây; như Mista dính vào tay nắm cửa xe tải).
+  Chiêu thường Lock Punch (9, hồi 3 giây): Kraft Work kéo tay lấy đà rồi đấm, chân đối thủ dính đất 2 giây (STUCK!: chỉ khóa chân, không đi, không nhảy; tay vẫn đỡ và đánh được); như Mista dính vào xe tải rồi bị đấm.
+  Hiệu ứng khóa của Sale: thứ gì bị khóa thì CHÍNH NÓ chuyển màu xanh lá và có viền xanh ôm sát hình, không vẽ vòng tròn hay khung quanh. Lock Punch chỉ xanh hai chân; người bị ghim cứng thì xanh cả người
+  (trúng 1 phát thì viền đổi vàng, phát nữa là văng); đạn, sỏi, thiên thạch bị ghim cũng xanh cả vật (tinted trong draw.js).
+  Cơ chế riêng: Lock Punch trúng đạn/thiên thạch thì ghim nó lại 10 giây; mỗi cú đấm chỉ tác động một viên gần nắm đấm nhất;
+  đấm thêm một cú (+8 sát thương, tối đa 28) thì nó bay vào đối thủ.
+  Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ). Người bị ghim: trúng đủ 2 phát thì văng theo hướng phát cuối.
   Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots, kineticGuard trong characters.js.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
   Ngoại hình: tóc bạc vuốt ngược, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, gấu quần loe có đinh tán.
   Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi tua thời gian (Six Second Rewind, Turn of the Watch).
-  Lối đánh: tay súng (khẩu Colt). Đòn thường Quick Draw: bắn một phát nhanh (7), ngắm theo joystick.
+  Lối đánh: tay súng (khẩu Colt). Chiêu thường Quick Draw (10, hồi 2 giây): với tay xuống bao súng, rút lên, bắn một phát sau 0,23 giây, súng giật rồi tra lại; bị đánh lúc đang rút thì mất phát bắn. Ngắm theo joystick.
   Mỗi lần tua thời gian Ringo làm động tác vặn đồng hồ: tay đeo đồng hồ gập ngang ngực, tay kia véo núm, đồng hồ vàng nhỏ có kim quay.
   Chiêu đặc biệt: Six Second Rewind (vặn đồng hồ 0,4 giây rồi tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
-  Fair Duel (như cảnh đấu Gaucho: cúi chào, nhảy lùi 5 bước, rồi bắn liền 3 phát 9 sát thương; bị đánh trúng trước khi bắn xong thì mất các phát còn lại),
-  Turn of the Watch (vặn đồng hồ đánh dấu thời điểm; trong 6 giây sau, giữ nút chiêu đủ 1 giây là vặn đồng hồ 0,25 giây rồi cả trận tua về lúc đánh dấu, không cần hồi chiêu;
+  Fair Duel (như cảnh đấu Gaucho: cúi chào, nhảy lùi 5 bước, rồi bắn liền 3 phát 6, 6, 11 sát thương; bị đánh trúng trước khi bắn xong thì mất các phát còn lại),
+  Turn of the Watch (vặn đồng hồ đánh dấu thời điểm; trong 6 giây sau, giữ nút chiêu đủ 0,5 giây là vặn đồng hồ 0,25 giây rồi cả trận tua về lúc đánh dấu, không cần hồi chiêu;
   hết 6 giây chưa dùng thì Mandom tự tua. KHÔNG hiện dấu hiệu gì (như đồng hồ đếm ngược) để đối thủ khỏi biết).
 - N'Doul (Stardust Crusaders) — Stand Geb: đã duyệt hình dạng, CHƯA duyệt chiêu.
   Ngoại hình: tóc đen dài vuốt ra sau, băng trán và băng tay vàng, khuyên tròn, râu cằm, khăn choàng xám, gi lê sọc đỏ đen, quần nâu nhạt, bốt quấn, gậy gỗ đầu cong.
@@ -78,12 +83,32 @@ Quy tắc Stand:
 ## Chế độ chơi
 - 2 người cùng một điện thoại.
 - Đấu với máy.
+- COM VS COM: hai máy tự đấu, người chơi chọn nhân vật cho cả hai rồi xem.
+- Menu tạm dừng (src/PauseScene.js): nút ⏸, phím P / Esc.
 
 ## Màn đấu (stage)
-- Vẽ trong src/stages.js; chọn trong Settings → STAGE (ARIZONA / CLASSIC / RANDOM), lưu ở settings.js.
-- Màn chỉ là nền trang trí, sàn phẳng ở FLOOR_Y, không có bục (để không lệch chiêu và AI).
-- Nền tĩnh vẽ một lần thành texture; chuyển động chỉ vài vật nhỏ (mây, bụi) cho nhẹ.
-- Arizona: sa mạc lúc hoàng hôn kiểu phần 7, tự thiết kế (không chép khung truyện nào).
+- Mỗi map một file trong src/stages/, danh sách và bộ chạy ở src/stages/index.js; chọn map ở StageScene sau khi chọn nhân vật. Settings có GIMMICKS ON/OFF.
+- Map phải rộng hơn màn hình (2000-2300), có địa hình (dốc, vách, bục, vực), và có cơ chế riêng bám sát anime/manga. Chỉ CLASSIC là phẳng, không cơ chế.
+- Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên.
+- Cơ chế: mọi trạng thái nằm trong s (dữ liệu thuần, đếm bằng dt) để Mandom tua được. s.clock là đồng hồ của StageRunner, cơ chế không được ghi vào; đếm giờ riêng thì dùng tên khác.
+  Đòn của map phải báo trước và né được; có advise() để máy biết tránh.
+- Nền vẽ một lần thành texture (src/art.js); phần động vẽ ít hình. src/lightarc.js giảm số đoạn của hình tròn cho nhẹ.
+- Trong trận dùng scene.now (đứng yên khi tạm dừng, khựng, ngưng đọng thời gian), không dùng this.time.now.
+
+| Map | Phần | Cơ chế riêng |
+|---|---|---|
+| JOESTAR MANSION | 1 | Sảnh dinh thự cháy: từng mảng sàn bốc lửa (có báo trước). Đánh đối thủ văng vào bức tượng: IMPALED (12) |
+| VOLCANO ISLAND | 2 | Núi lửa phun: tảng đá giữa map bị hất lên trời, dung nham dâng ngập chỗ thấp, đá rơi |
+| CAIRO ROOFTOPS | 3 | ZA WARUDO: thời gian ngưng 1 giây, rồi ROAD ROLLER rơi xuống chỗ một người; xe nằm lại làm bục rồi nổ |
+| NIGHTMARE CARNIVAL | 3 | Death Thirteen chém lưỡi hái qua vùng báo đỏ (dọc thì tránh sang bên, ngang thì nhảy); đu quay và tách trà là bục |
+| GHOST GIRL'S ALLEY | 4 | DON'T LOOK BACK: quay mặt ngược hướng mũi tên thì bị bàn tay lôi đi |
+| FLORENCE EXPRESS | 5 | Nóc tàu đang chạy, có khe hở. Sương The Grateful Dead làm già đi (chậm, mất máu), càng chạy càng già; nhặt đá lạnh để khỏi |
+| ROMAN COLOSSEUM | 5 | Chariot Requiem tráo linh hồn: đổi xác và vị trí, giữ nguyên Stand và máu |
+| CAPE CANAVERAL | 6 | C-MOON đổi trọng lực: kéo sang trái, sang phải hoặc nhẹ bẫng lên trời |
+| ARIZONA DESERT | 7 | Xương rồng cholla đâm gai khi chạm; côn trùng bu vào thì nó bắn gai tỏa ra |
+| LOVE TRAIN | 7 | Đứng trong bức tường ánh sáng thì đòn đánh vào mình bị đẩy ngược về kẻ đánh |
+| SHAKEDOWN ROAD | 8 | Lá bạch quả Les Feuilles trôi như băng chuyền, có lúc ào đi mang theo xe đạp; túi tiền hồi 6 máu |
+| CLASSIC | – | Sàn phẳng, không cơ chế, để tập |
 
 ## Công nghệ
 - Phaser 3 + Matter.js, JavaScript, Vite.
@@ -92,15 +117,15 @@ Quy tắc Stand:
 
 ## Điều khiển và hiệu năng
 - Điện thoại: mỗi người chỉ có 1 joystick và 1 nút chiêu, đặt ở góc dưới bên mình.
-  - Joystick: kéo trái/phải để đi; giữ hướng lên khoảng 0,2-0,3 giây để nhảy; giữ hướng xuống khoảng 0,2-0,3 giây để đỡ đòn (guard), thả ra là hết guard.
+  - Joystick: kéo trái/phải để đi; chạy liền một hướng 0,4 giây thì tự tăng tốc; giữ hướng lên 0,16 giây để nhảy (chỉ một lần, không nhảy trên không); giữ hướng xuống 0,15 giây để đỡ đòn (guard), thả ra là hết guard. Không có lướt. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.
   - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, phát bắn của Ringo): đẩy hướng nào lúc ra đòn (thả nút với đòn thường, lúc chiêu tự tung với chiêu đặc biệt) thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood qua người đối thủ.
     Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
   - Nút chiêu:
-    - Chạm nhanh: đòn thường (basic attack).
-    - Giữ đủ 1 giây (SPECIAL_HOLD_MS trong src/Controls.js): chiêu đặc biệt (special) tự tung ngay lúc thanh tích tụ đầy, không cần thả.
-      Đã tung rồi mà vẫn giữ thì không ra thêm gì, phải thả ra bấm lại. Đang hồi chiêu thì giữ không tích tụ, giữ quá 1 giây rồi thả cũng không ra đòn thường.
+    - Chạm nhanh: chiêu thường (basic), mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (char.basic trong characters.js). Không có chuỗi đòn. N'Doul và Secco tạm dùng cú đấm chung (BASIC trong specials.js) vì chưa duyệt chiêu.
+    - Giữ đủ 0,5 giây (SPECIAL_HOLD_MS trong src/Controls.js): chiêu đặc biệt (special) tự tung ngay lúc thanh tích tụ đầy, không cần thả.
+      Đã tung rồi mà vẫn giữ thì không ra thêm gì, phải thả ra bấm lại. Đang hồi chiêu thì giữ không tích tụ, giữ quá 0,5 giây rồi thả cũng không ra chiêu thường.
       Đầy thanh mà đang choáng/bận/đỡ thì chiêu chờ, hết là tự tung nếu vẫn giữ nút. Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
-      Hồi chiêu 3,5 giây tính từ lúc tung chiêu (SPECIAL_COOLDOWN_MS trong src/Fighter.js); trong lúc hồi vẫn đánh thường được.
+      Hồi chiêu 8 giây tính từ lúc tung chiêu (SPECIAL_COOLDOWN_MS trong src/Fighter.js), mỗi chiêu thường trúng rút 1 giây (bị đỡ: 0,35); trong lúc hồi vẫn dùng chiêu thường được.
     - Chiêu tối thượng (ultimate): cũng giữ nút cho đầy thanh, nhưng chỉ dùng được khi đạt điều kiện đặc biệt để cân bằng (ví dụ gây đủ sát thương hoặc nhặt đủ vật phẩm). Điều kiện cụ thể chưa chốt.
       Khi đã đủ điều kiện, chiêu tối thượng xuất hiện sau khi dùng xong chiêu đặc biệt hiện tại (thay cho lần bốc chiêu ngẫu nhiên kế tiếp).
   - Không có nút đấm hay nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
@@ -112,6 +137,15 @@ Quy tắc Stand:
 - Màn hình ngang.
 
 ## Quy tắc làm việc
+- Làm bất cứ thứ gì lấy từ JoJo (nhân vật, Stand, chiêu, animation, map, cơ chế map, hiệu ứng) thì TRƯỚC KHI làm phải:
+  1. đọc wiki (jojowiki.com, thêm Fandom nếu cần) về nhân vật, Stand, địa điểm hay cảnh liên quan. Đọc wiki là đọc CẢ CHỮ LẪN ẢNH trên trang: mở ảnh ra xem thật, không chỉ lấy phần chữ;
+  2. xem thêm ảnh ở nơi khác trên mạng (manga, anime) để biết hình dáng, tư thế, động tác thật.
+  Khi báo lại cho người dùng thì nói đã xem gì, phần nào bám theo truyện, phần nào tự thêm. Ảnh chỉ để tham khảo, không chép vào game.
+- Làm chiêu hay bất cứ hành động nào cũng phải có animation rõ ràng, đủ ba phần: lấy đà, ra đòn, thu về. Không để đòn hay đạn hiện ra tức thì.
+  Ví dụ Ringo bắn: với tay xuống bao súng, rút súng lên, rồi mới bắn, súng giật, tra súng lại. Làm xong thì chụp từng khung hình để kiểm tra.
+- Cân bằng: KHÔNG ép mọi cặp về 50–50, nhân vật được khắc chế nhau. Một cặp lệch là chấp nhận được nếu:
+  có lý do từ bộ chiêu (ví dụ tầm xa khắc kẻ chậm áp sát), bên yếu vẫn có cửa thắng (khoảng 30–70),
+  và không nhân vật nào thắng hết hay thua hết mọi đối thủ. Máy đấu máy chỉ để phát hiện chỗ quá lệch; cảm giác khi người chơi thật mới quyết định.
 - Làm từng giai đoạn.
 - Hỏi trước khi thêm thư viện mới.
 - Làm gì xong cũng phải cho người dùng xem kết quả trước (ảnh chụp trong game, mở bản chạy thử, hoặc bản thiết kế),

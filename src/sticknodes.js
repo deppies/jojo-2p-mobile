@@ -5,6 +5,8 @@
 // Khung thân T(x, y): gốc ở hông, y hướng lên dọc thân, x hướng về phía trước. Cổ ở T(0, 56).
 // Khung đầu H(x, y): gốc ở tâm đầu, y hướng lên từ cổ qua đầu.
 
+import { tinted } from './draw.js';
+
 const rad = (d) => (d * Math.PI) / 180;
 const add = (p, v, k) => ({ x: p.x + v.x * k, y: p.y + v.y * k });
 const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
@@ -129,7 +131,8 @@ function rigOf(p, k) {
 }
 
 // Một hình người: S = bảng màu, độ dày và các hàm vẽ thêm
-function figure(R, S) {
+// part: 'legs' thì chỉ vẽ hai chân (viền ghim chân); tintLegs: màu phủ lên hai chân
+function figure(R, S, part, tintLegs) {
   const k = S.scale || 1;
   const w = (n) => n * (S.build || 1) * k;
   const arm = ([sh, el, hd], back) => {
@@ -140,7 +143,7 @@ function figure(R, S) {
     circ(hd, w(5.4), c(S.hand));
     S.armDeco?.([sh, el, hd], back, c);
   };
-  const leg = ([hp, kn, ft], back) => {
+  const drawLeg = ([hp, kn, ft], back) => {
     const c = (x) => (back ? dark(x) : x);
     const d = unit(kn, ft);
     const toe = add(ft, { x: d.y, y: -d.x }, 15 * k); // mũi chân vuông góc với ống chân, hướng về trước
@@ -149,6 +152,12 @@ function figure(R, S) {
     seg(kn, ft, w(6.5), w(4.4), c(S.shin));
     S.legDeco?.([hp, kn, ft], back, c);
   };
+  const leg = (pts, back) => (tintLegs ? tinted(G, tintLegs, () => drawLeg(pts, back)) : drawLeg(pts, back));
+  if (part === 'legs') {
+    leg(R.legB, true);
+    leg(R.legF, false);
+    return;
+  }
   S.behind?.(R);
   arm(R.armB, true);
   leg(R.legB, true);
@@ -498,13 +507,36 @@ function geb(R) {
 
 const SPECIAL = { mandom, geb };
 
+// Viền: vẽ bóng một màu lệch ra 8 phía, nằm dưới hình chính
+const RIM = 5;
+function drawRim(g, p, name, lock) {
+  const S = LOOKS[name];
+  if (!S) return;
+  for (let i = 0; i < 8; i++) {
+    const dx = Math.cos((i * Math.PI) / 4) * RIM;
+    const dy = Math.sin((i * Math.PI) / 4) * RIM;
+    const q = { face: p.face };
+    for (const k in p) if (p[k] && typeof p[k] === 'object') q[k] = { x: p[k].x + dx, y: p[k].y + dy };
+    begin(g, q, 1, lock.rim || lock.color);
+    figure(rigOf(q, S.scale || 1), S, lock.legs ? 'legs' : null);
+  }
+}
+
 // ---------- Vẽ ----------
 // p: tư thế (xem render.js); name: tên trong LOOKS hoặc SPECIAL; flash: true là nháy trắng, số màu là tô cả hình màu đó
-export function drawStickNodes(g, p, name, alpha = 1, flash = false) {
+// lock: { color, rim, legs } bị Kraft Work ghim: viền màu rim ôm sát dáng người và phủ màu color lên cả người (legs: chỉ hai chân)
+export function drawStickNodes(g, p, name, alpha = 1, flash = false, lock = null) {
+  if (lock) {
+    drawRim(g, p, name, lock);
+    if (!flash && !lock.legs) {
+      tinted(g, lock.color, () => drawStickNodes(g, p, name, alpha));
+      return;
+    }
+  }
   // Gần như đặc thì vẽ đặc hẳn: các khối chồng nhau nửa trong suốt sẽ lộ vết nối
   begin(g, p, alpha > 0.8 ? 1 : alpha, flash);
   const S = LOOKS[name];
   const R = rigOf(p, S?.scale || 1);
-  if (S) figure(R, S);
+  if (S) figure(R, S, null, lock && lock.legs && !flash ? lock.color : 0);
   else SPECIAL[name]?.(R);
 }

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { addFullscreenButton } from './screen.js';
-import { loadSettings, saveSettings, stepMultiplier, stepStage, fmtMul, DEFAULTS } from './settings.js';
+import { loadSettings, saveSettings, stepMultiplier, fmtMul, DEFAULTS } from './settings.js';
 
 // Cùng phong cách màn chọn nhân vật: nền tím, chữ vàng viền mực, bóng hồng, khung nghiêng
 const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
@@ -12,7 +12,7 @@ const BTN_W = 460;
 const BTN_H = 76;
 const GAP = 98;
 
-// Màn Start: VERSUS (PvP / Player vs COM) và SETTINGS (hệ số máu, hệ số sát thương).
+// Màn Start: VERSUS (PvP / Player vs COM / COM vs COM) và SETTINGS (hệ số máu, hệ số sát thương).
 // Chạm vào nút; hoặc bàn phím: W/S hay mũi tên lên/xuống để chọn, Enter/F/L để bấm,
 // A/D hay mũi tên trái/phải để đổi giá trị, Esc để quay lại.
 export default class MenuScene extends Phaser.Scene {
@@ -71,9 +71,11 @@ export default class MenuScene extends Phaser.Scene {
       versus: {
         sub: 'VERSUS',
         back: 'main',
+        compact: true,
         items: [
           { label: 'PLAYER VS PLAYER', go: () => this.startSelect('pvp') },
           { label: 'PLAYER VS COM', go: () => this.startSelect('com') },
+          { label: 'COM VS COM', go: () => this.startSelect('cvc') },
           { label: 'BACK', go: () => this.back(), small: true },
         ],
       },
@@ -84,7 +86,7 @@ export default class MenuScene extends Phaser.Scene {
         items: [
           { label: 'HEALTH', key: 'hpMul', value: () => fmtMul(s.hpMul) },
           { label: 'DAMAGE', key: 'dmgMul', value: () => fmtMul(s.dmgMul) },
-          { label: 'STAGE', key: 'stage', value: () => s.stage.toUpperCase(), step: stepStage, size: 26 },
+          { label: 'GIMMICKS', key: 'gimmicks', value: () => (s.gimmicks ? 'ON' : 'OFF'), step: (v) => !v },
           { label: 'RESET', go: () => this.resetSettings(), small: true },
           { label: 'BACK', go: () => this.back(), small: true },
         ],
@@ -100,7 +102,7 @@ export default class MenuScene extends Phaser.Scene {
     for (const it of this.items) it.c.destroy();
     this.subtitle.setText(page.sub);
 
-    const top = name === 'main' ? 360 : page.compact ? 292 : 330;
+    const top = name === 'main' ? 360 : name === 'versus' ? 318 : page.compact ? 292 : 330;
     let cy = top;
     this.items = page.items.map((def, i) => {
       let y = top + i * (def.small ? GAP * 0.9 : GAP);
