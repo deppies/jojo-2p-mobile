@@ -8,60 +8,24 @@ import Terrain from '../terrain.js';
 import { paintTexture } from '../art.js';
 import { MAX_W } from '../screen.js';
 import { drawPlat } from './common.js';
-import { arizona } from './arizona.js';
-import { mansion } from './mansion.js';
-import { vulcano } from './vulcano.js';
-import { cairo } from './cairo.js';
-import { nightmare } from './nightmare.js';
-import { alley } from './alley.js';
-import { train } from './train.js';
-import { colosseum } from './colosseum.js';
-import { space } from './space.js';
-import { lovetrain } from './lovetrain.js';
-import { shakedown, classic } from './shakedown.js';
+import { classic } from './classic.js';
 
-export const STAGES = [mansion, vulcano, cairo, nightmare, alley, train, colosseum, space, arizona, lovetrain, shakedown, classic];
+// Hiện chỉ còn CLASSIC. Các map JoJo cũ và màn chọn map (StageScene) nằm trong lịch sử git, trước commit bỏ map.
+export const STAGES = [classic];
 export const getStage = (id) => STAGES.find((s) => s.id === id) || STAGES[0];
-
-// 'random' thì bốc một màn (không tính màn trơn CLASSIC)
-export function pickStage(id) {
-  if (STAGES.some((s) => s.id === id)) return id;
-  const list = STAGES.filter((s) => !s.plain);
-  return list[Math.floor(Math.random() * list.length)].id;
-}
 
 export const FAR_W = 1700; // nền xa rộng hơn màn hình để trôi nhẹ theo camera
 export const FAR_H = 800;
 const NEAR_TOP = -200; // cảnh gần vẽ từ độ cao này xuống
 const NEAR_BOTTOM = 900;
 
-// Ảnh thu nhỏ cho màn chọn map
-export function stageThumb(scene, def, w, h) {
-  const key = 'thumb-' + def.id;
-  paintTexture(scene, key, w, h, (a) => {
-    const { c } = a;
-    c.save();
-    c.scale(w / FAR_W, h / FAR_H);
-    def.far(a, FAR_W, FAR_H);
-    c.restore();
-    const s = Math.max(w / def.w, h / 900);
-    c.save();
-    c.translate((w - def.w * s) / 2, h - 800 * s);
-    c.scale(s, s);
-    def.near(a, def.w, NEAR_BOTTOM);
-    for (const p of def.plats || []) a.rrect(p.color ?? def.platColor ?? 0x6b4a36, p.x - p.w / 2, p.y, p.w, 14, 5);
-    c.restore();
-  });
-  return key;
-}
-
 export class StageRunner {
-  constructor(scene, def, gimmicks = true) {
+  constructor(scene, def) {
     this.scene = scene;
     this.def = def;
     this.w = def.w;
     this.terrain = new Terrain(scene, def);
-    this.gimmick = gimmicks ? def.gimmick : null;
+    this.gimmick = def.gimmick || null;
     this.s = { clock: 0, ...(this.gimmick?.init ? this.gimmick.init(this) : {}) };
 
     // Chỉ giữ ảnh nền của màn đang chơi cho nhẹ bộ nhớ điện thoại

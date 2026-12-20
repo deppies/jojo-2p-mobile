@@ -5,7 +5,7 @@ import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
 import ComAI from './ComAI.js';
 import { loadSettings } from './settings.js';
-import { StageRunner, getStage, pickStage } from './stages/index.js';
+import { StageRunner, getStage } from './stages/index.js';
 import { tinted } from './draw.js';
 import { begin } from './figures/core.js';
 import { useMesh } from './gfxmesh.js';
@@ -106,15 +106,15 @@ export default class GameScene extends Phaser.Scene {
     this.history = [];
     this.rewind = null;
 
-    // Cài đặt: hệ số máu, sát thương, màn đấu
+    // Cài đặt: hệ số máu, sát thương
     this.settings = loadSettings();
 
-    // Sàn đấu và tường hai bên; nền vẽ theo màn đấu chọn trong Settings
-    const def = getStage(pickStage(this.stageId ?? this.settings.stage));
+    // Sàn đấu và tường hai bên; nền vẽ theo màn đấu
+    const def = getStage(this.stageId);
     this.worldW = def.w;
     this.matter.world.setBounds(0, -1600, def.w, 1600 + PIT + 300, 100);
     this.matter.world.setGravity(0, 1.2);
-    this.stage = new StageRunner(this, def, this.settings.gimmicks !== false);
+    this.stage = new StageRunner(this, def);
     this.terrain = this.stage.terrain;
 
     const chars = this.charIds.map(getCharacter);
@@ -1256,20 +1256,17 @@ export default class GameScene extends Phaser.Scene {
       btn.on('pointerdown', onClick);
     };
     const again = () => this.scene.restart({ chars: this.charIds, mode: this.mode, stage: this.stageId });
-    const map = () => this.scene.start('StageScene', { chars: this.charIds, mode: this.mode });
     const change = () => this.scene.start('SelectScene', { mode: this.mode });
     const menu = () => this.scene.start('MenuScene');
     button(height / 2 + 20, 'Play again', again);
-    button(height / 2 + 90, 'Change stage', map);
-    button(height / 2 + 160, 'Change characters', change);
-    button(height / 2 + 230, 'Main menu', menu);
+    button(height / 2 + 90, 'Change characters', change);
+    button(height / 2 + 160, 'Main menu', menu);
     const hint = this.add
-      .text(width / 2, height / 2 + 276, '(Enter: play again · T: stage · Esc: characters · M: main menu)', { fontSize: '16px', color: '#ffffff', stroke: '#14081f', strokeThickness: 4 })
+      .text(width / 2, height / 2 + 206, '(Enter: play again · Esc: characters · M: main menu)', { fontSize: '16px', color: '#ffffff', stroke: '#14081f', strokeThickness: 4 })
       .setOrigin(0.5)
       .setDepth(21);
     this.pin(hint, 0.5, 0);
     this.input.keyboard.once('keydown-ENTER', again);
-    this.input.keyboard.once('keydown-T', map);
     this.input.keyboard.once('keydown-ESC', change);
     this.input.keyboard.once('keydown-M', menu);
   }

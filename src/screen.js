@@ -75,7 +75,7 @@ export function paintPurple(g, x0, x1) {
   }
 }
 
-// Nền có tia sáng tỏa từ giữa: màn Start và màn chọn map
+// Nền có tia sáng tỏa từ giữa: màn Start
 export function menuBackground(scene) {
   wideBackground(scene, 'menu-bg', (g, x0, x1) => {
     paintPurple(g, x0, x1);

@@ -113,28 +113,14 @@ Quy tắc Stand:
 - Menu tạm dừng (src/PauseScene.js): nút ⏸, phím P / Esc.
 
 ## Màn đấu (stage)
-- Mỗi map một file trong src/stages/, danh sách và bộ chạy ở src/stages/index.js; chọn map ở StageScene sau khi chọn nhân vật. Settings có GIMMICKS ON/OFF.
-- Map phải rộng hơn màn hình (2000-2300), có địa hình (dốc, vách, bục, vực), và có cơ chế riêng bám sát anime/manga. Chỉ CLASSIC là phẳng, không cơ chế.
+- Hiện CHỈ CÓ map CLASSIC (phẳng, không cơ chế), chọn nhân vật xong là vào trận luôn. 11 map JoJo, màn chọn map (StageScene) và nút GIMMICKS đã bỏ theo yêu cầu người dùng (2026-12-20), còn trong lịch sử git.
+- Bộ chạy map vẫn giữ ở src/stages/index.js để sau này thêm map; mỗi map một file trong src/stages/. Các quy tắc dưới đây dùng khi làm map mới.
+- Mũi tên Stand chỉ hiện ở map có cơ chế, nên hiện không xuất hiện.
 - Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên.
 - Cơ chế: mọi trạng thái nằm trong s (dữ liệu thuần, đếm bằng dt) để Mandom tua được. s.clock là đồng hồ của StageRunner, cơ chế không được ghi vào; đếm giờ riêng thì dùng tên khác.
   Đòn của map phải báo trước và né được; có advise() để máy biết tránh.
 - Nền vẽ một lần thành texture (src/art.js); phần động vẽ ít hình. src/lightarc.js giảm số đoạn của hình tròn cho nhẹ.
 - Trong trận dùng scene.now (đứng yên khi tạm dừng, khựng, ngưng đọng thời gian), không dùng this.time.now.
-
-| Map | Phần | Cơ chế riêng |
-|---|---|---|
-| JOESTAR MANSION | 1 | Sảnh dinh thự cháy: từng mảng sàn bốc lửa (có báo trước). Đánh đối thủ văng vào bức tượng: IMPALED (12) |
-| VOLCANO ISLAND | 2 | Núi lửa phun: tảng đá giữa map bị hất lên trời, dung nham dâng ngập chỗ thấp, đá rơi |
-| CAIRO ROOFTOPS | 3 | ZA WARUDO: thời gian ngưng 1 giây, rồi ROAD ROLLER rơi xuống chỗ một người; xe nằm lại làm bục rồi nổ |
-| NIGHTMARE CARNIVAL | 3 | Death Thirteen chém lưỡi hái qua vùng báo đỏ (dọc thì tránh sang bên, ngang thì nhảy); đu quay và tách trà là bục |
-| GHOST GIRL'S ALLEY | 4 | DON'T LOOK BACK: quay mặt ngược hướng mũi tên thì bị bàn tay lôi đi |
-| FLORENCE EXPRESS | 5 | Nóc tàu đang chạy, có khe hở. Sương The Grateful Dead làm già đi (chậm, mất máu), càng chạy càng già; nhặt đá lạnh để khỏi |
-| ROMAN COLOSSEUM | 5 | Chariot Requiem tráo linh hồn: đổi xác và vị trí, giữ nguyên Stand và máu |
-| CAPE CANAVERAL | 6 | C-MOON đổi trọng lực: kéo sang trái, sang phải hoặc nhẹ bẫng lên trời |
-| ARIZONA DESERT | 7 | Xương rồng cholla đâm gai khi chạm; côn trùng bu vào thì nó bắn gai tỏa ra |
-| LOVE TRAIN | 7 | Đứng trong bức tường ánh sáng thì đòn đánh vào mình bị đẩy ngược về kẻ đánh |
-| SHAKEDOWN ROAD | 8 | Lá bạch quả Les Feuilles trôi như băng chuyền, có lúc ào đi mang theo xe đạp; túi tiền hồi 6 máu |
-| CLASSIC | – | Sàn phẳng, không cơ chế, để tập |
 
 ## Công nghệ
 - Phaser 3 + Matter.js, JavaScript, Vite.

@@ -367,7 +367,7 @@ export default class SelectScene extends Phaser.Scene {
     if (this.ready[0] && this.ready[1] && !this.starting) {
       this.starting = true;
       const chars = this.cursor.map((i) => CHARACTERS[i].id);
-      this.time.delayedCall(600, () => this.scene.start('StageScene', { chars, mode: this.mode }));
+      this.time.delayedCall(600, () => this.scene.start('GameScene', { chars, mode: this.mode }));
     }
   }
 

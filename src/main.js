@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import './lightarc.js';
 import MenuScene from './MenuScene.js';
 import SelectScene from './SelectScene.js';
-import StageScene from './StageScene.js';
 import GameScene from './GameScene.js';
 import PauseScene from './PauseScene.js';
 import { BASE_H, gameWidth, watchScreenSize } from './screen.js';
@@ -32,7 +31,7 @@ const config = {
       debug: false,
     },
   },
-  scene: [MenuScene, SelectScene, StageScene, GameScene, PauseScene],
+  scene: [MenuScene, SelectScene, GameScene, PauseScene],
 };
 
 const game = new Phaser.Game(config);
