@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addFullscreenButton } from './screen.js';
+import { BASE_W, BASE_H, addFullscreenButton, menuBackground, menuLayout } from './screen.js';
 import { loadSettings, saveSettings, stepMultiplier, fmtMul, DEFAULTS } from './settings.js';
 
 // Cùng phong cách màn chọn nhân vật: nền tím, chữ vàng viền mực, bóng hồng, khung nghiêng
@@ -25,10 +25,10 @@ export default class MenuScene extends Phaser.Scene {
   }
 
   create() {
-    const { width } = this.scale;
+    const width = BASE_W;
     this.settings = loadSettings();
     this.drawBackground();
-    addFullscreenButton(this, width - 48, 44);
+    menuLayout(this, { right: addFullscreenButton(this, width - 48, 44).map((o) => [o, 48]) });
 
     const title = this.add.text(width / 2, 120, 'JOJO 2P', bold(118, '#ffd84a', 16)).setOrigin(0.5).setRotation(-0.04);
     title.setShadow(9, 9, '#d0347f', 0, true, true);
@@ -95,7 +95,7 @@ export default class MenuScene extends Phaser.Scene {
   }
 
   showPage(name) {
-    const { width } = this.scale;
+    const width = BASE_W;
     const page = this.pages()[name];
     this.page = name;
     this.lockUntil = this.time.now + 180;
@@ -221,35 +221,9 @@ export default class MenuScene extends Phaser.Scene {
 
   // ---------- Nền ----------
   drawBackground() {
-    const { width, height } = this.scale;
-    if (!this.textures.exists('menu-bg')) {
-      const g = this.make.graphics({ x: 0, y: 0 }, false);
-      g.fillGradientStyle(0x4a1670, 0x1b0c33, 0x1b0c33, 0x6a1d4f, 1);
-      g.fillRect(0, 0, width, height);
-      // Tia sáng tỏa từ giữa
-      g.fillStyle(0xffd84a, 0.05);
-      const cx = width / 2;
-      const cy = 380;
-      for (let i = 0; i < 36; i++) {
-        const a = (i / 36) * Math.PI * 2;
-        const w = 0.04;
-        g.fillTriangle(cx, cy, cx + Math.cos(a - w) * 900, cy + Math.sin(a - w) * 900, cx + Math.cos(a + w) * 900, cy + Math.sin(a + w) * 900);
-      }
-      // Chấm lưới to dần về hai góc
-      for (let y = 0; y <= height; y += 22) {
-        for (let x = (y / 22) % 2 ? 11 : 0; x <= width; x += 22) {
-          const t = Math.max(1 - Math.hypot(x, y) / 700, 1 - Math.hypot(width - x, height - y) / 700, 0);
-          if (t > 0.02) {
-            g.fillStyle(0xffffff, 0.07);
-            g.fillCircle(x, y, 1 + t * 5);
-          }
-        }
-      }
-      const t = this.textures.addDynamicTexture('menu-bg', width, height);
-      t.draw(g);
-      g.destroy();
-    }
-    this.add.image(0, 0, 'menu-bg').setOrigin(0).setDepth(-10);
+    const width = BASE_W;
+    const height = BASE_H;
+    menuBackground(this);
     this.add
       .text(width / 2, height - 34, 'W/S or ↑/↓ choose · Enter select · A/D change · Esc back', { fontFamily: FONT, fontSize: '17px', color: '#d9c8ff', stroke: '#14081f', strokeThickness: 4 })
       .setOrigin(0.5);

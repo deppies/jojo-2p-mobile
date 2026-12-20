@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BASE_W, BASE_H, MAX_W, menuLayout } from './screen.js';
 
 const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
 const GOLD = 0xffd84a;
@@ -18,10 +19,12 @@ export default class PauseScene extends Phaser.Scene {
   }
 
   create() {
-    const { width, height } = this.scale;
+    const width = BASE_W;
+    const height = BASE_H;
+    menuLayout(this);
     const { chars, mode, stage, stageName, tip } = this.info;
     // Nền mờ, đồng thời chặn mọi cú chạm lọt xuống trận đấu
-    this.add.rectangle(width / 2, height / 2, width, height, 0x14081f, 0.72).setInteractive();
+    this.add.rectangle(width / 2, height / 2, MAX_W, height, 0x14081f, 0.72).setInteractive();
     this.add.text(width / 2, 96, 'PAUSED', bold(78, '#ffd84a', 13)).setOrigin(0.5).setRotation(-0.04).setShadow(6, 6, '#d0347f', 0, true, true);
     this.add.text(width / 2, 162, stageName, bold(26, '#ffffff')).setOrigin(0.5);
     if (tip) this.add.text(width / 2, 194, tip, bold(18, '#d9c8ff', 4)).setOrigin(0.5);

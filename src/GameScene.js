@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addFullscreenButton } from './screen.js';
+import { BASE_H, MAX_W, addFullscreenButton, onLayout, safePad } from './screen.js';
 import Fighter, { STEP_CAT } from './Fighter.js';
 import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
@@ -91,7 +91,7 @@ export default class GameScene extends Phaser.Scene {
 
   create() {
     this.setupCameras();
-    const { width } = this.scale;
+    this.pins = []; // chữ và nút bám mép màn hình, xem pin()
     this.now = 1000; // đồng hồ của trận: đứng lại khi tạm dừng, khựng vì trúng đòn hay thời gian ngưng đọng
     this.hold = 0; // còn khựng bao lâu (ms thật)
     this.stopped = null; // { text } khi thời gian ngưng đọng
@@ -141,23 +141,26 @@ export default class GameScene extends Phaser.Scene {
     this.hpTrail = [100, 100]; // vệt hồng chạy chậm phía sau, cho thấy vừa mất bao nhiêu máu
     chars.forEach((ch, i) => {
       const right = i === 1;
-      const x = right ? width - 52 : 52;
       const name = this.add
-        .text(x, HP_Y + HP_H + 20, ch.name.toUpperCase(), { fontFamily: FONT, fontSize: '22px', color: '#ffd84a', stroke: '#14081f', strokeThickness: 6 })
+        .text(0, HP_Y + HP_H + 20, ch.name.toUpperCase(), { fontFamily: FONT, fontSize: '22px', color: '#ffd84a', stroke: '#14081f', strokeThickness: 6 })
         .setOrigin(right ? 1 : 0, 0.5).setRotation(right ? 0.03 : -0.03).setDepth(6)
         .setShadow(3, 3, '#d0347f', 0, true, true);
-      const sx = right ? x - name.width - 12 : x + name.width + 12;
-      this.add
-        .text(sx, HP_Y + HP_H + 22, ch.stand, { fontFamily: FONT, fontSize: '15px', color: '#' + ch.standColor.toString(16).padStart(6, '0'), stroke: '#14081f', strokeThickness: 4 })
+      const stand = this.add
+        .text(0, HP_Y + HP_H + 22, ch.stand, { fontFamily: FONT, fontSize: '15px', color: '#' + ch.standColor.toString(16).padStart(6, '0'), stroke: '#14081f', strokeThickness: 4 })
         .setOrigin(right ? 1 : 0, 0.5).setDepth(6);
+      this.pin(name, i, 52);
+      this.pin(stand, i, 52 + name.width + 12);
     });
     this.spText = [
-      this.add.text(40, 108, '', { fontFamily: FONT, fontSize: '15px', color: '#e8dcff', stroke: '#14081f', strokeThickness: 4 }).setDepth(5),
-      this.add.text(width - 40, 108, '', { fontFamily: FONT, fontSize: '15px', color: '#e8dcff', stroke: '#14081f', strokeThickness: 4 }).setOrigin(1, 0).setDepth(5),
+      this.add.text(0, 108, '', { fontFamily: FONT, fontSize: '15px', color: '#e8dcff', stroke: '#14081f', strokeThickness: 4 }).setDepth(5),
+      this.add.text(0, 108, '', { fontFamily: FONT, fontSize: '15px', color: '#e8dcff', stroke: '#14081f', strokeThickness: 4 }).setOrigin(1, 0).setDepth(5),
     ];
-    this.fpsText = this.add.text(width / 2, 24, '', { fontSize: '16px', color: '#9aa4b8' }).setOrigin(0.5, 0).setDepth(5);
-    addFullscreenButton(this, width / 2 + 44, 72);
-    this.addPauseButton(width / 2 + (this.scale.fullscreen.available ? -44 : 0), 72);
+    this.spText.forEach((t, i) => this.pin(t, i, 40));
+    this.fpsText = this.add.text(0, 24, '', { fontSize: '16px', color: '#9aa4b8' }).setOrigin(0.5, 0).setDepth(5);
+    this.pin(this.fpsText, 0.5, 0);
+    for (const o of addFullscreenButton(this, 0, 72)) this.pin(o, 0.5, 44);
+    for (const o of this.addPauseButton(0, 72)) this.pin(o, 0.5, this.scale.fullscreen.available ? -44 : 0);
+    onLayout(this, () => this.layoutUi());
     this.showStageName(def);
     this.layer = 'world';
     this.cam = null;
@@ -175,6 +178,32 @@ export default class GameScene extends Phaser.Scene {
     };
     this.matter.world.on('collisionstart', onCollide);
     this.matter.world.on('collisionactive', onCollide);
+  }
+
+  // ---------- Xếp chỗ theo bề rộng màn hình ----------
+  // side: 0 mép trái, 1 mép phải (d = cách mép), 0.5 giữa màn hình (d = lệch)
+  pin(obj, side, d) {
+    this.pins = this.pins.filter((p) => p.obj.active); // bỏ chữ đã tắt
+    this.pins.push({ obj, side, d });
+    if (this.uiL !== undefined) this.placePin(this.pins[this.pins.length - 1]);
+    return obj;
+  }
+
+  placePin({ obj, side, d }) {
+    obj.x = side === 0 ? this.uiL + d : side === 1 ? this.uiR - d : this.scale.width / 2 + d;
+  }
+
+  layoutUi() {
+    const pad = safePad(this.scale);
+    this.uiL = pad.left;
+    this.uiR = this.scale.width - pad.right;
+    for (const p of this.pins) this.placePin(p);
+    this.controls.layout();
+    // Đang tạm dừng thì update không chạy: tự vẽ lại một lần cho khớp cỡ mới
+    if (this.scene.isPaused()) {
+      this.updateCamera(0);
+      this.drawAll(this.now);
+    }
   }
 
   // ---------- Tạm dừng ----------
@@ -200,6 +229,7 @@ export default class GameScene extends Phaser.Scene {
     // Phím nhả ra lúc đang dừng thì game không biết: xóa hết trạng thái phím khi chơi tiếp
     this.events.on('resume', this.onResume, this);
     this.events.once('shutdown', () => this.events.off('resume', this.onResume, this));
+    return [g, zone];
   }
 
   onResume() {
@@ -239,7 +269,7 @@ export default class GameScene extends Phaser.Scene {
     const [a, b] = this.fighters.map((f) => ({ x: f.x, y: Math.min(f.torso.position.y, 800) }));
     const dx = Math.abs(a.x - b.x) + 560;
     const dy = Math.abs(a.y - b.y) + 430;
-    const min = Math.max(width / this.worldW, 0.5);
+    const min = Phaser.Math.Clamp(width / this.worldW, 0.5, ZOOM_MAX); // map hẹp hơn màn hình thì lộ phần ngoài sân (stages/index.js)
     const zoom = Phaser.Math.Clamp(Math.min(width / dx, height / dy), min, ZOOM_MAX);
     const want = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 20, zoom };
     if (!this.cam) this.cam = want;
@@ -261,6 +291,8 @@ export default class GameScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const t1 = this.add.text(width / 2, height / 2 - 120, def.name, { fontFamily: FONT, fontSize: '52px', color: '#ffd84a', stroke: '#14081f', strokeThickness: 10 }).setOrigin(0.5).setRotation(-0.03).setDepth(14).setShadow(5, 5, '#d0347f', 0, true, true);
     const t2 = this.add.text(width / 2, height / 2 - 70, this.stage.gimmick ? def.tip : def.part, { fontFamily: FONT, fontSize: '21px', color: '#ffffff', stroke: '#14081f', strokeThickness: 5 }).setOrigin(0.5).setDepth(14);
+    this.pin(t1, 0.5, 0);
+    this.pin(t2, 0.5, 0);
     this.tweens.add({ targets: [t1, t2], alpha: 0, delay: 2600, duration: 500, onComplete: () => (t1.destroy(), t2.destroy()) });
   }
 
@@ -270,6 +302,7 @@ export default class GameScene extends Phaser.Scene {
     this.asLayer('ui', () => {
       const t = this.add.text(this.scale.width / 2, 168, text, { fontFamily: FONT, fontSize: '38px', color, stroke: '#14081f', strokeThickness: 9 }).setOrigin(0.5).setRotation(-0.03).setDepth(14).setScale(1.5);
       this._banner = t;
+      this.pin(t, 0.5, 0);
       this.tweens.add({ targets: t, scale: 1, duration: 180, ease: 'Back.easeOut' });
       this.tweens.add({ targets: t, alpha: 0, delay: 1500, duration: 300, onComplete: () => {
         t.destroy();
@@ -349,7 +382,7 @@ export default class GameScene extends Phaser.Scene {
 
   uiFlash(color) {
     this.asLayer('ui', () => {
-      const r = this.add.rectangle(640, 360, 1280, 720, color, 0.5).setDepth(3);
+      const r = this.add.rectangle(0, 0, MAX_W, BASE_H, color, 0.5).setOrigin(0).setDepth(3);
       this.tweens.add({ targets: r, alpha: 0, duration: 260, onComplete: () => r.destroy() });
     });
   }
@@ -1199,23 +1232,27 @@ export default class GameScene extends Phaser.Scene {
   showResult(winner) {
     const { width, height } = this.scale;
     const i = winner === this.p1 ? 0 : 1;
-    this.add
+    const title = this.add
       .text(width / 2, height / 2 - 100, `${winner.char.name.toUpperCase()} WINS!`, { fontFamily: FONT, fontSize: '64px', color: '#ffd84a', stroke: '#14081f', strokeThickness: 12 })
       .setOrigin(0.5)
       .setRotation(-0.04)
       .setShadow(6, 6, '#d0347f', 0, true, true)
       .setDepth(20);
-    this.add
+    const who = this.add
       .text(width / 2, height / 2 - 45, this.mode === 'cvc' ? 'COM ' + (i + 1) : i === 0 ? 'PLAYER 1' : this.ais[1] ? 'COM' : 'PLAYER 2', { fontFamily: FONT, fontSize: '24px', color: P_CSS[i], stroke: '#14081f', strokeThickness: 5 })
       .setOrigin(0.5)
       .setDepth(20);
+    this.pin(title, 0.5, 0);
+    this.pin(who, 0.5, 0);
     const button = (y, text, onClick) => {
       const btn = this.add
         .rectangle(width / 2, y, 300, 60, 0x14081f, 0.65)
         .setStrokeStyle(3, 0xffffff, 0.8)
         .setDepth(20)
         .setInteractive({ useHandCursor: true });
-      this.add.text(width / 2, y, text, { fontSize: '28px', color: '#ffffff' }).setOrigin(0.5).setDepth(21);
+      const label = this.add.text(width / 2, y, text, { fontSize: '28px', color: '#ffffff' }).setOrigin(0.5).setDepth(21);
+      this.pin(btn, 0.5, 0);
+      this.pin(label, 0.5, 0);
       btn.on('pointerdown', onClick);
     };
     const again = () => this.scene.restart({ chars: this.charIds, mode: this.mode, stage: this.stageId });
@@ -1226,10 +1263,11 @@ export default class GameScene extends Phaser.Scene {
     button(height / 2 + 90, 'Change stage', map);
     button(height / 2 + 160, 'Change characters', change);
     button(height / 2 + 230, 'Main menu', menu);
-    this.add
+    const hint = this.add
       .text(width / 2, height / 2 + 276, '(Enter: play again · T: stage · Esc: characters · M: main menu)', { fontSize: '16px', color: '#ffffff', stroke: '#14081f', strokeThickness: 4 })
       .setOrigin(0.5)
       .setDepth(21);
+    this.pin(hint, 0.5, 0);
     this.input.keyboard.once('keydown-ENTER', again);
     this.input.keyboard.once('keydown-T', map);
     this.input.keyboard.once('keydown-ESC', change);
@@ -1310,7 +1348,7 @@ export default class GameScene extends Phaser.Scene {
       // Thời gian ngưng đọng: cả màn ngả xanh tím
       const k = Math.min(1, (this.stopped.total - this.hold) / 140, this.hold / 140);
       this.uiFx.fillStyle(0x2a3a9a, 0.42 * k);
-      this.uiFx.fillRect(0, 0, 1280, 720);
+      this.uiFx.fillRect(0, 0, this.scale.width, this.scale.height);
     }
     if (this.rewind) this.drawRewind(now);
 
@@ -1350,14 +1388,14 @@ export default class GameScene extends Phaser.Scene {
   }
 
   drawHealth(now) {
-    const { width } = this.scale;
+    const { uiL, uiR } = this;
     const g = this.ui;
     g.clear();
     // Thanh máu khung nghiêng: viền mực, nền tím, vệt hồng chạy chậm phía sau, máu vàng (dưới 30% thì đỏ cam nhấp nháy).
     // Máu cạn dần từ giữa màn hình ra mép, mép ngoài là gốc.
     const bar = (hp, i) => {
       const right = i === 1;
-      const X = (lx) => (right ? width - 40 - lx : 40 + lx); // lx: khoảng cách từ mép ngoài vào trong
+      const X = (lx) => (right ? uiR - 40 - lx : uiL + 40 + lx); // lx: khoảng cách từ mép ngoài vào trong
       const quad = (a, b, y0, y1, color, alpha = 1) => {
         if (b <= a) return;
         const k = (y1 - y0) / HP_H; // giữ đúng độ nghiêng cho dải mỏng
@@ -1425,7 +1463,6 @@ export default class GameScene extends Phaser.Scene {
   }
 
   drawCharges(g, now) {
-    const { width } = this.scale;
     // Thanh chiêu đặc biệt: xanh xám là đang hồi chiêu, trắng là đang tích tụ, vàng là thả ra được
     const cw = 200;
     const charge = (x, c, ready) => {
@@ -1440,8 +1477,8 @@ export default class GameScene extends Phaser.Scene {
       g.fillRect(x, 90, cw * c, 8);
     };
     const inputs = this.inputs || [{ charge: 0 }, { charge: 0 }];
-    charge(40, inputs[0].charge, this.p1.specialReady(now));
-    charge(width - 40 - cw, inputs[1].charge, this.p2.specialReady(now));
+    charge(this.uiL + 40, inputs[0].charge, this.p1.specialReady(now));
+    charge(this.uiR - 40 - cw, inputs[1].charge, this.p2.specialReady(now));
   }
 
   popText(target, msg, color) {

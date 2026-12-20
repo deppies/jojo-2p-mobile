@@ -82,7 +82,9 @@ Tên chiêu đặc biệt đang có hiện dưới thanh máu. Dùng xong sẽ b
 
 Nút **bốn góc vuông** (góc trên phải ở menu và màn chọn nhân vật, giữa phía trên khi đang đấu) bật/tắt **toàn màn hình**; trên Android còn giữ màn hình nằm ngang. Safari trên iPhone không hỗ trợ nên không hiện nút này.
 
-Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phía trong), ở góc dưới bên mình.
+Game tự phủ kín màn hình ngang của điện thoại, không cần bật toàn màn hình (cao cố định, màn càng dài thì nhìn được càng rộng); joystick và thanh máu tự chừa tai thỏ.
+
+Mỗi người có **1 joystick** (sát mép ngoài) và **1 nút chiêu ✊** (phía trong), ở góc dưới bên mình.
 
 - Joystick: kéo trái/phải để đi; giữ lên khoảng 0,16 giây để nhảy (một lần); giữ xuống khoảng 0,15 giây để đỡ đòn, thả ra là hết đỡ.
 - Chạy liền một hướng 0,4 giây thì tự tăng tốc. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.

@@ -2,12 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314081f'/%3E%3Cpath d='M16 3l8 15h-5v11h-6V18H8z' fill='%23ffd84a'/%3E%3C/svg%3E" />
     <title>Jojo 2P</title>
     <style>
       html, body { margin: 0; padding: 0; height: 100%; background: #111; overflow: hidden; touch-action: none; }
-      #game { width: 100%; height: 100%; }
+      #game { position: fixed; inset: 0; }
+      /* Đo phần bị tai thỏ / góc bo che (screen.js đọc) */
+      #safe { position: fixed; visibility: hidden; pointer-events: none; padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
       #rotate {
         display: none; position: fixed; inset: 0; z-index: 10; background: #111; color: #fff;
         font: 22px sans-serif; align-items: center; justify-content: center; text-align: center; padding: 24px;
@@ -19,6 +21,7 @@
   </head>
   <body>
     <div id="rotate">Rotate your phone to landscape to play</div>
+    <div id="safe"></div>
     <div id="game"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

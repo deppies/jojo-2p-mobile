@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { STAGES, stageThumb } from './stages/index.js';
 import { loadSettings, saveSettings } from './settings.js';
-import { addFullscreenButton } from './screen.js';
+import { BASE_W, addFullscreenButton, menuBackground, menuLayout } from './screen.js';
 
 const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
 const GOLD = 0xffd84a;
@@ -26,13 +26,12 @@ export default class StageScene extends Phaser.Scene {
   }
 
   create() {
-    const { width, height } = this.scale;
+    const width = BASE_W;
     this.done = false;
     this.settings = loadSettings();
-    if (this.textures.exists('menu-bg')) this.add.image(0, 0, 'menu-bg').setOrigin(0);
-    else this.add.rectangle(width / 2, height / 2, width, height, 0x2a1040);
+    menuBackground(this);
     this.add.text(width / 2, 40, 'SELECT STAGE', bold(46, '#ffd84a', 9)).setOrigin(0.5).setRotation(-0.02).setShadow(5, 5, '#d0347f', 0, true, true);
-    addFullscreenButton(this, width - 48, 44);
+    menuLayout(this, { right: addFullscreenButton(this, width - 48, 44).map((o) => [o, 48]) });
 
     const x0 = width / 2 - ((COLS - 1) * GX) / 2;
     this.cards = STAGES.map((def, i) => {

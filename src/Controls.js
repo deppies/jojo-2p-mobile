@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BASE_W, safePad } from './screen.js';
 
 // Điều khiển cho 2 người.
 // Điện thoại: mỗi người 1 joystick (góc dưới phía ngoài) + 1 nút chiêu (góc dưới phía trong).
@@ -20,6 +21,8 @@ const KEYS = [
 const STICK_R = 80; // bán kính đế joystick
 const KNOB_R = 34;
 const BTN_R = 62;
+const STICK_X = 116; // tâm joystick cách mép ngoài
+const BTN_X = 420; // tâm nút chiêu cách mép ngoài (màn rộng hơn 16:9 thì xa thêm)
 const COLORS = [0x4aa3ff, 0xff5a5a];
 
 export default class Controls {
@@ -52,26 +55,24 @@ export default class Controls {
   }
 
   createTouch() {
-    const { width, height } = this.scene.scale;
-    const y = height - 110;
-    const stickX = [150, width - 150];
-    const btnX = [380, width - 380];
+    const y = this.scene.scale.height - 110;
     for (const p of this.touchPlayers) {
       const color = COLORS[p];
-      const base = this.scene.add.circle(stickX[p], y, STICK_R, color, 0.15).setStrokeStyle(3, color, 0.6).setDepth(10);
-      const knob = this.scene.add.circle(stickX[p], y, KNOB_R, color, 0.5).setDepth(11);
-      this.sticks.push({ p, x: stickX[p], y, base, knob, pointerId: null, vx: 0, vy: 0 });
+      const base = this.scene.add.circle(0, y, STICK_R, color, 0.15).setStrokeStyle(3, color, 0.6).setDepth(10);
+      const knob = this.scene.add.circle(0, y, KNOB_R, color, 0.5).setDepth(11);
+      this.sticks.push({ p, x: 0, y, base, knob, pointerId: null, vx: 0, vy: 0 });
 
-      const circle = this.scene.add.circle(btnX[p], y + 20, BTN_R, color, 0.22).setStrokeStyle(3, color, 0.7).setDepth(10);
+      const circle = this.scene.add.circle(0, y + 20, BTN_R, color, 0.22).setStrokeStyle(3, color, 0.7).setDepth(10);
       const ring = this.scene.add.graphics().setDepth(11);
       const text = this.scene.add
-        .text(btnX[p], y + 20, '✊', { fontSize: '40px', color: '#ffffff' })
+        .text(0, y + 20, '✊', { fontSize: '40px', color: '#ffffff' })
         .setOrigin(0.5)
         .setAlpha(0.85)
         .setDepth(12);
-      this.buttons.push({ p, x: btnX[p], y: y + 20, circle, ring, text, pointerId: null });
+      this.buttons.push({ p, x: 0, y: y + 20, circle, ring, text, pointerId: null });
     }
 
+    this.layout();
     this.scene.input.on('pointerdown', (ptr) => {
       for (const s of this.sticks) {
         if (s.pointerId === null && Phaser.Math.Distance.Between(ptr.x, ptr.y, s.x, s.y) < STICK_R + 50) {
@@ -80,12 +81,27 @@ export default class Controls {
         }
       }
       for (const b of this.buttons) {
-        if (b.pointerId === null && Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y) < BTN_R + 20) {
+        if (b.pointerId === null && Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y) < BTN_R + 32) {
           b.pointerId = ptr.id;
           return;
         }
       }
     });
+  }
+
+  // Xếp joystick và nút theo bề rộng màn hình (GameScene gọi lại khi cỡ màn đổi)
+  layout() {
+    const { width } = this.scene.scale;
+    const pad = safePad(this.scene.scale);
+    const at = (p, d) => (p === 0 ? pad.left + d : width - pad.right - d);
+    for (const s of this.sticks) {
+      s.x = at(s.p, STICK_X);
+      s.base.x = s.knob.x = s.x;
+    }
+    for (const b of this.buttons) {
+      b.x = at(b.p, BTN_X + (width - BASE_W) * 0.13);
+      b.circle.x = b.text.x = b.x;
+    }
   }
 
   // Chơi tiếp sau khi tạm dừng: quên nút đang giữ dở, để không tự ra đòn

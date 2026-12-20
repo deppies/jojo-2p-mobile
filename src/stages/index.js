@@ -6,6 +6,7 @@
 
 import Terrain from '../terrain.js';
 import { paintTexture } from '../art.js';
+import { MAX_W } from '../screen.js';
 import { drawPlat } from './common.js';
 import { arizona } from './arizona.js';
 import { mansion } from './mansion.js';
@@ -78,7 +79,16 @@ export class StageRunner {
       this.extra = def.scenery ? def.scenery(scene) : null; // phần nền chuyển động (đồi núi chạy ngoài cửa tàu...)
     });
     this.under = scene.add.graphics().setDepth(-9.5); // sau mặt đất (dung nham)
-    scene.add.image(0, NEAR_TOP, 'near-' + def.id).setOrigin(0).setDepth(-9);
+    scene.add.image(0, NEAR_TOP, 'near-' + def.id, '__BASE').setOrigin(0).setDepth(-9);
+    // Map hẹp hơn màn hình thật dài: kéo dài cột ngoài cùng của cảnh gần ra hai bên, phủ tối cho biết là ngoài sân
+    const tex = scene.textures.get('near-' + def.id);
+    const h = NEAR_BOTTOM - NEAR_TOP;
+    tex.add('L', 0, 0, 0, 1, h);
+    tex.add('R', 0, def.w - 1, 0, 1, h);
+    for (const [x, frame, ox] of [[0, 'L', 1], [def.w, 'R', 0]]) {
+      scene.add.image(x, NEAR_TOP, 'near-' + def.id, frame).setOrigin(ox, 0).setDisplaySize(MAX_W / 2, h).setDepth(-9);
+      scene.add.rectangle(x, -2000, MAX_W / 2, 4000, 0x000000, 0.4).setOrigin(ox, 0).setDepth(-8.9);
+    }
     this.gBack = scene.add.graphics().setDepth(-5);
     this.gFront = scene.add.graphics().setDepth(3);
     this.updatePlats(0);
@@ -136,7 +146,9 @@ export class StageRunner {
 
   // Nền xa trôi chậm theo camera
   parallax(k, ky) {
-    this.far.setPosition(-(FAR_W - 1280) * k, -(FAR_H - 720) * ky);
+    const { width, height } = this.scene.scale;
+    const s = Math.max(1, (width + 200) / FAR_W); // màn hình rộng thì phóng nền cho phủ kín
+    this.far.setScale(s).setPosition(-(FAR_W * s - width) * k, -(FAR_H * s - height) * ky);
   }
 
   advise(f) {

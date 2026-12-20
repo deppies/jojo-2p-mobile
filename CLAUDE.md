@@ -161,7 +161,8 @@ Quy tắc Stand:
 - Tay: đứng yên thì buông thõng thả lỏng; đang đi thì hai tay vươn về phía đi; chỉ giơ lên khi đánh hoặc tự đỡ. Người tự đánh thì mỗi cú chỉ một tay (luân phiên), tay kia buông thả.
 - Hướng mặt: đang đi thì quay theo hướng đi (dừng đi 0,25 giây rồi mới quay lại); đứng yên/đỡ/tung chiêu thì quay về đối thủ; lúc đánh thì quay theo hướng đánh; đang ngắm súng thì theo hướng ngắm; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Máy cũng theo quy tắc này.
 - Chạy mượt 60fps trên điện thoại tầm trung.
-- Màn hình ngang.
+- Màn hình ngang, luôn phủ kín: khung game cao 720, rộng 1280–2000 theo tỉ lệ máy (src/screen.js). Không viết cứng 1280: trong trận dùng this.scale.width và pin() (GameScene.js) cho vật bám mép;
+  màn menu xếp trong khung 1280x720 nằm giữa (menuLayout). Tai thỏ: safePad.
 
 ## Quy tắc làm việc
 - Làm bất cứ thứ gì lấy từ JoJo (nhân vật, Stand, chiêu, animation, map, cơ chế map, hiệu ứng) thì TRƯỚC KHI làm phải:

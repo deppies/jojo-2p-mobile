@@ -1,5 +1,6 @@
 // FLORENCE EXPRESS (phần 5 - Vento Aureo)
 // Nóc tàu tốc hành đi Florence. Khói của The Grateful Dead làm già đi, người càng nóng càng già nhanh, đá lạnh thì cản được.
+import { MAX_W } from '../screen.js';
 import { seeded, paintTexture } from '../art.js';
 import { poly, drift, blink, bodyPts } from './common.js';
 import { PIT } from '../terrain.js';
@@ -67,8 +68,8 @@ export const train = {
       for (let x = 0; x < w; x += 128) a.rect(0x5a4a3a, x + 30, 0, 8, 80);
       a.rect(0x5a4a3a, 0, 14, w, 5);
     });
-    const hills = scene.add.tileSprite(0, 470, 1280, 260, 'scroll-hills').setOrigin(0).setDepth(-19);
-    const field = scene.add.tileSprite(0, 610, 1280, 220, 'scroll-field').setOrigin(0).setDepth(-18);
+    const hills = scene.add.tileSprite(0, 470, MAX_W, 260, 'scroll-hills').setOrigin(0).setDepth(-19);
+    const field = scene.add.tileSprite(0, 610, MAX_W, 220, 'scroll-field').setOrigin(0).setDepth(-18);
     return {
       update(now) {
         hills.tilePositionX = (now * 0.16) % 1024;

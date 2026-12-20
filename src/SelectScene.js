@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addFullscreenButton } from './screen.js';
+import { BASE_W, BASE_H, addFullscreenButton, menuLayout, paintPurple, wideBackground } from './screen.js';
 import { CHARACTERS } from './characters.js';
 import { standingPose } from './render.js';
 import { drawStickNodes } from './sticknodes.js';
@@ -46,7 +46,8 @@ export default class SelectScene extends Phaser.Scene {
   }
 
   create() {
-    const { width, height } = this.scale;
+    const width = BASE_W;
+    const height = BASE_H;
     const n = CHARACTERS.length;
     this.cursor = [0, 1 % n];
     this.ready = [false, false];
@@ -103,7 +104,7 @@ export default class SelectScene extends Phaser.Scene {
     // Chạm/vuốt: mỗi ngón tay xét riêng, nên hai người thao tác cùng lúc được
     this.touches = new Map();
     this.input.on('pointerdown', (ptr) => {
-      const p = ptr.x < width / 2 ? 0 : 1;
+      const p = ptr.x < this.scale.width / 2 ? 0 : 1;
       this.touches.set(ptr.id, { p, x: ptr.x, y: ptr.y });
     });
     this.input.on('pointerup', (ptr) => {
@@ -112,7 +113,7 @@ export default class SelectScene extends Phaser.Scene {
       if (!t) return;
       const dx = ptr.x - t.x;
       if (Math.abs(dx) > SWIPE) this.move(t.p, dx < 0 ? 1 : -1); // vuốt sang trái thì nhân vật bên phải trượt vào
-      else this.tap(t.p, ptr.x, ptr.y);
+      else this.tap(t.p, ptr.x + this.cameras.main.scrollX, ptr.y);
     });
 
     // Bỏ qua phím lặp khi giữ (ví dụ vẫn đang giữ F từ màn menu)
@@ -126,7 +127,7 @@ export default class SelectScene extends Phaser.Scene {
     on('L', () => this.confirm(1));
     on('ESC', () => this.goBack());
     this.addBackButton();
-    addFullscreenButton(this, width - 48, 44);
+    menuLayout(this, { left: [[this.backBtn, 28]], right: addFullscreenButton(this, width - 48, 44).map((o) => [o, 48]) });
     this.layout(false);
     this.refresh();
   }
@@ -195,7 +196,7 @@ export default class SelectScene extends Phaser.Scene {
 
   // Trang trí kiểu truyện tranh: chữ ゴゴゴ rung rinh hai bên, chữ VS giữa hai người chơi. Tất cả là ảnh nên chạy nhẹ.
   addDecor() {
-    const { width } = this.scale;
+    const width = BASE_W;
 
     // Chữ hiệu ứng rung rinh dọc hai mép màn hình
     const rumbles = [
@@ -225,25 +226,13 @@ export default class SelectScene extends Phaser.Scene {
 
   // Nền tím chuyển màu, chấm lưới kiểu trang truyện, tia tốc độ sau thẻ giữa, vạch sét chia đôi màn hình
   drawBackground() {
-    const { width, height } = this.scale;
-    this.bake('sel-bg', width, height, (g) => this.paintBackground(g));
-    this.add.image(0, 0, 'sel-bg').setOrigin(0).setDepth(-10);
+    wideBackground(this, 'sel-bg', (g, x0, x1) => this.paintBackground(g, x0, x1));
   }
 
-  paintBackground(g) {
-    const { width, height } = this.scale;
-    g.fillGradientStyle(0x4a1670, 0x1b0c33, 0x1b0c33, 0x6a1d4f, 1);
-    g.fillRect(0, 0, width, height);
-    // Chấm lưới: to dần về hai góc chéo
-    for (let y = 0; y <= height; y += 22) {
-      for (let x = (y / 22) % 2 ? 11 : 0; x <= width; x += 22) {
-        const t = Math.max(1 - Math.hypot(x, y) / 700, 1 - Math.hypot(width - x, height - y) / 700, 0);
-        if (t > 0.02) {
-          g.fillStyle(0xffffff, 0.07);
-          g.fillCircle(x, y, 1 + t * 5);
-        }
-      }
-    }
+  paintBackground(g, x0, x1) {
+    const width = BASE_W;
+    const height = BASE_H;
+    paintPurple(g, x0, x1);
     // Tia tốc độ tỏa ra từ chỗ thẻ giữa
     for (const p of [0, 1]) {
       const cx = this.centers[p];

@@ -5,15 +5,15 @@ import SelectScene from './SelectScene.js';
 import StageScene from './StageScene.js';
 import GameScene from './GameScene.js';
 import PauseScene from './PauseScene.js';
-import { watchScreenSize } from './screen.js';
+import { BASE_H, gameWidth, watchScreenSize } from './screen.js';
 
-// Cấu hình game: màn hình ngang 1280x720, tự co giãn vừa màn hình.
+// Cấu hình game: cao 720, rộng 1280-2000 theo tỉ lệ màn hình để phủ kín, không hở hai bên (xem screen.js).
 // Vật lý dùng Matter.js có sẵn trong Phaser 3.
 const config = {
   type: Phaser.AUTO,
   parent: 'game',
-  width: 1280,
-  height: 720,
+  width: gameWidth(window.innerWidth, window.innerHeight),
+  height: BASE_H,
   backgroundColor: '#1d2330',
   scale: {
     mode: Phaser.Scale.FIT,
