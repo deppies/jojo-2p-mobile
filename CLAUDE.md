@@ -169,3 +169,4 @@ Quy tắc Stand:
   chờ người dùng duyệt rồi mới chốt và commit. Người dùng chưa duyệt thì chưa commit; người dùng muốn sửa thì sửa rồi cho xem lại.
 - Commit sau mỗi giai đoạn (sau khi người dùng đã duyệt).
 - Cập nhật README.
+- Bộ chiêu các nhân vật lưu ở design/bo-chieu.md (bảng tóm tắt cho người dùng tra). Thêm, sửa hay bỏ chiêu, đổi số liệu trong characters.js thì cập nhật file này ngay trong cùng lần làm.
