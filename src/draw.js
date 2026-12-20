@@ -24,7 +24,7 @@ export function roundLine(g, a, b, w, color, alpha = 1) {
 
 // Phủ một màu lên mọi thứ vẽ trong fn (vật hay người bị Kraft Work ghim): giữ độ sáng tối của màu gốc nên vẫn nhận ra hình
 const tintCache = new Map();
-function tintOf(c, color) {
+export function tintOf(c, color) {
   const key = c * 0x1000000 + color;
   let t = tintCache.get(key);
   if (t === undefined) {

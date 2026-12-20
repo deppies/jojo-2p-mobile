@@ -6,7 +6,7 @@ Cập nhật lần cuối: 2026-12-20.
 | Nhân vật | Stand | Lối đánh | Tình trạng |
 |---|---|---|---|
 | Viviano Westwood | Planet Waves | Gọi thiên thạch rơi chậm, giữ hoặc đẩy đối thủ vào | Xong |
-| Sale | Kraft Work | Cận chiến, ghim và phản đòn | Xong |
+| Sale | Kraft Work | Ghim vật bay rồi gõ bắn trả, đặt bẫy | Xong |
 | Ringo Roadagain | Mandom | Tay súng, tua thời gian | Xong |
 | N'Doul | Geb | – | Chưa duyệt chiêu, tạm dùng cú đấm chung |
 | Secco | Oasis | – | Chưa duyệt chiêu, tạm dùng cú đấm chung |
@@ -38,21 +38,25 @@ Kết hợp: đang khóa Cell Lock vẫn tung được chiêu đặc biệt.
 - Baton Strike: buông ra đánh ngay.
 
 ## Sale (Kraft Work)
-Stand cận chiến: Kraft Work đứng trước đánh và đỡ thay Sale.
+Stand cận chiến: Kraft Work đứng trước đánh và đỡ thay Sale. Lối chơi: ghim vật bay giữa trời, rồi gõ cho nó bay vào đối thủ.
 
 | Chiêu | Sát thương | Cách hoạt động |
 |---|---|---|
-| **Lock Punch** (thường, hồi 3 giây) | 9 | Chân đối thủ dính đất 2 giây (STUCK!): không đi, không nhảy, vẫn đánh và đỡ được. |
-| **Pebble Trap** | 6 mỗi viên, cộng lực đấm | Ghim 4 viên sỏi giữa trời 20 giây, xếp chéo lên. Sale leo được, đối thủ bị chặn; chạm vào không mất máu. Đấm vào một viên thì nó bay vào đối thủ. |
-| **Tap Shot** | 18 | Gõ 4 cú nạp lực vào viên đạn rồi bắn. Bị đánh lúc đang gõ thì đạn rơi. |
-| **Kinetic Guard** | – | Thủ thế 0,8 giây. Đạn chạm vào bị ghim 10 giây và thành của Sale. Kẻ đánh cận chiến bị ghim cứng 2,5 giây, Sale chỉ chịu 20% sát thương. |
+| **Nội tại** | vật đó + 14 (tối đa 40) | Đứng cách vật đang bị ghim dưới 180 thì Kraft Work tự gõ chậm 4 cú trong 1 giây rồi bắn vào đối thủ. Bỏ dở (đi xa, bị đánh, đỡ) thì quay lại gõ tiếp. Sỏi thì không gõ. |
+| **Kinetic Touch** (thường, hồi 2,4 giây) | – | Chạm đạn hay thiên thạch thì ghim nó 10 giây; chạm vật đang bị ghim thì bắn đi ngay. Không đẩy joystick thì với tới vật bay gần nhất; không có vật bay nào trong tầm thì tự đặt bẫy xuống đất ngay dưới chân Sale (đang nhảy cũng được). **Không đánh được người**: chạm đối thủ hay Stand của họ thì không có tác dụng gì. Nhắm joystick vào đất, tường hay bục (trong tầm 200) thì đặt bẫy vô hình 4 giây. |
+| **Pebble Throw** | – | Ném 4 viên sỏi ghim giữa trời 20 giây thành bậc thang chéo lên. Sale leo được, đối thủ bị chặn. Không gõ bắn đi được. |
+| **Tap Shot** | 18 | Đưa viên đạn lên ghim trước mặt, gõ 4 cú rồi bắn (khoảng 1 giây). Bị đánh giữa chừng thì đạn vẫn bị ghim; quay lại đứng gần là gõ tiếp (bắn ra thành 32). |
+| **Kinetic Field** | – | Các vòng sóng xanh lan ra quanh Sale trong 1 giây (bán kính 240). Vật bay của đối thủ chạm sóng thì bị ghim 10 giây, thành của Sale. Vẫn đi lại được, bị choáng thì tắt. |
+
+Bẫy Kinetic Touch:
+- Không có dấu hiệu gì. Đối thủ chạm phần nào vào bẫy (một bàn chân, một bàn tay, hoặc đầu) thì chỉ đúng phần đó bị ghim tại điểm chạm 2 giây (LOCKED!) và chuyển xanh; không khóa cả chân, cả tay hay cả người.
+- Phần bị ghim (cả cẳng chân hay cẳng tay đó) kẹt cứng tại chỗ. Đẩy joystick thì cả người còn lại vẫn cố đi: giằng, lắc qua lắc lại quanh chỗ kẹt, chân kia vẫn bước, nhưng không thoát ra được. Không nhảy, không trèo, không quay người; vẫn đánh và đỡ được. Bị đánh văng cũng không kéo ra được.
+- Đẩy joystick hướng nào thì ưu tiên đặt hướng đó: có vách hay tường bên cạnh (kể cả vách thấp, mép màn) thì bẫy nằm trên vách, không rơi xuống chân.
+- Mỗi bẫy chỉ bắt một phần rồi hết; đang dính một chỗ thì không dính thêm chỗ khác. Kẻ đang ngã hay đang miễn đòn rơi vào vẫn dính. Bẫy trên bục di chuyển thì đi theo bục.
 
 Cơ chế ghim:
-- Lock Punch trúng đạn hay thiên thạch thì ghim nó lại 10 giây.
-- Đấm thêm một cú vào vật đang ghim thì nó bay vào đối thủ, cộng 8 sát thương (tối đa 28).
-- Thiên thạch bị đấm trả gây sát thương được cho cả Westwood.
-- Hết thời gian ghim thì vật rơi xuống; rơi trúng người gây sát thương nhỏ.
-- Người bị ghim cứng thì trúng phát thứ hai mới văng.
+- Thiên thạch bị gõ trả gây sát thương được cho cả Westwood.
+- Hết thời gian ghim thì vật rơi xuống; rơi trúng người gây sát thương nhỏ (sỏi thì không).
 
 ## Ringo Roadagain (Mandom)
 Tự bắn, tự đỡ. Mandom chỉ hiện khi tua thời gian.

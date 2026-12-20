@@ -177,7 +177,7 @@ export function hitBaton(scene, f, now) {
   const a = f.attack;
   if (a.done) return;
   if (!a.gone) {
-    // Bước tới theo cú vung (chân bị Lock Punch dính đất thì đứng tại chỗ)
+    // Bước tới theo cú vung
     a.gone = true;
     if (now >= f.stuckUntil) for (const p of [f.torso, f.head]) M.Body.setVelocity(p, { x: f.face * a.lunge, y: p.velocity.y });
   }
@@ -193,7 +193,7 @@ export function hitBaton(scene, f, now) {
   if (touched) scene.hitStand(o, touched, now);
   scene.burst(tip.x, tip.y, 14, 0xffffff);
   const res = scene.applyHit(f, o, a, now);
-  // Trúng thì trượt hết quãng; đỡ được thì trượt gần nửa quãng; Perfect, iframe, Kinetic Guard, Love Train: không bị đẩy
+  // Trúng thì trượt hết quãng; đỡ được thì trượt gần nửa quãng; Perfect, iframe, Love Train: không bị đẩy
   if (res.perfect || res.iframe || res.locked || res.redirected || res.broke || o.hp <= 0 || o.isFrozen(now)) return;
   o.shoveDir = a.dir;
   o.shoveV = res.blocked ? a.push * 0.45 : a.push;

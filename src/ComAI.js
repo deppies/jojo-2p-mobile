@@ -11,6 +11,8 @@
 
 import { dodgeGiant, meteorComing } from './moves/westwood.js';
 
+import { saleAdvice } from './moves/sale.js';
+
 const REACT_MS = 260; // mất bao lâu mới phản ứng với đòn của đối thủ
 const THINK_MS = 180; // bao lâu đổi ý một lần
 const PERFECT_TRY = 0.2; // tỉ lệ máy canh nhịp đỡ Perfect
@@ -40,7 +42,7 @@ export default class ComAI {
     const dy = foe.torso.position.y - me.torso.position.y; // âm: đối thủ ở trên
     const toward = Math.sign(dx) || 1;
     const kind = me.char.basic.kind;
-    const reach = kind === 'shot' ? 460 : kind === 'rush' ? 165 : me.char.standMelee ? 190 : 125; // tay súng (Ringo) đứng xa mà bắn
+    const reach = kind === 'shot' ? 460 : kind === 'rush' ? 165 : me.kw ? 300 : me.char.standMelee ? 190 : 125; // tay súng (Ringo) đứng xa mà bắn; Sale giữ khoảng cách để đặt bẫy, ghim đạn
     const ready1 = me.basicReady(now) >= 1;
 
     // Cơ chế của màn đang đe dọa: tránh trước đã
@@ -72,18 +74,30 @@ export default class ComAI {
     }
     // Thiên thạch của mình sắp bay qua chỗ đối thủ: tranh thủ giữ lại (Cell Lock) hoặc đẩy vào (Baton Strike)
     const coming = me.char.id === 'westwood' && meteorComing(scene, me, foe, false);
+    // Sale: ghim đạn đang lao tới, đặt bẫy, đứng lại bên vật đang bị ghim cho Kraft Work gõ
+    const sale = saleAdvice(me, foe, now, scene);
+    if (sale && sale.basic && this.chargeStart < 0) {
+      out.basic = true;
+      out.aim = sale.aim || null;
+      this.nextAttack = now + 300;
+      return out;
+    }
 
     // Thấy đối thủ vừa ra đòn ở gần: sau một nhịp phản ứng, có lúc đỡ
     const atk = foe.attack;
-    if (atk && now < atk.until && atk.no !== this.seenAttack) {
+    if (atk && !atk.touch && now < atk.until && atk.no !== this.seenAttack) {
       this.seenAttack = atk.no;
       const near = dist < (atk.special ? 420 : 230);
-      if (near && Math.random() < (atk.special ? 0.55 : 0.35)) {
+      if (near && Math.random() < (atk.special ? 0.55 : me.kw ? 0.6 : 0.35)) {
         // Thỉnh thoảng canh đúng nhịp: bật thế đỡ sát lúc trúng đòn để ăn Perfect
         const react = !this.guardingNow && Math.random() < PERFECT_TRY ? 40 : REACT_MS;
         this.guardFrom = now + react;
         this.guardUntil = now + react + 520;
       }
+    }
+    if (sale?.guard && now >= this.guardUntil) {
+      this.guardFrom = now;
+      this.guardUntil = now + 380;
     }
     // Guard sắp vỡ: thôi đỡ, lùi ra. Vừa Perfect: thôi đỡ để đánh trả
     if (me.guardPts < me.guardMax * 0.3 && now < this.guardUntil) {
@@ -122,7 +136,7 @@ export default class ComAI {
       else if (wantArrow) this.move = Math.abs(arrow.x - me.x) > 25 ? Math.sign(arrow.x - me.x) : 0;
       else if (!ready1 && kind !== 'shot' && me.basicReadyAt - now > 500 && dist < 260) this.move = Math.random() < 0.6 ? -toward : 0;
       else if (dist > reach * 0.85) this.move = toward;
-      else if (dist < 60) this.move = -toward;
+      else if (dist < (me.kw ? 170 : 60)) this.move = -toward;
       else this.move = Math.random() < 0.25 ? toward : 0;
       // Thỉnh thoảng lùi lại một chút cho đỡ dí liên tục
       if (dist < reach && Math.random() < 0.06) this.retreatUntil = now + 450;
@@ -132,7 +146,8 @@ export default class ComAI {
       this.wantJump = (goalY < -95 && goalX < 330) || Math.random() < (dist > 400 ? 0.05 : 0.04);
       this.wantDrop = goalY > 95 && goalX < 300;
     }
-    out.move = this.move;
+    out.move = sale?.stay ? sale.move : this.move;
+    if (sale?.stay) this.wantJump = this.wantDrop = false;
     if (this.wantDrop) out.drop = true;
     if (this.wantJump) {
       this.tryJump(out, me, now);
@@ -155,7 +170,8 @@ export default class ComAI {
       this.chargeStart = now; // đang khóa được đối thủ: gọi chiêu đặc biệt luôn
       return out;
     }
-    if (ready && now >= this.nextAttack && Math.random() < (push && dist < 200 && meteorComing(scene, me, foe, true) ? 0.5 : 0.02)) {
+    const pushNow = push && dist < 200 && meteorComing(scene, me, foe, true); // đẩy đối thủ vào thiên thạch đang tới
+    if (ready && now >= this.nextAttack && Math.random() < (pushNow ? 0.5 : sale?.hold ? 0.3 : sale?.wait ? 0.003 : 0.02)) {
       this.chargeStart = now;
       return out;
     }
@@ -165,6 +181,7 @@ export default class ComAI {
 
   // Dùng chiêu thường (tự nhắm đối thủ), hồi chiêu chưa xong thì thôi
   attack(out, me, foe, now, dy, rush) {
+    if (me.kw) return; // Kinetic Touch không đánh được người, lúc nào dùng do saleAdvice quyết định
     if (me.basicReady(now) < 1 || now < foe.iframeUntil) return;
     if (Math.abs(dy) > 130 && me.char.basic.kind !== 'shot') return;
     out.basic = true;

@@ -19,7 +19,7 @@ dáng mảnh, không cơ bắp cuồn cuộn (người dùng chê bản cũ "buf
 Mẫu chuẩn để vẽ theo: Jotaro + Star Platinum, DIO + The World.
 Tổ chức file: MỖI NHÂN VẬT MỘT FILE trong src/figures/stick/ (jotaro.js, dio.js, johngalli.js...), gồm cả người, Stand và vũ khí, đồ vật của họ (export default { user, stand, items }; nhiều Stand thì stand là mảng). Đồ nghề dùng chung ở stick/common.js.
 Trang xem tự tìm file, không phải khai báo thêm: design/thu-phong-cach.html?who=<id người hoặc Stand>, design/thu-do-vat.html?who=<tên file>.
-Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để Lock Punch phủ xanh hai chân), rồi xoá hình cũ.
+Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để Kinetic Touch phủ xanh hai chân), rồi xoá hình cũ.
 Jotaro, DIO, Johngalli mới có bản vẽ mới, CHƯA nối; nhân vật chưa nối vẫn dùng hình cũ trong src/figures/part*.js, veterans.js, props.js.
 Nhiều session vẽ cùng lúc: mỗi session một nhân vật, chỉ sửa file của nhân vật đó, KHÔNG sửa stick/common.js, core.js hay trang xem; cần thêm đồ nghề thì viết ngay trong file của mình.
 Lúc vẽ: mở trang ảnh gốc và trang xem bản vẽ ở khung bên phải cho người dùng theo dõi; vẽ xong đặt cạnh ảnh gốc soát ít nhất một lần rồi mới gửi.
@@ -44,8 +44,7 @@ Quy tắc Stand:
 - Thả đỡ phải chờ 0,09 giây mới đánh được.
 - Iframe chống stun lock: bị đánh văng thì tới lúc hết choáng + 0,3 giây miễn hẳn mọi đòn: không mất máu, không bị văng, choáng
   hay túm (Cell Lock). Không nhấp nháy hay hiện dấu hiệu gì (người dùng chọn).
-- Kinetic Guard của Sale là thế thủ riêng của chiêu, KHÔNG phải đỡ thường: tính trước thanh Guard, không trừ guard, không có Perfect.
-  Kẻ đang iframe mà đánh vào Kinetic Guard vẫn bị ghim (iframe chỉ chống bị đánh, không chống tự lao vào bẫy).
+- Bẫy Kinetic Touch của Sale ghim được cả kẻ đang iframe (iframe chỉ chống bị đánh, không chống tự lao vào bẫy).
 - Máy: guard dưới 30% thì thôi đỡ, lùi ra; khoảng 20% số lần đỡ thì canh nhịp để ăn Perfect.
 
 - Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ về phía chính Westwood (như truyện);
@@ -65,19 +64,24 @@ Quy tắc Stand:
 - Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
   Ngoại hình: gầy, tóc cam dựng nhọn hai bên, KHÔNG vẽ vết đạn (người dùng chọn), áo trắng dài không tay cổ chữ V sâu, hai bên eo khoét, vạt trơn không sao, băng tay và quần xanh lá đậm có sao vàng, giày nâu.
   Kraft Work: màu xanh lá như anime (người dùng chọn), giáp chia đốt bằng vạch sẫm, mào sọc trên đầu, gai ở đầu, vai, lưng, mặt nạ xanh xám, miệng nhe răng, mắt đỏ hồng như anime.
-  Chiêu đặc biệt (lấy từ trận Sale đấu Mista trên xe tải ở Capri):
-  Pebble Trap (ném thấp 4 viên sỏi dẹt, khựng giữa trời 20 giây, xếp thành hàng thẳng chéo lên làm bậc thang; như cảnh ghim sỏi để leo lại lên xe.
-  Sale bước lên được, nhảy từ dưới thì xuyên qua; đối thủ va vào như vật rắn, không đi qua được; chạm vào không mất máu. Đấm Lock Punch một cú vào một viên thì nó bay vào đối thủ),
-  Tap Shot (Kraft Work gõ 4 cú nạp lực vào viên đạn rồi bắn, 18; như cảnh bắn trúng bụng Mista; Sale bị đánh lúc đang gõ thì đạn rơi),
-  Kinetic Guard (thủ thế 0,8 giây: đạn/thiên thạch chạm vào thì bị ghim 10 giây và thành của Sale, nạp sẵn 1 nấc; như cảnh đạn khựng ở hộp sọ, há miệng đón đạn.
-  Đánh cận chiến, đá hay vồ vào thì Sale chỉ chịu 20%, kẻ đánh bị ghim 2,5 giây; như Mista dính vào tay nắm cửa xe tải).
-  Chiêu thường Lock Punch (9, hồi 3 giây): Kraft Work kéo tay lấy đà rồi đấm, chân đối thủ dính đất 2 giây (STUCK!: chỉ khóa chân, không đi, không nhảy; tay vẫn đỡ và đánh được); như Mista dính vào xe tải rồi bị đấm.
-  Hiệu ứng khóa của Sale: thứ gì bị khóa thì CHÍNH NÓ chuyển màu xanh lá và có viền xanh ôm sát hình, không vẽ vòng tròn hay khung quanh. Lock Punch chỉ xanh hai chân; người bị ghim cứng thì xanh cả người
-  (trúng 1 phát thì viền đổi vàng, phát nữa là văng); đạn, sỏi, thiên thạch bị ghim cũng xanh cả vật (tinted trong draw.js).
-  Cơ chế riêng: Lock Punch trúng đạn/thiên thạch thì ghim nó lại 10 giây; mỗi cú đấm chỉ tác động một viên gần nắm đấm nhất;
-  đấm thêm một cú (+8 sát thương, tối đa 28) thì nó bay vào đối thủ.
-  Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ). Người bị ghim: trúng đủ 2 phát thì văng theo hướng phát cuối.
-  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood gọi ra nó (ngoại lệ của miễn nhiễm). Số liệu: pinShots, kineticGuard trong characters.js.
+  Lối chơi: ghim vật bay giữa trời rồi gõ cho nó bay vào đối thủ. Code riêng ở src/moves/sale.js, Fighter.js và GameScene.js chỉ móc vào.
+  Nội tại (Sale gõ nhẹ nhiều lần vào viên đạn bị ghim để nạp lực): đứng cách vật đang bị ghim dưới 180 thì Kraft Work tự bay tới gõ chậm 4 cú trong 1 giây rồi bắn nó vào đối thủ
+  (+14 sát thương, tối đa 40); bỏ dở thì lần sau gõ tiếp. Không gõ sỏi Pebble Throw.
+  Chiêu thường Kinetic Touch (hồi 2,4 giây): Kraft Work kéo tay lấy đà rồi chạm. KHÔNG đánh được người: chạm đối thủ hay Stand của họ thì không có tác dụng gì (không sát thương, không khóa, không đẩy, không trừ guard, không rút hồi chiêu).
+  Không đẩy joystick thì với tới vật bay gần nhất, không nhắm người. Không có vật bay nào trong tầm (đẩy joystick mà hướng đó không có gì cũng vậy) thì tự đặt bẫy xuống mặt đất ngay dưới chân Sale, đang nhảy cũng được.
+  Chạm đạn/thiên thạch thì ghim nó 10 giây; chạm vật đang bị ghim thì bắn đi ngay (mỗi cú chỉ tác động một viên gần nắm đấm nhất).
+  Nhắm joystick vào mặt đất, tường hay bục (tầm 200) thì đặt bẫy ở đó 4 giây, KHÔNG có dấu hiệu gì. Đối thủ chạm phần nào vào bẫy (một bàn chân, một bàn tay hoặc đầu) thì chỉ đúng phần đó bị ghim cứng tại điểm chạm 2 giây (LOCKED!), không khóa cả chân, cả tay hay cả người;
+  cẳng chân (cẳng tay) đó kẹt cứng; đẩy joystick thì cả người còn lại vẫn cố đi, giằng và lắc lắc quanh chỗ kẹt, chân kia vẫn bước; không nhảy, không quay người được; vẫn đánh và đỡ được; bị đánh văng cũng không rời ra; như bàn tay Mista dính vào tay nắm xe tải mà cả người vẫn vùng vẫy. Mỗi bẫy chỉ bắt một phần rồi hết; đang dính một chỗ thì không dính thêm chỗ khác. Có vách hay tường bên cạnh thì ưu tiên đặt theo hướng joystick, không rơi xuống chân.
+  Chiêu đặc biệt:
+  Pebble Throw (vung tay ném thấp 4 viên sỏi dẹt, khựng giữa trời 20 giây, xếp thành hàng thẳng chéo lên làm bậc thang; như cảnh ghim sỏi để leo lại lên xe.
+  Sale bước lên được, nhảy từ dưới thì xuyên qua; đối thủ va vào như vật rắn; chạm vào không mất máu; không gõ bắn đi được),
+  Tap Shot (Kraft Work đưa viên đạn lên ghim trước mặt, gõ 4 cú thấy rõ, mỗi cú toé vàng như anime, rồi bắn, 18; như cảnh bắn trúng bụng Mista;
+  Sale bị đánh lúc đang gõ thì đạn VẪN bị ghim giữa trời, đứng gần thì nội tại gõ tiếp),
+  Kinetic Field (tự sáng tạo, dựa trên việc Kraft Work ghim nhiều viên đạn lơ lửng quanh Sale: bắt chéo tay rồi bung ra, 1 giây các vòng sóng xanh lan to dần quanh Sale, bán kính 240; đạn/thiên thạch của đối thủ chạm sóng thì bị ghim 10 giây, thành của Sale).
+  Hiệu ứng khóa của Sale: thứ gì bị khóa thì CHÍNH NÓ chuyển màu xanh lá và có viền xanh ôm sát hình, không vẽ vòng tròn hay khung quanh. Dính bẫy thì chỉ xanh đúng bàn tay, bàn chân hay đầu bị ghim;
+  đạn, sỏi, thiên thạch bị ghim cũng xanh cả vật (tinted trong draw.js).
+  Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ).
+  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood gọi ra nó (ngoại lệ của miễn nhiễm). Số liệu: pinShots trong characters.js, các hằng số đầu src/moves/sale.js.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
   Ngoại hình: tóc bạc vuốt chéo có mái rủ và vài sợi vểnh, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, vạt da nâu sau hông, gấu quần loe có một hàng đinh tán vòng ngang.
   Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi tua thời gian (Six Second Rewind, Turn of the Watch).

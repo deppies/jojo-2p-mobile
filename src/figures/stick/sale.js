@@ -60,7 +60,7 @@ function leg({ U, L: B, F: Ft }, far) {
   star(B, 3.6, 20, 3.6, 2.6, 0.4, far);
 }
 
-// around(fn): bọc quanh lúc vẽ chân (trận đấu phủ xanh chân bị Lock Punch)
+// around(fn): bọc quanh lúc vẽ chân (trận đấu phủ xanh chân bị Kinetic Touch)
 function sale(R, around = (fn) => fn()) {
   const { T, H } = R;
   arm(R.armB, true);
@@ -366,7 +366,7 @@ export default {
   user: { id: 'sale', name: 'Sale', draw: sale, legs: (R) => { leg(R.legB, true); leg(R.legF, false); }, rig: { build: 0.76, chest: 0.88, shoulder: 8.6, headScale: 0.94 } },
   stand: { id: 'kraftWork', name: 'Kraft Work', draw: kraftWork, rig: { build: 0.86, chest: 1, shoulder: 10, headScale: 0.94 } },
   items: [
-    { id: 'pebble', name: 'Viên sỏi dẹt (Pebble Trap)', draw: pebble, big: 9 },
+    { id: 'pebble', name: 'Viên sỏi dẹt (Pebble Throw)', draw: pebble, big: 9 },
     { id: 'bullet', name: 'Viên đạn (Tap Shot)', draw: bullet, big: 18 },
     { id: 'bulletCharged', name: 'Viên đạn đang tích lực', draw: charged, big: 9.5 },
     { id: 'bulletHalf', name: 'Nửa viên đạn vỡ', draw: half, big: 18 },
