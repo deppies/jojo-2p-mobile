@@ -52,6 +52,8 @@ Chọn màu theo **anime** (người dùng chọn xanh lá).
 - Gõ nhiều lần vào vật đang bị khoá để tích động năng rồi thả, mạnh như súng thật. Phải gõ nhẹ để giữ độ chính xác.
 - Chặn viên đạn ngay ở hộp sọ; nhưng vật bị khoá vẫn bị lực khác đẩy thêm, đó là lý do hắn thua.
 - Làm Mista dính vào tay nắm xe tải; há miệng đón đạn; gạt đạn bằng tay Kraft Work.
+- Đọc lại khi làm bộ chiêu mới: người ta có thể chỉ bị dính MỘT PHẦN cơ thể khi chạm vào thứ Kraft Work đã tác động (nguồn của bẫy Kinetic Touch): bàn tay Mista dính cứng vào tay nắm cửa xe, thân và chân vẫn đong đưa; tài xế thì dính nguyên tư thế lái.
+- Gõ đạn: manga gõ bằng đầu ngón trỏ, bàn tay giơ ngang mặt, chữ tượng thanh dồn dập quanh tay; anime mỗi cú gõ toé mảng sáng vàng nhọn quanh viên đạn. Kraft Work cũng gõ cùng tay.
 - Tính cách: cẩn thận, tính toán, tham vọng, nhưng quá tự tin và hay giải thích chiêu.
 - Chỉ số: Power A, Speed A, Range E, Stamina C, Precision E, Potential E.
 
@@ -74,6 +76,7 @@ Chọn màu theo **anime** (người dùng chọn xanh lá).
 - Sale bước trên sỏi (manga): https://static.jojowiki.com/images/d/d5/latest/20191015213328/Sale_Rock_Climbing.png
 - Gõ đạn (manga): https://static.jojowiki.com/images/3/3f/latest/20191015215800/SaleBulletTapping.jpg
 - Gõ đạn (anime): https://static.jojowiki.com/images/c/c2/latest/20191015214412/Sale_tapping_final.png
+- Mista dính tay vào tay nắm xe (manga màu): https://static.jojowiki.com/images/d/d0/latest/20221215023157/Mista_Kraftwork.png
 - Đạn lơ lửng: https://static.jojowiki.com/images/4/4c/latest/20191015214416/Sale_freezing_bullets.png
 - Mũ lưỡi trai: https://static.jojowiki.com/images/d/d4/latest/20191015214414/Sale_in_a_car.jpg
 - Kraft Work toàn thân: https://static.jojowiki.com/images/e/ef/latest/20191015213922/Kraftwork_anime_ref.png
