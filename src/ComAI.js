@@ -9,10 +9,13 @@
 // - Thấy đối thủ ra đòn ở gần thì có lúc giơ tay đỡ; Perfect được thì đánh trả ngay.
 // - Hồi chiêu xong thì tung chiêu đặc biệt (giả vờ giữ nút 0,25 giây cho thanh tích tụ chạy).
 
+import { dodgeGiant, meteorComing } from './moves/westwood.js';
+
 const REACT_MS = 260; // mất bao lâu mới phản ứng với đòn của đối thủ
 const THINK_MS = 180; // bao lâu đổi ý một lần
 const PERFECT_TRY = 0.2; // tỉ lệ máy canh nhịp đỡ Perfect
 const ALERT = 0.8; // tỉ lệ máy để ý tới cơ chế của màn (mỗi lần xảy ra)
+const GIANT_ALERT = 0.65; // tỉ lệ máy kịp chạy khỏi Giant Meteor của đối thủ
 
 export default class ComAI {
   constructor() {
@@ -37,7 +40,7 @@ export default class ComAI {
     const dy = foe.torso.position.y - me.torso.position.y; // âm: đối thủ ở trên
     const toward = Math.sign(dx) || 1;
     const kind = me.char.basic.kind;
-    const reach = kind === 'shot' ? 460 : kind === 'rush' ? 230 : me.char.standMelee ? 190 : 125; // tay súng (Ringo) đứng xa mà bắn
+    const reach = kind === 'shot' ? 460 : kind === 'rush' ? 165 : me.char.standMelee ? 190 : 125; // tay súng (Ringo) đứng xa mà bắn
     const ready1 = me.basicReady(now) >= 1;
 
     // Cơ chế của màn đang đe dọa: tránh trước đã
@@ -54,6 +57,21 @@ export default class ComAI {
       if (!tip.hold && dist < reach && now >= this.nextAttack && Math.abs(dy) < 90) this.attack(out, me, foe, now, dy, true);
       return out;
     }
+
+    // Giant Meteor của đối thủ sắp quét qua chỗ mình: chạy khỏi đường bay (có lúc lơ đễnh không thấy)
+    const giant = dodgeGiant(scene, me);
+    if (giant && giant.id !== this.seenGiant) {
+      this.seenGiant = giant.id;
+      this.sawGiant = Math.random() < GIANT_ALERT;
+    }
+    if (giant && this.sawGiant) {
+      this.chargeStart = -1;
+      out.move = giant.dir;
+      this.travel(out, me, now, scene);
+      return out;
+    }
+    // Thiên thạch của mình sắp bay qua chỗ đối thủ: tranh thủ giữ lại (Cell Lock) hoặc đẩy vào (Baton Strike)
+    const coming = me.char.id === 'westwood' && meteorComing(scene, me, foe, false);
 
     // Thấy đối thủ vừa ra đòn ở gần: sau một nhịp phản ứng, có lúc đỡ
     const atk = foe.attack;
@@ -132,15 +150,16 @@ export default class ComAI {
       return out;
     }
     const ready = me.special && me.specialReady(now) >= 1;
-    if (ready && me.gripClose && me.clinchUntil - now > 560 && Math.random() < 0.15) {
+    const push = me.special && me.special.name === 'Baton Strike';
+    if (ready && me.gripTarget && me.clinchUntil - now > 560 && (!push || meteorComing(scene, me, foe, true)) && Math.random() < 0.15) {
       this.chargeStart = now; // đang khóa được đối thủ: gọi chiêu đặc biệt luôn
       return out;
     }
-    if (ready && now >= this.nextAttack && Math.random() < 0.02) {
+    if (ready && now >= this.nextAttack && Math.random() < (push && dist < 200 && meteorComing(scene, me, foe, true) ? 0.5 : 0.02)) {
       this.chargeStart = now;
       return out;
     }
-    if (dist < reach && now >= this.nextAttack) this.attack(out, me, foe, now, dy, false);
+    if (dist < reach && (now >= this.nextAttack || coming)) this.attack(out, me, foe, now, dy, false);
     return out;
   }
 

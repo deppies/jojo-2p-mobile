@@ -45,6 +45,11 @@ Xem ngày 2026-12-20. Dùng để soát bản vẽ `src/figures/stick/westwood.j
 ## Năng lực, cảnh đáng nhớ
 - Planet Waves kéo thiên thạch nhỏ về phía chính Westwood, nóng tới 3.000 °C; luôn tan ngay trước khi chạm hắn. Có vật chắn trên đường thì vật đó bay vào hắn.
 - Planet Waves chưa từng tự đánh trong truyện, dù wiki xếp loại tầm gần.
+- Kéo được cả thiên thạch lớn, xuyên qua vật cản cứng như tường gạch (chương 65): nguồn của Giant Meteor.
+- Dùng Deadlock để giữ đối thủ đủ lâu cho thiên thạch tới: nguồn của Cell Lock + Meteor Shower.
+- Bị Jolyne trói tay và đấm tới tấp vẫn vô thức gọi được thiên thạch: đòn nhẹ không cắt lúc đang gọi.
+- Các viên cách nhau từ vài giây tới vài phút; không nghe thấy tiếng cho tới lúc chạm.
+- Trong truyện chưa thấy dùng dùi cui để đánh: Baton Strike là tự thêm (người dùng đưa ra), theo ý cảnh đá Jolyne vào đường bay.
 - Đánh nhau với Sonny Likir, mở hết phòng giam rồi thách mọi người ("Fight club!!"); cuối cùng bị Stone Free húc đầu, ngã cầu thang.
 
 ## Chỗ các nguồn khác nhau

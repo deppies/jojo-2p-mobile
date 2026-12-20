@@ -139,7 +139,7 @@ function westwood(R, around = (fn) => fn()) {
     dot(m(0.5, 3.8), 0.75, W.blkH);
   }
   // dùi cui đeo hông phải (phía gần): cán nhô trên thắt lưng, thân thõng dọc đùi
-  baton((x, y) => T(-3.4 - x * 0.16 + y * 0.98, 5 - x * 0.98 - y * 0.16));
+  if (!R.pose?.batonOut) baton((x, y) => T(-3.4 - x * 0.16 + y * 0.98, 5 - x * 0.98 - y * 0.16));
   L(T, '-5.6,4.4! -1.2,4.4!', 2, W.blkH); // vòng đeo
   // cổ
   P(T, '-6.4,51! 6.4,51! 6,66! -6,66!', W.skinB);
