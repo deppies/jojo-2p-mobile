@@ -49,8 +49,8 @@ Quy tắc Stand:
 
 - Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ về phía chính Westwood (như truyện);
   thiên thạch lượn từ trời phía bên kia đối thủ, đi qua người đối thủ rồi lao về Westwood và tan biến trước khi chạm hắn (miễn nhiễm thiên thạch). Đối thủ đứng chắn giữa đường thì lãnh đòn, tránh khỏi đường bay thì né được.
-  Ngoại hình: to vai, tóc húi cua, mặt vuông, áo sơ mi xanh nhạt tay ngắn có phù hiệu vai, băng cổ tay đen, thắt lưng đen khóa vàng, quần navy, bốt nâu buộc dây (như anime), dùi cui đeo hông.
-  Planet Waves: người cao cơ bắp đỏ cam lộ thớ cơ, đầu nhỏ có ống động mạch vàng, đệm vàng ở vai, khuỷu, gối, cổ chân; khi gọi thiên thạch thì một tay chỉ lên trời và ngửa đầu nhìn lên trời. Chỉ hiện khi gọi thiên thạch.
+  Ngoại hình: to vai, tóc húi cua, mặt vuông, áo sơ mi xanh nhạt tay ngắn có phù hiệu vai, băng cổ tay đen, thắt lưng đen khóa vàng, quần navy, bốt nâu buộc dây (như anime), dùi cui đeo hông, hai bao da đen sau lưng.
+  Planet Waves: người cao cơ bắp đỏ cam lộ thớ cơ, đầu nhỏ có ống động mạch vàng, hai nắp tai vàng, đệm vàng ở khuỷu, gối, cổ chân, khớp ngón tay (không có đệm vai); khi gọi thiên thạch thì một tay chỉ lên trời và ngửa đầu nhìn lên trời. Chỉ hiện khi gọi thiên thạch.
   Lối đánh: vật túm, khóa mục tiêu lại bằng tay. Chiêu thường Cell Lock (4 + 7, hồi 2,5 giây): nhún lấy đà 0,13 giây, lao tới kẹp cổ đối thủ từ sau lưng, cúi người ghì sát ngực 0,7 giây như cảnh khóa Jolyne (LOCKED!) rồi quật ra; đỡ được và né được, hụt thì khựng (khác Meteor Grip túm qua thế đỡ).
   Đang khóa Cell Lock vẫn tung được chiêu đặc biệt (như cảnh vừa kẹp cổ Jolyne vừa gọi thiên thạch): Meteor Shower ghì thêm tới khi thiên thạch tới, Meteor Grip khỏi vồ mà khóa luôn, Sky Kick buông ra đá ngay
   (số liệu: lock trong characters.js). Bộ chiêu Westwood người dùng sẽ sửa sau.
@@ -58,8 +58,8 @@ Quy tắc Stand:
   Meteor Grip (hai tay khóa cổ, túm qua cả Stand và thế đỡ, Planet Waves gọi 1 thiên thạch to gấp đôi lao về Westwood, xuyên qua người bị khóa),
   Sky Kick (đá hất đối thủ bay thẳng lên trời).
 - Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
-  Ngoại hình: gầy, tóc cam dựng nhọn hai bên, vết đạn đỏ trên mắt trái, áo trắng dài không tay cổ chữ V sâu, băng tay và quần xanh lá đậm có sao vàng, giày nâu.
-  Kraft Work: màu xanh lá như anime (người dùng chọn), giáp chia đốt bằng vạch sẫm, mào sọc trên đầu, gai ở đầu, vai, lưng, miệng nhe răng, mắt vàng.
+  Ngoại hình: gầy, tóc cam dựng nhọn hai bên, KHÔNG vẽ vết đạn (người dùng chọn), áo trắng dài không tay cổ chữ V sâu, hai bên eo khoét, vạt trơn không sao, băng tay và quần xanh lá đậm có sao vàng, giày nâu.
+  Kraft Work: màu xanh lá như anime (người dùng chọn), giáp chia đốt bằng vạch sẫm, mào sọc trên đầu, gai ở đầu, vai, lưng, mặt nạ xanh xám, miệng nhe răng, mắt đỏ hồng như anime.
   Chiêu đặc biệt (lấy từ trận Sale đấu Mista trên xe tải ở Capri):
   Pebble Trap (ném thấp 4 viên sỏi dẹt, khựng giữa trời 20 giây, xếp thành hàng thẳng chéo lên làm bậc thang; như cảnh ghim sỏi để leo lại lên xe.
   Sale bước lên được, nhảy từ dưới thì xuyên qua; đối thủ va vào như vật rắn, không đi qua được; chạm vào không mất máu. Đấm Lock Punch một cú vào một viên thì nó bay vào đối thủ),
@@ -74,7 +74,7 @@ Quy tắc Stand:
   Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ). Người bị ghim: trúng đủ 2 phát thì văng theo hướng phát cuối.
   Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots, kineticGuard trong characters.js.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
-  Ngoại hình: tóc bạc vuốt ngược, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, gấu quần loe có đinh tán.
+  Ngoại hình: tóc bạc vuốt chéo có mái rủ và vài sợi vểnh, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, vạt da nâu sau hông, gấu quần loe có một hàng đinh tán vòng ngang.
   Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi tua thời gian (Six Second Rewind, Turn of the Watch).
   Lối đánh: tay súng (khẩu Colt). Chiêu thường Quick Draw (10, hồi 2 giây): với tay xuống bao súng, rút lên, bắn một phát sau 0,23 giây, súng giật rồi tra lại; bị đánh lúc đang rút thì mất phát bắn. Ngắm theo joystick.
   Mỗi lần tua thời gian Ringo làm động tác vặn đồng hồ: tay đeo đồng hồ gập ngang ngực, tay kia véo núm, đồng hồ vàng nhỏ có kim quay.
@@ -153,6 +153,9 @@ Quy tắc Stand:
 - Làm bất cứ thứ gì lấy từ JoJo (nhân vật, Stand, chiêu, animation, map, cơ chế map, hiệu ứng) thì TRƯỚC KHI làm phải:
   1. đọc wiki (jojowiki.com, thêm Fandom nếu cần) về nhân vật, Stand, địa điểm hay cảnh liên quan. Đọc wiki là đọc CẢ CHỮ LẪN ẢNH trên trang: mở ảnh ra xem thật, không chỉ lấy phần chữ;
   2. xem thêm ảnh ở nơi khác trên mạng (manga, anime) để biết hình dáng, tư thế, động tác thật.
+  3. ngay lần đầu xem wiki và ảnh, lưu những điểm đáng chú ý vào design/ghi-chu/<tên file nhân vật>.md (map thì theo tên map) để sau này đối chiếu:
+     ngoại hình từng phần (tóc, mặt, áo, quần, giày, phụ kiện, màu), Stand, đồ vật, tư thế và động tác đặc trưng, năng lực và cảnh đáng nhớ; kèm link trang và link ảnh đã xem,
+     chỗ các nguồn khác nhau (manga, anime, màu) và đã chọn theo bản nào. Đã có file thì đọc trước, xem thêm được gì thì bổ sung. Vẽ xong soát theo từng dòng của file này.
   Khi báo lại cho người dùng thì nói đã xem gì, phần nào bám theo truyện, phần nào tự thêm.
 - Làm chiêu hay bất cứ hành động nào cũng phải có animation rõ ràng, đủ ba phần: lấy đà, ra đòn, thu về. Không để đòn hay đạn hiện ra tức thì.
   Ví dụ Ringo bắn: với tay xuống bao súng, rút súng lên, rồi mới bắn, súng giật, tra súng lại. Làm xong thì chụp từng khung hình để kiểm tra.
