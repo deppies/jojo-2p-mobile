@@ -13,8 +13,9 @@ const WHO = {};
 const USER = {}; // Stand vẽ kèm người dùng
 for (const { default: f } of Object.values(FILES)) {
   if (f?.user) WHO[f.user.id] = f.user;
-  if (f?.stand) WHO[f.stand.id] = f.stand;
-  if (f?.user && f?.stand) USER[f.stand.id] = f.user.id;
+  const stands = [f?.stand || []].flat(); // một Stand, hoặc mảng nhiều Stand (Pucci)
+  for (const st of stands) WHO[st.id] = st;
+  if (f?.user) for (const st of stands) USER[st.id] = f.user.id;
 }
 const qs = new URLSearchParams(location.search);
 const draw = (pen, who, p) => {
