@@ -9,7 +9,8 @@ import { StageRunner, getStage, pickStage } from './stages/index.js';
 import { tinted } from './draw.js';
 import { begin } from './figures/core.js';
 import { useMesh } from './gfxmesh.js';
-import { bullet, meteorRock, pebbleStone, px } from './figures/props.js';
+import { px } from './figures/props.js';
+import { ITEMS } from './figures/stick/index.js';
 import { PIT, FALL_Y } from './terrain.js';
 
 const STEP_W = 36; // bậc sỏi Pebble Trap: rộng, dày
@@ -1116,17 +1117,20 @@ export default class GameScene extends Phaser.Scene {
       g.lineStyle(5, 0xffd84a, 0.5);
       g.lineBetween(p.x, p.y, p.x - p.vx * 2, p.y - p.vy * 2);
       const m = aim();
-      body(3, () => bullet(m));
+      body(3, () => ITEMS.ringo.bullet(m));
     } else if (p.kind === 'pebble') {
-      // Hòn sỏi dẹt (đứng lên được), mỗi viên nghiêng và xám nâu khác nhau một chút
+      // Hòn sỏi dẹt (đứng lên được), mỗi viên nghiêng khác nhau một chút, có viên lật ngược hai đầu
       const seed = p.seed || 0;
-      const m = px(p, Math.sin(seed * 7) * 0.09);
-      body(4, () => pebbleStone(m, STEP_W / 2, STEP_H / 2 + 1.5, ['#a59d94', '#978b7f', '#aaa7a3'][Math.floor(seed * 10) % 3]));
+      const q = px(p, Math.sin(seed * 7) * 0.09);
+      const kx = (STEP_W / 32) * (Math.floor(seed * 10) % 2 ? -1 : 1); // hình gốc rộng 32, cao 10
+      const ky = (STEP_H + 3) / 10;
+      body(4, () => ITEMS.sale.pebble((x, y) => q(x * kx, y * ky)));
     } else {
       // Tap Shot: mỗi cú gõ của Kraft Work làm viền xanh quanh viên đạn dày thêm
       const done = p.holdUntil && p.taps ? Phaser.Math.Clamp(Math.floor((now - p.tapStart - 90) / p.tapGap) + 1, 0, p.taps) : 0;
       const m = aim();
-      body(3 + done * 1.5, () => bullet(m, '#b9bfca'));
+      const tap = done && (now - p.tapStart - 90) % p.tapGap < 70; // vừa gõ xong: năng lượng toé ra quanh viên đạn
+      body(3 + done * 1.5, () => ITEMS.sale[tap ? 'bulletCharged' : 'bullet'](m));
     }
   }
 
@@ -1147,26 +1151,13 @@ export default class GameScene extends Phaser.Scene {
     const n = { x: -u.y, y: u.x };
     const at = (f, k) => ({ x: p.x + u.x * f + n.x * k, y: p.y + u.y * f + n.y * k });
 
-    // Quầng sáng quanh hòn đá
-    g.fillStyle(0xff6a2a, 0.16);
-    g.fillCircle(p.x, p.y, r * 1.8);
-    g.fillStyle(0xff8a3a, 0.22);
-    g.fillCircle(p.x, p.y, r * 1.35);
-
-    // Đuôi lửa: ba lớp, ngoài đỏ cam, giữa cam, trong vàng nhạt; đầu đuôi lắc nhẹ như lửa cháy
+    // Lửa bọc quanh đá, đuôi kéo về sau: bay nhanh thì dài ra, ngọn lắc nhẹ như lửa cháy
+    const k = r / 10;
     const L = r * (3.2 + Math.min(s, 30) * 0.16);
-    const wob = Math.sin(now / 45 + seed) * r * 0.25;
-    for (const [w, len, c, a] of [[1.1, 1, 0xff4a1a, 0.45], [0.82, 0.74, 0xff9a3a, 0.65], [0.5, 0.48, 0xffe7a0, 0.9]]) {
-      g.fillStyle(c, a);
-      g.fillPoints([
-        at(r * w * 0.55, 0),
-        at(0, r * w),
-        at(-L * len * 0.45, r * w * 0.6 + wob * 0.3),
-        at(-L * len, wob),
-        at(-L * len * 0.45, -r * w * 0.6 + wob * 0.3),
-        at(0, -r * w),
-      ], true);
-    }
+    const long = Phaser.Math.Clamp(L / (42 * k), 0.8, 1.6); // hình gốc đuôi dài 42
+    const wob = (Math.sin(now / 45 + seed) * 2.5) / 42;
+    begin(g, p.x, 1);
+    ITEMS.westwood.fire((x, y) => at((x * long + 12.6 * (1 - long)) * k, (y + x * wob) * k)); // đầu lửa giữ nguyên chỗ
 
     // Tàn lửa bay lại phía sau
     for (let i = 0; i < 5; i++) {
@@ -1179,10 +1170,9 @@ export default class GameScene extends Phaser.Scene {
 
     // Hòn đá lởm chởm, xoay chậm
     const rot = seed + (now / 260) * (hash(9) < 0.5 ? -1 : 1);
-    const k = r / 10;
     const m = px(p, -rot, k);
     const hot = px(p, Math.atan2(-u.y, u.x), k);
-    body(4, () => meteorRock(m, undefined, hot));
+    body(4, () => ITEMS.westwood.meteor(m, hot));
   }
 
   // ---------- Kết thúc trận ----------

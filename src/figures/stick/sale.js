@@ -60,11 +60,12 @@ function leg({ U, L: B, F: Ft }, far) {
   star(B, 3.6, 20, 3.6, 2.6, 0.4, far);
 }
 
-function sale(R) {
+// around(fn): bọc quanh lúc vẽ chân (trận đấu phủ xanh chân bị Lock Punch)
+function sale(R, around = (fn) => fn()) {
   const { T, H } = R;
   arm(R.armB, true);
-  leg(R.legB, true);
-  leg(R.legF, false);
+  around(() => leg(R.legB, true));
+  around(() => leg(R.legF, false));
   // thân trần, cạp quần và thắt lưng
   P(T, '-12,52 -6,57 8,57 13.6,51 13.8,42 10.6,28 9.2,16 10.4,2! -10.4,2! -9.2,15 -10.8,28 -13.8,42', A.skin);
   F(T, '-10.8,28 -9.2,15 -10,8! -6.4,8! -5.8,16 -7,28', A.skinD);
@@ -362,7 +363,7 @@ function cap(m) {
 }
 
 export default {
-  user: { id: 'sale', name: 'Sale', draw: sale, rig: { build: 0.76, chest: 0.88, shoulder: 8.6, headScale: 0.94 } },
+  user: { id: 'sale', name: 'Sale', draw: sale, legs: (R) => { leg(R.legB, true); leg(R.legF, false); }, rig: { build: 0.76, chest: 0.88, shoulder: 8.6, headScale: 0.94 } },
   stand: { id: 'kraftWork', name: 'Kraft Work', draw: kraftWork, rig: { build: 0.86, chest: 1, shoulder: 10, headScale: 0.94 } },
   items: [
     { id: 'pebble', name: 'Viên sỏi dẹt (Pebble Trap)', draw: pebble, big: 9 },

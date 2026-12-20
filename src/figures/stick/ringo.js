@@ -152,7 +152,8 @@ function head(H) {
   L(H, '9.6,-11.8! 9.6,-12.8!', 0.35, K.stlD);
 }
 
-function ringo(R) {
+// around(fn): bọc quanh lúc vẽ chân (trận đấu phủ xanh chân bị Lock Punch)
+function ringo(R, around = (fn) => fn()) {
   const { T, H } = R;
   const dn = { x: 0, y: 1 };
   // vạt da sẫm treo sau hông trái (phía xa), hai góc nhọn
@@ -160,7 +161,7 @@ function ringo(R) {
   free([corner(T(-10, 4)), corner(T(12, 4)), corner(h.f), corner(add(lerp(h.f, h.b, 0.45), dn, -5)), corner(h.b)], K.lea, 0);
   free([corner(T(9, 4)), corner(T(12, 4)), corner(h.f), corner(lerp(h.f, T(8, 0), 0.4))], K.leaH, 0);
   arm(R.armB, true);
-  leg(R.legB, true);
+  around(() => leg(R.legB, true));
   P(T, '-9,50! -12,62 -15,73! -4,70 8,69 17,73! 13,60 11,50!', K.whtB); // lót cổ áo sau gáy
   // thân trần
   P(T, '-11,8! 11.4,8! 11,-5 5,-10 -5,-10 -11,-4', K.whtD);
@@ -170,7 +171,7 @@ function ringo(R) {
   fold(T, '5,34 4.8,22 5,8', 0.4, K.skinD);
   for (const y of [28, 21.4, 15]) fold(T, `0,${y} 5,${y - 1.4} 9,${y + 0.4}`, 0.5, K.skinD);
   F(T, '-6,57 -4,57 0.6,44 1.4,28 4,10! -2,10! -4,40', K.skinD); // bóng mép áo
-  leg(R.legF, false);
+  around(() => leg(R.legF, false));
   // vạt áo phía xa
   P(T, '9,58! 15,52 16,43 13.6,27 12.6,5! 4.6,5! 8,24 11.2,42', K.whtD);
   L(T, '9.4,56 11.4,43 8.2,24 4.8,6!', 1.5, K.wht);
@@ -418,7 +419,7 @@ function gunBelt(o) {
 
 const rig = { build: 0.8, chest: 0.9, shoulder: 8.8, headScale: 0.96 };
 export default {
-  user: { id: 'ringo', name: 'Ringo Roadagain', draw: ringo, rig },
+  user: { id: 'ringo', name: 'Ringo Roadagain', draw: ringo, legs: (R) => { leg(R.legB, true); leg(R.legF, false); }, rig },
   stand: { id: 'mandom', name: 'Mandom', draw: mandom, rig }, // vẽ đè lên Ringo, dùng chung khung xương
   items: [
     { id: 'colt', name: 'Súng Colt 1874', draw: colt, big: 8 },

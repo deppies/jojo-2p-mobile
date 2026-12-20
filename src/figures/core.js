@@ -309,7 +309,9 @@ function emit(m, w, c, op) {
 function quick(map, P, c, op, lw) {
   const m = mesh(P);
   load(map, m);
-  if (lw && !RIM) emit(m, LW * lw, col(edge(c)), A);
+  const e = lw && !RIM ? edge(c) : null;
+  if (e === c) return emit(m, LW * lw, col(c), op * A); // không viền (phong cách mới): tô một lần, khỏi lót
+  if (e) emit(m, LW * lw, col(e), A);
   emit(m, RIM, col(c), op * A);
 }
 const ROUND = [6, 8, 12, 18].map((n) => Array.from({ length: n }, (_, i) => ({ x: Math.cos((i * 2 * Math.PI) / n), y: Math.sin((i * 2 * Math.PI) / n) })));
@@ -493,7 +495,9 @@ export function rigOf(p, look) {
   const sy = up.len / 56;
   const T = frame(hip, up, (look.chest || 1) * k, sy);
   const nu = unit(neck, head);
-  const H = frame(add(head, nu, -3.5 * k), nu, k * (look.headScale || 0.88));
+  // headGap: khoảng cổ tới tâm đầu lúc thiết kế; khung vật lý trong trận ngắn hơn nên đầu bị thụt vào cổ áo
+  const gap = look.headGap ? Math.max(0, look.headGap - nu.len) : 0;
+  const H = frame(add(head, nu, gap - 3.5 * k), nu, k * (look.headScale || 0.88));
   const back = p.face >= 0 ? 'L' : 'R';
   const front = back === 'L' ? 'R' : 'L';
   const sx = look.shoulder ?? 8;

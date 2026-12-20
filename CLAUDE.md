@@ -19,7 +19,8 @@ dáng mảnh, không cơ bắp cuồn cuộn (người dùng chê bản cũ "buf
 Mẫu chuẩn để vẽ theo: Jotaro + Star Platinum, DIO + The World.
 Tổ chức file: MỖI NHÂN VẬT MỘT FILE trong src/figures/stick/ (jotaro.js, dio.js, johngalli.js...), gồm cả người, Stand và vũ khí, đồ vật của họ (export default { user, stand, items }; nhiều Stand thì stand là mảng). Đồ nghề dùng chung ở stick/common.js.
 Trang xem tự tìm file, không phải khai báo thêm: design/thu-phong-cach.html?who=<id người hoặc Stand>, design/thu-do-vat.html?who=<tên file>.
-Bản mới CHƯA nối vào game; game vẫn dùng hình cũ trong src/figures/part*.js, veterans.js, props.js.
+Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để Lock Punch phủ xanh hai chân), rồi xoá hình cũ.
+Jotaro, DIO, Johngalli mới có bản vẽ mới, CHƯA nối; nhân vật chưa nối vẫn dùng hình cũ trong src/figures/part*.js, veterans.js, props.js.
 Nhiều session vẽ cùng lúc: mỗi session một nhân vật, chỉ sửa file của nhân vật đó, KHÔNG sửa stick/common.js, core.js hay trang xem; cần thêm đồ nghề thì viết ngay trong file của mình.
 Lúc vẽ: mở trang ảnh gốc và trang xem bản vẽ ở khung bên phải cho người dùng theo dõi; vẽ xong đặt cạnh ảnh gốc soát ít nhất một lần rồi mới gửi.
 Trên mặt vẫn phải vẽ đủ những nét riêng khác cho đúng nguyên tác: râu, sẹo, vết bớt, hình xăm, hoa văn, trang sức, mặt nạ, lông mày đặc trưng...

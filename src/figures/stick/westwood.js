@@ -90,11 +90,12 @@ function baton(m) {
   F(m, '3,1.2! 29.6,1.4! 29.6,0.7! 3,0.6!', W.blkH);
 }
 
-function westwood(R) {
+// around(fn): bọc quanh lúc vẽ chân (trận đấu phủ xanh chân bị Lock Punch)
+function westwood(R, around = (fn) => fn()) {
   const { T, H } = R;
   wArm(R.armB, true);
-  wLeg(R.legB, true);
-  wLeg(R.legF, false);
+  around(() => wLeg(R.legB, true));
+  around(() => wLeg(R.legF, false));
   // hông
   P(T, '-11.6,6! 11.6,6! 11.8,-2 7,-9 0,-11 -8,-8 -12,-2', W.navy);
   F(T, '-11.6,6! -6,6! -6,-8.4 -8,-8 -12,-2', W.navyD);
@@ -290,22 +291,25 @@ const Q = {
   rock: flat('#5b2f2b'), rockD: '#3c1d1e', rockH: '#80433a', hot: '#f07a2a', hot2: '#ffc63f', hot3: '#fff3b8',
   fire: flat('#ffd23f'), fire2: flat('#f58a25'), fire3: flat('#d9481f'),
 };
-// đá nóng: mặt trước (bên phải, hướng bay) cháy trắng
-function rock(m) {
+// đá nóng: mặt trước (bên phải, hướng bay) cháy trắng. hot: khung riêng của mặt cháy (đá xoay mà mặt cháy luôn hướng về phía bay)
+function rock(m, hot = m) {
   nP(m, '1,10 7,8.4 9.8,3 9,-4 4.8,-8.8 -2,-9.8 -8,-6.6 -10,0 -7.6,6.6 -3,9.4', Q.rock);
   F(m, '-3,9.4 -7.6,6.6 -10,0 -8,-6.6 -2,-9.8 -5,-4 -5.4,3', Q.rockD);
   for (const [x, y, r] of [[-4, 4, 2], [-1, -5.6, 1.9], [-6.4, -2, 1.3]]) ring(m, x, y, r, Q.rockH), ring(m, x - 0.3, y + 0.3, r * 0.7, Q.rockD);
-  F(m, '1,10! 7,8.4 9.8,3 9,-4 4.8,-8.8! 3.6,-5.6! 5,-4 1.6,-2! 3.4,0.6 0,2.8! 2.8,5', Q.hot);
-  F(m, '4.6,8.6! 8.4,6.2 9.6,1 8.2,-5! 6.6,-3! 7,-0.6 4.4,1! 6,3.6', Q.hot2);
-  F(m, '7.4,6.4 9.2,3 8.8,-1 7.6,1.6', Q.hot3);
+  F(hot, '1,10! 7,8.4 9.8,3 9,-4 4.8,-8.8! 3.6,-5.6! 5,-4 1.6,-2! 3.4,0.6 0,2.8! 2.8,5', Q.hot);
+  F(hot, '4.6,8.6! 8.4,6.2 9.6,1 8.2,-5! 6.6,-3! 7,-0.6 4.4,1! 6,3.6', Q.hot2);
+  F(hot, '7.4,6.4 9.2,3 8.8,-1 7.6,1.6', Q.hot3);
   for (const s of ['-6,1 -3,0 -1,1.6', '-3,-3 -0.4,-2 1.6,-3.6', '-1,7.4 0.4,5 -0.6,3.4']) nline(m, s, 0.6, Q.hot);
 }
-// đang rơi: lửa bao quanh, đuôi rách kéo về sau
-function meteorFall(m) {
+// lửa bao quanh đá, đuôi rách kéo về sau
+function fire(m) {
   nP(m, '12.6,0 10.4,7.6 4,12.4 -4,12.6 -14,10.6 -25,14! -20,8.6! -34,8.4! -25,3.6! -42,0! -25,-3! -36,-9! -20,-8! -26,-14.6! -13,-10.6 -4,-12.6 4,-12.4 10.4,-7.6', Q.fire);
   nP(m, '11,0 8.8,7 2,10.8 -6,10 -14,7 -21,8.4! -16.6,4.4! -30,2.6! -18,-0.6! -31,-4! -17,-5! -19,-9.4! -8,-9.4 2,-10.8 8.8,-7', Q.fire2);
   nP(m, '-6,9 -12,5 -17,5.4! -13,1.4! -23,0! -13,-2.6! -16,-6! -6,-8.6 2,0', Q.fire3);
   for (const s of ['-30,14.6! -33.6,16.4! -31.6,13!', '-40,5! -45,6! -41.6,3.2!', '-33,-13! -37.6,-14.6! -34,-15!']) F(m, s, Q.fire2);
+}
+function meteorFall(m) {
+  fire(m);
   rock((x, y) => m(x * 0.84, y * 0.84));
 }
 // bốt rời: gốc ở cổ bốt, mũi sang phải
@@ -356,11 +360,12 @@ function lamp(m) {
 }
 
 export default {
-  user: { id: 'westwood', name: 'Viviano Westwood', draw: westwood, rig: { build: 0.86, chest: 1.02, shoulder: 10, headScale: 0.94 } },
+  user: { id: 'westwood', name: 'Viviano Westwood', draw: westwood, legs: (R) => { wLeg(R.legB, true); wLeg(R.legF, false); }, rig: { build: 0.86, chest: 1.02, shoulder: 10, headScale: 0.94 } },
   stand: { id: 'planetWaves', name: 'Planet Waves', draw: planetWaves, rig: { build: 0.88, chest: 1.04, shoulder: 10, headScale: 0.88 } },
   items: [
     { id: 'meteor', name: 'Thiên thạch', draw: rock, big: 6 },
     { id: 'meteorFall', name: 'Thiên thạch đang rơi', draw: meteorFall, big: 5, angle: -Math.PI / 5 },
+    { id: 'fire', name: 'Lửa bọc thiên thạch', draw: fire, big: 5, angle: -Math.PI / 5 },
     { id: 'baton', name: 'Dùi cui', draw: baton, big: 6 },
     { id: 'boot', name: 'Chiếc bốt rời', draw: boot, big: 4.4 },
     { id: 'disc', name: 'Đĩa Stand Planet Waves', draw: disc, big: 7 },

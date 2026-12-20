@@ -1,0 +1,13 @@
+// Các nhân vật phong cách mới đã nối vào game. Vẽ xong một nhân vật (stick/<tên>.js) thì thêm vào GAME là trận đấu dùng hình mới.
+import sale from './sale.js';
+import westwood from './westwood.js';
+import ringo from './ringo.js';
+
+const GAME = { sale, westwood, ringo };
+
+export const STICK = {}; // tên hình (look.sn, standLook.sn) -> { draw, legs, build, chest... }
+export const ITEMS = {}; // tên nhân vật -> { tên đồ vật: hàm vẽ }
+for (const [name, { user, stand, items }] of Object.entries(GAME)) {
+  for (const { id, draw, legs, rig } of [user, stand].flat().filter(Boolean)) STICK[id] = { headGap: 22, ...rig, draw, legs };
+  ITEMS[name] = Object.fromEntries((items || []).map((it) => [it.id, it.draw]));
+}

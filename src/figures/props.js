@@ -1,6 +1,7 @@
 // Vũ khí và đồ vật của nhân vật. Mỗi món là hàm (m) với m là khung px: x sang phải (hướng mặt), y lên trên.
 // Gốc (0, 0) là chỗ tay cầm (vũ khí) hoặc tâm vật. Tạo khung bằng px(điểm, góc, cỡ).
 import { S, F, M, L, fold, at, star, tone, sh, hi, INK } from './core.js';
+import { ITEMS } from './stick/index.js';
 
 // Khung px tại điểm p, xoay ngược chiều kim đồng hồ a radian
 export const px = (p, a = 0, k = 1) => {
@@ -42,57 +43,6 @@ export function cartridge(m) {
   F(m, '2.6,1.7! 4,1 9,0! 4,-1 2.6,-1.7!', '#b5683a');
   F(m, '-7,-0.4! 2.4,-0.4! 2.4,-1.7! -7,-1.7!', sh('#d8a23e'));
   S(m, '-8,2! -7,2! -7,-2! -8,-2!', '#b98a34', 0.7);
-}
-// Colt của Ringo: khung thép, ổ quay, báng gỗ, cò bấm
-export function colt(m) {
-  S(m, '-3.6,2! -1,2.4! 0.4,-1! -0.6,-5.6 -4.6,-7.6! -6.4,-5.8 -5,-2', WOOD);
-  fold(m, '-2.6,0.6 -3.4,-3 -4.4,-5.6', 0.8, hi(WOOD));
-  L(m, '0.2,-0.6 1.4,-3.2 4,-2.8 4.4,-0.4', 0.8, '#565e72');
-  fold(m, '1.6,-0.6 2.4,-1.6 2.2,-2.6', 0.5, '#565e72');
-  S(m, '-3.8,4.2 -2.6,4.9! 8.6,4.9! 9,-0.2! 1,-0.8! -3.4,1!', STEEL);
-  S(m, '8.6,4.8! 22,4.8! 22,2.2! 8.6,1.8!', STEEL);
-  F(m, '8.6,2.8! 22,3! 22,2.2! 8.6,1.8!', sh(STEEL));
-  S(m, '8.6,1.8! 19,2.2! 19,0.9! 8.6,0.5!', '#8d97aa', 0.7); // ống đẩy vỏ đạn
-  S(m, '1.6,4.6 7.4,4.6 7.8,0 1.8,0', '#9aa4b8', 0.8); // ổ quay
-  for (const y of [3.5, 2.2, 1]) L(m, `2.6,${y} 6.8,${y}`, 0.55, '#5c657a');
-  S(m, '-3.6,4! -5.8,6.8! -3.6,6.4! -2.2,4.8!', '#8d97aa', 0.7); // búa
-  F(m, '20.4,4.8! 21,6! 21.6,4.8!', '#8d97aa');
-  F(m, '-2,4.6! 8,4.6! 8,4! -2,3.9!', '#ffffff', 0.7);
-}
-// Viên đạn đang bay (Ringo, Tap Shot): đầu đạn bóng
-export function bullet(m, c = '#d9a441') {
-  S(m, '-5,2.1! 1,2.1 4,1.4 6.4,0! 4,-1.4 1,-2.1 -5,-2.1!', c);
-  F(m, '-5,-0.4! 5.4,-0.6 4,-1.4 1,-2.1 -5,-2.1!', sh(c));
-  F(m, '-4,1.5! 1,1.5 3.6,0.9 -4,0.8!', '#fff6dc', 0.9);
-  F(m, '-5,2.1! -4,2.1! -4,-2.1! -5,-2.1!', sh(c));
-  F(m, '-2.4,2.1! -1.6,2.1! -1.6,-2.1! -2.4,-2.1!', sh(c));
-}
-
-// ---------- Vật ném, thiên thạch ----------
-// Thiên thạch tròn bán kính 10: đá cháy nứt, miệng hố, mép nóng
-const ROCK = '1,10 7,8.4 9.6,3 8.8,-4 4.6,-8.8 -2,-9.8 -8,-6.6 -10,0 -7.6,6.6 -3,9.4';
-// hot: khung riêng của mặt cháy (đá xoay mà mặt cháy luôn hướng về phía bay)
-export function meteorRock(m, c = '#6d4a44', hot = m) {
-  S(m, ROCK, c, 1.4);
-  F(m, '-8,-6.6 -10,0 -7.6,6.6 -6,2 -5.4,-3 -1,-7 4.6,-8.8 -2,-9.8', sh(c));
-  F(hot, '1,10 7,8.4 9.6,3 8.8,-4 6,-7.4 5.6,-1 3,4.6 -3,9.4', '#e8632c'); // mặt trước cháy đỏ
-  F(hot, '4,9.4 8.4,6.6 9.6,1.4 8.4,-3.4 7.6,2 5,6.4', '#ffc04a');
-  for (const [x, y, r] of [[-3.6, 2.6, 2.1], [0.6, -3.4, 2.6], [-5.6, -3, 1.4], [1.4, 4.8, 1.4]]) {
-    disc0(m, x, y, r, tone(c, 0.55));
-    disc0(m, x - r * 0.18, y - r * 0.2, r * 0.7, tone(c, 0.75));
-  }
-  fold(m, '-1,8 -0.4,4 2.6,1 2.6,-2', 0.55, '#ffb13d'); // vết nứt nóng
-  fold(m, '-6,0.6 -2.6,-0.4 -1,-1.4', 0.5, '#ff8a33');
-  fold(m, '3,-5.4 5,-4 6.6,-4.4', 0.5, '#ffb13d');
-}
-// Viên sỏi dẹt của Sale, bề rộng 2w, cao 2h
-export function pebbleStone(m, w, h, c = '#a59d94') {
-  const q = (x, y) => m(x * w, y * h);
-  S(q, '-1,0.2 -0.7,0.85 0,1 0.75,0.9 1,0.15 0.8,-0.7 0.1,-1 -0.75,-0.8', c);
-  F(q, '-1,0.2 -0.8,-0.1 0,-0.3 1,0 0.8,-0.7 0.1,-1 -0.75,-0.8', sh(c));
-  F(q, '-0.65,0.6 0,0.8 0.6,0.65 0,0.45', hi(c));
-  L(q, '-0.3,0.3 0,-0.1 -0.05,-0.6', 0.6, tone(c, 0.55));
-  for (const [x, y] of [[-0.5, -0.3], [0.45, 0.25], [0.6, -0.35]]) F(q, `${x - 0.07},${y} ${x},${y + 0.14} ${x + 0.07},${y} ${x},${y - 0.14}`, tone(c, 0.6));
 }
 
 // ---------- Pucci ----------
@@ -315,12 +265,6 @@ export function rainbow(m) {
 }
 
 // ---------- Đồ của nhân vật cũ ----------
-export function baton(m) {
-  S(m, '-8,1.5! 30,1.6! 31.4,0 30,-1.6! -8,-1.5! -9,0', '#20212c');
-  fold(m, '-6,0.8 12,1 29,0.8', 0.5, '#777b92');
-  S(m, '1,1.9! 3,1.9! 3,-1.9! 1,-1.9!', '#3a3d50', 0.6);
-  L(m, '0,-1 1,-6 4,-7', 1.2, '#20212c');
-}
 // Gậy của N'Doul: gỗ, đầu cong bọc kim loại có khớp. Gốc ở tay cầm, gậy chỉ xuống
 export function cane(m, len = 46) {
   const q = (x, y) => m(x, y);
@@ -333,15 +277,6 @@ export function cane(m, len = 46) {
   L(m, '0,0 0,8 4,12.4 9,11 10,6.6', 2.7, '#a9afbd');
   for (const s of ['-1.8,4 1.8,4', '-1.2,9.4 2,7.8', '3,13.8 4.4,10.6', '8,12.6 7.6,9.4']) L(m, s, 0.7, '#4f5160');
   S(m, '-2,1! 2,1! 2,-1.6! -2,-1.6!', GOLD, 0.6);
-}
-export function wristWatch(m, t = 0) {
-  S(m, '-1.8,5.4! 1.8,5.4! 1.8,-5.4! -1.8,-5.4!', '#d9aa3a', 0.8);
-  disc0(m, 0, 0, 3.8, GOLD, 1);
-  disc0(m, 0, 0, 2.8, '#fbf6e2');
-  const h = (a, r, w) => L((x) => m(Math.sin(a) * x * r, Math.cos(a) * x * r), '0,0 1,0', w, INK);
-  h(t, 2.2, 0.6);
-  h(t / 12 + 0.9, 1.4, 0.7);
-  S(m, '3.7,0.9! 5,0.9! 5,-0.9! 3.7,-0.9!', GOLD, 0.6); // núm vặn
 }
 
 // Máy quay Cioccolata đưa cho Secco, và đường viên thưởng cho hắn
@@ -369,6 +304,6 @@ export const PROPS = {
   rifle, cartridge, disc: stan, memoryDisc: (m) => stan(m, '#c9b3d6'), goldCross, dioBone: bone0,
   throwKnife, roadRoller, cigarette, stoneMask, luckPluck: (m) => luckPluck(m), luckPluckFire: (m) => luckPluck(m, true),
   scythe, mannishBoy, scorpion, standArrow, poisonFrog, snail, lightning, rainbow,
-  baton, cane: (m) => cane(m), colt, wristWatch, bullet: (m) => bullet(m), meteor: (m) => meteorRock(m), pebble: (m) => pebbleStone(m, 16, 5),
+  cane: (m) => cane(m), baton: ITEMS.westwood.baton, meteor: (m) => ITEMS.westwood.meteor(m), colt: ITEMS.ringo.colt, wristWatch: (m) => ITEMS.ringo.wristWatch(m), bullet: ITEMS.sale.bullet, pebble: ITEMS.sale.pebble,
 };
 export { at, star };

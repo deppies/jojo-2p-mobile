@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { pickSpecial } from './specials.js';
 import { drawFigure, drawStandFigure } from './render.js';
 import { begin } from './figures/core.js';
-import { colt, px, wristWatch } from './figures/props.js';
+import { px } from './figures/props.js';
+import { ITEMS } from './figures/stick/index.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const Wrap = Phaser.Math.Angle.Wrap;
@@ -1652,9 +1653,9 @@ export default class Fighter {
   drawWind(g, p, now) {
     const el = p['elbow' + this.gunArm];
     const hd = p['hand' + this.gunArm];
-    const w = { x: el.x + (hd.x - el.x) * 0.72, y: el.y + (hd.y - el.y) * 0.72 };
+    const w = { x: el.x + (hd.x - el.x) * 0.64, y: el.y + (hd.y - el.y) * 0.64 }; // đè đúng lên đồng hồ đang đeo
     begin(g, w.x, this.face);
-    wristWatch(px(w, 0, 1.05), now / 400);
+    ITEMS.ringo.wristWatch(px(w, 0, 1.3), now / 400);
   }
 
   // Súng lục trên tay và vạch ngắm
@@ -1677,7 +1678,7 @@ export default class Fighter {
       g.fillCircle(tip.x + d.x * 4, tip.y + d.y * 4, 6);
     }
     begin(g, hand.x, f);
-    colt(px(hand, Math.atan2(-d.y, d.x * f)));
+    ITEMS.ringo.colt(px(hand, Math.atan2(-d.y, d.x * f)));
   }
 }
 
