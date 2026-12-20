@@ -7,7 +7,7 @@ Cập nhật lần cuối: 2026-12-20.
 |---|---|---|---|
 | Viviano Westwood | Planet Waves | Vật túm, khóa mục tiêu | Xong, người dùng sẽ sửa sau |
 | Sale | Kraft Work | Cận chiến, ghim và phản đòn | Xong |
-| Ringo Roadagain | Mandom | Tay súng, tua thời gian | Xong |
+| Ringo Roadagain | Mandom | Tay súng giữ khoảng cách, tua thời gian để sửa sai | Xong |
 | N'Doul | Geb | – | Chưa duyệt chiêu, tạm dùng cú đấm chung |
 | Secco | Oasis | – | Chưa duyệt chiêu, tạm dùng cú đấm chung |
 
@@ -51,11 +51,16 @@ Cơ chế ghim:
 - Người bị ghim cứng thì trúng phát thứ hai mới văng.
 
 ## Ringo Roadagain (Mandom)
-Tự bắn, tự đỡ. Mandom chỉ hiện khi tua thời gian.
+Tự bắn, tự đỡ. Mandom chỉ hiện khi tua thời gian. Lối chơi: dùng súng giữ khoảng cách, tua thời gian để sửa sai lầm.
 
 | Chiêu | Sát thương | Cách hoạt động |
 |---|---|---|
-| **Quick Draw** (thường, hồi 2 giây) | 10 | Rút Colt bắn một phát sau 0,23 giây, ngắm bằng joystick. Bị đánh lúc đang rút thì mất phát bắn. |
+| **Second Chance** (nội tại, 1 lần mỗi trận) | – | Ringo chết vì bất cứ lý do gì thì cả trận tự tua về 6 giây trước, rồi hắn miễn đòn 1 giây. Vừa tua bằng Six Second Rewind vẫn dùng được. Trận chưa đủ 6 giây thì tua về lúc đầu trận. Tua lại không lấy lại được lượt dùng. |
+| **Quick Draw** (thường, hồi 2 giây) | 10 | Rút Colt (0,23 giây), đứng yên ngắm 0,5 giây rồi bắn, ngắm bằng joystick. Trúng chỉ mất máu, không khựng, không ngã. Bị đánh trước khi bắn thì mất phát bắn. |
 | **Six Second Rewind** | – | Vặn đồng hồ 0,4 giây, rồi cả trận (máu, vị trí, đạn) quay về 6 giây trước. |
-| **Fair Duel** | 6 + 6 + 11 | Cúi chào, nhảy lùi, rồi bắn liền 3 phát. Bị đánh trúng giữa chừng thì mất các phát còn lại. |
-| **Turn of the Watch** | – | Đánh dấu thời điểm hiện tại. Trong 6 giây sau, giữ nút 0,5 giây là tua về lúc đó, không cần hồi chiêu. Hết 6 giây thì tự tua. Đối thủ không thấy dấu hiệu gì. |
+| **Self Defense** | 6 + 12 | Vồ tới túm áo (tầm khoảng 1 sải tay, túm qua cả thế đỡ và Stand), đá vào bụng cho gập người, nện báng súng vào gáy: bất tỉnh 1 giây (KNOCKED OUT!). Vồ hụt thì khựng 0,42 giây; Ringo bị đánh giữa chừng thì tuột tay. |
+| **Deadeye** | 32 | Đứng yên, hai tay ghì súng. Đối thủ vào tầm 480 (khoảng 1/3 màn hình) thì bị khóa: ống ngắm hiện trên đầu, to dần trong 1,2 giây rồi súng nổ, đạn bám theo đầu nên chạy ra ngoài tầm vẫn trúng. Thoát bằng cách đánh Ringo (mất phát bắn), đỡ, hoặc nấp sau vách. Không ai vào tầm trong 1,8 giây thì Ringo cất súng, không bắn, chiêu hồi còn 2 giây. |
+
+Tương tác:
+- Sale đang Kinetic Guard mà bị túm thì Ringo bị ghim; Sale ghim được đạn Deadeye như đạn thường.
+- Người vừa bị nện bất tỉnh được miễn đòn tới lúc tỉnh dậy + 0,3 giây, theo luật chống stun lock chung.

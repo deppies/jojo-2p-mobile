@@ -32,6 +32,7 @@ Ghi từ trang wiki và ảnh đã mở xem ngày 20/12/2026. Hình vẽ ở `sr
 ## Tư thế, động tác
 - Đứng buông hai tay, mặt ngẩng nhẹ, sát bao súng.
 - Bắn Gaucho: một tay duỗi thẳng, tay kia che sau đầu, co một chân; khói trắng và vệt đạn cam.
+- Phát thứ hai bắn Gyro: gập khuỷu, giữ súng sát ngực và cằm (ảnh chương 35).
 - Bắn hai tay (mô hình): hai tay chụm trước ngực, hạ thấp người, chân dạng rộng.
 - Tua thời gian: gập tay ngang, tay kia véo núm đồng hồ.
 - Tay run trước khi rút súng: hắn cho rằng run còn hơn cứng người vì sợ.
@@ -42,6 +43,8 @@ Ghi từ trang wiki và ảnh đã mở xem ngày 20/12/2026. Hình vẽ ở `sr
 - Đấu Gaucho: chỉ ra súng Gaucho lệch, nhắc về khoảng cách năm bước cho công bằng; bị sượt vai, bắn trúng ngực rồi chào tiễn.
 - Bị Hot Pants đánh úp (Cream Starter) thì tua lại để né, sau đó bắn cả Hot Pants, Johnny, Gyro.
 - Đấu Gyro trong nhà gỗ: gãy xương đòn trái, bắn vào núm đồng hồ để tua; cuối cùng mảnh gỗ cắm vào xương đòn. Câu cuối: chào mừng tới "thế giới của đàn ông".
+- Nguồn của nội tại Second Chance: trang Mandom có ảnh Ringo tua lại ngay trước khi cả hắn và Gyro cùng chết.
+- Wiki không có cảnh hắn túm, đá hay nện báng súng, cũng không có cảnh ngắm lâu vào đầu: Self Defense và Deadeye là tự sáng tạo theo yêu cầu người dùng (có cảnh Johnny bị hắn bắn vào đầu). Wiki không ghi giới hạn số lần tua.
 - Tính cách: điềm tĩnh, trọng đấu công bằng, coi đấu súng là cách hoàn thiện bản thân.
 
 ## Các nguồn khác nhau, đã chọn

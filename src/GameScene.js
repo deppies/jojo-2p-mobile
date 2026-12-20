@@ -12,10 +12,12 @@ import { useMesh } from './gfxmesh.js';
 import { px } from './figures/props.js';
 import { ITEMS } from './figures/stick/index.js';
 import { PIT, FALL_Y } from './terrain.js';
+import { DEATH_IFRAME_MS, deathRewind, drawScope, homeBullet } from './moves/ringo.js';
 
 const STEP_W = 36; // bậc sỏi Pebble Trap: rộng, dày
 const STEP_H = 12;
 const REWIND_MS = 6000; // Mandom quay lại bao xa
+const HISTORY_MS = 12000; // lưu gấp đôi, để vừa tua xong vẫn còn đủ 6 giây mà tua tiếp
 const REWIND_PLAY_MS = 800; // cảnh tua ngược chiếu trong bao lâu
 const SNAP_MS = 50; // cách bao lâu lưu trạng thái một lần
 const P_COLORS = [0x4aa3ff, 0xff5a5a];
@@ -99,7 +101,6 @@ export default class GameScene extends Phaser.Scene {
     this.projectileNo = 0;
     this.history = [];
     this.rewind = null;
-    this.watchMark = null; // Turn of the Watch đang đánh dấu
 
     // Cài đặt: hệ số máu, sát thương, màn đấu
     this.settings = loadSettings();
@@ -368,6 +369,10 @@ export default class GameScene extends Phaser.Scene {
     if (f.hp <= 0) this.endMatch(f === this.p1 ? this.p2 : this.p1);
   }
 
+  get fallDamage() {
+    return Math.round(FALL_DAMAGE * this.settings.dmgMul);
+  }
+
   // Rớt xuống vực: mất máu, rơi lại từ trên trời xuống chỗ an toàn
   checkFalls() {
     for (const f of this.fighters) {
@@ -379,7 +384,7 @@ export default class GameScene extends Phaser.Scene {
       f.shift(x - f.x, this.terrain.h(x) - 430 - f.torso.position.y, true);
       f.launch(0, 2);
       if (this.over) continue;
-      f.hp = Math.max(0, f.hp - Math.round(FALL_DAMAGE * this.settings.dmgMul));
+      f.hp = Math.max(0, f.hp - this.fallDamage);
       f.flashUntil = this.now + 200;
       f.stunUntil = this.now + 350;
       f.iframeUntil = this.now + 1400;
@@ -744,9 +749,10 @@ export default class GameScene extends Phaser.Scene {
   record(now) {
     const h = this.history;
     if (!this.keepHistory || this.over) return;
-    if (h.length && now - h[h.length - 1].t < SNAP_MS) return;
+    if (h.length && now - h[h.length - 1].v < SNAP_MS) return;
     h.push({
       t: now,
+      v: now, // thời điểm trên dòng thời gian của trận, dời đi sau mỗi lần tua (t giữ nguyên vì các mốc giờ trong bản lưu tính theo nó)
       fighters: this.fighters.map((f) => f.snapshot()),
       projectiles: this.projectiles.map((p) => ({ ...p })),
       warnings: this.warnings.map((w) => ({ ...w })),
@@ -754,7 +760,7 @@ export default class GameScene extends Phaser.Scene {
       arrow: this.arrow && { ...this.arrow },
       arrowNext: this.arrowNext,
     });
-    while (h.length > 1 && h[1].t <= now - REWIND_MS) h.shift();
+    while (h.length > 1 && h[1].v <= now - HISTORY_MS) h.shift();
   }
 
   restore(snap, now) {
@@ -767,63 +773,46 @@ export default class GameScene extends Phaser.Scene {
     this.arrowNext = snap.arrowNext;
   }
 
-  // snaps: các bản lưu sẽ tua qua, từ cũ tới mới, tua về bản đầu tiên (mặc định: cả 6 giây đã lưu)
-  startRewind(owner, now, snaps = this.history) {
-    if (this.over || this.rewind || !snaps.length) return;
-    this.watchMark = null;
-    this.rewind = { owner, start: now, special: owner.special, snaps };
+  // Bản lưu đúng 6 giây trước (chưa đủ 6 giây thì bản sớm nhất)
+  rewindFrom(now) {
+    let i = this.history.length - 1;
+    while (i > 0 && this.history[i].v > now - REWIND_MS) i -= 1;
+    return Math.max(0, i);
+  }
+
+  // Tua về bản lưu thứ from. death: nội tại của Ringo lúc chết (moves/ringo.js)
+  startRewind(owner, now, from = this.rewindFrom(now), death = false) {
+    if (this.over || this.rewind || !this.history.length) return;
+    this.rewind = { owner, start: now, special: owner.special, from, snaps: this.history.slice(from), death };
     this.syncWorld();
   }
 
-  // ---------- Turn of the Watch: đánh dấu một khoảnh khắc, tua về đó lúc nào cũng được trong 6 giây ----------
-  markTime(owner, now) {
-    if (this.over || this.rewind) return;
-    const snap = {
-      t: now,
-      fighters: this.fighters.map((f) => f.snapshot()),
-      projectiles: this.projectiles.map((p) => ({ ...p })),
-      warnings: this.warnings.map((w) => ({ ...w })),
-      stage: this.stage.save(),
-      arrow: this.arrow && { ...this.arrow },
-      arrowNext: this.arrowNext,
-    };
-    this.watchMark = { owner, snap, until: now + REWIND_MS, hp: owner.hp };
-  }
-
-  // Nút chiêu tự tung chiêu đặc biệt khi đầy: ready = hết hồi chiêu (hoặc có dấu Turn of the Watch), canAct = tung được ngay
+  // Nút chiêu tự tung chiêu đặc biệt khi đầy: ready = hết hồi chiêu, canAct = tung được ngay
   specialGate(f, now) {
     return {
-      ready: !!this.markOf(f) || now >= f.specialReadyAt,
+      ready: now >= f.specialReadyAt,
       canAct: !this.rewind && !this.over && this.hold <= 0 && now >= f.busyUntil && now >= f.staggerUntil && !f.isStunned(now) && !f.guarding,
     };
   }
 
-  // Dấu đang còn hiệu lực của người này (không hiện gì cho đối thủ thấy)
-  markOf(f) {
-    const m = this.watchMark;
-    return m && m.owner === f ? m : null;
-  }
-
-  // Tua cả trận về lúc vặn đồng hồ, đi ngược qua các bản lưu từ lúc đó tới giờ
-  rewindToMark(now) {
-    const m = this.watchMark;
-    if (!m) return;
-    this.startRewind(m.owner, now, [m.snap, ...this.history.filter((s) => s.t > m.snap.t)]);
-  }
-
   playRewind(now) {
-    const { owner, start, special } = this.rewind;
+    const { owner, start, special, from, death } = this.rewind;
     const h = this.rewind.snaps;
     const t = Math.min(1, (now - start) / REWIND_PLAY_MS);
     this.restore(h[Math.round((h.length - 1) * (1 - t))], now);
     // Người dùng Mandom giữ chiêu mới bốc và phải hồi chiêu lại, nếu không sẽ tua lại mãi
-    owner.special = special;
-    owner.startCooldown(now);
+    if (!death) {
+      owner.special = special;
+      owner.startCooldown(now);
+    }
     owner.standUntil = Math.max(owner.standUntil, now + 400);
     if (t < 1) return;
     this.rewind = null;
-    this.history = [];
-    this.watchMark = null;
+    if (death) owner.iframeUntil = Math.max(owner.iframeUntil, now + DEATH_IFRAME_MS);
+    // Giữ phần lịch sử trước chỗ vừa tua về, dời cho liền với hiện tại: tua lần nữa vẫn đủ 6 giây
+    this.history.length = from + 1;
+    const gap = now - h[0].v;
+    for (const snap of this.history) snap.v += gap;
     this.syncWorld();
   }
 
@@ -1008,6 +997,7 @@ export default class GameScene extends Phaser.Scene {
           continue;
         }
       } else {
+        if (p.homing && !p.energy && !p.falling && !p.returned) homeBullet(p, target);
         p.vy += p.gravity;
         p.x += p.vx;
         p.y += p.vy;
@@ -1050,7 +1040,7 @@ export default class GameScene extends Phaser.Scene {
         this.applyHit(p.owner, target, { damage, knock: 3, special: false, dir: Math.sign(target.x - p.x) || dir, onHit: p.onHit }, now);
         continue;
       }
-      const res = this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: p.special ?? true, light: p.light, chain: p.chain, basic: p.basic, dir, onHit: p.onHit }, now);
+      const res = this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: p.special ?? true, light: p.light, chain: p.chain, basic: p.basic, noKnock: p.noKnock && !p.energy, dir, onHit: p.onHit }, now);
       if (res.perfect && p.kind !== 'meteor' && !p.returned) {
         // PERFECT đúng lúc đạn tới: đạn dội ngược về phía kẻ bắn
         const o = p.owner;
@@ -1177,7 +1167,7 @@ export default class GameScene extends Phaser.Scene {
 
   // ---------- Kết thúc trận ----------
   endMatch(winner) {
-    if (this.over) return;
+    if (this.over || this.rewind || deathRewind(this, winner)) return;
     this.over = true;
     this.stopped = null;
     // Cú hạ gục: khựng một nhịp rồi quay chậm
@@ -1261,8 +1251,6 @@ export default class GameScene extends Phaser.Scene {
         this.p2.update(active ? inputs[1] : null, this.p1, now);
         this.updateArrow(dt);
       }
-      // Hết 6 giây mà chưa tua về chỗ đánh dấu thì Mandom tự tua
-      if (!this.rewind && this.watchMark && now >= this.watchMark.until) this.rewindToMark(now);
       if (this.rewind) this.playRewind(now);
       else {
         this.updateProjectiles(now);
@@ -1294,6 +1282,7 @@ export default class GameScene extends Phaser.Scene {
     for (const f of this.fighters) f.draw(this.gfx, now);
     for (const f of this.fighters) if (f.standInFront) f.drawStand(this.gfx, now);
     this.drawProjectiles(now);
+    for (const f of this.fighters) drawScope(this.fx, f, now);
     this.drawArrow(this.fx, now);
     this.drawMenace(this.fx, now);
     this.drawAim();

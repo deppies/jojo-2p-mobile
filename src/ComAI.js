@@ -9,6 +9,8 @@
 // - Thấy đối thủ ra đòn ở gần thì có lúc giơ tay đỡ; Perfect được thì đánh trả ngay.
 // - Hồi chiêu xong thì tung chiêu đặc biệt (giả vờ giữ nút 0,5 giây cho thanh tích tụ chạy).
 
+import { deadeyeSoon, ringoDrop, ringoMove, ringoWants } from './moves/ringo.js';
+
 const REACT_MS = 260; // mất bao lâu mới phản ứng với đòn của đối thủ
 const THINK_MS = 180; // bao lâu đổi ý một lần
 const PERFECT_TRY = 0.2; // tỉ lệ máy canh nhịp đỡ Perfect
@@ -38,6 +40,7 @@ export default class ComAI {
     const toward = Math.sign(dx) || 1;
     const kind = me.char.basic.kind;
     const reach = kind === 'shot' ? 460 : kind === 'rush' ? 230 : me.char.standMelee ? 190 : 125; // tay súng (Ringo) đứng xa mà bắn
+    const gun = !!me.char.deathRewind; // máy cầm Ringo: giữ khoảng cách mà bắn
     const ready1 = me.basicReady(now) >= 1;
 
     // Cơ chế của màn đang đe dọa: tránh trước đã
@@ -67,6 +70,14 @@ export default class ComAI {
         this.guardUntil = now + react + 520;
       }
     }
+    // Sắp ăn phát Deadeye của Ringo: có lúc kịp giơ tay đỡ
+    if (deadeyeSoon(foe, now) && foe.drawAt !== this.seenDraw) {
+      this.seenDraw = foe.drawAt;
+      if (Math.random() < 0.45) {
+        this.guardFrom = now;
+        this.guardUntil = now + 560;
+      }
+    }
     // Guard sắp vỡ: thôi đỡ, lùi ra. Vừa Perfect: thôi đỡ để đánh trả
     if (me.guardPts < me.guardMax * 0.3 && now < this.guardUntil) {
       this.guardUntil = 0;
@@ -84,10 +95,14 @@ export default class ComAI {
       const t = (now - this.chargeStart) / 1000;
       out.charge = Math.min(1, t * 2);
       const range = (me.special && me.special.range) || 520;
+      if (gun && ringoDrop(me, dist)) {
+        this.chargeStart = -1;
+        return out;
+      }
       out.move = dist > range * 0.85 ? toward : 0;
       this.travel(out, me, now, scene);
       // Chiêu tầm gần thì áp sát rồi mới tung (chờ lâu quá thì tung luôn)
-      if (t >= 0.55 && ((dist < range && Math.abs(dy) < 110) || t > 2.1 || scene.markOf(me))) {
+      if (t >= 0.55 && ((dist < range && Math.abs(dy) < 110) || t > 2.1)) {
         out.special = true;
         out.charge = 0;
         this.chargeStart = -1;
@@ -102,6 +117,7 @@ export default class ComAI {
       const wantArrow = arrow && Math.abs(arrow.x - me.x) < Math.abs(arrow.x - foe.x) + 200;
       if (now < this.retreatUntil) this.move = -toward;
       else if (wantArrow) this.move = Math.abs(arrow.x - me.x) > 25 ? Math.sign(arrow.x - me.x) : 0;
+      else if (gun) this.move = ringoMove(dist, toward, me, scene);
       else if (!ready1 && kind !== 'shot' && me.basicReadyAt - now > 500 && dist < 260) this.move = Math.random() < 0.6 ? -toward : 0;
       else if (dist > reach * 0.85) this.move = toward;
       else if (dist < 60) this.move = -toward;
@@ -125,18 +141,12 @@ export default class ComAI {
     // Đối thủ đang được ánh sáng Love Train che: đừng đánh
     if (foe.mods.shield) return out;
 
-    // Turn of the Watch: bị mất máu sau lúc vặn đồng hồ thì tua về (không thì để Mandom tự tua khi hết 6 giây)
-    const mark = scene.markOf(me);
-    if (mark && me.hp < mark.hp && now >= this.nextAttack) {
-      this.chargeStart = now;
-      return out;
-    }
     const ready = me.special && me.specialReady(now) >= 1;
     if (ready && me.gripClose && me.clinchUntil - now > 560 && Math.random() < 0.15) {
       this.chargeStart = now; // đang khóa được đối thủ: gọi chiêu đặc biệt luôn
       return out;
     }
-    if (ready && now >= this.nextAttack && Math.random() < 0.02) {
+    if (ready && now >= this.nextAttack && (gun ? ringoWants(me, dist, scene) && Math.random() < 0.08 : Math.random() < 0.02)) {
       this.chargeStart = now;
       return out;
     }
