@@ -6,11 +6,11 @@ import Phaser from 'phaser';
 //
 // Joystick: kéo trái/phải để đi (chạy liền một hướng thì tự tăng tốc); giữ lên 0,16 giây để nhảy;
 // giữ xuống 0,15 giây để đỡ đòn, gạt xuống rồi thả ngay để tụt khỏi bục. Bàn phím thì nhạy hơn (0,06 giây).
-// Nút chiêu: chạm nhanh là chiêu thường; giữ đủ 0,5 giây thì chiêu đặc biệt tự tung ngay (không cần thả).
+// Nút chiêu: chạm nhanh là chiêu thường; giữ đủ 0,25 giây thì chiêu đặc biệt tự tung ngay (không cần thả).
 
 export const HOLD_UP_MS = 160; // giữ joystick lên bao lâu thì nhảy
 export const HOLD_DOWN_MS = 150; // giữ xuống bao lâu thì đỡ; gạt nhanh hơn thế rồi thả là tụt qua bục
-export const SPECIAL_HOLD_MS = 500; // giữ nút chiêu bao lâu thì thành chiêu đặc biệt
+export const SPECIAL_HOLD_MS = 250; // giữ nút chiêu bao lâu thì thành chiêu đặc biệt
 
 const KEYS = [
   { left: 'A', right: 'D', up: 'W', down: 'S', action: 'F' },
@@ -182,8 +182,8 @@ export default class Controls {
       const drop = !downHeld && st.downSince >= 0 && now - st.downSince < 200 && !held;
       if (!downHeld) st.downSince = -1;
 
-      // Nút chiêu: thả ra trước 0,5 giây là chiêu thường; giữ đủ 0,5 giây thì chiêu đặc biệt tự tung ngay.
-      // Đang hồi chiêu thì giữ không tích tụ; giữ quá 0,5 giây rồi thả cũng không ra chiêu thường.
+      // Nút chiêu: thả ra trước 0,25 giây là chiêu thường; giữ đủ 0,25 giây thì chiêu đặc biệt tự tung ngay.
+      // Đang hồi chiêu thì giữ không tích tụ; giữ quá 0,25 giây rồi thả cũng không ra chiêu thường.
       // Đầy thanh mà đang choáng/bận/đỡ thì chờ, hết là tung (nếu vẫn giữ). Mỗi lần giữ chỉ tung một lần.
       const gate = gates[i] || {};
       const ready = gate.ready !== false;

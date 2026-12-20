@@ -42,7 +42,7 @@ Quy tắc Stand:
 - Perfect Guard: thế đỡ THỰC SỰ bật lên (sau thời gian giữ joystick xuống, không tính lúc bắt đầu đẩy) trong 180ms trước khi trúng đòn:
   0 sát thương, không trừ guard, không bị đẩy; đòn cận chiến thì kẻ đánh bị khựng 0,5 giây, đạn thì dội ngược về kẻ bắn. Hiện chữ PERFECT!. Trong 1,2 giây sau đó đòn kế tiếp ×1,5 (COUNTER!).
 - Thả đỡ phải chờ 0,09 giây mới đánh được.
-- Iframe chống stun lock: bị đánh văng (ngã ragdoll) thì tới lúc đứng dậy + 0,3 giây miễn hẳn mọi đòn: không mất máu, không bị văng, choáng
+- Iframe chống stun lock: bị đánh văng thì tới lúc hết choáng + 0,3 giây miễn hẳn mọi đòn: không mất máu, không bị văng, choáng
   hay túm (Meteor Grip). Không nhấp nháy hay hiện dấu hiệu gì (người dùng chọn).
 - Kinetic Guard của Sale là thế thủ riêng của chiêu, KHÔNG phải đỡ thường: tính trước thanh Guard, không trừ guard, không có Perfect.
   Kẻ đang iframe mà đánh vào Kinetic Guard vẫn bị ghim (iframe chỉ chống bị đánh, không chống tự lao vào bẫy).
@@ -81,7 +81,7 @@ Quy tắc Stand:
   Mỗi lần tua thời gian Ringo làm động tác vặn đồng hồ: tay đeo đồng hồ gập ngang ngực, tay kia véo núm, đồng hồ vàng nhỏ có kim quay.
   Chiêu đặc biệt: Six Second Rewind (vặn đồng hồ 0,4 giây rồi tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
   Fair Duel (như cảnh đấu Gaucho: cúi chào, nhảy lùi 5 bước, rồi bắn liền 3 phát 6, 6, 11 sát thương; bị đánh trúng trước khi bắn xong thì mất các phát còn lại),
-  Turn of the Watch (vặn đồng hồ đánh dấu thời điểm; trong 6 giây sau, giữ nút chiêu đủ 0,5 giây là vặn đồng hồ 0,25 giây rồi cả trận tua về lúc đánh dấu, không cần hồi chiêu;
+  Turn of the Watch (vặn đồng hồ đánh dấu thời điểm; trong 6 giây sau, giữ nút chiêu đủ 0,25 giây là vặn đồng hồ 0,25 giây rồi cả trận tua về lúc đánh dấu, không cần hồi chiêu;
   hết 6 giây chưa dùng thì Mandom tự tua. KHÔNG hiện dấu hiệu gì (như đồng hồ đếm ngược) để đối thủ khỏi biết).
 - N'Doul (Stardust Crusaders) — Stand Geb: đã duyệt hình dạng, CHƯA duyệt chiêu.
   Ngoại hình: tóc đen dài vuốt ra sau, băng trán và băng tay vàng, khuyên tròn, râu cằm, khăn choàng xám, gi lê sọc đỏ đen, quần nâu nhạt, bốt quấn, gậy gỗ đầu cong.
@@ -136,15 +136,16 @@ Quy tắc Stand:
     Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
   - Nút chiêu:
     - Chạm nhanh: chiêu thường (basic), mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (char.basic trong characters.js). Không có chuỗi đòn. N'Doul và Secco tạm dùng cú đấm chung (BASIC trong specials.js) vì chưa duyệt chiêu.
-    - Giữ đủ 0,5 giây (SPECIAL_HOLD_MS trong src/Controls.js): chiêu đặc biệt (special) tự tung ngay lúc thanh tích tụ đầy, không cần thả.
-      Đã tung rồi mà vẫn giữ thì không ra thêm gì, phải thả ra bấm lại. Đang hồi chiêu thì giữ không tích tụ, giữ quá 0,5 giây rồi thả cũng không ra chiêu thường.
+    - Giữ đủ 0,25 giây (SPECIAL_HOLD_MS trong src/Controls.js): chiêu đặc biệt (special) tự tung ngay lúc thanh tích tụ đầy, không cần thả.
+      Đã tung rồi mà vẫn giữ thì không ra thêm gì, phải thả ra bấm lại. Đang hồi chiêu thì giữ không tích tụ, giữ quá 0,25 giây rồi thả cũng không ra chiêu thường.
       Đầy thanh mà đang choáng/bận/đỡ thì chiêu chờ, hết là tự tung nếu vẫn giữ nút. Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
       Hồi chiêu 8 giây tính từ lúc tung chiêu (SPECIAL_COOLDOWN_MS trong src/Fighter.js), mỗi chiêu thường trúng rút 1 giây (bị đỡ: 0,35); trong lúc hồi vẫn dùng chiêu thường được.
     - Chiêu tối thượng (ultimate): cũng giữ nút cho đầy thanh, nhưng chỉ dùng được khi đạt điều kiện đặc biệt để cân bằng (ví dụ gây đủ sát thương hoặc nhặt đủ vật phẩm). Điều kiện cụ thể chưa chốt.
       Khi đã đủ điều kiện, chiêu tối thượng xuất hiện sau khi dùng xong chiêu đặc biệt hiện tại (thay cho lần bốc chiêu ngẫu nhiên kế tiếp).
   - Không có nút đấm hay nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Máy tính (bàn phím, tương ứng): người 1 A/D đi, W nhảy, S đỡ, F chiêu; người 2 mũi tên trái/phải đi, lên nhảy, xuống đỡ, L chiêu.
-- Ragdoll mềm kiểu Supreme Duelist: lắc lư khi đi, trúng đòn thì lộn văng oặt người, đứng dậy thì cứng lại dần.
+- Ragdoll mềm kiểu Supreme Duelist: lắc lư khi đi. Bị đánh văng hay choáng mà còn máu thì KHÔNG oặt người: giữ nguyên dáng, chỉ không điều khiển hay ra đòn được,
+  vẫn bị đẩy lùi, hất lên, rơi xuống, đập tường như thường (holdShape trong src/Fighter.js); hết choáng là cử động được ngay. Chỉ lúc hết máu mới lộn văng oặt người.
 - Tay: đứng yên thì buông thõng thả lỏng; đang đi thì hai tay vươn về phía đi; chỉ giơ lên khi đánh hoặc tự đỡ. Người tự đánh thì mỗi cú chỉ một tay (luân phiên), tay kia buông thả.
 - Hướng mặt: đang đi thì quay theo hướng đi (dừng đi 0,25 giây rồi mới quay lại); đứng yên/đỡ/tung chiêu thì quay về đối thủ; lúc đánh thì quay theo hướng đánh; đang ngắm súng thì theo hướng ngắm; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Máy cũng theo quy tắc này.
 - Chạy mượt 60fps trên điện thoại tầm trung.

@@ -51,8 +51,8 @@ const COUNTER_MS = 1200; // sau PERFECT: đòn kế tiếp mạnh hơn trong b�
 const COUNTER_MUL = 1.5;
 const POWER_MUL = 1.25; // đang được Mũi tên tăng sức
 const KNOCK_LOW_HP = 0.45; // càng ít máu càng bay xa (tối đa thêm bấy nhiêu)
+const SLIDE = 0.93; // bị đánh văng mà chân chạm đất thì trượt chậm dần (mỗi khung)
 const TURN_BACK_MS = 250; // dừng đi bấy lâu rồi mới quay mặt lại về đối thủ
-const WAKE_MS = 700; // hết choáng thì người cứng lại dần trong bấy lâu (vẫn điều khiển được ngay)
 const STAND_GAP = 44; // Stand cận chiến đứng cách người dùng bao xa lúc ra đánh
 const STAND_GUARD_GAP = 24; // lúc đỡ đòn thì đứng sát người dùng
 export const STEP_CAT = 0x0010; // nhóm va chạm của bậc sỏi Pebble Trap
@@ -100,8 +100,8 @@ function elbowAt(sh, hand, a, b, side) {
   return { x: sh.x + ux * along + nx * h, y: sh.y + uy * along + ny * h };
 }
 
-// Một người que ragdoll: các khúc nối với nhau bằng khớp, luôn mềm oặt.
-// "Lò xo" nhẹ kéo các khúc về tư thế đứng, khi bị đánh thì tắt lò xo một lúc (ngã oặt hẳn).
+// Một người que ragdoll: các khúc nối với nhau bằng khớp.
+// "Lò xo" nhẹ kéo các khúc về tư thế đứng. Bị đánh văng thì vẫn giữ dáng (holdShape), chỉ không điều khiển được; hết máu mới tắt lò xo (ngã oặt hẳn).
 export default class Fighter {
   constructor(scene, x, floorY, color, group, face, char) {
     this.scene = scene;
@@ -287,12 +287,13 @@ export default class Fighter {
     for (const p of this.parts) M.Body.setVelocity(p, { x: vx, y: vy });
   }
 
-  // Đứng trên địa hình. Còn tỉnh: nâng bàn chân lên mặt đất/bục (leo được dốc và gờ thấp).
-  // Đang ngã: từng khúc người rơi xuống bục một chiều thì nằm lại trên đó.
-  standOnTerrain(now, stunned) {
+  // Đứng trên địa hình. Còn máu: nâng bàn chân lên mặt đất/bục (leo được dốc và gờ thấp).
+  // Hết máu, ngã oặt (limp): từng khúc người rơi xuống bục một chiều thì nằm lại trên đó.
+  standOnTerrain(now, limp) {
     const t = this.scene.terrain;
     this.ride = null;
-    if (!stunned) {
+    if (!limp) {
+      const rising = this.isStunned(now) && this.torso.velocity.y < -2; // vừa bị hất lên
       for (const leg of [this.lLegL, this.lLegR]) {
         const foot = this.foot(leg);
         const vy = leg.velocity.y;
@@ -300,7 +301,7 @@ export default class Fighter {
         if (foot.y < top - 1) continue;
         const plat = t.platUnder(this, foot.x, foot.y, vy);
         if (plat && plat.y === top) this.ride = plat;
-        if (vy < -4) continue; // đang nhảy lên thì xuyên qua
+        if (vy < -4 || rising) continue; // đang nhảy lên thì xuyên qua
         M.Body.translate(leg, { x: 0, y: -Math.min(foot.y - top, 6 + Math.max(0, vy)) });
         M.Body.setVelocity(leg, { x: leg.velocity.x, y: Math.min(vy, 0) });
       }
@@ -411,7 +412,7 @@ export default class Fighter {
 
     const stunned = this.isStunned(now);
     this.standOnSteps();
-    this.standOnTerrain(now, stunned);
+    this.standOnTerrain(now, stunned && this.hp <= 0);
     const grounded = this.isGrounded();
     const f = this.face;
     const busy = now < this.busyUntil || now < this.staggerUntil;
@@ -461,12 +462,14 @@ export default class Fighter {
       }
     }
 
-    if (stunned) return; // ngã oặt hoàn toàn
+    if (stunned) {
+      if (this.hp > 0) this.holdShape(grounded);
+      return; // hết máu: ngã oặt hoàn toàn
+    }
     if ((this.aiming && now < this.aimLockAt) || (this.drawAt && now < this.drawAt + DRAW_FIRE)) this.aimDir = this.aimInput || this.aimAt(opponent);
 
-    // Độ "gồng" của cơ: vừa hết choáng thì còn oặt rồi cứng dần; đang trên không thì tay chân thả lỏng
-    const wake = Phaser.Math.Clamp((now - this.stunUntil) / WAKE_MS, 0.12, 1);
-    const tone = wake * (grounded ? 1 : 0.4);
+    // Độ "gồng" của cơ: đang trên không thì tay chân thả lỏng
+    const tone = grounded ? 1 : 0.4;
 
     // Tự đỡ đòn (không có Stand cận chiến đỡ thay): vào thế từ từ chứ không giật
     const selfGuard = this.guarding && !this.char.standMelee;
@@ -489,12 +492,7 @@ export default class Fighter {
     }
 
     // Đỡ thân ở độ cao đứng khi chân chạm đất, để không bị khuỵu
-    if (grounded) {
-      const standY = this.groundY() - UPPER_LEG - LOWER_LEG - TORSO_H / 2 - 2 + gt * 7; // thủ thế thì hạ thấp người
-      const v = this.torso.velocity;
-      const push = Phaser.Math.Clamp((standY - this.torso.position.y) * 0.06, -1.5, 1.5) * wake;
-      if (this.torso.position.y > standY - 4) M.Body.setVelocity(this.torso, { x: v.x, y: v.y * 0.8 + push });
-    }
+    if (grounded) this.holdUp(gt * 7); // thủ thế thì hạ thấp người
 
     const t = now / 110;
     const moving = input && input.move !== 0 && grounded && !this.guarding && now >= this.rootUntil;
@@ -559,6 +557,37 @@ export default class Fighter {
         this.spring(up, -f * 0.1 + sway, 0.022 * tone, 0.93);
         this.spring(low, -f * 0.3 + sway, 0.018 * tone, 0.94);
       }
+    }
+  }
+
+  // Đỡ thân ở độ cao đứng (thấp hơn low)
+  holdUp(low = 0) {
+    const standY = this.groundY() - UPPER_LEG - LOWER_LEG - TORSO_H / 2 - 2 + low;
+    const v = this.torso.velocity;
+    const push = Phaser.Math.Clamp((standY - this.torso.position.y) * 0.06, -1.5, 1.5);
+    if (this.torso.position.y > standY - 4) M.Body.setVelocity(this.torso, { x: v.x, y: v.y * 0.8 + push });
+  }
+
+  // Bị đánh văng hay choáng mà còn máu: giữ nguyên dáng người, không điều khiển được.
+  // Trên không thì ngả theo hướng bay, gối và khuỷu hơi co; chạm đất thì trượt trên hai chân rồi đứng lại.
+  holdShape(grounded) {
+    const f = this.face;
+    const v = this.torso.velocity;
+    const lean = Phaser.Math.Clamp(v.x * 0.03, -0.35, 0.35) - (grounded ? 0 : f * 0.15);
+    this.guardT *= 0.78;
+    this.spring(this.torso, lean, 0.2, 0.6);
+    this.spring(this.head, lean * 0.6, 0.2, 0.6);
+    const bend = grounded ? 0.1 : 0.3;
+    for (const s of ['L', 'R']) {
+      const o = s === 'L' ? 0.16 : -0.16;
+      this.spring(this['uLeg' + s], lean * 0.5 + o - f * bend, 0.2, 0.6);
+      this.spring(this['lLeg' + s], lean * 0.5 + o * 0.4 + f * bend, 0.2, 0.6);
+      this.spring(this['uArm' + s], lean - f * 0.35 + o, 0.2, 0.6);
+      this.spring(this['lArm' + s], lean - f * 0.9 + o, 0.2, 0.6);
+    }
+    if (grounded && v.y > -2) {
+      this.holdUp();
+      for (const p of this.parts) M.Body.setVelocity(p, { x: p.velocity.x * SLIDE, y: p.velocity.y });
     }
   }
 
@@ -1223,13 +1252,14 @@ export default class Fighter {
       M.Body.setAngularVelocity(this.head, dir * 0.12);
     } else {
       if (atk.launch && !blocked) {
-        // Hất bay thẳng lên trời, cả người lộn theo
+        // Hất bay thẳng lên trời; hết máu thì cả người lộn theo
+        const limp = this.hp <= 0;
         for (const p of this.parts) {
-          const r = p === this.torso || p === this.head ? 1 : 0.7 + Math.random() * 0.4;
+          const r = p === this.torso || p === this.head ? 1 : limp ? 0.7 + Math.random() * 0.4 : 0.9;
           M.Body.setVelocity(p, { x: dir * atk.launch.x * r, y: atk.launch.y * r });
-          if (p !== this.torso) M.Body.setAngularVelocity(p, (Math.random() - 0.5) * 0.4);
+          if (p !== this.torso) M.Body.setAngularVelocity(p, limp ? (Math.random() - 0.5) * 0.4 : 0);
         }
-        M.Body.setAngularVelocity(this.torso, dir * 0.12);
+        M.Body.setAngularVelocity(this.torso, limp ? dir * 0.12 : 0);
         this.stunUntil = now + 1000;
       } else {
         const kk = blocked ? k : Math.max(k, 9);
@@ -1289,15 +1319,16 @@ export default class Fighter {
     return true;
   }
 
-  // Trúng đòn thì cả người lộn theo hướng bị đánh, tay chân văng loạn
+  // Trúng đòn thì tay chân bị kéo văng theo. Hết máu thì cả người lộn theo hướng bị đánh, tay chân văng loạn
   flail(dir, k) {
     const { torso, head } = this;
-    M.Body.setAngularVelocity(torso, dir * Math.min(0.26, 0.06 + k * 0.011));
+    const limp = this.hp <= 0;
+    M.Body.setAngularVelocity(torso, limp ? dir * Math.min(0.26, 0.06 + k * 0.011) : 0);
     for (const p of this.parts) {
       if (p === torso || p === head) continue;
-      const r = 0.3 + Math.random() * 0.5;
+      const r = limp ? 0.3 + Math.random() * 0.5 : 0.62;
       M.Body.setVelocity(p, { x: dir * k * r, y: -k * 0.65 * r });
-      M.Body.setAngularVelocity(p, (Math.random() - 0.5) * 0.5);
+      M.Body.setAngularVelocity(p, limp ? (Math.random() - 0.5) * 0.5 : 0);
     }
   }
 

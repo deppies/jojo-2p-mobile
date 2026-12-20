@@ -42,6 +42,8 @@ const CLASH_CD_MS = 4000; // vừa CLASH xong thì bấy lâu sau mới CLASH l�
 const CLASH_MS = 80; // hai cú đấm ra gần như cùng lúc mà chạm nhau: CLASH
 const SLAM_SPEED = 9; // văng vào tường/đất nhanh hơn mức này thì mất thêm máu
 const SLAM_DAMAGE = 5;
+const EDGE = 24; // đạn và thiên thạch xuất hiện, khựng lại cách rìa map ít nhất bấy nhiêu (ngoài rìa thì camera không thấy)
+const METEOR_TURN = 0.35; // thiên thạch đổi hướng tối đa mỗi khung hình (rad)
 const FALL_DAMAGE = 12; // rớt khỏi màn
 const ARROW_EVERY = 17000; // Mũi tên Stand xuất hiện cách bao lâu
 const ARROW_LIFE = 11000;
@@ -857,15 +859,31 @@ export default class GameScene extends Phaser.Scene {
   // ---------- Đạn và thiên thạch ----------
   spawnProjectile(p) {
     const proj = { gravity: 0, ...p, id: ++this.projectileNo, dead: false };
+    proj.x = this.insideX(proj.x);
+    if (proj.stopAt && proj.stopAt.x !== this.insideX(proj.stopAt.x)) {
+      // Chỗ khựng nằm ngoài rìa map: kéo vào trong, bay thẳng tới đó
+      proj.stopAt = { ...proj.stopAt, x: this.insideX(proj.stopAt.x) };
+      const dx = proj.stopAt.x - proj.x;
+      const dy = proj.stopAt.y - proj.y;
+      const k = Math.hypot(proj.vx, proj.vy) / (Math.hypot(dx, dy) || 1);
+      proj.vx = dx * k;
+      proj.vy = dy * k;
+    }
     this.projectiles.push(proj);
     return proj;
+  }
+
+  insideX(x) {
+    return Phaser.Math.Clamp(x, EDGE, this.worldW - EDGE);
   }
 
   // Thiên thạch Planet Waves (giống truyện): Westwood hút thiên thạch về chính mình, đối thủ đứng chắn giữa đường
   // thì lãnh đòn. Đường bay: từ trời phía bên kia đối thủ lượn xuống, đúng `frames` khung hình thì đi qua điểm
   // (ax, ay) trên người đối thủ, rồi lao thẳng về Westwood và tan biến sát người hắn (miễn nhiễm thiên thạch).
+  // Đối thủ đứng gần rìa map: đường bay gập vào trong map, thiên thạch lao từ trên cao xuống nên vẫn thấy được.
   pullMeteor(owner, ax, ay, frames, opts) {
     const speed = opts.speed ?? 11;
+    ax = this.insideX(ax);
     const top = Math.min(0, ay - 560); // người đứng trên cao thì thiên thạch xuất phát cao hơn
     const wx = owner.x;
     const wy = owner.torso.position.y;
@@ -877,6 +895,9 @@ export default class GameScene extends Phaser.Scene {
     ux /= len;
     uy /= len;
     const k = (speed * frames) / 2; // để tốc độ lúc qua điểm nhắm bằng `speed`
+    const cx = this.insideX(ax - ux * k);
+    const far = ax + side * (opts.spread ?? 220);
+    const x0 = this.insideX(2 * this.insideX(far) - far); // vượt rìa bao nhiêu thì gập vào bấy nhiêu
     this.spawnProjectile({
       kind: 'meteor',
       owner,
@@ -885,12 +906,12 @@ export default class GameScene extends Phaser.Scene {
       frames,
       speed,
       // Điểm xuất phát trên trời phía bên kia đối thủ, điểm điều khiển nằm trước điểm nhắm (không thấp hơn nó)
-      x0: ax + side * (opts.spread ?? 220),
-      cx: ax - ux * k,
-      cy: Math.min(ay - uy * k, ay),
+      x0,
+      cx,
+      cy: Math.min(ay - uy * k, ay - Math.sqrt(Math.max(0, k * k - (ax - cx) ** 2 - (uy * k) ** 2))),
       ax,
       ay,
-      x: ax + side * (opts.spread ?? 220),
+      x: x0,
       vx: 0,
       vy: 0,
       seed: Math.random() * 1000,
@@ -927,8 +948,12 @@ export default class GameScene extends Phaser.Scene {
       return true;
     }
     const s = Math.min(p.speed, d);
-    p.vx = (dx / d) * s;
-    p.vy = (dy / d) * s;
+    // Vòng dần về phía Westwood chứ không bẻ góc đột ngột
+    const from = Math.atan2(p.vy, p.vx);
+    const turn = Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - from);
+    const a = from + Phaser.Math.Clamp(turn, -METEOR_TURN, METEOR_TURN);
+    p.vx = Math.cos(a) * s;
+    p.vy = Math.sin(a) * s;
     p.x += p.vx;
     p.y += p.vy;
     return false;

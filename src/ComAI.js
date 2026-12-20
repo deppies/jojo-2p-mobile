@@ -7,7 +7,7 @@
 // - Địa hình: gặp vách thì nhảy lên, gặp vực thì nhảy qua, đối thủ ở trên thì leo bục, ở dưới thì tụt xuống.
 // - Cơ chế của màn: nghe lời khuyên của màn (stage.advise), nhưng có lúc lơ đễnh không tránh.
 // - Thấy đối thủ ra đòn ở gần thì có lúc giơ tay đỡ; Perfect được thì đánh trả ngay.
-// - Hồi chiêu xong thì tung chiêu đặc biệt (giả vờ giữ nút 0,5 giây cho thanh tích tụ chạy).
+// - Hồi chiêu xong thì tung chiêu đặc biệt (giả vờ giữ nút 0,25 giây cho thanh tích tụ chạy).
 
 const REACT_MS = 260; // mất bao lâu mới phản ứng với đòn của đối thủ
 const THINK_MS = 180; // bao lâu đổi ý một lần
@@ -79,15 +79,15 @@ export default class ComAI {
       return out;
     }
 
-    // Đang giữ nút cho chiêu đặc biệt: giữ đủ 0,5 giây rồi thả
+    // Đang giữ nút cho chiêu đặc biệt: giữ đủ 0,25 giây rồi thả
     if (this.chargeStart >= 0) {
       const t = (now - this.chargeStart) / 1000;
-      out.charge = Math.min(1, t * 2);
+      out.charge = Math.min(1, t * 4);
       const range = (me.special && me.special.range) || 520;
       out.move = dist > range * 0.85 ? toward : 0;
       this.travel(out, me, now, scene);
       // Chiêu tầm gần thì áp sát rồi mới tung (chờ lâu quá thì tung luôn)
-      if (t >= 0.55 && ((dist < range && Math.abs(dy) < 110) || t > 2.1 || scene.markOf(me))) {
+      if (t >= 0.3 && ((dist < range && Math.abs(dy) < 110) || t > 2.1 || scene.markOf(me))) {
         out.special = true;
         out.charge = 0;
         this.chargeStart = -1;

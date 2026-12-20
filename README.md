@@ -34,7 +34,7 @@ Mở game là vào **màn Start**:
 Máy (COM): đi tới dùng chiêu thường, leo bục, nhảy qua vực, né cơ chế của map (có lúc lơ đễnh), thỉnh thoảng lùi, có lúc đỡ khi thấy bạn ra đòn (guard sắp vỡ thì thôi đỡ), hồi chiêu xong thì tung chiêu đặc biệt.
 
 Trước mỗi trận, mỗi người chọn một nhân vật (chạm vào thẻ, hoặc dùng phím: người 1 A/D đổi, F chọn; người 2 mũi tên đổi, L chọn).
-Hai người que mềm oặt kiểu ragdoll đánh nhau. Hết máu (150) là thua. Chữ trong game là tiếng Anh.
+Hai người que ragdoll đánh nhau: bị đánh văng thì vẫn giữ dáng người, chỉ không điều khiển được; hết máu mới ngã oặt. Hết máu (150) là thua. Chữ trong game là tiếng Anh.
 
 ### Map
 
@@ -88,7 +88,7 @@ Mỗi người có **1 joystick** (phía ngoài) và **1 nút chiêu ✊** (phí
 - Chạy liền một hướng 0,4 giây thì tự tăng tốc. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.
 - Hướng đánh: đẩy joystick hướng nào lúc ra đòn (thả nút với chiêu thường, lúc chiêu tự tung với chiêu đặc biệt) thì đánh hướng đó (lên, xuống, chéo, ra sau); không đẩy thì tự nhắm đối thủ. Đánh lên hất đối thủ cao hơn. Trên máy tính dùng phím đi/nhảy/đỡ để chọn 8 hướng.
 - Muốn ngắm lên/xuống mà không nhảy hay đỡ: nhấn nút chiêu trước, rồi mới đẩy joystick (mũi tên chỉ hướng hiện quanh người). Thiên thạch không cần ngắm: luôn bay về Westwood qua người đối thủ.
-- Nút chiêu: chạm nhanh là chiêu thường (vòng vàng mảnh trong nút là đang hồi); giữ đủ 0,5 giây thì chiêu đặc biệt tự tung ngay lúc vòng quanh nút đầy, không cần thả. Đã tung rồi mà vẫn giữ thì không ra thêm gì, thả ra bấm lại mới đánh tiếp. Đang hồi chiêu thì giữ nút không làm gì (chạm nhanh vẫn là chiêu thường). Đầy thanh lúc đang bị choáng, đang bận hay đang đỡ thì chiêu chờ, hết là tự tung nếu vẫn giữ nút.
+- Nút chiêu: chạm nhanh là chiêu thường (vòng vàng mảnh trong nút là đang hồi); giữ đủ 0,25 giây thì chiêu đặc biệt tự tung ngay lúc vòng quanh nút đầy, không cần thả. Đã tung rồi mà vẫn giữ thì không ra thêm gì, thả ra bấm lại mới đánh tiếp. Đang hồi chiêu thì giữ nút không làm gì (chạm nhanh vẫn là chiêu thường). Đầy thanh lúc đang bị choáng, đang bận hay đang đỡ thì chiêu chờ, hết là tự tung nếu vẫn giữ nút.
 - Dùng chiêu đặc biệt xong phải chờ hồi chiêu 8 giây (chiêu thường trúng thì hồi nhanh hơn 1 giây) (vòng quanh nút màu xanh xám đầy dần, số giây hiện cạnh tên chiêu). Chiêu thường không bị ảnh hưởng.
 
 ### Trên máy tính
@@ -116,7 +116,7 @@ Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand
 - GUARD BREAK: hết guard thì vỡ thế. Người tự đỡ choáng 0,8 giây; Stand cận chiến bị đánh bật lùi, người dùng choáng 0,6 giây và không đỡ được 1 giây.
 - PERFECT: thế đỡ vừa bật lên trong 180ms trước khi trúng đòn thì không mất gì, kẻ đánh cận chiến bị khựng 0,5 giây, đạn bị dội ngược lại. Trong 1,2 giây sau đó đòn kế tiếp mạnh gấp rưỡi (COUNTER!).
 - Đỡ có giá: thả đỡ phải chờ 0,09 giây mới đánh được; đỡ chiêu đặc biệt bị đẩy lùi xa hơn.
-- Bị đánh văng thì tới lúc đứng dậy + 0,3 giây miễn mọi đòn (không mất máu, không bị văng hay túm lại).
+- Bị đánh văng thì tới lúc hết choáng + 0,3 giây miễn mọi đòn (không mất máu, không bị văng hay túm lại).
 - Kinetic Guard của Sale là thế thủ riêng: không dùng thanh Guard, không có Perfect.
 - Đánh trúng Stand đang hiện ra thì người dùng cũng mất máu.
 - Chiêu tối thượng: chưa làm (điều kiện mở chưa chốt).

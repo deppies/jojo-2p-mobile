@@ -15,7 +15,7 @@ Chiêu tối thượng: chưa nhân vật nào có.
 
 ## Cách dùng chung
 - **Chiêu thường:** chạm nhanh nút chiêu.
-- **Chiêu đặc biệt:** giữ nút 0,5 giây, hồi 8 giây. Dùng xong thì bốc ngẫu nhiên chiêu kế tiếp trong bộ.
+- **Chiêu đặc biệt:** giữ nút 0,25 giây, hồi 8 giây. Dùng xong thì bốc ngẫu nhiên chiêu kế tiếp trong bộ.
 - **Rút hồi chiêu:** mỗi chiêu thường trúng rút 1 giây hồi chiêu đặc biệt (bị đỡ: 0,35 giây).
 
 ## Viviano Westwood (Planet Waves)
@@ -58,4 +58,4 @@ Tự bắn, tự đỡ. Mandom chỉ hiện khi tua thời gian.
 | **Quick Draw** (thường, hồi 2 giây) | 10 | Rút Colt bắn một phát sau 0,23 giây, ngắm bằng joystick. Bị đánh lúc đang rút thì mất phát bắn. |
 | **Six Second Rewind** | – | Vặn đồng hồ 0,4 giây, rồi cả trận (máu, vị trí, đạn) quay về 6 giây trước. |
 | **Fair Duel** | 6 + 6 + 11 | Cúi chào, nhảy lùi, rồi bắn liền 3 phát. Bị đánh trúng giữa chừng thì mất các phát còn lại. |
-| **Turn of the Watch** | – | Đánh dấu thời điểm hiện tại. Trong 6 giây sau, giữ nút 0,5 giây là tua về lúc đó, không cần hồi chiêu. Hết 6 giây thì tự tua. Đối thủ không thấy dấu hiệu gì. |
+| **Turn of the Watch** | – | Đánh dấu thời điểm hiện tại. Trong 6 giây sau, giữ nút 0,25 giây là tua về lúc đó, không cần hồi chiêu. Hết 6 giây thì tự tua. Đối thủ không thấy dấu hiệu gì. |
