@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { pickSpecial } from './specials.js';
 import { drawFigure, drawStandFigure } from './render.js';
-import { limb } from './draw.js';
+import { begin } from './figures/core.js';
+import { colt, px, wristWatch } from './figures/props.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const Wrap = Phaser.Math.Angle.Wrap;
@@ -1600,6 +1601,7 @@ export default class Fighter {
     });
     return {
       face: this.face,
+      gunOut: this.gunInHand(this.scene.now), // súng đang cầm thì bao súng trống
       head: { x: this.head.position.x, y: this.head.position.y },
       neck: end(this.torso, -1),
       hip: end(this.torso, 1),
@@ -1614,6 +1616,12 @@ export default class Fighter {
     };
   }
 
+  // Ringo đang cầm súng trên tay (không phải còn trong bao)
+  gunInHand(now) {
+    if (!(now < this.gunUntil) || this.isStunned(now)) return false;
+    return !(this.drawAt && (now - this.drawAt < DRAW_GRAB || now - this.drawAt > DRAW_END - 30));
+  }
+
   // Vẽ nhân vật có quần áo, tóc
   draw(g, now) {
     const look = now < this.flashUntil ? flashLook(this.look) : this.look;
@@ -1624,13 +1632,13 @@ export default class Fighter {
     else if (now < this.stuckUntil) lock = { color: 0x4dff7a, legs: true };
     drawFigure(g, p, look, 1, lock);
 
-    if (now < this.gunUntil && !this.isStunned(now)) this.drawGun(g, p, now);
+    if (this.gunInHand(now)) this.drawGun(g, p, now);
     if (now < this.windUntil && !this.isStunned(now)) this.drawWind(g, p, now);
 
     // Dấu màu người chơi trên đầu (XANH / ĐỎ)
     const h = p.head;
     g.fillStyle(this.color, 1);
-    g.fillTriangle(h.x - 9, h.y - 50, h.x + 9, h.y - 50, h.x, h.y - 38);
+    g.fillTriangle(h.x - 9, h.y - 60, h.x + 9, h.y - 60, h.x, h.y - 48);
 
     if (now < this.kineticGuardUntil) {
       // Kinetic Guard: vòng xanh lá nhấp nháy bao cả Sale và Kraft Work
@@ -1644,19 +1652,18 @@ export default class Fighter {
   drawWind(g, p, now) {
     const el = p['elbow' + this.gunArm];
     const hd = p['hand' + this.gunArm];
-    const w = { x: el.x + (hd.x - el.x) * 0.8, y: el.y + (hd.y - el.y) * 0.8 };
-    const a = -now / 40;
-    g.lineStyle(1, 0xffe27a, 0.9);
-    g.strokeCircle(w.x, w.y, 3.5);
-    g.lineBetween(w.x, w.y, w.x + Math.cos(a) * 3, w.y + Math.sin(a) * 3);
+    const w = { x: el.x + (hd.x - el.x) * 0.72, y: el.y + (hd.y - el.y) * 0.72 };
+    begin(g, w.x, this.face);
+    wristWatch(px(w, 0, 1.05), now / 400);
   }
 
   // Súng lục trên tay và vạch ngắm
   drawGun(g, p, now) {
     const hand = p['hand' + this.gunArm];
-    if (this.drawAt && (now - this.drawAt < DRAW_GRAB || now - this.drawAt > DRAW_END - 30)) return; // súng còn trong bao
     const d = now < this.bowUntil ? { x: this.face * 0.5, y: 0.87 } : this.gunDir(now);
-    const tip = { x: hand.x + d.x * 22, y: hand.y + d.y * 22 };
+    const f = this.face;
+    const up = { x: d.y * f, y: -d.x * f }; // nòng súng nằm cao hơn bàn tay một chút
+    const tip = { x: hand.x + d.x * 22 + up.x * 3.5, y: hand.y + d.y * 22 + up.y * 3.5 };
     if (this.aiming && now >= this.bowUntil) {
       const locked = now >= this.aimLockAt;
       g.lineStyle(locked ? 4 : 2, 0xff5a3a, locked ? 0.9 : 0.45);
@@ -1669,8 +1676,8 @@ export default class Fighter {
       g.fillStyle(0xffffff, 1);
       g.fillCircle(tip.x + d.x * 4, tip.y + d.y * 4, 6);
     }
-    limb(g, hand, tip, 5, 0xb9bfce, 1);
-    limb(g, hand, { x: hand.x - d.y * this.face * 3, y: hand.y + Math.abs(d.x) * 9 }, 5, 0x6b452c, 1);
+    begin(g, hand.x, f);
+    colt(px(hand, Math.atan2(-d.y, d.x * f)));
   }
 }
 

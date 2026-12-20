@@ -7,6 +7,9 @@ import ComAI from './ComAI.js';
 import { loadSettings } from './settings.js';
 import { StageRunner, getStage, pickStage } from './stages/index.js';
 import { tinted } from './draw.js';
+import { begin } from './figures/core.js';
+import { useMesh } from './gfxmesh.js';
+import { bullet, meteorRock, pebbleStone, px } from './figures/props.js';
 import { PIT, FALL_Y } from './terrain.js';
 
 const STEP_W = 36; // bậc sỏi Pebble Trap: rộng, dày
@@ -121,7 +124,7 @@ export default class GameScene extends Phaser.Scene {
     this.ais = [this.mode === 'cvc' ? new ComAI() : null, this.mode !== 'pvp' ? new ComAI() : null];
     this.keepHistory = chars.some((c) => c.rewinds); // chỉ lưu khi có Mandom trong trận
 
-    this.gfx = this.add.graphics();
+    this.gfx = useMesh(this.add.graphics());
     this.fx = this.add.graphics().setDepth(4);
     this.layer = 'ui'; // từ đây tới hết create: nút bấm, thanh máu, chữ
     this.ui = this.add.graphics().setDepth(5);
@@ -1092,53 +1095,43 @@ export default class GameScene extends Phaser.Scene {
   }
 
   drawProjectile(g, p, now, lock) {
-    const rim = (pts) => {
-      // phóng hình ra ngoài đều mỗi phía 4px
-      g.fillStyle(0xffffff, 1);
-      g.fillPoints(pts.map((q) => {
-        const d = Math.hypot(q.x - p.x, q.y - p.y) || 1;
-        return { x: q.x + ((q.x - p.x) / d) * 4, y: q.y + ((q.y - p.y) / d) * 4 };
-      }), true);
+    // shape vẽ vật quanh tâm p; bị khóa thì lót thêm bóng trắng phình ra rim px làm viền
+    const body = (rim, shape) => {
+      if (lock) {
+        begin(g, p.x, 1, 1, 0xffffff, rim);
+        shape();
+      }
+      begin(g, p.x, 1);
+      shape();
+    };
+    // Hướng bay của viên đạn (đang bị ghim thì giữ hướng cũ)
+    const aim = () => {
+      const s = Math.hypot(p.vx, p.vy);
+      if (s > 0.5) p.ang = Math.atan2(-p.vy, p.vx);
+      return px(p, p.ang ?? (p.owner.face > 0 ? 0 : Math.PI), p.r / 3.2);
     };
     if (p.kind === 'meteor') {
-      this.drawMeteor(g, p, now, lock && rim);
+      this.drawMeteor(g, p, now, body);
     } else if (p.kind === 'shot') {
       g.lineStyle(5, 0xffd84a, 0.5);
       g.lineBetween(p.x, p.y, p.x - p.vx * 2, p.y - p.vy * 2);
-      if (lock) {
-        g.fillStyle(0xffffff, 1);
-        g.fillCircle(p.x, p.y, p.r + 3);
-      }
-      g.fillStyle(lock ? 0x505050 : 0xfff1c4, 1);
-      g.fillCircle(p.x, p.y, p.r);
+      const m = aim();
+      body(3, () => bullet(m));
     } else if (p.kind === 'pebble') {
-      // Hòn sỏi dẹt lởm chởm màu xám nâu (đứng lên được), mặt trên sáng hơn
+      // Hòn sỏi dẹt (đứng lên được), mỗi viên nghiêng và xám nâu khác nhau một chút
       const seed = p.seed || 0;
-      const pts = [];
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * Math.PI * 2 + seed;
-        const rr = 0.8 + 0.25 * Math.abs(Math.sin(seed * 3 + i * 1.9));
-        pts.push({ x: p.x + Math.cos(a) * (STEP_W / 2) * rr, y: p.y + Math.sin(a) * (STEP_H / 2 + 1) * rr });
-      }
-      if (lock) rim(pts);
-      g.fillStyle(0x7d7368, 1);
-      g.fillPoints(pts, true);
-      g.fillStyle(0xb3a99c, 1);
-      g.fillEllipse(p.x - 2, p.y - STEP_H * 0.22, STEP_W * 0.7, STEP_H * 0.4);
+      const m = px(p, Math.sin(seed * 7) * 0.09);
+      body(4, () => pebbleStone(m, STEP_W / 2, STEP_H / 2 + 1.5, ['#a59d94', '#978b7f', '#aaa7a3'][Math.floor(seed * 10) % 3]));
     } else {
-      if (lock) {
-        // Tap Shot: mỗi cú gõ của Kraft Work làm viền xanh quanh viên đạn dày thêm
-        const done = p.holdUntil && p.taps ? Phaser.Math.Clamp(Math.floor((now - p.tapStart - 90) / p.tapGap) + 1, 0, p.taps) : 0;
-        g.fillStyle(0xffffff, 1);
-        g.fillCircle(p.x, p.y, p.r + 3 + done * 1.5);
-      }
-      g.fillStyle(lock ? 0x505050 : 0xe0e0e0, 1);
-      g.fillCircle(p.x, p.y, p.r);
+      // Tap Shot: mỗi cú gõ của Kraft Work làm viền xanh quanh viên đạn dày thêm
+      const done = p.holdUntil && p.taps ? Phaser.Math.Clamp(Math.floor((now - p.tapStart - 90) / p.tapGap) + 1, 0, p.taps) : 0;
+      const m = aim();
+      body(3 + done * 1.5, () => bullet(m, '#b9bfca'));
     }
   }
 
   // Thiên thạch: hòn đá lởm chởm xoay tròn, mép phía trước nóng đỏ, đuôi lửa ba lớp thon dần và tàn lửa bay sau
-  drawMeteor(g, p, now, rim) {
+  drawMeteor(g, p, now, body) {
     const { r } = p;
     const seed = p.seed || 0;
     const hash = (i) => {
@@ -1186,29 +1179,10 @@ export default class GameScene extends Phaser.Scene {
 
     // Hòn đá lởm chởm, xoay chậm
     const rot = seed + (now / 260) * (hash(9) < 0.5 ? -1 : 1);
-    const rock = (scale, ox, oy) => {
-      const pts = [];
-      for (let i = 0; i < 9; i++) {
-        const a = rot + (i / 9) * Math.PI * 2;
-        const rr = r * scale * (0.82 + hash(i) * 0.26);
-        pts.push({ x: p.x + ox + Math.cos(a) * rr, y: p.y + oy + Math.sin(a) * rr });
-      }
-      return pts;
-    };
-    if (rim) rim(rock(1, 0, 0));
-    g.fillStyle(0xff7a2a, 1); // mép nóng đỏ: lộ ra ở phía trước
-    g.fillPoints(rock(1, 0, 0), true);
-    g.fillStyle(0x5b3f2e, 1);
-    g.fillPoints(rock(0.86, -u.x * r * 0.2, -u.y * r * 0.2), true);
-    g.fillStyle(0x7d5a42, 1); // mặt đá sáng hơn
-    g.fillPoints(rock(0.5, -u.x * r * 0.3 - n.x * r * 0.15, -u.y * r * 0.3 - n.y * r * 0.15), true);
-    // Hố trên mặt đá
-    for (let i = 0; i < 3; i++) {
-      const a = rot * 1.0 + i * 2.1 + hash(i + 10);
-      const d = r * (0.2 + hash(i + 13) * 0.3);
-      g.fillStyle(0x3d2a1f, 1);
-      g.fillCircle(p.x - u.x * r * 0.2 + Math.cos(a) * d, p.y - u.y * r * 0.2 + Math.sin(a) * d, r * (0.1 + hash(i + 16) * 0.08));
-    }
+    const k = r / 10;
+    const m = px(p, -rot, k);
+    const hot = px(p, Math.atan2(-u.y, u.x), k);
+    body(4, () => meteorRock(m, undefined, hot));
   }
 
   // ---------- Kết thúc trận ----------

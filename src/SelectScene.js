@@ -175,7 +175,7 @@ export default class SelectScene extends Phaser.Scene {
     const sil = this.previewImage(ch, null);
     // Dấu hỏi trắng nhỏ in trên ngực nhân vật (cùng chỗ thân người trong drawPreview)
     // tâm thân = giữa hông và cổ của đúng tư thế đã vẽ (thẻ vẽ ở tỉ lệ 0.8, dịch lên 22)
-    const pz = standingPose((ch.standMelee ? -10 : 6), 10, 1, false, ch.lean);
+    const pz = standingPose((ch.standMelee ? -16 : 10), 10, 1, false, ch.lean);
     const chest = { x: ((pz.hip.x + pz.neck.x) / 2) * 0.8, y: -22 + ((pz.hip.y + pz.neck.y) / 2 - 2) * 0.8 };
     const q = this.add.text(chest.x, chest.y, '?', { fontFamily: FONT, fontSize: '26px', color: '#ffffff' }).setOrigin(0.5);
     c.add([box, inner, full, sil, q, banner, name, stand]);
@@ -311,13 +311,13 @@ export default class SelectScene extends Phaser.Scene {
   // sil: vẽ bóng đen (cả người lẫn Stand tô một màu tối), không có dấu màu người chơi
   drawPreview(g, x, y, ch, color, sil = false) {
     const melee = ch.standMelee;
-    const pose = standingPose(x - (melee ? 10 : -6), y + 10, 1, false, ch.lean);
+    const pose = standingPose(x - (melee ? 16 : -10), y + 10, 1, false, ch.lean);
     const fig = (q, look, alpha, c) => drawStickNodes(g, q, look.sn, sil ? 1 : alpha, sil ? c : false);
     const drawStand = () => {
       if (ch.standWorn) return;
       if (ch.standCling) fig(pose, ch.standLook, 1, SIL);
       else if (ch.standLook.sn === 'geb') fig(standingPose(x - 4, y + 10), ch.standLook, 1, SIL_STAND);
-      else fig(standingPose(x + (melee ? 34 : -34), y - 20, 1, !melee), ch.standLook, 0.55, SIL_STAND);
+      else fig(standingPose(x + (melee ? 34 : -34), y - 12, 1, !melee), ch.standLook, 1, SIL_STAND);
     };
     if (!ch.standCling) drawStand();
     fig(pose, ch.look, 1, SIL);

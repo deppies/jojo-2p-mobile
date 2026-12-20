@@ -68,7 +68,11 @@ Mỗi ~17 giây có một **Mũi tên Stand** hiện ra: ai nhặt thì 7 giây 
 | Secco (dáng khom, luôn mặc Oasis) | Oasis (bộ đồ kaki khâu chỉ đỏ) | Chưa có. |
 
 Hai nhân vật chưa có chiêu đặc biệt vẫn đi, nhảy, đỡ và đấm được (12, hồi 1,6 giây); giữ nút chiêu thì chỉ gọi Stand hiện ra (Oasis đã mặc sẵn trên người).
-Nhân vật vẽ kiểu Stick Nodes (màu phẳng, tay chân thon, tay chân phía sau tô tối), theo hình gốc nhưng tự vẽ lại bằng khối màu. Bản thiết kế: `design/sticknodes.html`; mã vẽ: `src/sticknodes.js`.
+Nhân vật vẽ trên khung người que: khối màu hai tông sáng tối, mép mảnh cùng tông, nếp vải, tóc nhiều lớp; không vẽ mắt, mũi, miệng nhưng có đủ râu, sẹo, hình xăm, trang sức.
+Mã vẽ: `src/figures/` (`core.js` bộ vẽ chung, `part*.js` và `veterans.js` từng nhân vật, `props.js` vũ khí và đồ vật). Bản thiết kế xem bằng `npm run dev` rồi mở `/design/nhan-vat.html`.
+Đang vẽ lại theo phong cách mới (JoJo Stick Nodes, không viền, dáng mảnh), chưa nối vào game: `src/figures/stick/`, mỗi nhân vật một file gồm người, Stand và đồ vật. Xem ở `/design/thu-phong-cach.html?who=dio` và `/design/thu-do-vat.html?who=johngalli`.
+
+Đã thiết kế ngoại hình, chưa có bộ chiêu nên chưa vào màn chọn: Jonathan, Dio (Phần 1), DIO + The World, Jotaro + Star Platinum, Death 13, Chariot Requiem, Johngalli A. + Manhattan Transfer, Pucci + Whitesnake / C-MOON / Made in Heaven, Weather Report + Stand.
 
 Tên chiêu đặc biệt đang có hiện dưới thanh máu. Dùng xong sẽ bốc ngẫu nhiên chiêu khác của nhân vật đó.
 
