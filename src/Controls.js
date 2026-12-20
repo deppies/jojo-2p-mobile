@@ -134,7 +134,7 @@ export default class Controls {
 
   // Trả về điều khiển của 2 người: { move, jump, guard, basic, special, charge, aim }
   // aim: hướng đang đẩy joystick (vector dài 1), null nếu không đẩy
-  // gates[i]: { ready, canAct } — ready: hết hồi chiêu (hoặc đang có dấu Turn of the Watch);
+  // gates[i]: { ready, canAct } — ready: hết hồi chiêu;
   // canAct: không choáng/bận/đỡ, tung được ngay. Thiếu thì coi như được.
   read(now, gates = []) {
     const touch = this.touch ? this.readTouch() : [{ vx: 0, vy: 0, btn: false }, { vx: 0, vy: 0, btn: false }];

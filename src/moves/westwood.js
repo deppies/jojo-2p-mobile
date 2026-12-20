@@ -22,7 +22,7 @@ export function callMeteors(f, now, ms, release) {
   f.attack = { call: true, melee: true, special: true, no: ++f.punchNo, start: now, until: now + ms, end: now + ms + CALL_DROP, damage: 0, knock: 0 };
   f.rootUntil = Math.max(f.rootUntil, now + ms + CALL_DROP);
   f.later(now + ms, (t) => {
-    if (f.slamFrom > t - ms || f.isStunned(t) || f.isFrozen(t) || f.heldBy) return;
+    if (f.slamFrom > t - ms || f.isStunned(t) || f.isFrozen(t) || f.heldBy || f.mugBy) return;
     release(t);
   });
 }

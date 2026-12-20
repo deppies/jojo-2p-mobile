@@ -5,6 +5,7 @@
 import { BASIC } from './specials.js';
 import { callMeteors, giantMeteor, batonStrike } from './moves/westwood.js';
 import { startField, startTapShot, startThrow, FIELD_TOTAL, SHOT_FIRE } from './moves/sale.js';
+import { DEADEYE, startDraw, startMug } from './moves/ringo.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -161,13 +162,15 @@ const ringo = {
   stand: 'Mandom',
   standColor: 0xe07a9a,
   standMelee: false,
-  rewinds: true, // trận có Ringo thì lưu lại 6 giây gần nhất
+  rewinds: true, // trận có Ringo thì lưu lại những giây gần nhất
+  deathRewind: true, // nội tại SECOND CHANCE: chết thì tự tua cả trận về 6 giây trước, một lần mỗi trận (moves/ringo.js)
   standCling: true, // Mandom bám trên vai Ringo
-  standMoves: ['Six Second Rewind', 'Turn of the Watch'], // Mandom chỉ hiện khi tua thời gian
+  standMoves: ['Six Second Rewind'], // Mandom chỉ hiện khi tua thời gian
   look: { sn: 'ringo' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'mandom', aura: 0xd06cff },
-  // Quick Draw: đòn thường là rút khẩu Colt bắn một phát nhanh (theo joystick, không đẩy thì nhắm đối thủ)
-  basic: { kind: 'shot', name: 'Quick Draw', damage: 10, knock: 5, cooldown: 2000 },
+  // Quick Draw: rút khẩu Colt, đứng ngắm 0,5 giây rồi bắn một phát (theo joystick, không đẩy thì nhắm đối thủ).
+  // Trúng thì chỉ mất máu, không khựng không văng (knock chỉ dùng cho phát hạ gục và khi bị đỡ)
+  basic: { kind: 'shot', name: 'Quick Draw', damage: 10, knock: 5, aim: 500, cooldown: 2000 },
   specials: [
     {
       name: 'Six Second Rewind',
@@ -179,34 +182,21 @@ const ringo = {
       },
     },
     {
-      name: 'Fair Duel',
-      duration: 1000,
+      name: 'Self Defense',
+      duration: 180, // tóm được thì bận lâu hơn (moves/ringo.js)
+      range: 95,
       run(f, opp, now) {
-        // Như cảnh đấu Gaucho: cúi chào, lùi 5 bước giãn khoảng cách, rồi bắn liền 3 phát (như lúc hạ ba người
-        // liền một lúc). Bị đánh trúng trước khi bắn xong thì mất các phát còn lại.
-        f.rootUntil = now + 1000;
-        f.bowUntil = now + 250;
-        f.aiming = true;
-        f.aimLockAt = now + 1000; // hướng ngắm bám theo đối thủ (hoặc joystick) suốt chiêu
-        f.gunUntil = now + 1000;
-        f.later(now + 250, () => f.hop(-f.face, 9, -8));
-        [550, 700, 850].forEach((at, i) => {
-          f.later(now + at, (t) => {
-            if (!f.aiming) return;
-            const last = i === 2;
-            f.shoot(t, last ? 11 : 6, last ? 14 : 3, { special: true, keepAim: !last, light: !last });
-          });
-        });
+        // Túm áo đối thủ, đá vào bụng cho gập người, nện báng súng vào gáy: bất tỉnh 1 giây
+        startMug(f, opp, now);
       },
     },
     {
-      name: 'Turn of the Watch',
-      duration: 400,
-      run(f, opp, now, scene) {
-        // Vặn đồng hồ đánh dấu khoảnh khắc này. Trong 6 giây sau, giữ nút chiêu rồi thả là cả trận quay về
-        // đúng lúc vặn; hết 6 giây mà chưa dùng thì Mandom tự tua. Không có dấu hiệu gì cho đối thủ thấy.
-        f.windWatch(now, 400);
-        f.later(now + 400, (t) => scene.markTime(f, t));
+      name: 'Deadeye',
+      duration: 1430,
+      range: DEADEYE.range * 0.95,
+      run(f, opp, now) {
+        // Hai tay ghì súng; đối thủ vào tầm thì khóa, ngắm vào đầu 1,2 giây rồi bắn, chạy ra ngoài tầm vẫn trúng; bị đánh thì mất phát bắn
+        startDraw(f, opp, now, DEADEYE.aim, true);
       },
     },
   ],
