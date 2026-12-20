@@ -3,82 +3,73 @@
 // Mỗi chiêu: name, duration (thời gian bận, ms), run(fighter, opponent, now, scene).
 
 import { BASIC } from './specials.js';
+import { callMeteors, giantMeteor, batonStrike } from './moves/westwood.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
 // ---------- Viviano Westwood — Planet Waves ----------
-// Stand kéo thiên thạch từ ngoài vũ trụ rơi xuống đối thủ.
-// Thiên thạch nhắm vào chính người dùng Planet Waves sẽ tan biến trước khi chạm (miễn nhiễm thiên thạch).
+// Stand kéo thiên thạch từ ngoài vũ trụ rơi chậm về phía chính Westwood; thiên thạch của mình tan biến trước khi chạm mình.
+// Lối chơi: gọi thiên thạch rồi giữ đối thủ lại (Cell Lock) hoặc đẩy họ vào đường bay (Baton Strike). Mã chiêu: moves/westwood.js
 const westwood = {
   id: 'westwood',
   name: 'Viviano Westwood',
   stand: 'Planet Waves',
   standColor: 0x8fa2ff,
   standMelee: false, // Planet Waves không đánh cận chiến: Westwood tự đấm, tự đỡ
-  meteorImmune: true,
   // Đồng phục quản ngục, người to vai
   look: { sn: 'westwood' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'planetWaves', aura: 0xff6a2a },
-  standMoves: ['Meteor Shower', 'Meteor Grip'], // Planet Waves chỉ hiện khi gọi thiên thạch
-  // Cell Lock: lao tới khóa đối thủ lại như quản ngục ghì tù nhân (Westwood kẹp cổ Jolyne), ghì 0,7 giây rồi quật ra. Đỡ được.
-  basic: { kind: 'rush', name: 'Cell Lock', damage: 4, slam: 7, knock: 12, speed: 16, windup: 130, active: 280, hold: 700, lag: 350, cooldown: 2500 },
+  standMoves: ['Meteor Shower', 'Giant Meteor'], // Planet Waves chỉ hiện khi gọi thiên thạch
+  // Cell Lock: lao một quãng ngắn tới khóa đối thủ lại như quản ngục ghì tù nhân (Westwood kẹp cổ Jolyne), ghì 0,7 giây rồi quật ra. Đỡ được.
+  basic: { kind: 'rush', name: 'Cell Lock', damage: 4, slam: 7, knock: 12, speed: 13, windup: 130, active: 150, hold: 700, lag: 350, cooldown: 2500 },
+  // next: gọi thiên thạch xong thì chiêu kế tiếp luôn là Baton Strike và hồi nhanh hơn, để kịp đẩy đối thủ vào thiên thạch đang rơi
   specials: [
     {
       name: 'Meteor Shower',
-      lock: 1150, // tung lúc đang Cell Lock: ghì đối thủ lại tới khi thiên thạch tới
-      duration: 700,
+      lock: 3200, // tung lúc đang Cell Lock: ghì đối thủ lại tới khi thiên thạch tới
+      duration: 940,
+      next: { name: 'Baton Strike', ms: 1600 },
       run(f, opp, now, scene) {
-        // Westwood hút một loạt thiên thạch về chính mình: các viên xòe hình quạt, mỗi viên lượn từ trời phía
-        // bên kia đối thủ, đi qua một điểm quanh người đối thủ (gần như cùng lúc) rồi chụm về Westwood
-        const n = 6;
-        const side = Math.sign(opp.x - f.x) || f.face;
-        const oy = opp.torso.position.y;
-        for (let i = 0; i < n; i++) {
-          const last = i === n - 1;
-          const s = last ? 0 : (i - (n - 2) / 2) / ((n - 2) / 2); // -1..1 (viên cuối nhắm thẳng giữa người)
-          // Điểm nhắm rải dọc và ngang quanh đối thủ, nhưng không vượt qua phía Westwood
-          let ax = opp.x + s * 45 + rand(-10, 10);
-          if ((ax - f.x) * side < 50) ax = f.x + side * 50;
-          const ay = Math.min(oy + 40, oy - s * 70 + rand(-10, 10));
-          // Năm viên đầu chỉ làm khựng (dính nhiều viên được), viên cuối tới sau một nhịp và hất văng
-          scene.pullMeteor(f, ax, ay, last ? 54 : 44 + Math.round(rand(-3, 3)), {
-            r: last ? 15 : 12, damage: last ? 8 : 4, knock: last ? 12 : 2, light: !last, chain: !last, y0: -60 - rand(0, 200), spread: 160 + rand(0, 160),
-          });
-        }
-      },
-    },
-    {
-      name: 'Meteor Grip',
-      duration: 1100,
-      range: 125, // máy chỉ tung khi đối thủ ở trong tầm này
-      run(f, opp, now, scene) {
-        // Lao tới khóa cổ đối thủ bằng hai tay (túm cả qua Stand và thế đỡ), rồi Planet Waves gọi một
-        // thiên thạch to gấp đôi rơi xuống. Westwood miễn nhiễm nên chỉ người bị khóa lãnh đòn.
-        f.grab(opp, now, {
-          reach: 125,
-          hold: 2500, // giữ tới khi thiên thạch rơi trúng hoặc chạm đất (máy chậm vẫn kịp)
-          onGrab(t) {
-            scene.spawnWarning(opp.x, t + 760, 0xff5a3a);
-            f.later(t + 330, () => {
-              if (f.gripTarget !== opp) return; // bị đánh bật ra trước khi kịp gọi
-              // Thiên thạch to lao về Westwood, đi xuyên qua đúng người đang bị hắn khóa cổ
-              scene.pullMeteor(f, opp.x, opp.torso.position.y - 10, 26, {
-                r: 24, damage: 20, knock: 15, speed: 13, spread: 180,
-                onHit: () => f.releaseGrip(), onEnd: () => f.releaseGrip(),
-              });
+        // Planet Waves chỉ tay lên trời 0,7 giây, rồi Westwood hút một loạt thiên thạch rơi chậm về chính mình: các viên xòe hình quạt,
+        // mỗi viên lượn từ trời phía bên kia đối thủ, đi qua một điểm quanh người đối thủ rồi chụm về Westwood
+        callMeteors(f, now, 700, () => {
+          const n = 6;
+          const side = Math.sign(opp.x - f.x) || f.face;
+          const oy = opp.torso.position.y;
+          for (let i = 0; i < n; i++) {
+            const last = i === n - 1;
+            const s = last ? 0 : (i - (n - 2) / 2) / ((n - 2) / 2); // -1..1 (viên cuối nhắm thẳng giữa người)
+            // Điểm nhắm rải dọc và ngang quanh đối thủ, nhưng không vượt qua phía Westwood
+            let ax = opp.x + s * 45 + rand(-10, 10);
+            if ((ax - f.x) * side < 50) ax = f.x + side * 50;
+            const ay = Math.min(oy + 40, oy - s * 70 + rand(-10, 10));
+            // Năm viên đầu chỉ làm khựng (dính nhiều viên được), viên cuối tới sau một nhịp và hất văng
+            scene.pullMeteor(f, ax, ay, last ? 118 : 100 + Math.round(rand(-5, 5)), {
+              r: 12 + (last ? 3 : 0), damage: last ? 10 : 5, knock: last ? 12 : 2, light: !last, chain: !last, speed: 6, y0: -60 - rand(0, 200), spread: 160 + rand(0, 160),
             });
-          },
+          }
         });
       },
     },
     {
-      name: 'Sky Kick',
-      lock: 0, // tung lúc đang Cell Lock: buông ra rồi đá luôn
-      duration: 500,
-      range: 115,
+      name: 'Giant Meteor',
+      lock: 1150, // tung lúc đang Cell Lock: chỉ ghì tới khi gọi xong rồi quật ra, phải giữ hay đẩy đối thủ thêm lần nữa
+      duration: 1340,
+      next: { name: 'Baton Strike', ms: 2200 },
+      run(f, opp, now, scene) {
+        // Gọi 1,1 giây, rồi một viên to gấp 10 lần viên của Meteor Shower bay chậm (3,2 giây) theo đường thẳng,
+        // từ một điểm ngẫu nhiên trên trời về chỗ Westwood đang đứng
+        callMeteors(f, now, 1100, () => giantMeteor(scene, f, { r: 120, frames: 190, damage: 40, knock: 18 }));
+      },
+    },
+    {
+      name: 'Baton Strike',
+      lock: 0, // tung lúc đang Cell Lock: buông ra rồi đánh luôn
+      duration: 560,
+      range: 130,
       run(f, opp, now) {
-        // Đá vút chân lên, hất đối thủ bay thẳng lên trời
-        f.kick(opp, now, { damage: 16, knock: 14, launch: { x: 2.5, y: -21 }, lunge: 8, active: 320, cooldown: 650 });
+        // Rút dùi cui vung ngang: đối thủ trượt lùi thẳng về phía sau
+        batonStrike(f, opp, now, { damage: 10, push: 13, pushMs: 480, windup: 220, active: 140, recover: 260, lunge: 9 });
       },
     },
   ],

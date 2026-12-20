@@ -43,21 +43,25 @@ Quy tắc Stand:
   0 sát thương, không trừ guard, không bị đẩy; đòn cận chiến thì kẻ đánh bị khựng 0,5 giây, đạn thì dội ngược về kẻ bắn. Hiện chữ PERFECT!. Trong 1,2 giây sau đó đòn kế tiếp ×1,5 (COUNTER!).
 - Thả đỡ phải chờ 0,09 giây mới đánh được.
 - Iframe chống stun lock: bị đánh văng (ngã ragdoll) thì tới lúc đứng dậy + 0,3 giây miễn hẳn mọi đòn: không mất máu, không bị văng, choáng
-  hay túm (Meteor Grip). Không nhấp nháy hay hiện dấu hiệu gì (người dùng chọn).
+  hay túm (Cell Lock). Không nhấp nháy hay hiện dấu hiệu gì (người dùng chọn).
 - Kinetic Guard của Sale là thế thủ riêng của chiêu, KHÔNG phải đỡ thường: tính trước thanh Guard, không trừ guard, không có Perfect.
   Kẻ đang iframe mà đánh vào Kinetic Guard vẫn bị ghim (iframe chỉ chống bị đánh, không chống tự lao vào bẫy).
 - Máy: guard dưới 30% thì thôi đỡ, lùi ra; khoảng 20% số lần đỡ thì canh nhịp để ăn Perfect.
 
 - Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ về phía chính Westwood (như truyện);
-  thiên thạch lượn từ trời phía bên kia đối thủ, đi qua người đối thủ rồi lao về Westwood và tan biến trước khi chạm hắn (miễn nhiễm thiên thạch). Đối thủ đứng chắn giữa đường thì lãnh đòn, tránh khỏi đường bay thì né được.
+  thiên thạch rơi CHẬM, đi qua người đối thủ rồi lao về Westwood và tan biến trước khi chạm hắn. Chỉ miễn nhiễm thiên thạch của CHÍNH MÌNH: hai Westwood đấu nhau thì thiên thạch người này đánh trúng người kia.
+  Lối chơi (người dùng chốt): gọi thiên thạch rơi chậm rồi tìm cách cho đối thủ trúng: giữ lại (Cell Lock), đẩy vào đường bay (Baton Strike). Mã chiêu ở src/moves/westwood.js.
   Ngoại hình: to vai, tóc húi cua, mặt vuông, áo sơ mi xanh nhạt tay ngắn có phù hiệu vai, băng cổ tay đen, thắt lưng đen khóa vàng, quần navy, bốt nâu buộc dây (như anime), dùi cui đeo hông, hai bao da đen sau lưng.
   Planet Waves: người cao cơ bắp đỏ cam lộ thớ cơ, đầu nhỏ có ống động mạch vàng, hai nắp tai vàng, đệm vàng ở khuỷu, gối, cổ chân, khớp ngón tay (không có đệm vai); khi gọi thiên thạch thì một tay chỉ lên trời và ngửa đầu nhìn lên trời. Chỉ hiện khi gọi thiên thạch.
-  Lối đánh: vật túm, khóa mục tiêu lại bằng tay. Chiêu thường Cell Lock (4 + 7, hồi 2,5 giây): nhún lấy đà 0,13 giây, lao tới kẹp cổ đối thủ từ sau lưng, cúi người ghì sát ngực 0,7 giây như cảnh khóa Jolyne (LOCKED!) rồi quật ra; đỡ được và né được, hụt thì khựng (khác Meteor Grip túm qua thế đỡ).
-  Đang khóa Cell Lock vẫn tung được chiêu đặc biệt (như cảnh vừa kẹp cổ Jolyne vừa gọi thiên thạch): Meteor Shower ghì thêm tới khi thiên thạch tới, Meteor Grip khỏi vồ mà khóa luôn, Sky Kick buông ra đá ngay
-  (số liệu: lock trong characters.js). Bộ chiêu Westwood người dùng sẽ sửa sau.
-  Chiêu đặc biệt: Meteor Shower (5 viên x 4 xòe hình quạt quanh đối thủ làm khựng, viên thứ 6 nhắm giữa người 8 hất văng, rồi chụm về Westwood),
-  Meteor Grip (hai tay khóa cổ, túm qua cả Stand và thế đỡ, Planet Waves gọi 1 thiên thạch to gấp đôi lao về Westwood, xuyên qua người bị khóa),
-  Sky Kick (đá hất đối thủ bay thẳng lên trời).
+  Chiêu thường Cell Lock (4 + 7, hồi 2,5 giây): nhún lấy đà 0,13 giây, lao một quãng ngắn (với tới khoảng 160) kẹp cổ đối thủ từ sau lưng, cúi người ghì sát ngực 0,7 giây như cảnh khóa Jolyne (LOCKED!) rồi quật ra; đỡ được và né được, hụt thì khựng.
+  Đang khóa Cell Lock vẫn tung được chiêu đặc biệt (số liệu: lock trong characters.js): Meteor Shower ghì luôn tới khi thiên thạch tới; Giant Meteor chỉ ghì tới lúc gọi xong rồi quật ra; Baton Strike buông ra đánh ngay.
+  Chiêu đặc biệt:
+  Meteor Shower (Westwood đứng yên, chỉ Planet Waves chỉ tay lên trời 0,7 giây, thiên thạch tới sau khoảng 1,7 giây nữa: 5 viên x 5 xòe hình quạt quanh đối thủ làm khựng, viên thứ 6 nhắm giữa người 10 hất văng, rồi chụm về Westwood),
+  Giant Meteor (40; gọi 1,1 giây, một viên r = 120, to gấp 10 viên của Meteor Shower, bay 3,2 giây theo đường THẲNG từ một điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc gọi xong; đường bay chốt từ đầu,
+  KHÔNG hiện dấu báo trước nào (người dùng chọn); trúng rồi vẫn lao tiếp, mỗi viên trúng một lần; Westwood đi chỗ khác thì nó nổ xuống đất),
+  Baton Strike (10; rút dùi cui ở hông vung ngang, đối thủ trượt lùi thẳng về sau khoảng 250, vẫn đứng và không có iframe nên thiên thạch vẫn đánh trúng được; đỡ được thì trượt gần nửa quãng).
+  Gọi thiên thạch xong thì chiêu kế tiếp luôn là Baton Strike và chỉ hồi 1,6 giây (Meteor Shower) hoặc 2,2 giây (Giant Meteor) để kịp đẩy đối thủ vào thiên thạch (next trong characters.js); sau Baton Strike hồi 8 giây như thường.
+  Lúc đang gọi: đòn nhẹ không cắt được, bị đánh văng, bị ghim cứng hay bị khóa cổ thì mất thiên thạch.
 - Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
   Ngoại hình: gầy, tóc cam dựng nhọn hai bên, KHÔNG vẽ vết đạn (người dùng chọn), áo trắng dài không tay cổ chữ V sâu, hai bên eo khoét, vạt trơn không sao, băng tay và quần xanh lá đậm có sao vàng, giày nâu.
   Kraft Work: màu xanh lá như anime (người dùng chọn), giáp chia đốt bằng vạch sẫm, mào sọc trên đầu, gai ở đầu, vai, lưng, mặt nạ xanh xám, miệng nhe răng, mắt đỏ hồng như anime.
@@ -73,7 +77,7 @@ Quy tắc Stand:
   Cơ chế riêng: Lock Punch trúng đạn/thiên thạch thì ghim nó lại 10 giây; mỗi cú đấm chỉ tác động một viên gần nắm đấm nhất;
   đấm thêm một cú (+8 sát thương, tối đa 28) thì nó bay vào đối thủ.
   Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ). Người bị ghim: trúng đủ 2 phát thì văng theo hướng phát cuối.
-  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood (ngoại lệ của miễn nhiễm). Số liệu: pinShots, kineticGuard trong characters.js.
+  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood gọi ra nó (ngoại lệ của miễn nhiễm). Số liệu: pinShots, kineticGuard trong characters.js.
 - Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
   Ngoại hình: tóc bạc vuốt chéo có mái rủ và vài sợi vểnh, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, vạt da nâu sau hông, gấu quần loe có một hàng đinh tán vòng ngang.
   Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi tua thời gian (Six Second Rewind, Turn of the Watch).
@@ -132,7 +136,7 @@ Quy tắc Stand:
 ## Điều khiển và hiệu năng
 - Điện thoại: mỗi người chỉ có 1 joystick và 1 nút chiêu, đặt ở góc dưới bên mình.
   - Joystick: kéo trái/phải để đi; chạy liền một hướng 0,4 giây thì tự tăng tốc; giữ hướng lên 0,16 giây để nhảy (chỉ một lần, không nhảy trên không); giữ hướng xuống 0,15 giây để đỡ đòn (guard), thả ra là hết guard. Không có lướt. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.
-  - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, phát bắn của Ringo): đẩy hướng nào lúc ra đòn (thả nút với đòn thường, lúc chiêu tự tung với chiêu đặc biệt) thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood qua người đối thủ.
+  - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, phát bắn của Ringo): đẩy hướng nào lúc ra đòn (thả nút với đòn thường, lúc chiêu tự tung với chiêu đặc biệt) thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood.
     Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
   - Nút chiêu:
     - Chạm nhanh: chiêu thường (basic), mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (char.basic trong characters.js). Không có chuỗi đòn. N'Doul và Secco tạm dùng cú đấm chung (BASIC trong specials.js) vì chưa duyệt chiêu.
