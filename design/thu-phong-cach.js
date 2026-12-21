@@ -12,10 +12,11 @@ const POSE = {
 const WHO = {};
 const USER = {}; // Stand vẽ kèm người dùng
 for (const { default: f } of Object.values(FILES)) {
-  if (f?.user) WHO[f.user.id] = f.user;
+  const users = [f?.user || []].flat(); // một người, hoặc nhiều bản của cùng một người (Pucci)
+  for (const u of users) WHO[u.id] = u;
   const stands = [f?.stand || []].flat(); // một Stand, hoặc mảng nhiều Stand (Pucci)
   for (const st of stands) WHO[st.id] = st;
-  if (f?.user) for (const st of stands) USER[st.id] = f.user.id;
+  stands.forEach((st, i) => { if (users.length) USER[st.id] = users[Math.min(i, users.length - 1)].id; });
 }
 const qs = new URLSearchParams(location.search);
 const draw = (pen, who, p) => {

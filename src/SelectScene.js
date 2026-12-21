@@ -305,7 +305,6 @@ export default class SelectScene extends Phaser.Scene {
     const drawStand = () => {
       if (ch.standWorn) return;
       if (ch.standCling) fig(pose, ch.standLook, 1, SIL);
-      else if (ch.standLook.sn === 'geb') fig(standingPose(x - 4, y + 10), ch.standLook, 1, SIL_STAND);
       else fig(standingPose(x + (melee ? 34 : -34), y - 12, 1, !melee), ch.standLook, 1, SIL_STAND);
     };
     if (!ch.standCling) drawStand();
@@ -367,7 +366,7 @@ export default class SelectScene extends Phaser.Scene {
     if (this.ready[0] && this.ready[1] && !this.starting) {
       this.starting = true;
       const chars = this.cursor.map((i) => CHARACTERS[i].id);
-      this.time.delayedCall(600, () => this.scene.start('GameScene', { chars, mode: this.mode }));
+      this.time.delayedCall(600, () => this.scene.start('StageScene', { chars, mode: this.mode }));
     }
   }
 

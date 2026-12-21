@@ -9,23 +9,50 @@ import { paintTexture } from '../art.js';
 import { MAX_W } from '../screen.js';
 import { drawPlat } from './common.js';
 import { classic } from './classic.js';
+import { canaveral } from './canaveral.js';
+import { frameOf, setFrame, turnOf } from './cmoon.js';
+import { useMesh } from '../gfxmesh.js';
 
-// Hiện chỉ còn CLASSIC. Các map JoJo cũ và màn chọn map (StageScene) nằm trong lịch sử git, trước commit bỏ map.
-export const STAGES = [classic];
+// Các map JoJo cũ nằm trong lịch sử git, trước commit bỏ map.
+export const STAGES = [classic, canaveral];
 export const getStage = (id) => STAGES.find((s) => s.id === id) || STAGES[0];
+
+// 'random' thì bốc một map, kể cả CLASSIC
+export const pickStage = (id) => (id === 'random' ? STAGES[Math.floor(Math.random() * STAGES.length)].id : getStage(id).id);
 
 export const FAR_W = 1700; // nền xa rộng hơn màn hình để trôi nhẹ theo camera
 export const FAR_H = 800;
 const NEAR_TOP = -200; // cảnh gần vẽ từ độ cao này xuống
 const NEAR_BOTTOM = 900;
 
+// Ảnh thu nhỏ cho màn chọn map
+export function stageThumb(scene, def, w, h) {
+  const key = 'thumb-' + def.id;
+  paintTexture(scene, key, w, h, (a) => {
+    const { c } = a;
+    const s = Math.max(w / def.w, h / 900);
+    c.translate((w - def.w * s) / 2, h - 790 * s);
+    c.scale(s, s);
+    c.save();
+    if (def.box) {
+      c.translate((def.w - def.farW) / 2, def.farTop);
+      c.scale(def.farW / FAR_W, def.farW / FAR_W);
+    } else c.translate(-50, -20);
+    def.far(a, FAR_W, FAR_H);
+    c.restore();
+    def.near(a, def.w, NEAR_BOTTOM);
+  });
+  return key;
+}
+
 export class StageRunner {
-  constructor(scene, def) {
+  constructor(scene, def, gimmicks = true) {
     this.scene = scene;
     this.def = def;
     this.w = def.w;
     this.terrain = new Terrain(scene, def);
-    this.gimmick = def.gimmick || null;
+    this.gimmick = (gimmicks && def.gimmick) || null;
+    this.o = 0; // map hình hộp (def.box): mặt nào đang làm sàn, xem cmoon.js
     this.s = { clock: 0, ...(this.gimmick?.init ? this.gimmick.init(this) : {}) };
 
     // Chỉ giữ ảnh nền của màn đang chơi cho nhẹ bộ nhớ điện thoại
@@ -34,28 +61,68 @@ export class StageRunner {
       for (const k of ['far-', 'near-']) if (scene.textures.exists(k + d.id)) scene.textures.remove(k + d.id);
     }
     paintTexture(scene, 'far-' + def.id, FAR_W, FAR_H, def.far);
-    paintTexture(scene, 'near-' + def.id, def.w, NEAR_BOTTOM - NEAR_TOP, (a) => {
-      a.c.translate(0, -NEAR_TOP);
-      def.near(a, def.w, NEAR_BOTTOM);
+    const top = def.pad?.top ?? NEAR_TOP; // pad: cảnh gần vẽ tràn ra ngoài sân thêm x mỗi bên và cao tới top
+    const side = def.pad?.x ?? 0;
+    const bottom = def.pad?.bottom ?? NEAR_BOTTOM;
+    paintTexture(scene, 'near-' + def.id, def.w + side * 2, bottom - top, (a) => {
+      a.c.translate(side, -top);
+      def.near(a, def.w, bottom);
     });
-    scene.asLayer('bg', () => {
+    // Map hình hộp xoay được nên nền xa nằm chung lớp với sân, xoay theo
+    scene.asLayer(def.box ? 'world' : 'bg', () => {
+      if (def.box) {
+        // trời trong lòng hộp; ngoài hộp để tối cho chìm, phòng lúc đang xoay lộ ra một góc
+        scene.add.rectangle(def.w / 2, this.boxY, 7000, 7000, 0x161d33).setDepth(-21);
+        this.sky = scene.add.rectangle(def.w / 2, this.boxY, def.box.w + 120, def.box.h + 120, def.sky).setDepth(-21);
+      }
       this.far = scene.add.image(0, 0, 'far-' + def.id).setOrigin(0).setDepth(-20);
       this.extra = def.scenery ? def.scenery(scene) : null; // phần nền chuyển động (đồi núi chạy ngoài cửa tàu...)
     });
     this.under = scene.add.graphics().setDepth(-9.5); // sau mặt đất (dung nham)
-    scene.add.image(0, NEAR_TOP, 'near-' + def.id, '__BASE').setOrigin(0).setDepth(-9);
+    this.near = scene.add.image(-side, top, 'near-' + def.id, '__BASE').setOrigin(0).setDepth(-9);
     // Map hẹp hơn màn hình thật dài: kéo dài cột ngoài cùng của cảnh gần ra hai bên, phủ tối cho biết là ngoài sân
     const tex = scene.textures.get('near-' + def.id);
     const h = NEAR_BOTTOM - NEAR_TOP;
     tex.add('L', 0, 0, 0, 1, h);
     tex.add('R', 0, def.w - 1, 0, 1, h);
-    for (const [x, frame, ox] of [[0, 'L', 1], [def.w, 'R', 0]]) {
+    for (const [x, frame, ox] of side ? [] : [[0, 'L', 1], [def.w, 'R', 0]]) {
       scene.add.image(x, NEAR_TOP, 'near-' + def.id, frame).setOrigin(ox, 0).setDisplaySize(MAX_W / 2, h).setDepth(-9);
       scene.add.rectangle(x, -2000, MAX_W / 2, 4000, 0x000000, 0.4).setOrigin(ox, 0).setDepth(-8.9);
     }
+    if (def.box) {
+      this.near.setOrigin((def.w / 2 + side) / (def.w + side * 2), (this.boxY - top) / (bottom - top));
+      this.far.setOrigin(0.5);
+      setFrame(this, 0);
+    }
     this.gBack = scene.add.graphics().setDepth(-5);
+    if (this.gimmick) useMesh(this.gBack); // có nhân vật phụ đi trên map
     this.gFront = scene.add.graphics().setDepth(3);
     this.updatePlats(0);
+  }
+
+  // Camera được nhìn rộng tới đâu và cao tới đâu (map hộp: trong phần cảnh đã vẽ)
+  get viewW() {
+    return this.def.box ? Math.max(this.def.box.w, this.def.box.h) : this.w;
+  }
+
+  get camTop() {
+    return this.def.box ? 640 - frameOf(this.def.box, this.o).h - 180 : undefined;
+  }
+
+  // Tâm hộp trên hình vẽ gốc
+  get boxY() {
+    return frameOf(this.def.box, 0).y;
+  }
+
+  // Đặt cảnh của map hình hộp theo mặt đang làm sàn; nền xa trôi nhẹ theo camera
+  placeBox(camX, camY) {
+    const F = frameOf(this.def.box, this.o);
+    const a = (this.o * Math.PI) / 2;
+    this.near.setPosition(F.x, F.y).setRotation(a);
+    this.sky.setPosition(F.x, F.y).setRotation(a);
+    const s = this.def.farW / FAR_W;
+    const dy = this.def.farTop + (FAR_H * s) / 2 - this.boxY;
+    this.far.setScale(s).setRotation(a).setPosition(F.x - Math.sin(a) * dy + (camX - F.x) * 0.16, F.y + Math.cos(a) * dy + (camY - F.y) * 0.16);
   }
 
   get fighters() {
@@ -125,6 +192,12 @@ export class StageRunner {
 
   load(d) {
     this.s = structuredClone(d.s);
+    if (this.gimmick && this.def.box && this.s.o !== this.o) {
+      // Tua về lúc map đang xoay hướng khác: người và đạn đã ở đúng chỗ trong bản lưu, chỉ đổi sân và camera
+      const T = turnOf(this.def.box, this.o, this.s.o);
+      setFrame(this, this.s.o);
+      this.scene.turnCamera(T);
+    }
     d.active.forEach((v, i) => (this.terrain.plats[i].active = v));
     this.updatePlats();
   }

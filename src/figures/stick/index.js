@@ -2,8 +2,9 @@
 import sale from './sale.js';
 import westwood from './westwood.js';
 import ringo from './ringo.js';
+import pucci from './pucci.js';
 
-const GAME = { sale, westwood, ringo };
+const GAME = { sale, westwood, ringo, pucci };
 
 export const STICK = {}; // tên hình (look.sn, standLook.sn) -> { draw, legs, build, chest... }
 export const ITEMS = {}; // tên nhân vật -> { tên đồ vật: hàm vẽ }

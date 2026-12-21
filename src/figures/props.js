@@ -265,20 +265,6 @@ export function rainbow(m) {
 }
 
 // ---------- Đồ của nhân vật cũ ----------
-// Gậy của N'Doul: gỗ, đầu cong bọc kim loại có khớp. Gốc ở tay cầm, gậy chỉ xuống
-export function cane(m, len = 46) {
-  const q = (x, y) => m(x, y);
-  L(q, '0,0! 0,-1!', 1, WOOD);
-  const z = (x, y) => m(x, y * len);
-  L(z, '0,0! 0.6,-1!', 3.4, tone(WOOD, 0.5));
-  L(z, '0,0! 0.6,-1!', 2.3, WOOD);
-  L(z, '-0.5,0! 0.1,-0.98!', 0.6, hi(WOOD));
-  L(m, '0,0 0,8 4,12.4 9,11 10,6.6', 3.8, '#4f5160');
-  L(m, '0,0 0,8 4,12.4 9,11 10,6.6', 2.7, '#a9afbd');
-  for (const s of ['-1.8,4 1.8,4', '-1.2,9.4 2,7.8', '3,13.8 4.4,10.6', '8,12.6 7.6,9.4']) L(m, s, 0.7, '#4f5160');
-  S(m, '-2,1! 2,1! 2,-1.6! -2,-1.6!', GOLD, 0.6);
-}
-
 // Máy quay Cioccolata đưa cho Secco, và đường viên thưởng cho hắn
 export function videoCamera(m) {
   const k = '#4a4d5e';
@@ -304,6 +290,6 @@ export const PROPS = {
   rifle, cartridge, disc: stan, memoryDisc: (m) => stan(m, '#c9b3d6'), goldCross, dioBone: bone0,
   throwKnife, roadRoller, cigarette, stoneMask, luckPluck: (m) => luckPluck(m), luckPluckFire: (m) => luckPluck(m, true),
   scythe, mannishBoy, scorpion, standArrow, poisonFrog, snail, lightning, rainbow,
-  cane: (m) => cane(m), baton: ITEMS.westwood.baton, meteor: (m) => ITEMS.westwood.meteor(m), colt: ITEMS.ringo.colt, wristWatch: (m) => ITEMS.ringo.wristWatch(m), bullet: ITEMS.sale.bullet, pebble: ITEMS.sale.pebble,
+  baton: ITEMS.westwood.baton, meteor: (m) => ITEMS.westwood.meteor(m), colt: ITEMS.ringo.colt, wristWatch: (m) => ITEMS.ringo.wristWatch(m), bullet: ITEMS.sale.bullet, pebble: ITEMS.sale.pebble,
 };
 export { at, star };

@@ -138,26 +138,18 @@ export const manhattanTransfer = {
 };
 
 // ---------- Enrico Pucci ----------
-const PC = { skin: '#b9775a', hair: '#ecebf7', black: '#2b2e39', gold: '#eeb862', rim: '#a65a3a', white: '#dfe6ea', teal: '#35a6bf', tan: '#d99a55', shoe: '#3f4266', red: '#b02c3c', pants: '#20222b' };
-const makePucci = (moon) => ({
+const PC = { skin: '#b9775a', hair: '#ecebf7', black: '#2b2e39', gold: '#eeb862', rim: '#a65a3a', white: '#dfe6ea', shoe: '#3f4266', pants: '#20222b' };
+export const pucci = {
   skin: PC.skin, torso: PC.black, hips: PC.black, uArm: PC.black, fArm: PC.black, hand: PC.skin, thigh: PC.pants, foot: PC.shoe,
   build: 1.04, chest: 1.14, sleeve: true,
-  behind: ({ H }) => {
-    if (moon) M(H, [['-10,-8 -22,-6 -34,-12', 3.4], ['-10,-10 -24,-14 -30,-24', 3.2], ['-9,-6 -20,2 -32,0', 2.8]], PC.hair); // ba lọn đuôi tóc luồn qua cổ áo
-  },
   arm: ({ U, L: B }, back, c) => {
     const b = c(PC.black);
     fold(U, '5,14 6,36 4,60', 1.2, hi(b), 0.55);
     fold(U, '-6,86 0,78 5.4,86', 1, hi(b), 0.4);
     fold(B, '4,10 4.4,36 3,58', 1, hi(b), 0.5);
-    if (moon) {
-      S(B, '-5,78 4.8,78 5.2,100 -5.2,100', c(PC.teal));
-      F(B, '-5,78 -1.6,78 -1.6,100 -5.2,100', sh(c(PC.teal)));
-    } else {
-      S(B, '-4.8,74 4.6,74 4.6,86 -4.8,86', c(PC.gold)); // dải vàng ở cổ tay
-      L(B, '-4.7,78 4.5,78', 0.7, c(PC.rim));
-      S(B, '-5,86 4.8,86 5.2,100 -5.2,100', b);
-    }
+    S(B, '-4.8,74 4.6,74 4.6,86 -4.8,86', c(PC.gold)); // dải vàng ở cổ tay
+    L(B, '-4.7,78 4.5,78', 0.7, c(PC.rim));
+    S(B, '-5,86 4.8,86 5.2,100 -5.2,100', b);
   },
   leg: ({ L: B, F: Ft }, back, c) => {
     fold(B, '3,50 2.6,74 3,94', 0.9, hi(c(PC.pants)), 0.5);
@@ -195,35 +187,16 @@ const makePucci = (moon) => ({
     cross(1.08, PC.rim);
     cross(0.92, g);
     band([T(2.8, 46), T(2.8, 36)], () => 2.1, g, 0);
-    if (moon) {
-      S(T, '-12.4,8 -2,3.6 11.8,7 11.6,2.4 -1,-1.4 -12.4,3.4', PC.teal); // thắt lưng xanh ngọc, mảng da đục lỗ, khoá bạc
-      S(T, '-10,7.4 -4.6,5 -4,-0.6 -10,2', PC.tan, 0.6);
-      S(T, '6.6,5.4 10.6,6.4 10.4,1.6 6.6,0.4', PC.tan, 0.6);
-      for (const [x, y] of [[-8.6, 4.6], [-6, 3.4], [8.4, 3.4]]) dot(T(x, y), 0.65, PC.rim);
-      S(T, '-0.8,5.4! 5.2,5.6! 5.2,-1.2! -0.8,-1.6!', PC.white, 0.8);
-      F(T, '0.8,4! 3.8,4! 3.8,0.2! 0.8,0!', PC.teal);
-    }
   },
   hair: ({ H }) => {
     const h = PC.hair;
     S(H, '-11,-1! -13.6,4 -12,12 -5,17 4,17.2 11,12.6 13,6! 9.6,8 5,9.6 0,9.4 -3.6,6! -6,4.4 -8,4 -8.6,-0.6!', h); // tóc húi sát, chân tóc gãy góc
     F(H, '-11,-1! -13.6,4 -12,12 -6,16 -8,9 -8.2,4 -8.6,-0.6!', sh(h));
     const line = (s) => L(H, s, 0.95, PC.skin);
-    if (moon) {
-      line('-9,4.6 -7,10 -1,14.4'); // ba vạch cạo chéo sau thái dương
-      line('-10.8,5.6 -9,11.4 -4,15.6');
-      line('3,16.6 6.6,14.4 10,11.4');
-      L(H, '0.4,9.6! 2.6,5.4! 5,8.4! 7.4,5! 10.6,8.4!', 1.05, h); // các lọn nối lông mày thành hình sao trên trán
-      L(H, '2.6,5.4! 0.2,2.8! 5.6,1.4!', 1.05, h);
-      L(H, '7.4,5! 11,3.6! 6.6,0.6!', 1.05, h);
-      L(H, '-7.4,2! -2,-1.4! 5.4,0.6!', 0.8, h); // tóc mai nối lên mày
-      L(H, '-7.4,0.4! -1.4,-4.4! -2.4,-1.6!', 0.8, h);
-    } else {
-      line('-6.6,16 -5,11 -1.8,7.6'); // hai vạch cạo ôm mảng tóc lục giác
-      line('6.4,16 7.4,12.6 9,9.6');
-      L(H, '0.6,9.4! 2.8,7! 1.2,5.2! 3,3.4! 1.4,2!', 1, h); // lọn ngoằn ngoèo nối xuống lông mày
-      L(H, '10.4,8.6! 9,6.6! 11,5! 10.2,3.4! 11.6,2.4!', 0.9, h);
-    }
+    line('-6.6,16 -5,11 -1.8,7.6'); // hai vạch cạo ôm mảng tóc lục giác
+    line('6.4,16 7.4,12.6 9,9.6');
+    L(H, '0.6,9.4! 2.8,7! 1.2,5.2! 3,3.4! 1.4,2!', 1, h); // lọn ngoằn ngoèo nối xuống lông mày
+    L(H, '10.4,8.6! 9,6.6! 11,5! 10.2,3.4! 11.6,2.4!', 0.9, h);
     fold(H, '0.4,3 3,1.4 6,0.9', 0.85, h);
     fold(H, '8,0.9 10,1.2 12,2.8', 0.75, h);
     L(H, '-7.6,1 -6.6,-4 -3,-8 -1,-10.6', 0.95, h); // tóc mai mảnh chạy tới giữa hàm, đầu xoè
@@ -235,15 +208,13 @@ const makePucci = (moon) => ({
     F(T, '-6.6,54 -1.4,54 -1.2,61.6 -5.6,63', sh(b));
     fold(T, '-5.8,62.6 2,60 8.2,61.8', 0.8, PC.white);
     S(T, '0.8,61.4! 5,61.4! 5.4,54! 0.4,54!', PC.white, 0.8); // miếng cổ trắng của linh mục
-    const gem = moon ? PC.red : PC.gold;
+    const gem = PC.gold;
     for (const x of [-4.4, -2.2, 6.6]) {
       dot(T(x, 58), 0.65, gem);
       F(T, `${x - 0.7},56.8 ${x + 0.7},56.8 ${x + 0.8},55 ${x},54.4 ${x - 0.8},55`, gem);
     }
   },
-});
-export const pucci = makePucci(false);
-export const pucciMoon = makePucci(true); // sau khi hợp nhất với Green Baby (dùng C-MOON, Made in Heaven)
+};
 
 // ---------- Whitesnake ----------
 const WS = { body: '#e2e0fa', ink: '#5d74ad', black: '#1d1930', hl: '#4a3f80', gold: '#e2b455' };
@@ -334,96 +305,6 @@ export const whitesnake = {
     for (const [x, y] of [[-12.6, 48], [-7, 46.8], [-1.6, 45], [4, 44], [9, 47.6], [13.4, 49]]) dot(T(x, y), 1.05, WS.gold);
     S(T, '-5.4,64 6.6,64 7,58.6 -6,58.6', k); // vòng cổ gai
     for (const [x, d] of [[-5, -2.4], [-1.6, -1], [2.2, 0.4], [5.8, 2.2]]) M(T, [`${x - 1.1},62.4 ${x + 1.1},62.4 ${x + d},57.6!`], WS.gold, 0.6);
-  },
-};
-
-// ---------- C-MOON ----------
-const CM = { body: '#cfcfe0', dark: '#4c4663', green: '#86b46c', gd: '#5c8a54', skirt: '#b9bd4e', gold: '#ecc04c', ink: '#9aa4d0' };
-// tua hình mũi tên chĩa ra ngoài
-const arrowTag = (m, c) => M(m, ['-0.8,-1! -0.8,3! -2.4,3! 0,6.6! 2.4,3! 0.8,3! 0.8,-1!'], c, 0.8);
-const turn = (m, a) => {
-  const s = Math.sin(a);
-  const c = Math.cos(a);
-  return (u, v) => m(u * c + v * s, -u * s + v * c);
-};
-export const cMoon = {
-  skin: CM.green, torso: CM.body, hips: CM.green, uArm: CM.green, fArm: CM.green, hand: CM.body, thigh: CM.body, shin: CM.body, foot: CM.body, neck: CM.body,
-  build: 1.1, chest: 1.2, scale: 1.04, noEar: true, sleeve: true,
-  armUnder: ({ U, L: B }, back, c) => {
-    for (const y of [26, 54, 82]) arrowTag(turn(at(U, -6.6, y, 3.4), -1.35), c(CM.green));
-    arrowTag(turn(at(B, -6, 14, 3.4), -1.35), c(CM.green));
-  },
-  arm: ({ U, L: B }, back, c) => {
-    const b = c(CM.body);
-    F(U, '1,44 6.6,40 6.4,90 0,96 -1.6,70', b); // mảng da xám ở bắp tay
-    fold(U, '1,46 -0.6,70 0,94', 0.6, sh(b));
-    F(B, '-6,0 -1,4 -2,40 -5.4,34', b); // mảng xám ở khuỷu
-    S(B, '-5.4,84 5.4,84 5.8,97 -5.8,97', c(CM.green));
-    fold(B, '3.4,10 3.6,40 2.4,78', 0.8, hi(c(CM.green)));
-  },
-  leg: ({ U, L: B, F: Ft }, back, c) => {
-    const b = c(CM.body);
-    fold(U, '-6,84 0,94 6.6,86', 0.8, sh(b));
-    S(B, '-4,-6 4.6,-7 5.6,8 1,14 -4,8', b, 0.7); // xương bánh chè nổi
-    fold(B, '-5,84 0,89 4.8,84', 0.8, sh(b));
-    S(B, '-5.6,91 5.4,90 5.8,99 -5.8,100', b, 0.8);
-    F(Ft, '-6,7.4! 18,7.4! 18.3,5.8! -6.4,5.8!', c(CM.gd));
-    F(Ft, '2,-4! 5,-5! 10,0.4! 12,-0.6! 12.6,4! 7.4,4! 8.4,2!', c(CM.green)); // mũi tên xanh trên mu giày
-  },
-  body: ({ T }) => {
-    // ngực sọc tối có chữ, bụng sáu múi, eo rất thon
-    S(T, '-12,50 13.6,50 14,41 10.4,32 3,30 -7,31 -12.6,40', CM.dark);
-    for (const y of [45.6, 39.6, 34]) {
-      L(T, `-11,${y} 2,${y - 1} 13,${y}`, 2.2, CM.body);
-      gact(T, -8, y - 0.8, 7, CM.dark, Math.round(y) % 4, 1, 0.45);
-    }
-    const b = sh(CM.body);
-    for (const y of [23, 15.6, 8.4]) {
-      S(T, `-2.6,${y + 5.4} 2.4,${y + 5.6} 2.4,${y} -2.4,${y}`, CM.body, 0.8);
-      S(T, `3.2,${y + 5.6} 7.6,${y + 5.2} 7.2,${y} 3.2,${y}`, hi(CM.body), 0.8);
-    }
-    fold(T, '-6,28 -5,16 -6,6', 0.8, b);
-    fold(T, '-11,48 -3,40 -9,30', 1.9, CM.gd); // dây xanh chéo dưới nách
-    fold(T, '13,48 8,40 11,31', 1.9, CM.green);
-  },
-  mid: (R) => {
-    const { T } = R;
-    const h = hem(R, 0.42, 11, 11);
-    free([corner(T(-12, 4)), corner(T(11.6, 4)), corner(h.f), lerp(h.f, h.b, 0.4), corner(lerp(T(3, 0), h.m, 0.55)), lerp(h.b, h.f, 0.3), corner(h.b)], CM.skirt);
-    free([corner(T(-12, 4)), T(-5, 4), lerp(h.b, h.f, 0.2), corner(h.b)], sh(CM.skirt), 0);
-    band([T(9, 2), lerp(h.f, h.b, 0.3), lerp(T(3, 0), h.m, 0.6)], (t) => 1.1 * Math.sin(Math.PI * t) + 0.2, sh(CM.skirt), 0);
-    band([T(10, -2), h.f], (t) => 0.9 * Math.sin(Math.PI * t) + 0.2, sh(CM.skirt), 0);
-    // đai lông xanh, đầu đai thõng xuống như mũi tên
-    M(T, ['-13,10 -4,8 4,7 12.4,9.6 12.6,1 4,-2.4 -5,-1 -13,2', '3,0! 8,-1! 9,-9! 6,-13! 1.6,-9!', ...[-11, -7, -2, 9.6].map((x) => [`${x},1 ${x - 0.6},-2 ${x - 1.6},-4`, 2])], CM.gd);
-    fold(T, '-11,6 0,4 11,6.4', 1, CM.green);
-    for (const [x, y] of [[-8, 4], [-4, 3], [9, 4]]) fold(T, `${x},${y} ${x - 0.6},${y - 2} ${x - 1.6},${y - 3}`, 0.5, CM.green);
-    L(T, '0.4,7! 5.4,7.4! 6,0! 1,-0.6! 0.4,7!', 1.4, CM.gold);
-  },
-  hair: ({ H }) => {
-    const g = CM.green;
-    M(H, ['-12.4,-6 -14.6,4 -13.4,14 -6,20 5,20 11.6,14 13.4,4 13,-4! 9.6,2 4,4 -2,2 -6,-4 -8,-16!', '-1.6,18! 0.4,30 3.4,31 6,19!', ['-9,17 -10.4,23 -8.6,28', 2.6], ['10,14 13,19 13.2,24', 2.2]], g); // mũ trùm ôm đầu, mào như vây
-    F(H, '-12.4,-6 -14.6,4 -13.4,14 -8,18 -9.6,6 -8,-16!', CM.gd);
-    for (const s of ['-12,-2 -13,-4 -14.6,-5', '-13.4,4 -14.6,3 -16,3', '-12.6,10 -14,11 -15,13']) fold(H, s, 0.7, CM.gd); // lông viền mũ
-    S(H, '-7,12 -6,17.6 -1.4,18.4 -0.6,12.6 -3.6,10', CM.dark, 0.7); // khoảng da đầu hở có chữ
-    S(H, '6,12 6.6,17.4 9.6,14.6 10.6,9.4 8,8.6', CM.dark, 0.7);
-    gact(H, -5.4, 14.4, 2, CM.ink, 0);
-    F(H, '0,-7 11,-8 10.4,-12.6 6,-16 2,-15.4 -3,-12', CM.gd); // vạch tối tách hàm dưới
-    fold(H, '-5,-8 2,-6 12,-7.4', 0.8, tone(CM.gd, 0.6));
-    // gân vàng uốn từ trán xuống, lông mi gai vàng
-    L(H, '6,17 4.4,14 6.2,12.2 3.6,10.4 5,8 2.6,6.4 3,3.6', 0.85, CM.gold);
-    for (const [x, y, r] of [[4.4, 10.8, 1.3], [3.6, 7.4, 1.5]]) L(H, `${x - r},${y} ${x},${y + r} ${x + r},${y} ${x},${y - r} ${x - r},${y}`, 0.6, CM.gold);
-    M(H, [['2,1.6 -0.4,3.4 -3.4,4', 0.8], ['1.6,0.8 -1.2,1.4 -4,1', 0.7], ['9.4,1.6 12,3.4 14.6,4.6', 0.8], ['10,0.8 12.6,1.4 15,1.2', 0.7]], CM.gold, 0.4);
-    L(H, '1.6,1.4 3.6,2.2 5.8,1.2', 0.8, CM.gold);
-    L(H, '8,1.2 9.6,2 11.4,1.2', 0.8, CM.gold);
-    L(H, '2.6,-2.4 4,-4.4 2.6,-6', 0.8, CM.gold);
-  },
-  collar: ({ T }) => {
-    const g = CM.green;
-    for (const [x, y, a] of [[-13, 54, -0.9], [-8.6, 58, -0.5], [12.6, 55, 0.8]]) arrowTag(turn(at(T, x, y), a), g);
-    S(T, '-16,47 -14,55 -7,59.6 7.4,59.6 14,55 16.4,47 9,47.6 2.6,44.6 -5,47', g); // yếm vai rộng
-    F(T, '-16,47 -14,55 -7,59.6 -5,52 -8,47.4', CM.gd);
-    fold(T, '-8,54 2,49.6 11,54', 0.9, hi(g));
-    M(T, ['-4.6,55! -3.6,63! -1.6,55!', '5.6,55! 8,62.6! 9,55!'], g, 0.8);
   },
 };
 

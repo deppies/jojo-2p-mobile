@@ -8,7 +8,7 @@ const RIM = 5; // viền khoá của Kraft Work dày bấy nhiêu px
 function figure(p, look, part, around) {
   const R = rigOf(p, look);
   if (part === 'legs' && look.legs) look.legs(R);
-  else if (look.draw) look.draw(R, around); // hình tự vẽ trọn: phong cách mới (stick/), hoặc không theo dáng người (Geb, Manhattan Transfer)
+  else if (look.draw) look.draw(R, around); // hình tự vẽ trọn: phong cách mới (stick/), hoặc không theo dáng người (Manhattan Transfer)
   else drawBody(R, look, part, around);
 }
 

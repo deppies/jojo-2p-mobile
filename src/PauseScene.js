@@ -36,6 +36,7 @@ export default class PauseScene extends Phaser.Scene {
     const defs = [
       ['RESUME', () => this.resume()],
       ['RESTART', () => leave('GameScene', { chars, mode, stage })],
+      ['CHANGE STAGE', () => leave('StageScene', { chars, mode })],
       ['CHANGE CHARACTERS', () => leave('SelectScene', { mode })],
       ['MAIN MENU', () => leave('MenuScene')],
     ];

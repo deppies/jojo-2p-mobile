@@ -15,15 +15,16 @@ const ease = (t) => t * t * (3 - 2 * t);
 const CALL_RAISE = 260; // lấy đà: Planet Waves hạ tay rồi vung lên chỉ trời
 const CALL_DROP = 240; // gọi xong: hạ tay xuống, thu về
 
-// Gọi thiên thạch: Westwood đứng yên, chỉ Planet Waves chỉ tay lên trời (người dùng chọn) ms mili giây, xong thì release(t) thả thiên thạch.
+// Gọi thiên thạch: Westwood đứng yên, chỉ Planet Waves chỉ tay lên trời (người dùng chọn) ms mili giây.
+// Gọi xong thì đi lại bình thường, tới fallAt mili giây kể từ lúc tung chiêu release(t) mới cho thiên thạch hiện ra rơi xuống và chốt hướng bay.
 // Đòn nhẹ không cắt được (trong truyện Westwood bị đấm tới tấp vẫn vô thức gọi được thiên thạch);
 // bị đánh văng, bị ghim cứng hay bị khóa cổ trong lúc gọi thì thiên thạch không tới.
-export function callMeteors(f, now, ms, release) {
+export function callMeteors(f, now, ms, fallAt, release) {
   f.attack = { call: true, melee: true, special: true, no: ++f.punchNo, start: now, until: now + ms, end: now + ms + CALL_DROP, damage: 0, knock: 0 };
   f.rootUntil = Math.max(f.rootUntil, now + ms + CALL_DROP);
   f.later(now + ms, (t) => {
     if (f.slamFrom > t - ms || f.isStunned(t) || f.isFrozen(t) || f.heldBy || f.mugBy) return;
-    release(t);
+    f.later(t + fallAt - ms, (t2) => f.hp > 0 && release(t2));
   });
 }
 
@@ -43,7 +44,7 @@ export function standLift(f, now) {
 
 // ---------- Giant Meteor ----------
 const EDGE = 24; // chỗ xuất hiện cách rìa bản đồ ít nhất bấy nhiêu
-// Viên to bay thẳng một đường từ một điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc gọi xong.
+// Viên to bay thẳng một đường từ một điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc viên đá hiện ra.
 // Đường bay chốt từ đầu: Westwood bước đi thì viên đá cứ lao vào chỗ cũ. KHÔNG hiện dấu báo trước nào (người dùng chọn). o: { r, frames, damage, knock }
 export function giantMeteor(scene, f, o) {
   const to = { x: f.x, y: f.torso.position.y };
@@ -75,6 +76,7 @@ function pathClear(scene, from, to, r) {
 export function stepGiant(scene, p) {
   p.x += p.vx;
   p.y += p.vy;
+  if (p.x < -900 || p.x > scene.worldW + 900) return true; // trọng lực đổi chiều giữa đường, viên đá bay ngang ra khỏi map
   const o = p.owner.torso.position;
   if (Math.hypot(o.x - p.x, o.y - p.y) < p.r + 26) {
     scene.burst(p.x, p.y, p.r, 0xffffff);

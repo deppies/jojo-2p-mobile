@@ -23,7 +23,7 @@ const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'l
 
 // Trạng thái được lưu lại để Mandom tua ngược thời gian
 const STATE = ['hp', 'face', 'guarding', 'guardPts', 'guardBroken', 'special', 'nextArm', 'storedKnock', 'frozenColor', 'aimDir', 'gripTarget', 'heldBy', 'frozenHits', 'look', 'lightHits', 'cdMs', 'runDir', 'climbTop', 'climbDir', 'shoveDir', 'shoveV', ...RINGO_STATE];
-const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'windUntil', 'gunUntil', 'specialReadyAt', 'heldUntil', 'walkFaceUntil', 'guardOnAt', 'guardRestAt', 'guardBrokenUntil', 'guardLagUntil', 'iframeUntil', 'standReelUntil', 'staggerUntil', 'lightUntil', 'jumpAt', 'powerUntil', 'counterUntil', 'basicReadyAt', 'stuckUntil', 'runSince', 'climbUntil', 'clinchUntil', 'drawAt', 'recoilAt', 'throwUntil', 'slamFrom', 'slamUntil', 'shoveUntil', ...RINGO_TIMERS];
+const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'windUntil', 'gunUntil', 'specialReadyAt', 'heldUntil', 'walkFaceUntil', 'guardOnAt', 'guardRestAt', 'guardBrokenUntil', 'guardLagUntil', 'iframeUntil', 'standReelUntil', 'staggerUntil', 'lightUntil', 'jumpAt', 'counterUntil', 'basicReadyAt', 'stuckUntil', 'runSince', 'climbUntil', 'clinchUntil', 'drawAt', 'recoilAt', 'throwUntil', 'slamFrom', 'slamUntil', 'shoveUntil', ...RINGO_TIMERS];
 
 export const SPECIAL_COOLDOWN_MS = 8000; // hồi chiêu đặc biệt, tính từ lúc tung chiêu (đánh trúng thì hồi nhanh hơn)
 const HIT_REFUND_MS = 1000; // mỗi chiêu thường trúng người: chiêu hồi sớm bấy nhiêu
@@ -47,7 +47,6 @@ const LIGHT_MAX = 2; // trúng quá bấy nhiêu đòn nhẹ liên tiếp thì �
 const LIGHT_MS = 900;
 const COUNTER_MS = 1200; // sau PERFECT: đòn kế tiếp mạnh hơn trong bấy lâu
 const COUNTER_MUL = 1.5;
-const POWER_MUL = 1.25; // đang được Mũi tên tăng sức
 const KNOCK_LOW_HP = 0.45; // càng ít máu càng bay xa (tối đa thêm bấy nhiêu)
 const SLIDE = 0.93; // bị đánh văng mà chân chạm đất thì trượt chậm dần (mỗi khung)
 const TURN_BACK_MS = 250; // dừng đi bấy lâu rồi mới quay mặt lại về đối thủ
@@ -128,7 +127,6 @@ export default class Fighter {
     this.stuckUntil = 0; // bị Kraft Work ghim chân: không đi, không nhảy được (vẫn đỡ và đánh được)
     this.basicBuf = 0;
     this.jumpBuf = 0;
-    this.powerUntil = 0; // đang được Mũi tên Stand tăng sức
     this.counterUntil = 0; // vừa Perfect: đòn kế tiếp là đòn phản công
     this.cdMs = SPECIAL_COOLDOWN_MS; // lần hồi chiêu hiện tại dài bao lâu
     this.slamFrom = 0; // đang bay văng: đập mạnh vào tường/đất thì mất thêm máu
@@ -751,10 +749,9 @@ export default class Fighter {
     return true;
   }
 
-  // Sát thương một đòn khi đang phản công (sau PERFECT) hoặc đang được Mũi tên tăng sức
+  // Sát thương một đòn khi đang phản công (sau PERFECT)
   boost(damage, now) {
     let m = 1;
-    if (now < this.powerUntil) m *= POWER_MUL;
     if (now < this.counterUntil) {
       m *= COUNTER_MUL;
       this.counterUntil = 0;
@@ -851,12 +848,12 @@ export default class Fighter {
       return;
     }
     if (now < this.specialReadyAt) return; // chưa hồi chiêu xong
-    this.startCooldown(now, sp.next?.ms);
+    this.startCooldown(now);
     if (showStand) this.standUntil = now + sp.duration;
     this.busyUntil = now + sp.duration;
     if (this.gripTarget) this.specialInClinch(sp, now);
     sp.run(this, opponent, now, this.scene);
-    this.special = sp.next ? this.char.specials.find((q) => q.name === sp.next.name) : pickSpecial(this.char.specials, sp);
+    this.special = pickSpecial(this.char.specials, sp);
   }
 
   // Hồi chiêu được bao nhiêu phần (1 = dùng được)
@@ -864,9 +861,9 @@ export default class Fighter {
     return Phaser.Math.Clamp(1 - (this.specialReadyAt - now) / this.cdMs, 0, 1);
   }
 
-  // Bắt đầu hồi chiêu: gần hết máu (MENACING) hoặc đang có sức của Mũi tên thì hồi nhanh hơn
-  startCooldown(now, ms = SPECIAL_COOLDOWN_MS) {
-    this.cdMs = ms * (this.raging ? RAGE_CD : 1) * (now < this.powerUntil ? 0.5 : 1);
+  // Bắt đầu hồi chiêu: gần hết máu (MENACING) thì hồi nhanh hơn
+  startCooldown(now) {
+    this.cdMs = SPECIAL_COOLDOWN_MS * (this.raging ? RAGE_CD : 1);
     this.specialReadyAt = now + this.cdMs;
   }
 
@@ -1339,10 +1336,6 @@ export default class Fighter {
   standBody(now) {
     if (this.char.standCling || !this.standVisible(now)) return [];
     const { x, y } = this.standBase(now);
-    if (this.char.standLook.sn === 'geb') {
-      // Cột nước của Geb mọc lên từ mặt đất
-      return [35, 80, 125].map((h) => ({ x: x - this.face * 30, y: this.floorY - h }));
-    }
     return [{ x, y: y - 24 }, { x, y: y + 12 }, { x: x - this.face * 3, y: y + 46 }];
   }
 
@@ -1432,11 +1425,10 @@ export default class Fighter {
   // Aura quanh người dùng lúc gọi Stand (tung chiêu đặc biệt). Vẽ trước mọi hình khác (GameScene),
   // nên chỉ lộ ra viền sáng quanh dáng người và các lưỡi lửa uốn lượn bốc lên.
   drawAura(g, now) {
-    const powered = now < this.powerUntil;
-    const color = powered ? 0xffd84a : this.char.standLook?.aura ?? this.char.standColor;
+    const color = this.char.standLook?.aura ?? this.char.standColor;
     // Stand cận chiến: hễ Stand ra (đánh thường, đỡ đòn, tung chiêu) là có aura
     const standOut = now < this.standUntil || (this.char.standMelee && this.standVisible(now));
-    const on = color && (standOut || powered) && !this.isStunned(now) ? 1 : 0;
+    const on = color && standOut && !this.isStunned(now) ? 1 : 0;
     this.auraAlpha += (on - this.auraAlpha) * (on ? 0.2 : 0.1);
     if (this.auraAlpha < 0.03) return;
     const a = this.auraAlpha;

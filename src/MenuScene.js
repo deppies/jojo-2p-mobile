@@ -86,6 +86,7 @@ export default class MenuScene extends Phaser.Scene {
         items: [
           { label: 'HEALTH', key: 'hpMul', value: () => fmtMul(s.hpMul) },
           { label: 'DAMAGE', key: 'dmgMul', value: () => fmtMul(s.dmgMul) },
+          { label: 'GIMMICKS', key: 'gimmicks', value: () => (s.gimmicks ? 'ON' : 'OFF'), step: (v) => !v },
           { label: 'RESET', go: () => this.resetSettings(), small: true },
           { label: 'BACK', go: () => this.back(), small: true },
         ],

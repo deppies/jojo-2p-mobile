@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tất cả thiết kế</title>
+<style>
+  body { margin: 0; padding: 20px; background: #d9d3e6; color: #2a2340; font: 15px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 25px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 30px 0 4px; }
+  h3 { font-size: 17px; margin: 0; }
+  p { margin: 0 0 12px; color: #564b75; }
+  .luoi { display: flex; flex-wrap: wrap; gap: 14px; }
+  section { background: #c3bcd4; border-radius: 12px; padding: 12px 14px; box-sizing: border-box; max-width: 100%; }
+  .o { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: flex-end; }
+  figure { margin: 0; text-align: center; }
+  figcaption { font-size: 13px; color: #3a3350; max-width: 190px; margin: 0 auto; }
+  canvas { display: block; margin: 0 auto; max-width: 100%; }
+  small { color: #5f547d; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Tất cả thiết kế hiện tại</h1>
+<p>Kéo xuống để xem hết. Phần đầu là phong cách mới, phần sau là hình cũ chờ vẽ lại.</p>
+<div id="tat"></div>
+<div id="app" hidden></div>
+<script type="module" src="./tat-ca.js"></script>
+</body>
+</html>

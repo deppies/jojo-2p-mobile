@@ -145,10 +145,7 @@ export default class ComAI {
 
     if (now >= this.nextThink) {
       this.nextThink = now + THINK_MS + Math.random() * 120;
-      const arrow = scene.arrow;
-      const wantArrow = arrow && Math.abs(arrow.x - me.x) < Math.abs(arrow.x - foe.x) + 200;
       if (now < this.retreatUntil) this.move = -toward;
-      else if (wantArrow) this.move = Math.abs(arrow.x - me.x) > 25 ? Math.sign(arrow.x - me.x) : 0;
       else if (gun) this.move = ringoMove(dist, toward, me, scene);
       else if (!ready1 && kind !== 'shot' && me.basicReadyAt - now > 500 && dist < 260) this.move = Math.random() < 0.6 ? -toward : 0;
       else if (dist > reach * 0.85) this.move = toward;
@@ -156,11 +153,9 @@ export default class ComAI {
       else this.move = Math.random() < 0.25 ? toward : 0;
       // Thỉnh thoảng lùi lại một chút cho đỡ dí liên tục
       if (dist < reach && Math.random() < 0.06) this.retreatUntil = now + 450;
-      // Đối thủ (hay Mũi tên) ở trên cao: leo lên; ở dưới: tụt xuống
-      const goalY = wantArrow ? arrow.y - me.torso.position.y : dy;
-      const goalX = wantArrow ? Math.abs(arrow.x - me.x) : dist;
-      this.wantJump = (goalY < -95 && goalX < 330) || Math.random() < (dist > 400 ? 0.05 : 0.04);
-      this.wantDrop = goalY > 95 && goalX < 300;
+      // Đối thủ ở trên cao: leo lên; ở dưới: tụt xuống
+      this.wantJump = (dy < -95 && dist < 330) || Math.random() < (dist > 400 ? 0.05 : 0.04);
+      this.wantDrop = dy > 95 && dist < 300;
     }
     out.move = sale?.stay ? sale.move : this.move;
     if (sale?.stay) this.wantJump = this.wantDrop = false;

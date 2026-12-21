@@ -89,51 +89,6 @@ function mandom() {
     stroke('M-13 -13 Q-9 -20 -4 -22', '#fff', 2.5, 0.35) + '</g>';
 }
 
-function ndoul() {
-  const skin = '#d19a6a', cape = '#4f6b55', cape2 = '#35493b', hair = '#17161b', gold = '#f2c52e', pants = '#80583a', shoe = '#3d2619', steel = '#c5d3e0';
-  // gậy chia đốt, ba viên ngọc ở tay cầm
-  const cane = limb([31, -34], [35, 74], 4, steel) + [-12, 10, 32, 54].map((y) => circ(31 + (y + 34) * 0.037, y, 3.6, steel, O, 2)).join('') +
-    limb([31, -36], [20, -43], 4.5, steel) + circ(31, -36, 4.2, gold, O, 2) + circ(31.5, -27, 3.4, '#5fae62', O, 2) + circ(19, -43.5, 3.8, gold, O, 2);
-  return ground() +
-    shape('M-9 -62 Q-30 -36 -35 46 L-27 41 L-20 49 L-11 43 L-2 48 L4 -50Z', cape2) +
-    bent([-4, 0], [-9, 36], [-12, 70], 13, pants) + bent([5, 0], [10, 36], [14, 70], 13, pants) +
-    limb([-12, 73], [0, 75], 8, shoe) + limb([14, 73], [27, 75], 8, shoe) +
-    // áo trắng không tay và áo gi lê sọc
-    limb([0, -54], [0, 0], 23, '#f2efe6') + shape('M-11 -54 L-1 -54 L2 -30 L0 6 L-12 6Z', '#e4ddc9', O, 2) + shape('M12 -54 L8 -54 L6 -30 L8 6 L12 6Z', '#e4ddc9', O, 2) +
-    stroke('M-9 -20 L-9 4 M-5 -22 L-5 4 M-1 -22 L-2 4 M10 -22 L10 4', '#77705f', 1.6) + limb([1, -64], [2, -52], 10, skin) +
-    line([-10, 5], [11, 5], 4, '#4a3020') +
-    cane +
-    // tay trần, băng cổ tay vàng
-    bent([7, -50], [19, -28], [31, -19], 10, skin) + limb([24.5, -23.5], [26, -22.5], 10, gold) + circ(32, -19, 6, skin) +
-    // khăn choàng phủ vai
-    shape('M-6 -60 Q-22 -56 -25 -30 Q-27 8 -28 40 L-19 44 L-12 38 Q-13 0 -8 -28 Q2 -36 13 -37 Q20 -42 18 -51 Q13 -58 7 -58 L2 -50Z', cape) +
-    stroke('M-17 -40 Q-20 -6 -20 32 M-8 -56 Q-13 -48 -15 -36 M6 -54 Q4 -47 -2 -42', cape2, 2.5) + stroke('M-20 -44 Q-18 -52 -13 -57', '#fff', 2.5, 0.25) +
-    // tóc đen xoè tua tủa quanh băng trán
-    shape('M-13 -84 L-38 -78 L-25 -87 L-41 -92 L-25 -95 L-35 -106 L-19 -102 L-23 -116 L-9 -106 L-6 -119 L2 -107 L12 -117 L13 -105 L27 -111 L21 -99 L35 -98 L24 -92 L33 -84 L14 -86Z', hair) +
-    shape('M-13 -86 Q-19 -74 -13 -64 L-5 -72Z', hair, O, 1.5) + circ(0, -78, 16, skin) +
-    shape('M-17 -90 Q-8 -96 0 -94 Q10 -97 17 -89 L17 -81 Q9 -87 1 -85 Q-8 -87 -17 -81Z', gold) + stroke('M-10 -91 Q-5 -88 0 -90 M5 -91 Q10 -90 13 -86', '#9a7410', 1.6) +
-    // râu cằm và khuyên tròn lớn
-    shape('M1 -63 Q7 -70 13 -67 Q13 -59 7 -56 Q2 -58 1 -63Z', hair, O, 1) +
-    circ(-11, -76, 3.2, skin, O, 1.8) + `<ellipse cx="-13" cy="-67" rx="4.5" ry="7" fill="none" stroke="${O}" stroke-width="5"/><ellipse cx="-13" cy="-67" rx="4.5" ry="7" fill="none" stroke="${gold}" stroke-width="2.4"/>`;
-}
-
-function geb() {
-  const b = '#4fc4e8', o = '#13417a', l = '#c9f5ff', m = '#2a86c0';
-  const tube = 'M34 66 Q16 34 36 2 Q58 -38 36 -72 Q18 -98 -6 -84 Q-24 -72 -25 -42';
-  // ngón tay có đốt, đầu vuốt sẫm
-  const finger = (a, k, e, tip) => bent(a, k, e, 8, b, o) + dot(k[0], k[1], 2.4, l) +
-    shape(`M${e[0] - (tip[1] - e[1]) * 0.28} ${e[1] + (tip[0] - e[0]) * 0.28} L${tip[0]} ${tip[1]} L${e[0] + (tip[1] - e[1]) * 0.28} ${e[1] - (tip[0] - e[0]) * 0.28}Z`, m, o, 2);
-  return `<ellipse cx="18" cy="68" rx="46" ry="11" fill="${b}" stroke="${o}" stroke-width="3"/><ellipse cx="14" cy="66" rx="31" ry="5.5" fill="none" stroke="${l}" stroke-width="2"/>` +
-    stroke(tube, o, 25) + stroke(tube, b, 19) +
-    stroke('M30 58 Q18 34 36 2 M44 -20 Q50 -44 34 -66 M24 -80 Q8 -92 -6 -80', l, 3, 0.85) + stroke('M40 48 Q30 28 42 6 M50 -34 Q50 -52 42 -64 M-18 -66 Q-21 -56 -20 -46', m, 3, 0.8) +
-    finger([-32, -24], [-46, -20], [-50, -6], [-54, 8]) + finger([-12, -24], [1, -18], [0, -4], [-6, 8]) +
-    finger([-28, -14], [-36, 4], [-33, 18], [-38, 33]) + finger([-16, -14], [-13, 6], [-15, 20], [-22, 34]) +
-    shape('M-38 -44 Q-25 -51 -11 -43 Q-5 -28 -10 -14 Q-22 -4 -35 -14 Q-42 -28 -38 -44Z', b, o, 3) +
-    shape('M-41 -46 Q-25 -56 -8 -46 Q-8 -38 -13 -40 Q-15 -30 -18 -39 Q-23 -42 -27 -38 Q-29 -27 -32 -38 Q-40 -37 -41 -46Z', l, o, 2) +
-    stroke('M-30 -22 Q-23 -27 -16 -21', m, 2.2) +
-    [[12, 40, 4], [-8, 50, 3], [55, 34, 3.5], [-44, 46, 2.8]].map(([x, y, r]) => circ(x, y, r, b, o, 2)).join('');
-}
-
 // Secco lúc nào cũng mặc Oasis. mud = true: trồi lên từ mặt đất hoá lỏng
 function secco(mud) {
   const s = '#a8a05c', d = '#6f6a38', l = '#c9c27e', red = '#d2382f', grn = '#1f7a5c', skin = '#eebf9c';
@@ -169,7 +124,6 @@ function secco(mud) {
 
 const cards = [
   ['Ringo Roadagain', 'Mandom', ringo(), mandom(), 'Tóc bạc rẽ một bên, ria dài mảnh, áo trắng cổ cao hở ngực, găng xám, đồng hồ vàng, đai đạn vàng khóa hồng. Mandom bám trên vai Ringo: đầu gai hồng sẫm gắn hạt vàng, các tấm vai ghép đốt và hai xúc tu ngắn bám sát người; chỉ hiện khi tua thời gian.', ['#f3f4f7', '#c9c8da', '#f0b92e', '#80839a', '#a8486f', '#d9826f']],
-  ["N'Doul", 'Geb', ndoul(), geb(), 'Tóc đen xoè tua tủa, băng trán và băng tay vàng, khuyên tròn lớn, râu cằm, khăn choàng xanh lục xám, gi lê sọc, gậy kim loại chia đốt gắn ngọc. Geb là xúc tu nước có bàn tay vuốt.', ['#4f6b55', '#f2c52e', '#d19a6a', '#80583a', '#4fc4e8', '#13417a']],
   ['Secco', 'Oasis', secco(false), secco(true), 'Oasis là bộ đồ Secco luôn mặc: màu kaki, chỉ khâu đỏ khắp người, chỉ xanh lục trên mặt, chỉ hở khe mắt và khe ngực. Bên phải là lúc trồi lên từ mặt đất hóa lỏng.', ['#a8a05c', '#6f6a38', '#d2382f', '#1f7a5c', '#eebf9c', '#8d7a58']],
 ];
 document.getElementById('main').innerHTML = cards.map(([n, st, a, b, t, sw]) => `<section>

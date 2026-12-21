@@ -1,4 +1,4 @@
-// CLASSIC: sàn phẳng, trơn, không cơ chế. Hiện là map duy nhất của game.
+// CLASSIC: sàn phẳng, trơn, không cơ chế.
 export const classic = {
   id: 'classic',
   name: 'CLASSIC',

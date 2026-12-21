@@ -8,7 +8,6 @@ Cập nhật lần cuối: 2026-12-20.
 | Viviano Westwood | Planet Waves | Gọi thiên thạch rơi chậm, giữ hoặc đẩy đối thủ vào | Xong |
 | Sale | Kraft Work | Ghim vật bay rồi gõ bắn trả, đặt bẫy | Xong |
 | Ringo Roadagain | Mandom | Tay súng giữ khoảng cách, tua thời gian để sửa sai | Xong |
-| N'Doul | Geb | – | Chưa duyệt chiêu, tạm dùng cú đấm chung |
 | Secco | Oasis | – | Chưa duyệt chiêu, tạm dùng cú đấm chung |
 
 Chiêu tối thượng: chưa nhân vật nào có.
@@ -24,16 +23,16 @@ Tự đánh, tự đỡ. Stand chỉ hiện khi gọi thiên thạch. Chỉ mi�
 | Chiêu | Sát thương | Cách hoạt động |
 |---|---|---|
 | **Cell Lock** (thường, hồi 2,5 giây) | 4 + 7 | Lao một quãng ngắn tới kẹp cổ, ghì 0,7 giây rồi quật ra. Đỡ và né được, hụt thì khựng. |
-| **Meteor Shower** | 5 viên × 5, viên cuối 10 | Gọi 0,7 giây, thiên thạch rơi chậm, tới nơi sau khoảng 1,7 giây nữa. Lượn từ phía sau đối thủ về Westwood. Năm viên đầu làm khựng, viên cuối hất văng. |
-| **Giant Meteor** | 40 | Gọi 1,1 giây. Một viên to gấp 10 lần bay thẳng từ điểm ngẫu nhiên trên trời về chỗ Westwood đang đứng, mất 3,2 giây. Không có dấu báo trước. |
+| **Meteor Shower** | 5 viên × 5, viên cuối 10 | Gọi 0,7 giây rồi đi lại bình thường. 4 giây sau khi tung chiêu thiên thạch mới hiện ra, nhắm chỗ đối thủ đứng lúc đó, rơi khoảng 1,7 giây. Lượn từ phía sau đối thủ về Westwood. Năm viên đầu làm khựng, viên cuối hất văng. |
+| **Giant Meteor** | 40 | Gọi 1,1 giây rồi đi lại bình thường. 6 giây sau khi tung chiêu mới hiện một viên to gấp 10 lần, bay thẳng từ điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc đó, mất 3,2 giây. Không có dấu báo trước. |
 | **Baton Strike** | 10 | Rút dùi cui vung ngang, đối thủ trượt lùi thẳng về sau. Đang trượt vẫn bị thiên thạch đánh trúng. Đỡ được thì trượt gần nửa quãng. |
 
-Thứ tự chiêu: gọi thiên thạch xong thì chiêu kế tiếp luôn là Baton Strike, chỉ hồi 1,6 giây (sau Meteor Shower) hoặc 2,2 giây (sau Giant Meteor). Sau Baton Strike hồi 8 giây như thường rồi bốc ngẫu nhiên một chiêu thiên thạch.
+Thứ tự chiêu: bốc ngẫu nhiên, hồi 8 giây như mọi nhân vật.
 
 Đang gọi mà bị đánh văng, bị ghim cứng hay bị khóa cổ thì mất thiên thạch; đòn nhẹ không cắt được.
 
 Kết hợp: đang khóa Cell Lock vẫn tung được chiêu đặc biệt.
-- Meteor Shower: ghì luôn tới khi thiên thạch tới.
+- Meteor Shower: ghì 3,2 giây rồi quật ra; lúc đó thiên thạch chưa hiện, phải giữ hoặc đẩy thêm lần nữa.
 - Giant Meteor: ghì tới lúc gọi xong rồi quật ra, phải giữ hoặc đẩy thêm lần nữa.
 - Baton Strike: buông ra đánh ngay.
 

@@ -75,18 +75,17 @@ if (q.get('only')) {
 
 // ---------- Bảng đầy đủ: mỗi nhân vật một hàng (người, Stand, đồ vật) ----------
 // Đồ vật: [tên, chữ, cỡ, rộng ô, góc, lệch x, lệch y]
-const ROWS = [
+export const ROWS = [
   ['Phần 1', 'Jonathan Joestar', 'jonathan', [], [['luckPluck', 'Kiếm Luck & Pluck', 2.4, 95, 0, 0, 40], ['luckPluckFire', 'Kiếm bọc lửa Hamon', 2.4, 95, 0, 0, 40]]],
   ['Phần 1', 'Dio Brando (ma cà rồng)', 'dio1', [], [['stoneMask', 'Mặt nạ đá', 3.4, 130]]],
   ['Phần 3', 'DIO', 'dio', ['dioHigh', 'theWorld'], [['throwKnife', 'Dao ném', 4, 130, 0, -10], ['roadRoller', 'Xe lu', 1.6, 210, 0, 0, 44]]],
   ['Phần 3', 'Jotaro Kujo', 'jotaro', ['starPlatinum'], [['cigarette', 'Thuốc lá', 5, 110, 0, -22, 0]]],
   ['Phần 3', 'Death 13', 'death13', [], [['scythe', 'Lưỡi hái', 1.5, 175, 0, -12, 0], ['mannishBoy', 'Mannish Boy (người dùng)', 2.8, 150, 0, 0, 60], ['scorpion', 'Bọ cạp', 4, 130, 0, 0, 10]]],
-  ['Phần 3', "N'Doul", 'ndoul', ['geb'], [['cane', 'Gậy', 2, 60, 0, 0, -30]]],
   ['Phần 5', 'Chariot Requiem', 'chariotRequiem', ['chariotArrow'], [['standArrow', 'Mũi tên Stand', 2.6, 180, 0.3]]],
   ['Phần 5', 'Sale', 'sale', ['kraftWork'], [['pebble', 'Viên sỏi', 3.6, 140], ['bullet', 'Viên đạn', 6, 100]]],
   ['Phần 5', 'Secco (mặc Oasis)', 'secco', [], [['videoCamera', 'Máy quay', 3.6, 110], ['sugarCube', 'Đường viên', 5, 80]]],
   ['Phần 6', 'Johngalli A.', 'johngalli', ['manhattanTransfer'], [['rifle', 'Súng bắn tỉa tháo rời', 3.2, 280, 0, -44], ['cartridge', 'Đạn', 5, 110]]],
-  ['Phần 6', 'Enrico Pucci', 'pucci', ['whitesnake', 'pucciMoon', 'cMoon', 'madeInHeaven'], []],
+  ['Phần 6', 'Enrico Pucci', 'pucci', ['whitesnake', 'madeInHeaven'], []],
   ['Phần 6', 'Đồ của Pucci', null, [], [['disc', 'Đĩa Stand', 4, 110], ['memoryDisc', 'Đĩa ký ức', 4, 110], ['goldCross', 'Thánh giá', 4, 90], ['dioBone', 'Xương của DIO', 4.6, 120]]],
   ['Phần 6', 'Weather Report', 'weatherReport', ['weatherStand'], [['cloud', 'Mây', 2, 110, 0, 0, 10], ['lightning', 'Sét', 2.6, 70, 0, 0, 40], ['poisonFrog', 'Ếch độc', 5, 110, 0, 0, 20], ['rainbow', 'Cầu vồng', 1.9, 130, 0, 0, 24], ['snail', 'Ốc sên', 4.4, 110, 0, 0, 24]]],
   ['Phần 6', 'Viviano Westwood', 'westwood', ['planetWaves'], [['meteor', 'Thiên thạch', 5, 130], ['baton', 'Dùi cui', 3.2, 150, 0.4, -36, 14]]],
@@ -103,8 +102,7 @@ if (!q.get('only')) {
   const W = 138;
   app.replaceChildren(...pick.map(([part, title, name, stands, props]) => {
     const figs = [name, ...stands].filter(Boolean);
-    const gap = figs.includes('geb') ? 70 : 0; // Geb rộng hơn người
-    const wide = gap + figs.length * 2 * W + props.reduce((n, p) => n + p[3], 0) + 20;
+    const wide = figs.length * 2 * W + props.reduce((n, p) => n + p[3], 0) + 20;
     const cv = document.createElement('canvas');
     cv.width = wide * scale;
     cv.height = (figs.length ? H : 130) * scale;
@@ -113,7 +111,7 @@ if (!q.get('only')) {
     c.scale(scale, scale);
     const pen = new Pen(c);
     let x = 0;
-    figs.forEach((n) => { if (n === 'geb') x += gap; for (const p of ['stand', 'fight']) { drawOne(pen, n, poseOf(POSES[p], x + W / 2, 146)); x += W; } });
+    figs.forEach((n) => { for (const p of ['stand', 'fight']) { drawOne(pen, n, poseOf(POSES[p], x + W / 2, 146)); x += W; } });
     c.textAlign = 'center';
     for (const [n, label, k, w, a = 0, dx = 0, dy = 0] of props) {
       const cy = figs.length ? 120 : 56;

@@ -5,7 +5,7 @@ import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
 import ComAI from './ComAI.js';
 import { loadSettings } from './settings.js';
-import { StageRunner, getStage } from './stages/index.js';
+import { StageRunner, getStage, pickStage } from './stages/index.js';
 import { tinted } from './draw.js';
 import { begin } from './figures/core.js';
 import { useMesh } from './gfxmesh.js';
@@ -49,9 +49,7 @@ const SLAM_DAMAGE = 5;
 const EDGE = 24; // đạn và thiên thạch xuất hiện, khựng lại cách rìa map ít nhất bấy nhiêu (ngoài rìa thì camera không thấy)
 const METEOR_TURN = 0.35; // thiên thạch đổi hướng tối đa mỗi khung hình (rad)
 const FALL_DAMAGE = 12; // rớt khỏi màn
-const ARROW_EVERY = 17000; // Mũi tên Stand xuất hiện cách bao lâu
-const ARROW_LIFE = 11000;
-const ARROW_MS = 7000; // sức của Mũi tên kéo dài
+const CAM_TURN_MS = 850; // map xoay vì trọng lực đổi chiều trong bao lâu
 
 // Màn đấu: 2 người que trên cùng một màn hình
 export default class GameScene extends Phaser.Scene {
@@ -95,9 +93,7 @@ export default class GameScene extends Phaser.Scene {
     this.now = 1000; // đồng hồ của trận: đứng lại khi tạm dừng, khựng vì trúng đòn hay thời gian ngưng đọng
     this.hold = 0; // còn khựng bao lâu (ms thật)
     this.stopped = null; // { text } khi thời gian ngưng đọng
-    this.arrow = null;
     this.clashAt = 0;
-    this.arrowNext = ARROW_EVERY * 0.6;
     this.over = false;
     this.projectiles = [];
     this.warnings = [];
@@ -106,15 +102,15 @@ export default class GameScene extends Phaser.Scene {
     this.history = [];
     this.rewind = null;
 
-    // Cài đặt: hệ số máu, sát thương
+    // Cài đặt: hệ số máu, sát thương, bật tắt cơ chế của map
     this.settings = loadSettings();
 
     // Sàn đấu và tường hai bên; nền vẽ theo màn đấu
-    const def = getStage(this.stageId);
+    const def = getStage(pickStage(this.stageId));
     this.worldW = def.w;
     this.matter.world.setBounds(0, -1600, def.w, 1600 + PIT + 300, 100);
     this.matter.world.setGravity(0, 1.2);
-    this.stage = new StageRunner(this, def);
+    this.stage = new StageRunner(this, def, this.settings.gimmicks);
     this.terrain = this.stage.terrain;
 
     const chars = this.charIds.map(getCharacter);
@@ -164,6 +160,7 @@ export default class GameScene extends Phaser.Scene {
     this.showStageName(def);
     this.layer = 'world';
     this.cam = null;
+    this.camTurn = null;
     this.updateCamera(0);
 
     // Phát hiện cú đấm trúng
@@ -264,12 +261,22 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // ---------- Camera ----------
+  // Trọng lực đổi chiều: cả trận vừa xoay theo phép T (stages/cmoon.js). Camera xoay bù để hình trên màn chưa đổi,
+  // rồi updateCamera trả dần về thẳng, nên người xem thấy cả map xoay.
+  turnCamera(T) {
+    if (!this.cam) return;
+    const from = T.p(this.camView.x, this.camView.y);
+    this.camTurn = { t: 0, ...from, rot: this.cameras.main.rotation - T.a };
+    Object.assign(this.cam, T.p(this.cam.x, this.cam.y));
+  }
+
   updateCamera(dt) {
     const { width, height } = this.scale;
     const [a, b] = this.fighters.map((f) => ({ x: f.x, y: Math.min(f.torso.position.y, 800) }));
     const dx = Math.abs(a.x - b.x) + 560;
     const dy = Math.abs(a.y - b.y) + 430;
-    const min = Phaser.Math.Clamp(width / this.worldW, 0.5, ZOOM_MAX); // map hẹp hơn màn hình thì lộ phần ngoài sân (stages/index.js)
+    const { viewW = this.worldW, camTop = CAM_TOP } = this.stage;
+    const min = Phaser.Math.Clamp(width / viewW, 0.5, ZOOM_MAX); // map hẹp hơn màn hình thì lộ phần ngoài sân (stages/index.js)
     const zoom = Phaser.Math.Clamp(Math.min(width / dx, height / dy), min, ZOOM_MAX);
     const want = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 20, zoom };
     if (!this.cam) this.cam = want;
@@ -278,12 +285,25 @@ export default class GameScene extends Phaser.Scene {
     const c = this.cam;
     const hw = width / 2 / c.zoom;
     const hh = height / 2 / c.zoom;
-    const x = hw * 2 >= this.worldW ? this.worldW / 2 : Phaser.Math.Clamp(c.x, hw, this.worldW - hw);
-    const y = Phaser.Math.Clamp(c.y, CAM_TOP + hh, CAM_BOTTOM - hh);
+    let x = hw * 2 >= this.worldW ? this.worldW / 2 : Phaser.Math.Clamp(c.x, hw, this.worldW - hw);
+    let y = Phaser.Math.Clamp(c.y, camTop + hh, CAM_BOTTOM - hh);
     const cam = this.cameras.main;
+    let rot = 0;
+    const turn = this.camTurn;
+    if (turn) {
+      turn.t += dt;
+      const e = Phaser.Math.Easing.Cubic.InOut(Math.min(1, turn.t / CAM_TURN_MS));
+      x = turn.x + (x - turn.x) * e;
+      y = turn.y + (y - turn.y) * e;
+      rot = turn.rot * (1 - e);
+      if (turn.t >= CAM_TURN_MS) this.camTurn = null;
+    }
+    this.camView = { x, y };
+    cam.setRotation(rot);
     cam.setZoom(c.zoom);
     cam.centerOn(x, y);
-    this.stage.parallax(x / this.worldW, Phaser.Math.Clamp((y + 100) / 600, 0, 1));
+    if (this.stage.def.box) this.stage.placeBox(x, y);
+    else this.stage.parallax(x / this.worldW, Phaser.Math.Clamp((y + 100) / 600, 0, 1));
   }
 
   // ---------- Chữ và hiệu ứng ----------
@@ -433,62 +453,6 @@ export default class GameScene extends Phaser.Scene {
         this.endMatch(f === this.p1 ? this.p2 : this.p1);
       }
     }
-  }
-
-  // ---------- Mũi tên Stand: ai nhặt được thì chiêu hồi ngay, đánh đau hơn và hồi chiêu nhanh gấp đôi một lúc ----------
-  updateArrow(dt) {
-    if (this.over || !this.stage.gimmick) return;
-    const now = this.now;
-    if (!this.arrow) {
-      this.arrowNext -= dt;
-      if (this.arrowNext > 0) return;
-      // Hiện ở khoảng giữa hai người, trên bục nếu có, để phải tranh nhau
-      const mid = (this.p1.x + this.p2.x) / 2;
-      const spots = this.terrain.plats.filter((p) => p.active && !p.move).map((p) => ({ x: p.x, y: p.y - 46 }));
-      for (let x = 150; x < this.worldW - 100; x += 170) if (this.terrain.h(x) < (this.stage.def.arrowBelow ?? 900)) spots.push({ x, y: this.terrain.h(x) - 50 });
-      spots.sort((a, b) => Math.abs(a.x - mid) - Math.abs(b.x - mid));
-      const s = spots[Math.floor(Math.random() * Math.min(5, spots.length))];
-      this.arrow = { ...s, life: ARROW_LIFE };
-      this.burst(s.x, s.y, 26, GOLD);
-      return;
-    }
-    const a = this.arrow;
-    a.life -= dt;
-    for (const f of this.fighters) {
-      if (f.isStunned(now) || f.isFrozen(now)) continue;
-      const near = [f.torso.position, f.head.position, f.foot(f.lLegL), f.foot(f.lLegR)].some((p) => Math.hypot(p.x - a.x, p.y - a.y) < 42);
-      if (!near) continue;
-      a.life = 0;
-      f.powerUntil = now + ARROW_MS;
-      f.specialReadyAt = now;
-      this.popText(f, 'STAND POWER!', '#ffd84a');
-      this.burst(f.x, f.torso.position.y, 50, GOLD);
-      this.hitstop(HITSTOP_HEAVY);
-      break;
-    }
-    if (a.life <= 0) {
-      this.arrow = null;
-      this.arrowNext = ARROW_EVERY;
-    }
-  }
-
-  drawArrow(g, now) {
-    const a = this.arrow;
-    if (!a || (a.life < 2500 && Math.floor(now / 110) % 2)) return;
-    const y = a.y + Math.sin(now / 300) * 5;
-    for (const [r, o] of [[38, 0.14], [27, 0.22]]) {
-      g.fillStyle(GOLD, o);
-      g.fillCircle(a.x, y, r + Math.sin(now / 150) * 3);
-    }
-    const pts = (k, dy) => [[0, -24], [13, 2], [5, 0], [5, 22], [-5, 22], [-5, 0], [-13, 2]].map(([px, py]) => ({ x: a.x + px * k, y: y + py * k + dy }));
-    g.fillStyle(INK, 1);
-    g.fillPoints(pts(1.3, 0), true);
-    g.fillStyle(0xf0c040, 1);
-    g.fillPoints(pts(1, 0), true);
-    g.fillStyle(0xfff2c0, 1);
-    g.fillTriangle(a.x, y - 22, a.x, y + 1, a.x - 10, y + 1);
-    g.fillStyle(0xb07a1a, 1);
-    g.fillCircle(a.x, y + 5, 4);
   }
 
   // Mặt trên bậc sỏi ngay dưới bàn chân ở (x, y), hoặc null. own: chỉ xét sỏi của chính f.
@@ -793,8 +757,6 @@ export default class GameScene extends Phaser.Scene {
       projectiles: this.projectiles.map((p) => ({ ...p })),
       warnings: this.warnings.map((w) => ({ ...w })),
       stage: this.stage.save(),
-      arrow: this.arrow && { ...this.arrow },
-      arrowNext: this.arrowNext,
     });
     while (h.length > 1 && h[1].v <= now - HISTORY_MS) h.shift();
   }
@@ -805,8 +767,6 @@ export default class GameScene extends Phaser.Scene {
     this.projectiles = snap.projectiles.map((p) => ({ ...p, holdUntil: p.holdUntil ? p.holdUntil + shift : 0, pinUntil: (p.pinUntil || 0) + shift, tapAt: p.tapAt ? p.tapAt + shift : 0 }));
     this.warnings = snap.warnings.map((w) => ({ ...w, until: w.until + shift }));
     this.stage.load(snap.stage); // cơ chế của màn cũng quay lại 6 giây trước
-    this.arrow = snap.arrow && { ...snap.arrow };
-    this.arrowNext = snap.arrowNext;
   }
 
   // Bản lưu đúng 6 giây trước (chưa đủ 6 giây thì bản sớm nhất)
@@ -1256,17 +1216,20 @@ export default class GameScene extends Phaser.Scene {
       btn.on('pointerdown', onClick);
     };
     const again = () => this.scene.restart({ chars: this.charIds, mode: this.mode, stage: this.stageId });
+    const map = () => this.scene.start('StageScene', { chars: this.charIds, mode: this.mode });
     const change = () => this.scene.start('SelectScene', { mode: this.mode });
     const menu = () => this.scene.start('MenuScene');
     button(height / 2 + 20, 'Play again', again);
-    button(height / 2 + 90, 'Change characters', change);
-    button(height / 2 + 160, 'Main menu', menu);
+    button(height / 2 + 90, 'Change stage', map);
+    button(height / 2 + 160, 'Change characters', change);
+    button(height / 2 + 230, 'Main menu', menu);
     const hint = this.add
-      .text(width / 2, height / 2 + 206, '(Enter: play again · Esc: characters · M: main menu)', { fontSize: '16px', color: '#ffffff', stroke: '#14081f', strokeThickness: 4 })
+      .text(width / 2, height / 2 + 276, '(Enter: play again · T: stage · Esc: characters · M: main menu)', { fontSize: '16px', color: '#ffffff', stroke: '#14081f', strokeThickness: 4 })
       .setOrigin(0.5)
       .setDepth(21);
     this.pin(hint, 0.5, 0);
     this.input.keyboard.once('keydown-ENTER', again);
+    this.input.keyboard.once('keydown-T', map);
     this.input.keyboard.once('keydown-ESC', change);
     this.input.keyboard.once('keydown-M', menu);
   }
@@ -1302,7 +1265,6 @@ export default class GameScene extends Phaser.Scene {
         this.stage.update(dt);
         this.p1.update(active ? inputs[0] : null, this.p2, now);
         this.p2.update(active ? inputs[1] : null, this.p1, now);
-        this.updateArrow(dt);
       }
       if (this.rewind) this.playRewind(now);
       else {
@@ -1337,7 +1299,6 @@ export default class GameScene extends Phaser.Scene {
     for (const f of this.fighters) if (f.standInFront) f.drawStand(this.gfx, now);
     this.drawProjectiles(now);
     for (const f of this.fighters) drawScope(this.fx, f, now);
-    this.drawArrow(this.fx, now);
     this.drawMenace(this.fx, now);
     this.drawAim();
     this.uiFx.clear();

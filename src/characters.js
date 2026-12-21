@@ -24,17 +24,15 @@ const westwood = {
   standMoves: ['Meteor Shower', 'Giant Meteor'], // Planet Waves chỉ hiện khi gọi thiên thạch
   // Cell Lock: lao một quãng ngắn tới khóa đối thủ lại như quản ngục ghì tù nhân (Westwood kẹp cổ Jolyne), ghì 0,7 giây rồi quật ra. Đỡ được.
   basic: { kind: 'rush', name: 'Cell Lock', damage: 4, slam: 7, knock: 12, speed: 13, windup: 130, active: 150, hold: 700, lag: 350, cooldown: 2500 },
-  // next: gọi thiên thạch xong thì chiêu kế tiếp luôn là Baton Strike và hồi nhanh hơn, để kịp đẩy đối thủ vào thiên thạch đang rơi
   specials: [
     {
       name: 'Meteor Shower',
-      lock: 3200, // tung lúc đang Cell Lock: ghì đối thủ lại tới khi thiên thạch tới
+      lock: 3200, // tung lúc đang Cell Lock: ghì 3,2 giây rồi quật ra, lúc đó thiên thạch chưa hiện
       duration: 940,
-      next: { name: 'Baton Strike', ms: 1600 },
       run(f, opp, now, scene) {
-        // Planet Waves chỉ tay lên trời 0,7 giây, rồi Westwood hút một loạt thiên thạch rơi chậm về chính mình: các viên xòe hình quạt,
+        // Planet Waves chỉ tay lên trời 0,7 giây; 4 giây sau khi tung chiêu Westwood mới hút một loạt thiên thạch rơi chậm về chính mình: các viên xòe hình quạt,
         // mỗi viên lượn từ trời phía bên kia đối thủ, đi qua một điểm quanh người đối thủ rồi chụm về Westwood
-        callMeteors(f, now, 700, () => {
+        callMeteors(f, now, 700, 4000, () => {
           const n = 6;
           const side = Math.sign(opp.x - f.x) || f.face;
           const oy = opp.torso.position.y;
@@ -57,11 +55,10 @@ const westwood = {
       name: 'Giant Meteor',
       lock: 1150, // tung lúc đang Cell Lock: chỉ ghì tới khi gọi xong rồi quật ra, phải giữ hay đẩy đối thủ thêm lần nữa
       duration: 1340,
-      next: { name: 'Baton Strike', ms: 2200 },
       run(f, opp, now, scene) {
-        // Gọi 1,1 giây, rồi một viên to gấp 10 lần viên của Meteor Shower bay chậm (3,2 giây) theo đường thẳng,
-        // từ một điểm ngẫu nhiên trên trời về chỗ Westwood đang đứng
-        callMeteors(f, now, 1100, () => giantMeteor(scene, f, { r: 120, frames: 190, damage: 40, knock: 18 }));
+        // Gọi 1,1 giây; 6 giây sau khi tung chiêu mới có một viên to gấp 10 lần viên của Meteor Shower bay chậm (3,2 giây) theo đường thẳng,
+        // từ một điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc đó
+        callMeteors(f, now, 1100, 6000, () => giantMeteor(scene, f, { r: 120, frames: 190, damage: 40, knock: 18 }));
       },
     },
     {
@@ -202,20 +199,7 @@ const ringo = {
   ],
 };
 
-// Hai nhân vật dưới đây mới có hình dạng (vẽ riêng trong looks.js), CHƯA có chiêu đặc biệt.
-
-// ---------- N'Doul — Geb ----------
-const ndoul = {
-  id: 'ndoul',
-  name: "N'Doul",
-  stand: 'Geb',
-  standColor: 0x4fc4e8,
-  standMelee: false,
-  look: { sn: 'ndoul' }, // hình vẽ trong src/sticknodes.js
-  standLook: { sn: 'geb', aura: 0x4fd8ff },
-  basic: { ...BASIC }, // tạm dùng cú đấm chung, chiêu riêng chưa duyệt
-  specials: [],
-};
+// Secco mới có hình dạng, CHƯA có chiêu đặc biệt.
 
 // ---------- Secco — Oasis ----------
 const secco = {
@@ -231,5 +215,5 @@ const secco = {
   specials: [],
 };
 
-export const CHARACTERS = [westwood, sale, ringo, ndoul, secco];
+export const CHARACTERS = [westwood, sale, ringo, secco];
 export const getCharacter = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];

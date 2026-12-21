@@ -1,0 +1,322 @@
+// Cơ chế của CAPE CANAVERAL: Pucci và C-MOON đi trên map, Pucci đứng ở mặt nào thì mặt đó thành sàn cho cả hai người chơi.
+// Chỉ đổi trọng lực: không gây sát thương, đánh vào Pucci không có tác dụng gì.
+//
+// Vật lý luôn kéo xuống dưới. Muốn đổi trọng lực thì xoay MỌI THỨ trong trận 90 độ (người, đạn, bẫy, cảnh), rồi cho camera
+// xoay bù lại và trả về từ từ: người xem thấy cả map xoay, còn mã của các chiêu vẫn chạy như trên sàn phẳng bình thường.
+// s.o: mặt đang làm sàn (0 nền sân, 1 mặt nhà phải, 2 mái, 3 mặt nhà trái). Map xoay theo chiều kim đồng hồ o x 90 độ.
+import Phaser from 'phaser';
+import { drawStickNodes } from '../sticknodes.js';
+import { PIT } from '../terrain.js';
+
+const M = Phaser.Physics.Matter.Matter;
+const FLOOR = 640;
+
+// Số liệu tạm, người dùng chơi thử rồi chỉnh
+const SPEED = 170; // Pucci đi bao nhiêu px mỗi giây
+const PAUSE = [1500, 3000]; // dừng lại giữa mỗi mặt bao lâu (ms)
+const REVERSE = 0.3; // dừng xong thì quay đầu với khả năng này
+const WARN = 260; // còn cách góc bấy nhiêu px thì báo trước (khoảng 1,3 giây + lúc bước lên)
+const CORNER = 34; // đứng cách góc bấy nhiêu thì bước lên mặt kế
+const STEP_MS = 520; // bước từ mặt này lên mặt kia
+const PULL = 0.6; // map vừa xoay: kéo thêm mỗi khung hình tới lúc chạm sàn mới, để cú rơi dài không lê thê
+const FALL_MAX = 30;
+const DEPTH = 1.06; // đi ở phía sau hai người chơi một chút
+
+// Khung toạ độ khi mặt o làm sàn: rộng w, cao h, tâm hộp ở (x, y)
+export const frameOf = (box, o) => {
+  const [w, h] = o % 2 ? [box.h, box.w] : [box.w, box.h];
+  return { w, h, x: w / 2, y: FLOOR - h / 2 };
+};
+
+// Phép đổi toạ độ khi sàn chuyển từ mặt a sang mặt b: p cho điểm, v cho vận tốc và hướng, a là góc xoay thêm
+export function turnOf(box, a, b) {
+  const n = (b - a + 4) % 4;
+  const A = frameOf(box, a);
+  const B = frameOf(box, b);
+  const v = (x, y) => (n === 1 ? { x: -y, y: x } : n === 2 ? { x: -x, y: -y } : n === 3 ? { x: y, y: -x } : { x, y });
+  return {
+    a: n === 3 ? -Math.PI / 2 : (n * Math.PI) / 2,
+    v,
+    p(x, y) {
+      const q = v(x - A.x, y - A.y);
+      return { x: q.x + B.x, y: q.y + B.y };
+    },
+  };
+}
+
+// Sân rộng bao nhiêu, tường và trần ở đâu khi mặt o làm sàn
+export function setFrame(r, o) {
+  const { scene, terrain } = r;
+  const f = frameOf(r.def.box, o);
+  r.o = o;
+  r.w = scene.worldW = terrain.w = f.w;
+  terrain.ground = [[0, FLOOR], [f.w, FLOOR]];
+  // Đồ vật trong sân: cạnh đang quay lên trên là chỗ đứng
+  const T = turnOf(r.def.box, 0, o);
+  for (const p of terrain.plats) {
+    const [x, y, w, h] = p.rect;
+    const A = T.p(x, y);
+    const B = T.p(x + w, y + h);
+    Object.assign(p, { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y), w: Math.abs(A.x - B.x), dx: 0, dy: 0 });
+    p.x0 = p.x;
+    p.y0 = p.y;
+  }
+  scene.matter.world.setBounds(0, FLOOR - f.h, f.w, f.h + PIT + 300 - FLOOR, 100);
+  for (const b of scene.steps.values()) scene.matter.world.remove(b); // bậc sỏi: GameScene.syncSteps dựng lại đúng chỗ mới
+  scene.steps.clear();
+}
+
+// ---------- Xoay mọi thứ đang có trong trận ----------
+function turnFighter(f, T) {
+  const at = (o) => Object.assign(o, T.p(o.x, o.y));
+  for (const b of f.parts) {
+    const still = b.isStatic; // đang bị ghim
+    const v = T.v(b.velocity.x, b.velocity.y);
+    const spin = b.angularVelocity;
+    if (still) M.Body.setStatic(b, false);
+    M.Body.setPosition(b, T.p(b.position.x, b.position.y));
+    M.Body.setAngle(b, b.angle + T.a);
+    M.Body.setVelocity(b, v);
+    M.Body.setAngularVelocity(b, spin);
+    if (still) M.Body.setStatic(b, true);
+  }
+  for (const n of f.pins) {
+    at(n);
+    n.angle += T.a;
+    n.up += T.a;
+    n.base += T.a;
+  }
+  if (f.kw) {
+    for (const t of f.kw.traps) {
+      const n = T.v(t.nx, t.ny);
+      at(t);
+      t.plat = -1;
+      t.nx = n.x;
+      t.ny = n.y;
+    }
+    Object.assign(f.kw, (({ x, y }) => ({ cx: x, cy: y }))(T.p(f.kw.cx, f.kw.cy)));
+  }
+  const spot = f.attack?.spot;
+  if (spot) {
+    const n = T.v(spot.nx, spot.ny);
+    f.attack = { ...f.attack, spot: { ...at({ ...spot }), nx: n.x, ny: n.y } };
+  }
+  f.climbUntil = f.shoveUntil = 0;
+  f.slamUntil = 0; // rơi vì trọng lực đổi chiều thì không mất máu
+}
+
+function turnProjectile(p, T) {
+  const put = (kx, ky, fn) => {
+    if (p[kx] === undefined || p[ky] === undefined) return;
+    const q = fn(p[kx], p[ky]);
+    p[kx] = q.x;
+    p[ky] = q.y;
+  };
+  put('x', 'y', T.p);
+  put('x0', 'y0', T.p);
+  put('cx', 'cy', T.p);
+  put('ax', 'ay', T.p);
+  put('vx', 'vy', T.v);
+  put('ux', 'uy', T.v);
+  if (p.ang !== undefined) p.ang -= T.a;
+  if (p.stopAt) p.stopAt = { ...p.stopAt, ...T.p(p.stopAt.x, p.stopAt.y) };
+}
+
+function turnWorld(r, s, o) {
+  const { scene } = r;
+  const T = turnOf(r.def.box, s.o, o);
+  s.o = o;
+  for (const f of scene.fighters) turnFighter(f, T);
+  for (const p of scene.projectiles) turnProjectile(p, T);
+  scene.slamFx = null;
+  setFrame(r, o);
+  scene.turnCamera(T);
+  // Nhích khỏi mặt vừa rời để không cọ vào nó suốt lúc rơi
+  const away = T.v(0, -1.6);
+  for (const f of scene.fighters) f.push(away.x, 0);
+  s.drop = [true, true];
+  debris(r);
+}
+
+// Rơi nhanh tới sàn mới. Đang bị khóa hay đang choáng thì thôi, để đòn đánh giữa lúc rơi không mạnh lên.
+function pullDown(r, s) {
+  r.fighters.forEach((f, i) => {
+    if (!s.drop[i]) return;
+    if (f.isGrounded() || f.isStunned(r.scene.now) || f.pins.length) s.drop[i] = false;
+    else if (f.torso.velocity.y < FALL_MAX) f.push(0, PULL);
+  });
+}
+
+// Lá cọ và vụn gạch rơi theo chiều mới, chỉ để nhìn
+function debris(r) {
+  const { scene } = r;
+  const top = FLOOR - frameOf(r.def.box, r.o).h;
+  for (let i = 0; i < 16; i++) {
+    const y = r.rand(Math.max(top, -500), 300);
+    const c = scene.add.rectangle(r.rand(30, r.w - 30), y, r.rand(5, 13), r.rand(4, 9), [0x7fae4a, 0xd9cfb4, 0x9aa4b2][i % 3]).setDepth(-4);
+    scene.tweens.add({ targets: c, y: FLOOR - 4, angle: r.rand(-400, 400), duration: 420 + Math.sqrt(FLOOR - y) * 26, delay: r.rand(0, 250), ease: 'Quad.easeIn' });
+    scene.tweens.add({ targets: c, alpha: 0, delay: 1700, duration: 400, onComplete: () => c.destroy() });
+  }
+}
+
+// ---------- Pucci và C-MOON ----------
+const ease = (k) => k * k * (3 - 2 * k);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const toEdge = (r, s) => (s.dir > 0 ? r.w - s.x : s.x);
+
+// Dáng người từ các góc (độ), gốc toạ độ ở giữa hai bàn chân trên mặt đất. front, back: tay [cánh tay, cẳng tay], chân [đùi, cẳng chân]
+function figure(dir, { lean = 0, armF, armB, legF, legB, float = false }) {
+  const D = Math.PI / 180;
+  const go = (o, a, l) => ({ x: o.x + dir * Math.sin(a * D) * l, y: o.y + Math.cos(a * D) * l });
+  const hip = { x: 0, y: -72 };
+  const neck = go(hip, 180 - lean, 54);
+  const sh = go(hip, 180 - lean, 47);
+  const p = { face: dir, hip, neck, head: go(neck, 180 - lean, 23), floorY: 9999 };
+  const [F, B] = dir > 0 ? ['R', 'L'] : ['L', 'R'];
+  for (const [k, arm, leg, x] of [[F, armF, legF, -1], [B, armB, legB, 1]]) {
+    p['elbow' + k] = go({ x: sh.x + x * 8 * dir, y: sh.y }, arm[0], 28);
+    p['hand' + k] = go(p['elbow' + k], arm[1], 27);
+    p['knee' + k] = go({ x: hip.x + x * 4 * dir, y: hip.y }, leg[0], 36);
+    p['foot' + k] = go(p['knee' + k], leg[1], 34);
+  }
+  if (!float) {
+    const low = Math.max(p.footL.y, p.footR.y) + 8; // chân thấp nhất luôn chạm đất
+    for (const q of Object.values(p)) if (q && q.y !== undefined) q.y -= low;
+  }
+  return p;
+}
+
+function walkPose(dir, t, k) {
+  const w = Math.sin(t) * k;
+  const c = Math.cos(t) * k;
+  return figure(dir, {
+    lean: 3 * k,
+    armF: [-6 - 18 * w, 10 - 14 * w], armB: [10 + 18 * w, 24 + 14 * w],
+    legF: [24 * w - 3, 24 * w - 5 - 26 * Math.max(0, c)], legB: [-24 * w + 4, -24 * w + 2 - 26 * Math.max(0, -c)],
+  });
+}
+
+// lift: 0 bay lơ lửng khoanh tay, 1 giơ tay trước lên lúc sắp đổi trọng lực
+function moonPose(dir, now, lift) {
+  const b = Math.sin(now / 420) * 3;
+  return figure(dir, {
+    lean: 6, float: true,
+    armF: [22 + b + 100 * lift, 78 + b + 85 * lift], armB: [30 - b, 92 - b * 2],
+    legF: [-14 + b, -38 + b], legB: [16 - b, -18 - b],
+  });
+}
+
+function drawPair(g, r, s, now) {
+  const { dir } = s;
+  const F = frameOf(r.def.box, s.o);
+  const k = s.phase === 'step' ? ease(clamp(s.t / STEP_MS, 0, 1)) : 0;
+  // Chân Pucci: bước từ sàn (cách góc CORNER) lên mặt kế (cách góc CORNER), người nghiêng dần theo
+  const x = s.x + dir * CORNER * k;
+  const y = FLOOR - CORNER * k;
+  const ox = F.x + (x - F.x) / DEPTH;
+  const oy = F.y + (y - F.y) / DEPTH;
+  const a = -dir * k * (Math.PI / 2);
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const put = (p, dx, dy) => {
+    const q = { face: p.face, floorY: p.floorY };
+    for (const [n, v] of Object.entries(p)) {
+      if (v?.x === undefined) continue;
+      const u = v.x + dx;
+      const w = v.y + dy;
+      q[n] = { x: ox + u * cos - w * sin, y: oy + u * sin + w * cos };
+    }
+    return q;
+  };
+  g.fillStyle(0x1a1638, 0.3);
+  if (!k) g.fillEllipse(ox, oy + 2, 78, 11);
+  // C-MOON bay sau lưng Pucci; vừa qua góc thì chưa có chỗ nên bay trên đầu
+  const room = dir > 0 ? s.x - 30 : r.w - 30 - s.x;
+  const back = clamp(s.phase === 'step' ? 62 - (62 - (CORNER - 30)) * k : room, 0, 62);
+  drawStickNodes(g, put(moonPose(dir, now, ease(s.lift)), -dir * back, -26 - (62 - back) * 0.9 + Math.sin(now / 500) * 5), 'cMoon');
+  const moving = s.phase === 'pause' ? s.gait : 1;
+  drawStickNodes(g, put(walkPose(dir, s.walk / 15, moving), 0, 0), 'pucciMoon');
+}
+
+// Mũi tên xanh chạy về phía mặt sắp thành sàn
+function drawWarning(g, r, s, now) {
+  const x1 = s.dir > 0 ? r.w : 0;
+  const top = FLOOR - frameOf(r.def.box, s.o).h;
+  for (let y = FLOOR - 90; y > top + 40; y -= 170) {
+    for (let i = 0; i < 3; i++) {
+      const t = (now / 700 + i / 3) % 1;
+      const x = x1 - s.dir * (170 - 150 * t);
+      const al = Math.sin(Math.PI * t) * 0.85 * s.lift;
+      for (const [w, c] of [[13, 0x14301c], [7, 0x9df07a]]) {
+        g.lineStyle(w, c, al);
+        g.lineBetween(x - s.dir * 15, y - 21, x, y);
+        g.lineBetween(x - s.dir * 15, y + 21, x, y);
+      }
+    }
+  }
+}
+
+export const cmoon = {
+  init(r) {
+    return { o: 0, x: r.w / 2, dir: Math.random() < 0.5 ? 1 : -1, phase: 'walk', t: 0, walk: 0, gait: 1, lift: 0, warned: false, pauseAt: 0, drop: [false, false] };
+  },
+
+  update(r, s, dt) {
+    const { scene } = r;
+    if (scene.over) {
+      if (s.phase === 'walk') s.phase = 'pause';
+      s.t = 1e9;
+      s.gait = Math.max(0, s.gait - dt / 200);
+      return;
+    }
+    pullDown(r, s);
+    s.lift = clamp(s.lift + (s.warned ? dt : -dt) / 260, 0, 1);
+    if (s.phase === 'step') {
+      s.t += dt;
+      s.walk += (dt * 60) / 1000;
+      if (s.t < STEP_MS) return;
+      turnWorld(r, s, (s.o + (s.dir > 0 ? 1 : 3)) % 4);
+      s.x = s.dir > 0 ? CORNER : r.w - CORNER;
+      s.phase = 'walk';
+      s.warned = false;
+      s.pauseAt = r.w * r.rand(0.35, 0.65);
+      return;
+    }
+    if (s.phase === 'pause') {
+      s.t -= dt;
+      s.gait = clamp(s.gait + (s.t < 150 ? dt : -dt) / 150, 0, 1);
+      if (s.t > 0) return;
+      s.phase = 'walk';
+      s.gait = 1;
+      if (Math.random() < REVERSE) s.dir = -s.dir;
+      return;
+    }
+    const d = (SPEED * dt) / 1000;
+    s.x += s.dir * d;
+    s.walk += d;
+    if (s.pauseAt && (s.x - s.pauseAt) * s.dir >= 0) {
+      s.pauseAt = 0;
+      s.phase = 'pause';
+      s.t = r.rand(...PAUSE);
+      return;
+    }
+    const left = toEdge(r, s);
+    if (left < WARN && !s.warned) {
+      s.warned = true;
+      scene.banner('GRAVITY SHIFT!', '#9df07a');
+    }
+    if (left <= CORNER) {
+      s.x = s.dir > 0 ? r.w - CORNER : CORNER;
+      s.phase = 'step';
+      s.t = 0;
+    }
+  },
+
+  back(g, r, s, now) {
+    drawPair(g, r, s, now);
+  },
+
+  front(g, r, s, now) {
+    if (s.warned && s.lift > 0) drawWarning(g, r, s, now);
+  },
+};

@@ -1,9 +1,10 @@
 // Cài đặt trận đấu, lưu trong máy (localStorage) để lần sau mở game vẫn còn.
 // hpMul: nhân máu tối đa (180 x hpMul). dmgMul: nhân mọi sát thương.
+// stage: map chọn lần trước ('random' thì mỗi trận bốc một map). gimmicks: bật tắt cơ chế của map.
 
 export const MULTIPLIERS = [0.5, 0.75, 1, 1.5, 2, 3];
 const KEY = 'jojo2p-settings';
-export const DEFAULTS = { hpMul: 1, dmgMul: 1 };
+export const DEFAULTS = { hpMul: 1, dmgMul: 1, stage: 'canaveral', gimmicks: true };
 
 export function loadSettings() {
   try {
