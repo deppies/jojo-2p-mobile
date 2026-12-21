@@ -18,6 +18,10 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
   Mỗi đồ là hình chữ nhật [x, y, rộng, cao]; map xoay thì cạnh quay lên trên thành bục một chiều. Nhảy cao tối đa khoảng 230 (với mép thêm 70): đặt đồ mới thì hai bậc cách nhau không quá 220, tốt nhất dưới 190, theo hướng của mặt đang làm sàn.
   Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.
 
+## Super Fly (đã duyệt cảnh, đang làm cơ chế)
+- Cảnh ở src/stages/superfly.js, CHƯA khai báo trong index.js. Ghi chú đối chiếu: design/ghi-chu/superfly.md. Chỗ đứng: ba sàn trong cột (450, 265, 80), nóc nhà kho, nóc xe tải, hai bờ đất hai mép sân.
+- Đầu cột 2 tầng nhánh ngắn, không có dây (người dùng chọn).
+
 ## Quy tắc làm map
 - Bộ chạy map vẫn giữ ở src/stages/index.js để sau này thêm map; mỗi map một file trong src/stages/. Các quy tắc dưới đây dùng khi làm map mới.
 - Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên.

@@ -21,7 +21,7 @@ const layer = (w, h, fn) => {
   fn(new Art(q.getContext('2d')));
   return q;
 };
-c.fillStyle = '#0a55c4';
+c.fillStyle = '#' + (def.sky ?? 0x0a55c4).toString(16).padStart(6, '0');
 c.fillRect(0, 0, W, H);
 c.drawImage(layer(1700, 800, (a) => def.far(a, 1700, 800)), (W - def.farW) / 2, def.farTop - top, def.farW, (def.farW * 800) / 1700);
 c.drawImage(layer(W, H, (a) => { a.c.translate(side, -top); def.near(a, def.w, 900); }), 0, 0);
