@@ -3,8 +3,9 @@ import sale from './sale.js';
 import westwood from './westwood.js';
 import ringo from './ringo.js';
 import pucci from './pucci.js';
+import toyohiro from './toyohiro.js';
 
-const GAME = { sale, westwood, ringo, pucci };
+const GAME = { sale, westwood, ringo, pucci, toyohiro };
 
 export const STICK = {}; // tên hình (look.sn, standLook.sn) -> { draw, legs, build, chest... }
 export const ITEMS = {}; // tên nhân vật -> { tên đồ vật: hàm vẽ }

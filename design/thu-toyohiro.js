@@ -1,0 +1,32 @@
+// Xem các tư thế của Toyohiro đặt lên đúng cảnh map Super Fly
+import { Art } from '../src/art.js';
+import { superfly as def } from '../src/stages/superfly.js';
+import { setSmooth } from '../src/figures/core.js';
+import { climb, crouch, drawCable, drawMan, hang, shoot, walk } from '../src/stages/towerman.js';
+import { Pen } from './nhan-vat.js';
+
+setSmooth(7);
+const [X, Y, W, H] = [760, -160, 1000, 900];
+const cv = document.getElementById('cv');
+const K = 1.6;
+[cv.width, cv.height] = [W * K, H * K];
+const c = cv.getContext('2d');
+c.scale(K, K);
+c.save();
+c.translate(-X - 100, -150 - Y);
+c.scale(2300 / 1700, 2300 / 1700);
+def.far(new Art(c), 1700, 800);
+c.restore();
+c.translate(-X, -Y);
+def.near(new Art(c), def.w, 900);
+const pen = new Pen(c);
+drawMan(pen, crouch(1, 0), 1010, 640);
+drawMan(pen, walk(1, 0.9), 1180, 640);
+drawMan(pen, climb(-1, 1.1), 935, 440);
+drawMan(pen, climb(1, -1.1), 1225, 262);
+const [a, b] = [{ x: 1236, y: -14 }, { x: 1700, y: 470 }];
+drawCable(pen, a, b, 14);
+drawMan(pen, shoot(1, 1), 1190, 80);
+const t = 0.46;
+drawMan(pen, hang(1, 300), a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t + 14);
+document.title = 'ready';
