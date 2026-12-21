@@ -138,6 +138,7 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [x] Bỏ 11 map JoJo cũ
 - [x] Map Cape Canaveral (đổi trọng lực), màn chọn map có RANDOM, nút tắt cơ chế
 - [x] Map Super Fly (Toyohiro, hoá thép, cột dội đòn)
+- [ ] Map Colosseum (đã có cảnh, chưa có cơ chế)
 - [x] Đưa lên GitHub Pages: tự build và cập nhật mỗi lần push
 - [ ] Chơi offline (PWA)
 - [ ] Đóng gói Android bằng Capacitor

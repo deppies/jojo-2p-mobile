@@ -11,11 +11,12 @@ import { drawPlat } from './common.js';
 import { classic } from './classic.js';
 import { canaveral } from './canaveral.js';
 import { superfly } from './superfly.js';
+import { colosseum } from './colosseum.js';
 import { frameOf, setFrame, turnOf } from './cmoon.js';
 import { useMesh } from '../gfxmesh.js';
 
 // Các map JoJo cũ nằm trong lịch sử git, trước commit bỏ map.
-export const STAGES = [classic, canaveral, superfly];
+export const STAGES = [classic, canaveral, superfly, colosseum];
 export const getStage = (id) => STAGES.find((s) => s.id === id) || STAGES[0];
 
 // 'random' thì bốc một map, kể cả CLASSIC

@@ -63,7 +63,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - 6 nhân vật: Westwood, Sale, Ringo, Secco (vẽ lại, làm chiêu), Jonathan, Dio Phần 1. Nghĩa các từ: GLOSSARY.md.
 - CLASSIC + 5 map, làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.
   Người chơi tự chọn map, có ô RANDOM; Settings có nút tắt cơ chế; KHÔNG có Mũi tên Stand. Số liệu map đặt tạm, người dùng chơi thử rồi chỉnh.
-  - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum, cầu trên sông Nile, Bohemian Rhapsody: ý tưởng từng map ở design/chi-tiet/map.md.
+  - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (mới có cảnh), cầu trên sông Nile, Bohemian Rhapsody: ý tưởng từng map ở design/chi-tiet/map.md.
 - Chiêu tối thượng cho cả 6 người: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
 - Một trận một hiệp. Chiêu đặc biệt vẫn bốc ngẫu nhiên.
 - Âm thanh: nhạc và tiếng thường tự tạo bằng mã; vài tiếng gốc nổi tiếng (dừng thời gian, xoá thời gian...) do người dùng đưa file, dùng cả web lẫn Android.
@@ -76,7 +76,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Menu tạm dừng (src/PauseScene.js): nút ⏸, phím P / Esc.
 
 ## Màn đấu (stage)
-- Hiện có: CLASSIC (phẳng, không cơ chế), CAPE CANAVERAL và SUPER FLY. Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
+- Hiện có: CLASSIC (phẳng, không cơ chế), CAPE CANAVERAL, SUPER FLY và COLOSSEUM (mới có cảnh). Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
 - Chi tiết map (ý tưởng 5 map của bản 1.0, Cape Canaveral, địa hình, cơ chế, cách vẽ nền): design/chi-tiet/map.md. BẮT BUỘC đọc TRƯỚC khi làm hay sửa map, cơ chế map, địa hình.
 - Làm nhân vật mới, thêm hay sửa chiêu: BẮT BUỘC làm cho cột Super Fly phản lại được đòn đó (src/stages/towerecho.js) và thử trong trận. Cách làm: mục Super Fly trong design/chi-tiet/map.md.
 - Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.

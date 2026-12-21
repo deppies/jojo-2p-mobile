@@ -37,6 +37,10 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
   - Thử: đánh vào chân cột và mặt sàn, đợi 2 giây, bản sao ra đúng hướng và trúng được cả người đánh.
 - def.gimmick.focusY: lúc Toyohiro bắn dây thì camera lùi ra cho thấy.
 
+## Colosseum (mới có cảnh, CHƯA có cơ chế)
+- Cảnh ở src/stages/colosseum.js, ghi chú đối chiếu: design/ghi-chu/colosseum.md. Theo toàn cảnh lòng đấu trường ban đêm của anime tập 33.
+- Chỗ đứng: hai bậc khán đài bên trái (430, 535), một bậc bên phải trước cổng song sắt (520), hai tường gạch (468, 455), dãy vòm hai tầng ở giữa (458, 276), khúc cột đổ (594).
+
 ## Quy tắc làm map
 - Bộ chạy map vẫn giữ ở src/stages/index.js để sau này thêm map; mỗi map một file trong src/stages/. Các quy tắc dưới đây dùng khi làm map mới.
 - Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên.
