@@ -2,13 +2,13 @@
 
 ## Ý tưởng game
 - Game đối kháng người que 2D, vật lý ragdoll, kiểu Supreme Duelist Stickman.
-- Game làm để chơi riêng trên máy cá nhân, không công khai.
+- Game để link web công khai (GitHub Pages), ai biết thì vào chơi; có bản cài Android cho người dùng và bạn bè. Không đưa lên cửa hàng ứng dụng.
 - Tất cả nhân vật là nhân vật JoJo, vẫn vẽ dạng người que.
-- Mỗi nhân vật có "linh thể" là Stand của họ, dùng để tung chiêu đặc biệt.
+- Nhân vật có Stand thì Stand là "linh thể", dùng để tung chiêu đặc biệt. Nhân vật không có Stand thì dùng sức mạnh của chính họ (ví dụ Hamon).
 - Toàn bộ chữ hiển thị trong game là TIẾNG ANH (tên chiêu, nút, thông báo). Trả lời người dùng vẫn bằng tiếng Việt.
 
 ## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
-Dữ liệu nằm trong src/characters.js, hình vẽ trong src/figures/ (core.js bộ vẽ chung, part*.js và veterans.js từng nhân vật, props.js vũ khí và đồ vật, index.js danh sách; sticknodes.js là cửa vào, render.js có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
+Dữ liệu nằm trong src/characters.js, hình vẽ trong src/figures/ (core.js bộ vẽ chung, part*.js từng nhân vật, props.js vũ khí và đồ vật, index.js danh sách; sticknodes.js là cửa vào, render.js có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
 Trước khi đề xuất hay làm (hoặc làm lại) một nhân vật: đọc kỹ trang wiki của nhân vật đó VÀ trang wiki của Stand của họ
 (JoJo Wiki jojowiki.com, thêm Fandom nếu cần): ngoại hình, tính cách, lối đánh trong truyện, năng lực Stand, các trận đấu đã có.
 Chiêu và lối đánh phải bám theo những gì nhân vật và Stand thật sự làm trong truyện; khi đề xuất thì nói rõ chiêu nào lấy từ cảnh nào, chiêu nào là tự sáng tạo thêm.
@@ -18,9 +18,9 @@ Cách vẽ (phong cách mới, đang vẽ lại lần lượt từng nhân vật
 dáng mảnh, không cơ bắp cuồn cuộn (người dùng chê bản cũ "buffed"); tay chân là ống tròn đều, đầu ống bo tròn, bàn tay là đầu ống trơn không ngón; đầu tròn trơn. KHÔNG vẽ mắt, mũi, miệng, nhưng tóc, mũ, quần áo phải chi tiết và đẹp.
 Mẫu chuẩn để vẽ theo: Jotaro + Star Platinum, DIO + The World.
 Tổ chức file: MỖI NHÂN VẬT MỘT FILE trong src/figures/stick/ (jotaro.js, dio.js, johngalli.js...), gồm cả người, Stand và vũ khí, đồ vật của họ (export default { user, stand, items }; nhiều Stand thì stand là mảng). Đồ nghề dùng chung ở stick/common.js.
-Trang xem tự tìm file, không phải khai báo thêm: design/thu-phong-cach.html?who=<id người hoặc Stand>, design/thu-do-vat.html?who=<tên file>.
-Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để Kinetic Touch phủ xanh hai chân), rồi xoá hình cũ.
-Jotaro, DIO, Johngalli mới có bản vẽ mới, CHƯA nối; nhân vật chưa nối vẫn dùng hình cũ trong src/figures/part*.js, veterans.js, props.js.
+Xem tất cả hình một lượt: design/tat-ca.html. Trang xem tự tìm file, không phải khai báo thêm: design/thu-phong-cach.html?who=<id người hoặc Stand>, design/thu-do-vat.html?who=<tên file>.
+Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật); Pucci trăng non + C-MOON (stick/pucci.js, chỉ đi trên map Cape Canaveral; cùng file đã vẽ mới Pucci lúc đầu, Whitesnake, Made in Heaven, đĩa, thánh giá, xương, CHƯA dùng trong trận). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để Kinetic Touch phủ xanh hai chân), rồi xoá hình cũ.
+Jotaro, DIO, Johngalli mới có bản vẽ mới, CHƯA nối; nhân vật chưa nối vẫn dùng hình cũ trong src/figures/part*.js, props.js.
 Nhiều session vẽ cùng lúc: mỗi session một nhân vật, chỉ sửa file của nhân vật đó, KHÔNG sửa stick/common.js, core.js hay trang xem; cần thêm đồ nghề thì viết ngay trong file của mình.
 Lúc vẽ: mở trang ảnh gốc và trang xem bản vẽ ở khung bên phải cho người dùng theo dõi; vẽ xong đặt cạnh ảnh gốc soát ít nhất một lần rồi mới gửi.
 Trên mặt vẫn phải vẽ đủ những nét riêng khác cho đúng nguyên tác: râu, sẹo, vết bớt, hình xăm, hoa văn, trang sức, mặt nạ, lông mày đặc trưng...
@@ -47,64 +47,27 @@ Quy tắc Stand:
 - Bẫy Kinetic Touch của Sale ghim được cả kẻ đang iframe (iframe chỉ chống bị đánh, không chống tự lao vào bẫy).
 - Máy: guard dưới 30% thì thôi đỡ, lùi ra; khoảng 20% số lần đỡ thì canh nhịp để ăn Perfect.
 
-- Viviano Westwood (Stone Ocean) — Stand Planet Waves (không cận chiến): kéo thiên thạch từ vũ trụ về phía chính Westwood (như truyện);
-  thiên thạch rơi CHẬM, đi qua người đối thủ rồi lao về Westwood và tan biến trước khi chạm hắn. Chỉ miễn nhiễm thiên thạch của CHÍNH MÌNH: hai Westwood đấu nhau thì thiên thạch người này đánh trúng người kia.
-  Lối chơi (người dùng chốt): gọi thiên thạch rơi chậm rồi tìm cách cho đối thủ trúng: giữ lại (Cell Lock), đẩy vào đường bay (Baton Strike). Mã chiêu ở src/moves/westwood.js.
-  Ngoại hình: to vai, tóc húi cua, mặt vuông, áo sơ mi xanh nhạt tay ngắn có phù hiệu vai, băng cổ tay đen, thắt lưng đen khóa vàng, quần navy, bốt nâu buộc dây (như anime), dùi cui đeo hông, hai bao da đen sau lưng.
-  Planet Waves: người cao cơ bắp đỏ cam lộ thớ cơ, đầu nhỏ có ống động mạch vàng, hai nắp tai vàng, đệm vàng ở khuỷu, gối, cổ chân, khớp ngón tay (không có đệm vai); khi gọi thiên thạch thì một tay chỉ lên trời và ngửa đầu nhìn lên trời. Chỉ hiện khi gọi thiên thạch.
-  Chiêu thường Cell Lock (4 + 7, hồi 2,5 giây): nhún lấy đà 0,13 giây, lao một quãng ngắn (với tới khoảng 160) kẹp cổ đối thủ từ sau lưng, cúi người ghì sát ngực 0,7 giây như cảnh khóa Jolyne (LOCKED!) rồi quật ra; đỡ được và né được, hụt thì khựng.
-  Đang khóa Cell Lock vẫn tung được chiêu đặc biệt (số liệu: lock trong characters.js): Meteor Shower ghì luôn tới khi thiên thạch tới; Giant Meteor chỉ ghì tới lúc gọi xong rồi quật ra; Baton Strike buông ra đánh ngay.
-  Chiêu đặc biệt:
-  Meteor Shower (Westwood đứng yên, chỉ Planet Waves chỉ tay lên trời 0,7 giây, thiên thạch tới sau khoảng 1,7 giây nữa: 5 viên x 5 xòe hình quạt quanh đối thủ làm khựng, viên thứ 6 nhắm giữa người 10 hất văng, rồi chụm về Westwood),
-  Giant Meteor (40; gọi 1,1 giây, một viên r = 120, to gấp 10 viên của Meteor Shower, bay 3,2 giây theo đường THẲNG từ một điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc gọi xong; đường bay chốt từ đầu,
-  KHÔNG hiện dấu báo trước nào (người dùng chọn); trúng rồi vẫn lao tiếp, mỗi viên trúng một lần; Westwood đi chỗ khác thì nó nổ xuống đất),
-  Baton Strike (10; rút dùi cui ở hông vung ngang, đối thủ trượt lùi thẳng về sau khoảng 250, vẫn đứng và không có iframe nên thiên thạch vẫn đánh trúng được; đỡ được thì trượt gần nửa quãng).
-  Gọi thiên thạch xong thì chiêu kế tiếp luôn là Baton Strike và chỉ hồi 1,6 giây (Meteor Shower) hoặc 2,2 giây (Giant Meteor) để kịp đẩy đối thủ vào thiên thạch (next trong characters.js); sau Baton Strike hồi 8 giây như thường.
-  Lúc đang gọi: đòn nhẹ không cắt được, bị đánh văng, bị ghim cứng hay bị khóa cổ thì mất thiên thạch.
-- Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
-  Ngoại hình: gầy, tóc cam dựng nhọn hai bên, KHÔNG vẽ vết đạn (người dùng chọn), áo trắng dài không tay cổ chữ V sâu, hai bên eo khoét, vạt trơn không sao, băng tay và quần xanh lá đậm có sao vàng, giày nâu.
-  Kraft Work: màu xanh lá như anime (người dùng chọn), giáp chia đốt bằng vạch sẫm, mào sọc trên đầu, gai ở đầu, vai, lưng, mặt nạ xanh xám, miệng nhe răng, mắt đỏ hồng như anime.
-  Lối chơi: ghim vật bay giữa trời rồi gõ cho nó bay vào đối thủ. Code riêng ở src/moves/sale.js, Fighter.js và GameScene.js chỉ móc vào.
-  Nội tại (Sale gõ nhẹ nhiều lần vào viên đạn bị ghim để nạp lực): đứng cách vật đang bị ghim dưới 180 thì Kraft Work tự bay tới gõ chậm 4 cú trong 1 giây rồi bắn nó vào đối thủ
-  (+14 sát thương, tối đa 40); bỏ dở thì lần sau gõ tiếp. Không gõ sỏi Pebble Throw.
-  Chiêu thường Kinetic Touch (hồi 2,4 giây): Kraft Work kéo tay lấy đà rồi chạm. KHÔNG đánh được người: chạm đối thủ hay Stand của họ thì không có tác dụng gì (không sát thương, không khóa, không đẩy, không trừ guard, không rút hồi chiêu).
-  Không đẩy joystick thì với tới vật bay gần nhất, không nhắm người. Không có vật bay nào trong tầm (đẩy joystick mà hướng đó không có gì cũng vậy) thì tự đặt bẫy xuống mặt đất ngay dưới chân Sale, đang nhảy cũng được.
-  Chạm đạn/thiên thạch thì ghim nó 10 giây; chạm vật đang bị ghim thì bắn đi ngay (mỗi cú chỉ tác động một viên gần nắm đấm nhất).
-  Nhắm joystick vào mặt đất, tường hay bục (tầm 200) thì đặt bẫy ở đó 4 giây, KHÔNG có dấu hiệu gì. Đối thủ chạm phần nào vào bẫy (một bàn chân, một bàn tay hoặc đầu) thì chỉ đúng phần đó bị ghim cứng tại điểm chạm 2 giây (LOCKED!), không khóa cả chân, cả tay hay cả người;
-  cẳng chân (cẳng tay) đó kẹt cứng; đẩy joystick thì cả người còn lại vẫn cố đi, giằng và lắc lắc quanh chỗ kẹt, chân kia vẫn bước; không nhảy, không quay người được; vẫn đánh và đỡ được; bị đánh văng cũng không rời ra; như bàn tay Mista dính vào tay nắm xe tải mà cả người vẫn vùng vẫy. Mỗi bẫy chỉ bắt một phần rồi hết; đang dính một chỗ thì không dính thêm chỗ khác. Có vách hay tường bên cạnh thì ưu tiên đặt theo hướng joystick, không rơi xuống chân.
-  Chiêu đặc biệt:
-  Pebble Throw (vung tay ném thấp 4 viên sỏi dẹt, khựng giữa trời 20 giây, xếp thành hàng thẳng chéo lên làm bậc thang; như cảnh ghim sỏi để leo lại lên xe.
-  Sale bước lên được, nhảy từ dưới thì xuyên qua; đối thủ va vào như vật rắn; chạm vào không mất máu; không gõ bắn đi được),
-  Tap Shot (Kraft Work đưa viên đạn lên ghim trước mặt, gõ 4 cú thấy rõ, mỗi cú toé vàng như anime, rồi bắn, 18; như cảnh bắn trúng bụng Mista;
-  Sale bị đánh lúc đang gõ thì đạn VẪN bị ghim giữa trời, đứng gần thì nội tại gõ tiếp),
-  Kinetic Field (tự sáng tạo, dựa trên việc Kraft Work ghim nhiều viên đạn lơ lửng quanh Sale: bắt chéo tay rồi bung ra, 1 giây các vòng sóng xanh lan to dần quanh Sale, bán kính 240; đạn/thiên thạch của đối thủ chạm sóng thì bị ghim 10 giây, thành của Sale).
-  Hiệu ứng khóa của Sale: thứ gì bị khóa thì CHÍNH NÓ chuyển màu xanh lá và có viền xanh ôm sát hình, không vẽ vòng tròn hay khung quanh. Dính bẫy thì chỉ xanh đúng bàn tay, bàn chân hay đầu bị ghim;
-  đạn, sỏi, thiên thạch bị ghim cũng xanh cả vật (tinted trong draw.js).
-  Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ).
-  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood gọi ra nó (ngoại lệ của miễn nhiễm). Số liệu: pinShots trong characters.js, các hằng số đầu src/moves/sale.js.
-- Ringo Roadagain (Steel Ball Run) — Stand Mandom: quay ngược thời gian đúng 6 giây.
-  Ngoại hình: tóc bạc vuốt chéo có mái rủ và vài sợi vểnh, ria dài mảnh, râu cằm hình đầu lâu, áo trắng cổ dựng cao mở tới thắt lưng, tay áo bồng, găng xám hở ngón, đồng hồ vàng, đai đạn vàng khóa hồng, bao súng, vạt da nâu sau hông, gấu quần loe có một hàng đinh tán vòng ngang.
-  Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi tua thời gian (Six Second Rewind, nội tại Second Chance).
-  Lối đánh (người dùng chốt): tay súng (khẩu Colt), dùng súng giữ khoảng cách, dùng tua thời gian để sửa sai lầm. Code riêng ở src/moves/ringo.js.
-  Chiêu thường Quick Draw (10, hồi 2 giây): với tay xuống bao súng, rút lên, ĐỨNG YÊN ngắm 0,5 giây rồi bắn, súng giật rồi tra lại; bị đánh trước khi bắn thì mất phát bắn. Ngắm theo joystick.
-  Trúng thì CHỈ mất máu: không khựng, không ngã, không văng (noKnock; người dùng chọn).
-  Nội tại Second Chance (1 lần mỗi trận): chết vì bất cứ gì thì cả trận tự tua về 6 giây trước, rồi miễn đòn 1 giây (như lúc Ringo tua ngay trước khi cả hắn và Gyro cùng chết).
-  Chặn ở đầu endMatch (deathRewind). Việc đã dùng (deathRewound) KHÔNG lưu vào snapshot. history giữ 12 giây để vừa tua xong vẫn còn đủ 6 giây mà tua tiếp.
-  Khi dùng Six Second Rewind, Ringo làm động tác vặn đồng hồ: tay đeo đồng hồ gập ngang ngực, tay kia véo núm, đồng hồ vàng nhỏ có kim quay.
-  Chiêu đặc biệt: Six Second Rewind (vặn đồng hồ 0,4 giây rồi tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
-  Self Defense (6 + 12, tự sáng tạo theo yêu cầu người dùng: túm áo, đá vào bụng cho gập người, rút súng nện báng vào gáy, đối thủ bất tỉnh 1 giây; túm qua cả thế đỡ; Ringo bị đánh giữa chừng thì tuột tay),
-  Deadeye (32, tự sáng tạo theo yêu cầu người dùng: hai tay ghì súng; đối thủ vào tầm 480 thì bị khóa, ngắm vào đầu 1,2 giây rồi bắn, đã khóa thì chạy ra ngoài tầm vẫn trúng;
-  không ai vào tầm trong 1,8 giây thì cất súng, không bắn, hồi chiêu còn 2 giây. Dấu hiệu DUY NHẤT là ống ngắm trên đầu đối thủ to dần, chỉ hiện khi đã khóa, KHÔNG vẽ vạch ngắm (người dùng chọn). Không ngắm bằng joystick; bị đánh lúc đang ngắm thì mất phát bắn).
-- N'Doul (Stardust Crusaders) — Stand Geb: đã duyệt hình dạng, CHƯA duyệt chiêu.
-  Ngoại hình: tóc đen dài vuốt ra sau, băng trán và băng tay vàng, khuyên tròn, râu cằm, khăn choàng xám, gi lê sọc đỏ đen, quần nâu nhạt, bốt quấn, gậy gỗ đầu cong.
-  Geb: xúc tu nước mọc từ vũng nước, đầu là bàn tay 4 ngón vuốt sẫm.
-- Secco (Vento Aureo) — Stand Oasis: đã duyệt hình dạng, CHƯA duyệt chiêu.
-  Ngoại hình: dáng khom, bộ đồ kaki kín người, chỉ khâu đỏ, chỉ xanh lục trên mặt, chỉ hở khe mắt và khe ngực.
+Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, điều người dùng đã chọn) nằm ở file riêng. BẮT BUỘC đọc file đó TRƯỚC khi vẽ, sửa chiêu, sửa máy (ComAI) hay cân bằng có dính tới nhân vật:
+- Viviano Westwood (Stone Ocean), Stand Planet Waves, không cận chiến, gọi thiên thạch: design/chi-tiet/westwood.md
+- Sale (Vento Aureo), Stand Kraft Work, cận chiến, ghim vật bay và đặt bẫy: design/chi-tiet/sale.md
+- Ringo Roadagain (Steel Ball Run), Stand Mandom, tay súng, tua lại 6 giây: design/chi-tiet/ringo.md
+- Secco (Vento Aureo), Stand Oasis, đã duyệt hình dạng, CHƯA duyệt chiêu: design/chi-tiet/secco.md
+- Thêm nhân vật mới thì tạo design/chi-tiet/<tên>.md và thêm một dòng ở đây, không viết chi tiết vào CLAUDE.md.
 - Đã thiết kế ngoại hình và đồ vật (src/figures/), CHƯA có chiêu nên chưa vào màn chọn: Jonathan (kiếm Luck & Pluck), Dio Phần 1 (mặt nạ đá),
   DIO có áo và không áo + The World (dao, xe lu), Jotaro + Star Platinum (thuốc lá), Death 13 (lưỡi hái, Mannish Boy, bọ cạp), Chariot Requiem (Mũi tên),
   Johngalli A. + Manhattan Transfer (súng bắn tỉa), Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO),
   Weather Report + Stand (mây, sét, ếch độc, cầu vồng, ốc sên). Chữ hay mắt răng chỉ giữ ở mặt nạ, mặt Stand và mặt hề của Death 13.
 - Chiêu tối thượng của từng nhân vật: chưa làm.
+
+## Bản 1.0 (người dùng chốt 2026-12-20)
+- 6 nhân vật: Westwood, Sale, Ringo, Secco (vẽ lại, làm chiêu), Jonathan, Dio Phần 1. Nghĩa các từ: GLOSSARY.md.
+- CLASSIC + 5 map, làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.
+  Người chơi tự chọn map, có ô RANDOM; Settings có nút tắt cơ chế; KHÔNG có Mũi tên Stand. Số liệu map đặt tạm, người dùng chơi thử rồi chỉnh.
+  - Cape Canaveral (đã làm), Colosseum, cầu trên sông Nile, Super Fly, Bohemian Rhapsody: ý tưởng từng map ở design/chi-tiet/map.md.
+- Chiêu tối thượng cho cả 6 người: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
+- Một trận một hiệp. Chiêu đặc biệt vẫn bốc ngẫu nhiên.
+- Âm thanh: nhạc và tiếng thường tự tạo bằng mã; vài tiếng gốc nổi tiếng (dừng thời gian, xoá thời gian...) do người dùng đưa file, dùng cả web lẫn Android.
+- Có bản cài Android, chạy mượt trên máy tầm trung. Chơi offline trên web: để sau 1.0.
 
 ## Chế độ chơi
 - 2 người cùng một điện thoại.
@@ -113,13 +76,10 @@ Quy tắc Stand:
 - Menu tạm dừng (src/PauseScene.js): nút ⏸, phím P / Esc.
 
 ## Màn đấu (stage)
-- Hiện CHỈ CÓ map CLASSIC (phẳng, không cơ chế), chọn nhân vật xong là vào trận luôn. 11 map JoJo, màn chọn map (StageScene) và nút GIMMICKS đã bỏ theo yêu cầu người dùng (2026-12-20), còn trong lịch sử git.
-- Bộ chạy map vẫn giữ ở src/stages/index.js để sau này thêm map; mỗi map một file trong src/stages/. Các quy tắc dưới đây dùng khi làm map mới.
-- Mũi tên Stand chỉ hiện ở map có cơ chế, nên hiện không xuất hiện.
-- Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên.
-- Cơ chế: mọi trạng thái nằm trong s (dữ liệu thuần, đếm bằng dt) để Mandom tua được. s.clock là đồng hồ của StageRunner, cơ chế không được ghi vào; đếm giờ riêng thì dùng tên khác.
-  Đòn của map phải báo trước và né được; có advise() để máy biết tránh.
-- Nền vẽ một lần thành texture (src/art.js); phần động vẽ ít hình. src/lightarc.js giảm số đoạn của hình tròn cho nhẹ.
+- Hiện có: CLASSIC (phẳng, không cơ chế) và CAPE CANAVERAL. Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
+- Chi tiết map (ý tưởng 5 map của bản 1.0, Cape Canaveral, địa hình, cơ chế, cách vẽ nền): design/chi-tiet/map.md. BẮT BUỘC đọc TRƯỚC khi làm hay sửa map, cơ chế map, địa hình.
+- Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.
+- Không có Mũi tên Stand (đã bỏ khỏi mã).
 - Trong trận dùng scene.now (đứng yên khi tạm dừng, khựng, ngưng đọng thời gian), không dùng this.time.now.
 
 ## Công nghệ
@@ -133,7 +93,7 @@ Quy tắc Stand:
   - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, phát bắn của Ringo): đẩy hướng nào lúc ra đòn (thả nút với đòn thường, lúc chiêu tự tung với chiêu đặc biệt) thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood. Deadeye của Ringo cũng không: tự ngắm vào đầu.
     Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
   - Nút chiêu:
-    - Chạm nhanh: chiêu thường (basic), mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (char.basic trong characters.js). Không có chuỗi đòn. N'Doul và Secco tạm dùng cú đấm chung (BASIC trong specials.js) vì chưa duyệt chiêu.
+    - Chạm nhanh: chiêu thường (basic), mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (char.basic trong characters.js). Không có chuỗi đòn. Secco tạm dùng cú đấm chung (BASIC trong specials.js) vì chưa duyệt chiêu.
     - Giữ đủ 0,25 giây (SPECIAL_HOLD_MS trong src/Controls.js): chiêu đặc biệt (special) tự tung ngay lúc thanh tích tụ đầy, không cần thả.
       Đã tung rồi mà vẫn giữ thì không ra thêm gì, phải thả ra bấm lại. Đang hồi chiêu thì giữ không tích tụ, giữ quá 0,25 giây rồi thả cũng không ra chiêu thường.
       Đầy thanh mà đang choáng/bận/đỡ thì chiêu chờ, hết là tự tung nếu vẫn giữ nút. Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
