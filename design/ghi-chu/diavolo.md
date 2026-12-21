@@ -27,4 +27,5 @@ Dùng làm nhân vật phụ trên map Colosseum, chưa phải nhân vật chọ
 - Requiem: mỗi người có một viên sáng lơ lửng sau đầu, chỉ người đó thấy; Stand phá được viên đó thì Requiem tan. Chính Diavolo phát hiện ra và phá một phần, Bucciarati phá nốt.
 
 ## Tự thêm cho game
-- Diavolo cho King Crimson đập vỡ quả cầu sau lưng CHÍNH HẮN, Requiem tan (người dùng chọn). Trước khi hắn hiện ra chỉ có màn hình nhiễu, không vẽ khoảng trống đen đỏ (người dùng bỏ).
+- Diavolo cho King Crimson đập vỡ quả cầu sau lưng CHÍNH HẮN, Requiem tan (người dùng chọn). Trước khi hắn hiện ra chỉ có màn hình xoẹt giật như trong anime, không vẽ khoảng trống đen đỏ (người dùng bỏ).
+- Hiệu ứng xoẹt: theo lời tả của wiki ("glitched effect, as if the animation itself has corrupted and skipped forward") và viền đỏ xanh lệch màu quanh hình trong Kc_powa.gif (https://jojowiki.com/King_Crimson). Wiki không có ảnh đúng khoảnh khắc xoẹt; cách xé dải và hướng vệt quét là tự làm.

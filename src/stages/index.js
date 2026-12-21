@@ -120,9 +120,14 @@ export class StageRunner {
     return this.gimmick?.focusY?.(this.s) ?? null;
   }
 
-  // Cơ chế map muốn máy quay nhìn vào đâu { x, y, zoom } (null: theo hai người chơi như thường)
+  // Cơ chế map muốn máy quay nhìn vào đâu { x, y, zoom, cut } (cut: cắt thẳng tới, không lia; null: theo hai người chơi như thường)
   get camera() {
     return (!this.scene.over && !this.scene.rewind && this.gimmick?.camera?.(this, this.s)) || null;
+  }
+
+  // Màn hình có đang xoẹt vì xoá thời gian không, xem timeskip.js
+  get skip() {
+    return (!this.scene.over && !this.scene.rewind && this.gimmick?.skip?.(this.s)) || null;
   }
 
   // Tâm hộp trên hình vẽ gốc

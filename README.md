@@ -43,7 +43,7 @@ Chọn nhân vật xong thì chọn map. Ô **RANDOM** bốc một map bất k�
 - **CLASSIC**: sàn phẳng, không cơ chế.
 - **CAPE CANAVERAL**: Pucci và C-MOON đi quanh sân; Pucci bước lên mặt nào thì mặt đó thành sàn cho cả hai người, cả map xoay theo. Không mất máu. Đứng và trèo lên được quầy vé, tàu Explorer, sàn ngắm cảnh, tên lửa treo, ban công...
 - **SUPER FLY**: cột điện nhốt người. Có người trong cột thì Toyohiro trèo dần lên đỉnh (cột trống thì đứng yên chờ), bắn dây rồi đu ra ngoài. Từ lúc đó ai rời cột sau cùng sẽ hoá thép từ chân lên đầu trong 5 giây rồi chết, trừ khi có người vào cột. Đạn hay thiên thạch chạm chân cột hay mặt sàn trong cột thì vỡ; 2 giây sau cột tạo bản sao bắn ngược lại theo đường cũ (đòn tay thì cánh tay thép thò ra đánh lại), ai đứng đó đều trúng.
-- **COLOSSEUM**: sau 10 giây Chariot Requiem trồi lên, mỗi trận một lần. Cả hai ngủ gục 4 giây rồi tỉnh dậy trong xác của nhau: máu ở lại với cơ thể, Stand và chiêu đi theo người chơi. Hiện ra được khoảng 45 giây thì màn hình nhiễu, Diavolo hiện ra cho King Crimson đập vỡ quả cầu ánh sáng sau lưng hắn; Requiem tan, ai về xác nấy. Đánh nó không có tác dụng.
+- **COLOSSEUM**: sau 10 giây Chariot Requiem trồi lên, mỗi trận một lần. Cả hai ngủ gục 4 giây rồi tỉnh dậy trong xác của nhau: máu ở lại với cơ thể, Stand và chiêu đi theo người chơi. Hiện ra được khoảng 45 giây thì màn hình xoẹt giật như bị xoá thời gian, Diavolo hiện ra cho King Crimson đập vỡ quả cầu ánh sáng sau lưng hắn; Requiem tan, ai về xác nấy. Đánh nó không có tác dụng.
 
 11 map JoJo trước đây đã bỏ (còn trong lịch sử git).
 

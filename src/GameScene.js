@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BASE_H, MAX_W, addFullscreenButton, onLayout, safePad } from './screen.js';
+import { timeSkip } from './timeskip.js';
 import Fighter, { STEP_CAT } from './Fighter.js';
 import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
@@ -88,6 +89,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   create() {
+    this.skipOn = false;
     this.setupCameras();
     this.pins = []; // chữ và nút bám mép màn hình, xem pin()
     this.now = 1000; // đồng hồ của trận: đứng lại khi tạm dừng, khựng vì trúng đòn hay thời gian ngưng đọng
@@ -281,7 +283,7 @@ export default class GameScene extends Phaser.Scene {
     const min = Phaser.Math.Clamp(width / viewW, 0.5, ZOOM_MAX); // map hẹp hơn màn hình thì lộ phần ngoài sân (stages/index.js)
     const zoom = Phaser.Math.Clamp(Math.min(width / dx, height / dy), min, ZOOM_MAX);
     const want = this.stage.camera ?? { x: (a.x + b.x) / 2, y: (Math.max(a.y, b.y) + top) / 2 - 20, zoom };
-    if (!this.cam) this.cam = want;
+    if (!this.cam || want.cut) this.cam = { x: want.x, y: want.y, zoom: want.zoom };
     const k = 1 - Math.exp(-dt / 130);
     for (const q of ['x', 'y', 'zoom']) this.cam[q] += (want[q] - this.cam[q]) * k;
     const c = this.cam;
@@ -1272,6 +1274,7 @@ export default class GameScene extends Phaser.Scene {
       this.checkRage();
     }
     this.updateCamera(real);
+    timeSkip(this, this.stage.skip);
     this.drawAll(now);
   }
 

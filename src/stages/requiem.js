@@ -2,12 +2,12 @@
 // - Vào trận 10 giây thì Chariot Requiem trồi lên từ một vũng bóng tối giữa sân, trồi lên là lững thững đi luôn. Đánh nó không có tác dụng, không đuổi sớm được.
 // - Nó hiện ra thì cả hai ngủ gục 4 giây, không ai bị đánh. Linh hồn bay sang nhau, tỉnh dậy là đã đổi xác:
 //   máu ở lại với cơ thể; người chơi, Stand và bộ chiêu đi theo linh hồn (Fighter.swapBody).
-// - Hết giờ thì màn hình nhiễu, Diavolo hiện ra cho King Crimson đập vỡ quả cầu ánh sáng sau lưng chính hắn (timeerase.js);
+// - Hết giờ thì màn hình xoẹt giật như bị xoá thời gian, Diavolo hiện ra cho King Crimson đập vỡ quả cầu ánh sáng sau lưng chính hắn (timeerase.js);
 //   Requiem tan, linh hồn bay về, ai lại về xác nấy. Mỗi trận nó chỉ hiện MỘT lần.
 // Mọi trạng thái nằm trong s nên Mandom tua được; xác và máu nằm trong bản lưu của Fighter.
 import { drawStickNodes } from '../sticknodes.js';
 import { move } from './towerman.js';
-import { CRUMBLE, END, SOUL_BACK, eraseActors, eraseCamera, eraseGlitch, eraseInit, eraseUpdate } from './timeerase.js';
+import { CRUMBLE, END, SOUL_BACK, eraseActors, eraseCamera, eraseInit, eraseSkip, eraseUpdate } from './timeerase.js';
 
 const FLOOR = 640;
 const WAIT = 10000; // vào trận bao lâu thì hiện
@@ -143,7 +143,7 @@ const swapNow = (r, s, text) => {
   s.swapped = !s.swapped;
   r.scene.soulSwap(text);
 };
-// Trồi lên tới đâu là bước đi tới đó, đi suốt cả lúc hai người ngủ và tráo hồn; màn hình nhiễu thì đứng lại
+// Trồi lên tới đâu là bước đi tới đó, đi suốt cả lúc hai người ngủ và tráo hồn; tới cảnh Diavolo thì đứng lại
 const upK = (s) => (s.phase === 'wait' || s.phase === 'gone' ? 0 : s.phase === 'rise' ? ease(s.t / RISE) : 1);
 function wander(s, dt) {
   if (s.phase === 'erase') return;
@@ -198,6 +198,8 @@ export const requiem = {
 
   camera: (r, s) => (s.phase === 'erase' ? eraseCamera(r, s) : null),
 
+  skip: (s) => (s.phase === 'erase' ? eraseSkip(s) : null),
+
   back(g, r, s, now) {
     const k = s.phase === 'sleep' ? Math.min(1, s.t / 500, (SLEEP - s.t) / 500) : 0;
     if (k > 0) {
@@ -213,7 +215,6 @@ export const requiem = {
   },
 
   front(g, r, s, now) {
-    if (s.phase === 'erase') eraseGlitch(g, r, s);
     const k = soulK(s);
     if (k < 0) return;
     const [a, b] = r.fighters.map(chest);
