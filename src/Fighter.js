@@ -5,6 +5,8 @@ import { drawSteel } from './steel.js';
 import { begin } from './figures/core.js';
 import { px } from './figures/props.js';
 import { ITEMS } from './figures/stick/index.js';
+import { drawFur, drawWolf } from './figures/stick/beasts.js';
+import { tinted } from './draw.js';
 import { actingHand, actingLean, batonInHand, drawBaton, slideBack, standLift } from './moves/westwood.js';
 import { newKW, touchAim, freeLimb, saveSale, loadSale, interruptSale, releasePins, tapBase, touchSpot, touchPlan, poseSale, drawPinned } from './moves/sale.js';
 import { DRAW_GRAB, DRAW_UP, RINGO_STATE, RINGO_TIMERS, drawTimes, mugGunDir, ringoPose, ringoTick, startDraw } from './moves/ringo.js';
@@ -115,6 +117,7 @@ export default class Fighter {
     this.face = face; // 1 = quay sang phải, -1 = quay sang trái
     this.look = char.look; // Chariot Requiem tráo xác thì đổi dáng vẽ, Stand giữ nguyên
     this.steel = 0; // đã hoá thép bao nhiêu (0..1), chỉ để vẽ; map Super Fly đặt lại mỗi khung
+    this.wolf = null; // đang hoá sói (map Bohemian Rhapsody): dáng để vẽ, map đặt lại mỗi khung; điều khiển thì đọc mods.wolf
     this.mods = { speed: 1, shield: false }; // ảnh hưởng của màn đấu, StageRunner đặt lại mỗi khung
     this.staggerUntil = 0; // trúng đòn nhẹ: khựng, chưa làm gì được
     this.lightHits = 0; // số đòn nhẹ vừa trúng liên tiếp
@@ -256,7 +259,8 @@ export default class Fighter {
   // Mặt đất ngay dưới thân (đất hoặc bục)
   get floorY() {
     const p = this.torso.position;
-    return this.scene.terrain.topUnder(this, p.x, p.y);
+    // Con sói cúi thấp: cộng lại phần hạ người, không thì đi ngang thùng rác, xe... cũng tưởng đang đứng trên đó
+    return this.scene.terrain.topUnder(this, p.x, p.y + (this.wolf?.form === 'wolf' ? 32 : 0));
   }
 
   // Mặt đất dưới bàn chân: đất, bục một chiều, hoặc mặt trên bậc sỏi Kraft Work (Pebble Throw)
@@ -369,13 +373,15 @@ export default class Fighter {
   // input: { move: -1/0/1, jump, guard, basic, special } (jump/basic/special chỉ đúng lúc vừa kích hoạt)
   update(input, opponent, now) {
     this.opponent = opponent;
+    if (this.mods.wolf && input) input = { ...input, guard: false, basic: false, special: false, aim: null }; // sói chỉ di chuyển, cú cắn do stages/fables.js lo
     this.aimInput = (input && input.aim) || null;
     input = ringoTick(this, input, now); // súng và Self Defense của Ringo; đang bị Ringo túm thì mất điều khiển
     // Hướng mặt: đang đánh thì giữ hướng đánh; đang ngắm súng thì theo hướng ngắm; đang đi thì quay theo hướng đi;
     // đang nhảy hay bị đánh văng thì giữ hướng cũ; đứng yên/đỡ/tung chiêu thì quay về đối thủ
     // (vừa dừng đi thì đợi một nhịp ngắn rồi mới quay lại, đỡ bị giật mặt qua lại)
     const hitting = (this.attack && now < this.attack.until) || (this.drawAt && now < this.drawAt + drawTimes(this).hold) || this.mugStep > 0;
-    if (!hitting && !this.isFrozen(now)) {
+    if (this.mods.face) this.face = this.mods.face; // map giữ hướng mặt (Bohemian Rhapsody)
+    else if (!hitting && !this.isFrozen(now)) {
       const stunned = this.isStunned(now);
       const free = input && !input.guard && !stunned && now >= this.rootUntil && now >= this.busyUntil;
       const mv = free ? Math.sign(input.move || 0) : 0;
@@ -503,11 +509,11 @@ export default class Fighter {
     else if (this.attack && this.attack.rush) this.spring(this.torso, f * 0.5, 0.3, 0.6); // chúi người lao tới
     else if (this.gripTarget) this.spring(this.torso, f * 0.32, 0.3, 0.6); // cúi người ghì xuống
     else if (now < this.throwUntil) this.spring(this.torso, f * 0.55, 0.35, 0.6); // gập người quật ra
-    const lean = actingLean(this, now);
+    const lean = this.mods.lean ?? actingLean(this, now); // mods.lean, low, hand { x, y, arm }: map điều khiển người (Bohemian Rhapsody)
     if (lean) this.spring(this.torso, f * lean, 0.25, 0.65);
 
     // Đỡ thân ở độ cao đứng khi chân chạm đất, để không bị khuỵu
-    if (grounded) this.holdUp(gt * 7); // thủ thế thì hạ thấp người
+    if (grounded) this.holdUp(this.mods.low ?? gt * 7); // thủ thế thì hạ thấp người
 
     const t = now / 110;
     const moving = input && input.move !== 0 && grounded && !this.guarding && now >= this.rootUntil;
@@ -518,6 +524,15 @@ export default class Fighter {
     const bend = f * 0.3 * gt; // thủ thế thì chùng gối
     this.spring(this.lLegL, swing * 0.4 + knee + bend, 0.09 * tone, 0.9);
     this.spring(this.lLegR, -swing * 0.4 + knee + bend, 0.09 * tone, 0.9);
+    if (this.mods.low) {
+      // Hạ thấp người: gập gối cho vừa
+      const q = Math.acos(Phaser.Math.Clamp(1 - this.mods.low / (UPPER_LEG + LOWER_LEG), 0.3, 1));
+      for (const s of ['L', 'R']) {
+        const o = this.mods.wolf ? (s === 'L' ? 1 : -1) : f; // sói: hai gối choãi hai bên, quay đầu không bị bật chân lên
+        this.spring(this['uLeg' + s], -o * q, 0.3, 0.6);
+        this.spring(this['lLeg' + s], o * q, 0.3, 0.6);
+      }
+    }
 
     // Tay: đang đấm thì duỗi về phía đối thủ; tự đỡ đòn thì hai tay che trước mặt (có Stand cận chiến đỡ thay thì thôi); đang đi thì vươn về phía đi; đứng yên thì buông thõng
     const heading = input && !this.guarding && now >= this.rootUntil ? input.move : 0;
@@ -530,7 +545,7 @@ export default class Fighter {
         this.driveArmTo(up, low, this.actHand(s, now, winding));
         continue;
       }
-      const act = actingHand(this, s, now);
+      const act = this.mods.hand?.arm === s ? this.mods.hand : actingHand(this, s, now);
       if (act) {
         this.driveArmTo(up, low, act);
         continue;
@@ -799,7 +814,8 @@ export default class Fighter {
 
   // Một cú đấm, theo hướng joystick nếu đang đẩy, không thì tự nhắm đối thủ. opts: { damage, speed, knock, lunge, active, cooldown, special }
   punch(opponent, now, opts) {
-    const arm = freeLimb(this, 'lArm', this.nextArm);
+    const kept = this.mods.hand?.arm; // tay đang bị map giữ thì đánh bằng tay kia
+    const arm = freeLimb(this, 'lArm', kept ? (kept === 'R' ? 'L' : 'R') : this.nextArm);
     this.nextArm = arm === 'R' ? 'L' : 'R';
     const start = now + (opts.windup || 0); // lấy đà xong mới đấm ra
     this.cooldownUntil = start + opts.cooldown;
@@ -908,7 +924,8 @@ export default class Fighter {
   // ---------- Súng của Ringo ----------
 
   get gunArm() {
-    return this.face > 0 ? 'R' : 'L';
+    const s = this.face > 0 ? 'R' : 'L';
+    return this.mods.hand?.arm === s ? (s === 'R' ? 'L' : 'R') : s; // tay bị map giữ (súng của Van Gogh) thì dùng tay kia
   }
 
   // Hướng (dài 1) từ vai tới thân đối thủ
@@ -1350,7 +1367,11 @@ export default class Fighter {
       dy = shot.y - sh.y;
       reach = Math.min(reach, Math.hypot(dx, dy));
     }
-    const spot = !shot && touchSpot(this, atk);
+    // Kinetic Touch: có nhân vật của map trong tầm (Bohemian Rhapsody) thì đánh nó thay vì đặt bẫy
+    if (atk.touch && atk.prey === undefined) atk.prey = !!this.scene.stage.prey(this, sh);
+    const prey = atk.prey && this.scene.stage.prey(this, sh);
+    if (prey) ({ x: dx, y: dy } = { x: prey.x - sh.x, y: prey.y - sh.y });
+    const spot = !shot && !atk.prey && touchSpot(this, atk);
     if (spot) {
       // Kinetic Touch nhắm vào đất, tường, bục: với tay chạm đúng chỗ đó
       this._plan = { now, atk, ext, side, ...touchPlan(spot, sh, ext) };
@@ -1573,6 +1594,7 @@ export default class Fighter {
   draw(g, now) {
     const look = now < this.flashUntil ? flashLook(this.look) : this.look;
     const p = this.pose();
+    if (this.wolf?.form === 'wolf') return this.drawAsWolf(g, now);
     // Bị Kraft Work khóa: phủ xanh đúng phần bị khóa (cả người, hoặc chỉ hai chân). Trúng một phát lúc bị ghim thì viền đổi vàng: phát nữa là văng
     let lock = null;
     if (this.isFrozen(now)) lock = { color: this.frozenColor || 0x4dff7a, rim: this.frozenHits ? 0xffd84a : 0 };
@@ -1585,11 +1607,31 @@ export default class Fighter {
     if (this.gunInHand(now)) this.drawGun(g, p, now);
     if (p.batonOut) drawBaton(g, this, now);
     if (now < this.windUntil && !this.isStunned(now)) this.drawWind(g, p, now);
+    if (this.wolf) drawFur(g, p, this.wolf.k);
 
-    // Dấu màu người chơi trên đầu (XANH / ĐỎ)
-    const h = p.head;
+    this.drawMark(g, p.head.x, p.head.y - 48);
+  }
+
+  // Dấu màu người chơi trên đầu (XANH / ĐỎ), mũi nhọn ở (x, y)
+  drawMark(g, x, y) {
     g.fillStyle(this.color, 1);
-    g.fillTriangle(h.x - 9, h.y - 60, h.x + 9, h.y - 60, h.x, h.y - 48);
+    g.fillTriangle(x - 9, y - 12, x + 9, y - 12, x, y);
+  }
+
+  // Cả người là con sói (map Bohemian Rhapsody)
+  drawAsWolf(g, now) {
+    const w = this.wolf;
+    const grounded = this.isGrounded();
+    const v = this.torso.velocity;
+    const feet = Math.max(this.foot(this.lLegL).y, this.foot(this.lLegR).y);
+    const y = grounded ? this.floorY : Math.min(this.floorY, feet);
+    const draw = () => drawWolf(g, this.x, y, {
+      dir: this.face, now, run: grounded ? w.run : 0.9, gait: grounded ? w.gait : 1, jaw: this.isStunned(now) ? 0.5 : w.jaw, lunge: w.lunge, crouch: w.crouch,
+      tilt: grounded ? 0 : Phaser.Math.Clamp(-v.y * 0.03, -0.45, 0.45), flat: now < this.flashUntil ? 0xffffff : null,
+    });
+    if (this.isFrozen(now)) tinted(g, this.frozenColor || 0x4dff7a, draw);
+    else draw();
+    this.drawMark(g, this.x + this.face * 48, y - 150);
   }
 
   // Tia vàng xoay quanh mặt đồng hồ lúc đang vặn

@@ -782,7 +782,7 @@ export default class GameScene extends Phaser.Scene {
   specialGate(f, now) {
     return {
       ready: now >= f.specialReadyAt,
-      canAct: !this.rewind && !this.over && this.hold <= 0 && now >= f.busyUntil && now >= f.staggerUntil && !f.isStunned(now) && !f.guarding,
+      canAct: !f.mods.wolf && !this.rewind && !this.over && this.hold <= 0 && now >= f.busyUntil && now >= f.staggerUntil && !f.isStunned(now) && !f.guarding,
     };
   }
 
@@ -1312,7 +1312,8 @@ export default class GameScene extends Phaser.Scene {
       const wait = this.rewind ? 0 : f.specialReadyAt - now;
       const name = f.special ? f.special.name : 'coming soon';
       const rest = this.rewind ? 0 : f.basicReadyAt - now;
-      const str = 'Special: ' + name + (wait > 0 ? ` (${(wait / 1000).toFixed(1)}s)` : '') + '\n' + f.char.basic.name + (rest > 0 ? ` (${(rest / 1000).toFixed(1)}s)` : '');
+      let str = 'Special: ' + name + (wait > 0 ? ` (${(wait / 1000).toFixed(1)}s)` : '') + '\n' + f.char.basic.name + (rest > 0 ? ` (${(rest / 1000).toFixed(1)}s)` : '');
+      if (f.wolf) str = 'WOLF\nMove and bite!'; // map Bohemian Rhapsody
       if (this.spText[i].text !== str) this.spText[i].setText(str);
       this.controls.drawCharge(i, this.inputs[i].charge, f.specialReady(now), f.basicReady(now));
     });

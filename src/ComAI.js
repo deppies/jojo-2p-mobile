@@ -54,11 +54,18 @@ export default class ComAI {
       if (now - this.adviceAt > 1500) this.alert = Math.random() < ALERT;
       this.adviceAt = now;
     }
-    if (tip && this.alert) {
+    if (tip && (this.alert || tip.must)) {
       this.chargeStart = -1;
       out.move = tip.hop ?? tip.move ?? 0;
       if (tip.hop || tip.jump) this.tryJump(out, me, now);
       this.travel(out, me, now, scene);
+      if (tip.hit) {
+        // Nhân vật của map ở trong tầm: đánh nó (đang là sói thì cắn)
+        out.aim = tip.hit;
+        out.basic = (ready1 && now >= this.nextAttack) || !!tip.must;
+        if (out.basic) this.nextAttack = now + 300;
+        return out;
+      }
       if (!tip.hold && dist < reach && now >= this.nextAttack && Math.abs(dy) < 90) this.attack(out, me, foe, now, dy, true);
       return out;
     }
