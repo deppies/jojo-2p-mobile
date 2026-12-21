@@ -1,16 +1,14 @@
 // SUPER FLY (phần 4 - Diamond is Unbreakable): cột điện bỏ hoang ở ngoại ô Morioh, nhà của Toyohiro Kanedaichi (anime tập 31-32).
-// File này chỉ vẽ cảnh, CHƯA có cơ chế và chưa khai báo trong index.js. Ghi chú đối chiếu: design/ghi-chu/superfly.md
+// File này chỉ vẽ cảnh. Cơ chế (Toyohiro trèo ra, người ra sau cùng hoá thép) và kích thước cột: towerman.js. Ghi chú đối chiếu: design/ghi-chu/superfly.md
 import { css, seeded } from '../art.js';
+import { CX, DECKS, FLOOR, NECK, half, towerman } from './towerman.js';
 
 const W = 2200;
-const FLOOR = 640;
-const CX = W / 2;
 const TOP = -760; // cảnh gần vẽ cao tới đây (đỉnh cột ở -650)
 const SIDE = 40;
 const BANK = 505; // mặt trên hai bờ đất hai bên
 const BL = 250; // mép bờ trái
 const BR = W - 290; // mép bờ phải
-const DECKS = [450, 265, 80]; // ba sàn trong thân cột
 const SHED = { x: 520, y: 470, w: 250 };
 const TRUCK = { x: 1665, y: 500, w: 200 };
 
@@ -146,8 +144,6 @@ function far(a, w, h) {
 
 // ---------- Cột điện ----------
 const S = { lit: 0xeef0f7, mid: 0xb4b8cc, dark: 0x7a7da0, back: 0x8f8db0, deep: 0x565680 };
-const NECK = -300;
-const half = (y) => (y > NECK ? 62 + ((y - NECK) / (FLOOR - NECK)) * 208 : 62 * Math.max(0, (y + 650) / (NECK + 650)));
 const LEVELS = [FLOOR, ...DECKS, -65, -190, NECK];
 
 // Thanh thép góc: thân, mép sáng bên trái trên, mép tối bên kia
@@ -605,7 +601,7 @@ export const superfly = {
   id: 'superfly',
   name: 'SUPER FLY',
   part: 'PART 4',
-  tip: 'Someone always has to stay in the tower.',
+  tip: 'Once Toyohiro escapes, the last one to leave the tower turns to steel.',
   w: W,
   pad: { x: SIDE, top: TOP, bottom: 900 },
   sky: SKY,
@@ -620,4 +616,5 @@ export const superfly = {
   ],
   far,
   near,
+  gimmick: towerman,
 };

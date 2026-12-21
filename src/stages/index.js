@@ -10,11 +10,12 @@ import { MAX_W } from '../screen.js';
 import { drawPlat } from './common.js';
 import { classic } from './classic.js';
 import { canaveral } from './canaveral.js';
+import { superfly } from './superfly.js';
 import { frameOf, setFrame, turnOf } from './cmoon.js';
 import { useMesh } from '../gfxmesh.js';
 
 // Các map JoJo cũ nằm trong lịch sử git, trước commit bỏ map.
-export const STAGES = [classic, canaveral];
+export const STAGES = [classic, canaveral, superfly];
 export const getStage = (id) => STAGES.find((s) => s.id === id) || STAGES[0];
 
 // 'random' thì bốc một map, kể cả CLASSIC
@@ -37,7 +38,11 @@ export function stageThumb(scene, def, w, h) {
     if (def.box) {
       c.translate((def.w - def.farW) / 2, def.farTop);
       c.scale(def.farW / FAR_W, def.farW / FAR_W);
-    } else c.translate(-50, -20);
+    } else {
+      const k = Math.max(1, (def.w + 100) / FAR_W, h / s / FAR_H); // map rộng: phóng nền xa cho phủ kín ảnh
+      c.translate((def.w - FAR_W * k) / 2, 790 - FAR_H * k);
+      c.scale(k, k);
+    }
     def.far(a, FAR_W, FAR_H);
     c.restore();
     def.near(a, def.w, NEAR_BOTTOM);
@@ -107,6 +112,11 @@ export class StageRunner {
 
   get camTop() {
     return this.def.box ? 640 - frameOf(this.def.box, this.o).h - 180 : undefined;
+  }
+
+  // Độ cao cần lọt vào khung hình ngoài hai người chơi (null: không có gì)
+  get focusY() {
+    return this.gimmick?.focusY?.(this.s) ?? null;
   }
 
   // Tâm hộp trên hình vẽ gốc

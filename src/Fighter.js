@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { pickSpecial } from './specials.js';
 import { drawFigure, drawStandFigure } from './render.js';
+import { drawSteel } from './steel.js';
 import { begin } from './figures/core.js';
 import { px } from './figures/props.js';
 import { ITEMS } from './figures/stick/index.js';
@@ -113,6 +114,7 @@ export default class Fighter {
     this.color = color;
     this.face = face; // 1 = quay sang phải, -1 = quay sang trái
     this.look = char.look; // Chariot Requiem tráo xác thì đổi dáng vẽ, Stand giữ nguyên
+    this.steel = 0; // đã hoá thép bao nhiêu (0..1), chỉ để vẽ; map Super Fly đặt lại mỗi khung
     this.mods = { speed: 1, shield: false }; // ảnh hưởng của màn đấu, StageRunner đặt lại mỗi khung
     this.staggerUntil = 0; // trúng đòn nhẹ: khựng, chưa làm gì được
     this.lightHits = 0; // số đòn nhẹ vừa trúng liên tiếp
@@ -1520,7 +1522,9 @@ export default class Fighter {
     let lock = null;
     if (this.isFrozen(now)) lock = { color: this.frozenColor || 0x4dff7a, rim: this.frozenHits ? 0xffd84a : 0 };
     else if (now < this.stuckUntil) lock = { color: 0x4dff7a, legs: true };
-    if (this.pins.length && !lock && look === this.look) drawPinned(g, p, look, this.pins);
+    // Đang hoá thép (map Super Fly đặt this.steel): từng bộ phận thành thép, từ chân lên đầu
+    if (this.steel > 0 && look === this.look) drawSteel(g, p, look, this.steel);
+    else if (this.pins.length && !lock && look === this.look) drawPinned(g, p, look, this.pins);
     else drawFigure(g, p, look, 1, lock);
 
     if (this.gunInHand(now)) this.drawGun(g, p, now);

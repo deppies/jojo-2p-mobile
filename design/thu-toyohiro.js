@@ -2,7 +2,7 @@
 import { Art } from '../src/art.js';
 import { superfly as def } from '../src/stages/superfly.js';
 import { setSmooth } from '../src/figures/core.js';
-import { climb, crouch, drawCable, drawMan, hang, shoot, walk } from '../src/stages/towerman.js';
+import { climb, stand, drawCable, drawMan, hang, shoot, walk } from '../src/stages/towerman.js';
 import { Pen } from './nhan-vat.js';
 
 setSmooth(7);
@@ -20,7 +20,7 @@ c.restore();
 c.translate(-X, -Y);
 def.near(new Art(c), def.w, 900);
 const pen = new Pen(c);
-drawMan(pen, crouch(1, 0), 1010, 640);
+drawMan(pen, stand(1, 0), 1010, 640);
 drawMan(pen, walk(1, 0.9), 1180, 640);
 drawMan(pen, climb(-1, 1.1), 935, 440);
 drawMan(pen, climb(1, -1.1), 1225, 262);

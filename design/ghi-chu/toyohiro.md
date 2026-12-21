@@ -31,4 +31,6 @@ Màu anime tập 31-32, mặt nạ thứ nhất. Manga: đồ rằn ri, tóc xan
 ## Khác ảnh gốc, tự thêm
 - Đứng nghiêng quay sang bên nên tay áo trước che gần hết trâm nhện; trâm bướm thấy rõ.
 - Dao gập và móc đầu dây cáp vẽ sẵn. Trong truyện hắn tuột theo dây cáp có sẵn của cột; bắn dây ra ngoài là ý người dùng.
+- Người dùng yêu cầu: đứng im thì đứng thẳng; thoát ra thì nhảy lên mỏm đất ngồi thả chân xuống mép.
+- Hoá thép từng bộ phận rồi chết, và cột 2 giây sau mới tạo bản sao đòn để dội theo hướng cũ là luật của người dùng (truyện: phần thò ra hoá thép và dính vào cột).
 - Tư thế ở src/stages/towerman.js, xem trên cột: design/thu-toyohiro.html.

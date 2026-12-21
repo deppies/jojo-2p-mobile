@@ -42,6 +42,7 @@ Chọn nhân vật xong thì chọn map. Ô **RANDOM** bốc một map bất k�
 
 - **CLASSIC**: sàn phẳng, không cơ chế.
 - **CAPE CANAVERAL**: Pucci và C-MOON đi quanh sân; Pucci bước lên mặt nào thì mặt đó thành sàn cho cả hai người, cả map xoay theo. Không mất máu. Đứng và trèo lên được quầy vé, tàu Explorer, sàn ngắm cảnh, tên lửa treo, ban công...
+- **SUPER FLY**: cột điện nhốt người. Có người trong cột thì Toyohiro trèo dần lên đỉnh (cột trống thì đứng yên chờ), bắn dây rồi đu ra ngoài. Từ lúc đó ai rời cột sau cùng sẽ hoá thép từ chân lên đầu trong 5 giây rồi chết, trừ khi có người vào cột. Đạn hay thiên thạch chạm chân cột hay mặt sàn trong cột thì vỡ; 2 giây sau cột tạo bản sao bắn ngược lại theo đường cũ (đòn tay thì cánh tay thép thò ra đánh lại), ai đứng đó đều trúng.
 
 11 map JoJo trước đây đã bỏ (còn trong lịch sử git).
 
@@ -136,6 +137,7 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [x] 11 map JoJo rộng có địa hình và cơ chế riêng, màn chọn map, chiêu thường riêng từng nhân vật, làm lại đỡ và di chuyển, menu tạm dừng, COM VS COM
 - [x] Bỏ 11 map JoJo cũ
 - [x] Map Cape Canaveral (đổi trọng lực), màn chọn map có RANDOM, nút tắt cơ chế
+- [x] Map Super Fly (Toyohiro, hoá thép, cột dội đòn)
 - [x] Đưa lên GitHub Pages: tự build và cập nhật mỗi lần push
 - [ ] Chơi offline (PWA)
 - [ ] Đóng gói Android bằng Capacitor

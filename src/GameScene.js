@@ -274,11 +274,13 @@ export default class GameScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const [a, b] = this.fighters.map((f) => ({ x: f.x, y: Math.min(f.torso.position.y, 800) }));
     const dx = Math.abs(a.x - b.x) + 560;
-    const dy = Math.abs(a.y - b.y) + 430;
+    const eye = this.stage.focusY; // map có chuyện cần thấy ở trên cao (Toyohiro bắn dây): lùi camera cho lọt vào khung
+    const top = Math.min(a.y, b.y, eye ?? Infinity);
+    const dy = Math.max(a.y, b.y) - top + 430;
     const { viewW = this.worldW, camTop = CAM_TOP } = this.stage;
     const min = Phaser.Math.Clamp(width / viewW, 0.5, ZOOM_MAX); // map hẹp hơn màn hình thì lộ phần ngoài sân (stages/index.js)
     const zoom = Phaser.Math.Clamp(Math.min(width / dx, height / dy), min, ZOOM_MAX);
-    const want = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 20, zoom };
+    const want = { x: (a.x + b.x) / 2, y: (Math.max(a.y, b.y) + top) / 2 - 20, zoom };
     if (!this.cam) this.cam = want;
     const k = 1 - Math.exp(-dt / 130);
     for (const q of ['x', 'y', 'zoom']) this.cam[q] += (want[q] - this.cam[q]) * k;
@@ -1032,7 +1034,8 @@ export default class GameScene extends Phaser.Scene {
       }
 
       if (this.over || p.harmless || p.struck) continue; // sỏi Pebble Throw: ai chạm vào cũng không sao
-      const hitR = p.giant ? p.r * 1.25 : p.r; // Giant Meteor: quầng lửa quanh đá cũng trúng, đúng như hình vẽ
+      const hitR = p.giant ? p.r * 1.25 : p.r + (p.echoed ? 14 : 0); // Giant Meteor: quầng lửa quanh đá cũng trúng, đúng như hình vẽ
+      // (echoed: đạn cột Super Fly dội về bay ngang nòng súng, lọt giữa đầu và thân, nên nới ra cho trúng)
       const touched = target.standTouch(p.x, p.y, hitR, now);
       const hit = touched || [target.head, target.torso, target.uLegL, target.uLegR].some(
         (b) => Phaser.Math.Distance.Between(p.x, p.y, b.position.x, b.position.y) < hitR + 18,

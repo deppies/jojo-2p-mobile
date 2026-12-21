@@ -18,9 +18,24 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
   Mỗi đồ là hình chữ nhật [x, y, rộng, cao]; map xoay thì cạnh quay lên trên thành bục một chiều. Nhảy cao tối đa khoảng 230 (với mép thêm 70): đặt đồ mới thì hai bậc cách nhau không quá 220, tốt nhất dưới 190, theo hướng của mặt đang làm sàn.
   Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.
 
-## Super Fly (đã duyệt cảnh, đang làm cơ chế)
-- Cảnh ở src/stages/superfly.js, CHƯA khai báo trong index.js. Ghi chú đối chiếu: design/ghi-chu/superfly.md. Chỗ đứng: ba sàn trong cột (450, 265, 80), nóc nhà kho, nóc xe tải, hai bờ đất hai mép sân.
+## Super Fly (đã làm)
+- Cảnh ở src/stages/superfly.js. Cơ chế: src/stages/towerman.js (Toyohiro, hoá thép), towerecho.js (dội đòn), src/steel.js (hình hoá thép). Số liệu TẠM ở đầu mỗi file. Ghi chú đối chiếu: design/ghi-chu/superfly.md. Chỗ đứng: ba sàn trong cột (450, 265, 80), nóc nhà kho, nóc xe tải, hai bờ đất hai mép sân.
 - Đầu cột 2 tầng nhánh ngắn, không có dây (người dùng chọn).
+- Toyohiro (người dùng chọn luật): đứng chờ ở chân cột; có người chơi trong cột thì trèo dần lên (tổng khoảng 10 giây); cột trống thì đứng nguyên tại chỗ, có người vào lại trèo tiếp từ đó. Ra vào lúc này tự do.
+  Tới sàn trên cùng thì bắn dây ra bờ đất, đu ra, ngồi trên mỏm đất, 15 giây sau đi bộ về và chu kỳ lặp lại. Đánh hắn không có tác dụng. Đứng im thì đứng thẳng, không ngồi xổm.
+- Hoá thép: từ lúc hắn ra được tới lúc hắn về, ai rời cột SAU CÙNG thì hoá thép từng bộ phận từ chân lên đầu trong 5 giây, chậm dần, kín cả người thì chết.
+  Có người vào cột (đối thủ vào thay, hoặc chính người đó quay lại) thì thép tan. KHÔNG có thanh thép mọc ra níu người. Toyohiro đang về mà có người hoá thép thì đứng lại xem, không cứu.
+- Dội đòn: đánh vào hai chân cột hay ba mặt sàn trong cột (cả từ trên xuống lẫn từ dưới lên) thì như đánh vào vật cản; 2 giây sau cột tạo bản sao của đòn rồi phóng ngược theo đúng đường đòn đã tới, KHÔNG nhắm người đánh; ai đứng trên đường đó đều trúng. KHÔNG hiện dấu báo trước (người dùng chọn).
+  Đạn, thiên thạch chạm cột thì vỡ, biến mất; bản sao cùng cỡ, cùng sát thương bay ra. Bản sao chạm cột nữa thì lại dội, tối đa 3 lần. Đòn tay đánh hụt đối thủ mà trúng chân cột: cánh tay thép thò ra đánh lại (Baton Strike thì cầm dùi cui, Cell Lock thì hai tay), ít nhất 6 sát thương, đỡ được.
+  CHƯA LÀM (chưa nhân vật nào có): Stand đấm liên hoàn vào cột thì 2 giây sau hiện loạt cánh tay đấm liên hoàn theo hướng ngược lại. Làm nhân vật có đòn này thì phải làm luôn.
+  Không dội: sỏi Pebble Throw, vật đang bị ghim hay đang rơi, Kinetic Touch, cú túm của Ringo.
+- Thêm hay sửa chiêu thì phải soát phần dội đòn (người dùng yêu cầu), trong src/stages/towerecho.js:
+  - Vật bay tạo bằng spawnProjectile thì tự dội. Vật có thuộc tính riêng cần giữ (loại mới, cỡ, hiệu ứng) thì thêm tên vào COPY; chỉ thêm dữ liệu thuần, không thêm hàm hay nhân vật.
+  - Đòn tay hay đòn của Stand: tipOf phải trả về đúng đầu mút của đòn; thêm kiểu vào ARM, chọn kiểu trong catchBlows, vẽ bản sao bằng thép trong drawArm (đủ lấy đà, đánh, thu về). Đòn không đặt f.attack (như cú túm của Ringo) thì catchBlows không thấy, phải nối riêng.
+  - Đấm liên hoàn: loạt cánh tay đấm liên hoàn theo hướng ngược lại.
+  - Đòn kiểu khác (tia, sóng, vùng nổ, bẫy...) không đi qua hai đường trên thì phải viết thêm; đòn nào không nên dội thì hỏi người dùng.
+  - Thử: đánh vào chân cột và mặt sàn, đợi 2 giây, bản sao ra đúng hướng và trúng được cả người đánh.
+- def.gimmick.focusY: lúc Toyohiro bắn dây thì camera lùi ra cho thấy.
 
 ## Quy tắc làm map
 - Bộ chạy map vẫn giữ ở src/stages/index.js để sau này thêm map; mỗi map một file trong src/stages/. Các quy tắc dưới đây dùng khi làm map mới.
