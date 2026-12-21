@@ -20,6 +20,8 @@ Mẫu chuẩn để vẽ theo: Jotaro + Star Platinum, DIO + The World.
 Tổ chức file: MỖI NHÂN VẬT MỘT FILE trong src/figures/stick/ (jotaro.js, dio.js, johngalli.js...), gồm cả người, Stand và vũ khí, đồ vật của họ (export default { user, stand, items }; nhiều Stand thì stand là mảng). Đồ nghề dùng chung ở stick/common.js.
 Xem tất cả hình một lượt: design/tat-ca.html. Trang xem tự tìm file, không phải khai báo thêm: design/thu-phong-cach.html?who=<id người hoặc Stand>, design/thu-do-vat.html?who=<tên file>.
 Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật); Pucci trăng non + C-MOON (stick/pucci.js, chỉ đi trên map Cape Canaveral; cùng file đã vẽ mới Pucci lúc đầu, Whitesnake, Made in Heaven, đĩa, thánh giá, xương, CHƯA dùng trong trận). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để Kinetic Touch phủ xanh hai chân), rồi xoá hình cũ.
+Chariot Requiem (stick/requiem.js, chỉ đi trên map Colosseum, luôn cầm Mũi tên).
+Diavolo + King Crimson (stick/diavolo.js, nhân vật phụ trên map Colosseum, cảnh kết ở src/stages/timeerase.js).
 Jotaro, DIO, Johngalli mới có bản vẽ mới, CHƯA nối; nhân vật chưa nối vẫn dùng hình cũ trong src/figures/part*.js, props.js.
 Nhiều session vẽ cùng lúc: mỗi session một nhân vật, chỉ sửa file của nhân vật đó, KHÔNG sửa stick/common.js, core.js hay trang xem; cần thêm đồ nghề thì viết ngay trong file của mình.
 Lúc vẽ: mở trang ảnh gốc và trang xem bản vẽ ở khung bên phải cho người dùng theo dõi; vẽ xong đặt cạnh ảnh gốc soát ít nhất một lần rồi mới gửi.
@@ -54,7 +56,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Secco (Vento Aureo), Stand Oasis, đã duyệt hình dạng, CHƯA duyệt chiêu: design/chi-tiet/secco.md
 - Thêm nhân vật mới thì tạo design/chi-tiet/<tên>.md và thêm một dòng ở đây, không viết chi tiết vào CLAUDE.md.
 - Đã thiết kế ngoại hình và đồ vật (src/figures/), CHƯA có chiêu nên chưa vào màn chọn: Jonathan (kiếm Luck & Pluck), Dio Phần 1 (mặt nạ đá),
-  DIO có áo và không áo + The World (dao, xe lu), Jotaro + Star Platinum (thuốc lá), Death 13 (lưỡi hái, Mannish Boy, bọ cạp), Chariot Requiem (Mũi tên),
+  DIO có áo và không áo + The World (dao, xe lu), Jotaro + Star Platinum (thuốc lá), Death 13 (lưỡi hái, Mannish Boy, bọ cạp),
   Johngalli A. + Manhattan Transfer (súng bắn tỉa), Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO),
   Weather Report + Stand (mây, sét, ếch độc, cầu vồng, ốc sên). Chữ hay mắt răng chỉ giữ ở mặt nạ, mặt Stand và mặt hề của Death 13.
 - Chiêu tối thượng của từng nhân vật: chưa làm.
@@ -63,7 +65,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - 6 nhân vật: Westwood, Sale, Ringo, Secco (vẽ lại, làm chiêu), Jonathan, Dio Phần 1. Nghĩa các từ: GLOSSARY.md.
 - CLASSIC + 5 map, làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.
   Người chơi tự chọn map, có ô RANDOM; Settings có nút tắt cơ chế; KHÔNG có Mũi tên Stand. Số liệu map đặt tạm, người dùng chơi thử rồi chỉnh.
-  - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (mới có cảnh), cầu trên sông Nile, Bohemian Rhapsody: ý tưởng từng map ở design/chi-tiet/map.md.
+  - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), cầu trên sông Nile, Bohemian Rhapsody: ý tưởng từng map ở design/chi-tiet/map.md.
 - Chiêu tối thượng cho cả 6 người: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
 - Một trận một hiệp. Chiêu đặc biệt vẫn bốc ngẫu nhiên.
 - Âm thanh: nhạc và tiếng thường tự tạo bằng mã; vài tiếng gốc nổi tiếng (dừng thời gian, xoá thời gian...) do người dùng đưa file, dùng cả web lẫn Android.
@@ -76,7 +78,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Menu tạm dừng (src/PauseScene.js): nút ⏸, phím P / Esc.
 
 ## Màn đấu (stage)
-- Hiện có: CLASSIC (phẳng, không cơ chế), CAPE CANAVERAL, SUPER FLY và COLOSSEUM (mới có cảnh). Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
+- Hiện có: CLASSIC (phẳng, không cơ chế), CAPE CANAVERAL, SUPER FLY và COLOSSEUM. Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
 - Chi tiết map (ý tưởng 5 map của bản 1.0, Cape Canaveral, địa hình, cơ chế, cách vẽ nền): design/chi-tiet/map.md. BẮT BUỘC đọc TRƯỚC khi làm hay sửa map, cơ chế map, địa hình.
 - Làm nhân vật mới, thêm hay sửa chiêu: BẮT BUỘC làm cho cột Super Fly phản lại được đòn đó (src/stages/towerecho.js) và thử trong trận. Cách làm: mục Super Fly trong design/chi-tiet/map.md.
 - Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.

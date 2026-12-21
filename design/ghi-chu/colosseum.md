@@ -30,11 +30,26 @@ Theo toàn cảnh anime tập 33. Trong ảnh gốc rất tối; bản game làm
 - Diavolo giết Narancia trên hàng song sắt nhọn trong Colosseum.
 - Khu dưới lòng đất có Người Trụ Cột (phần 2): không đưa vào map này.
 
-## Chariot Requiem (cho phần cơ chế)
+## Chariot Requiem: ngoại hình (stick/requiem.js, theo bản anime)
+- Ảnh đã mở trên https://jojowiki.com/Chariot_Requiem: Infobox_Manga, Infobox_Anime, Render, Chariot_requiem_face, Requiem_Creepin, Chariot_requiem_stops, ChariotRe1_ASBR, C.RequiemSpriteHFTF. Màu manga: đen ánh hồng tím; chọn bản anime: đen, nét tím trắng.
+- [x] Mũ phớt vành rộng (mẫu: Chariot_requiem_stops.png nhìn nghiêng, Render nhìn trước): chỏm cao hơi vuông, góc trước nhô; vành sau cuộn lên ôm lưng chỏm, vắt qua đỉnh thành mũi nhọn, mép sáng trắng uốn từ đỉnh xuống vành; vành trước dài chúi nhọn. Tai tròn lớn dưới vành. Mặt tối, cằm nhọn, KHÔNG vẽ mắt (ảnh gốc có một vệt sáng ở mắt).
+- [x] Vai: đĩa tròn lớn nhiều vòng như con mắt. Giáp ngực uốn hai nhịp, vòng xoáy ở bụng.
+- [x] Đai chéo treo một hàng răng nanh. Hông rộng, quần thon về gối, vệt sáng dài dọc ống chân, nẹp cổ chân, giày nhọn.
+- [x] Khói trắng quấn quanh. Bóng lúc đi chỉ là vệt nhỏ dưới chân (người dùng chê bóng to), không làm bóng ngả một bên như truyện.
+- [x] Người GẦY, chân dài, eo rất nhỏ (Render). Dáng LOM KHOM: lưng gù, đầu gục, tay thõng, nhưng hai CHÂN DUỖI THẲNG, lê từng bước ngắn thật chậm (người dùng yêu cầu).
+
+## Mũi tên Stand
+- Ảnh đã mở trên https://jojowiki.com/Bow_and_Arrow: Arrow.png (anime, MẪU CHÍNH), ảnh đầu trang (manga màu), Arrow_creator.png; ChariotRe1_ASBR.png xem cách nó nắm cán.
+- [x] Đầu mũi rộng hình lưỡi liềm, lưỡi thép bạc, hai ngạnh; lòng vàng chạm hoa văn VÒNG TRÒN; con bọ hung vàng xoè cánh, ngọc đỏ ở trán, gai trước trán (Beetle_arrow_anime.png, MẪU CHÍNH).
+- [x] Cổ vàng nhiều vành, cán gỗ nâu đã GÃY: ngắn, đuôi vát nham nhở lộ thớ gỗ sáng (Beetle_arrow_anime.png, Silverchariotrequiem.jpg; người dùng nhắc).
+- [x] KHÔNG có lông đuôi, không có núm. Requiem nắm vào cán, cầm thấp ngang hông (PS2RequiemEmerges.png). Cỡ nhỏ (người dùng chê bản đầu to quá).
+
+## Chariot Requiem: năng lực
 - Đen kịt, mũ rộng vành gập một bên lên, áo khoác, vòng lớn ở vai, thắt lưng, quần có nẹp ở cổ chân. Viền sáng tím xanh nhạt, có khói trắng bay quanh. Đi chậm, giữ Mũi tên, không chủ động đánh.
 - Cả vùng quanh nó ngủ gục, rồi linh hồn bị tráo giữa các cơ thể. Cơ thể chết thì hồn đang ở trong chết theo. Stand mạnh lên sau khi tráo.
 - Bóng của nó luôn ngả về phía ngược với người nhìn. Mỗi người có một quả cầu sáng lơ lửng sau đầu; đập vỡ quả cầu đó thì Requiem tan.
 - Trong ASBR nó là bẫy của sân Coliseum: vào tầm thì ngủ, đánh quả cầu sáng thì nó biến mất một lúc.
 
 ## Tự thêm cho game
+- Requiem trồi lên từ vũng bóng tối, tan thành đốm sáng khi quả cầu vỡ; linh hồn màu xanh, đỏ bay chéo nhau; đánh nó không tác dụng (truyện: phá được quả cầu sáng sau đầu).
 - Tường gạch vỡ, dãy vòm hai tầng ở giữa, trống cột đổ, bậc khán đài hai mép: làm chỗ đứng, dựng theo kiểu tường hầm và vòm trong ảnh gốc.

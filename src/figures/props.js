@@ -222,18 +222,6 @@ export function scorpion(m) {
   S(m, '9.4,4.6 11,7.6 15,7.2! 12.4,6 14.6,4.6! 11.4,3.6', sh(c), 0.8);
 }
 
-// ---------- Mũi tên Stand ----------
-export function standArrow(m) {
-  L(m, '-30,0! 10,0!', 2.2, tone(WOOD, 0.55));
-  L(m, '-30,0! 10,0!', 1.4, WOOD);
-  S(m, '9,2! 13,1.4! 13,-1.4! 9,-2!', GOLD, 0.7);
-  S(m, '13,0 15,5 14,7.4! 20,6 32,0! 20,-6 14,-7.4! 15,-5', GOLD);
-  F(m, '13.4,-0.4 32,0! 20,-6 14,-7.4! 15,-5', sh(GOLD));
-  S(m, '17,0! 20,2.8 25,0! 20,-2.8', '#b98a2c', 0.6); // hoa văn con bọ giữa mũi tên
-  disc0(m, 20, 0, 1.2, hi(GOLD));
-  fold(m, '16,4.8 21,4.2 28,1.4', 0.6, '#fff3c0');
-}
-
 // ---------- Weather Report ----------
 export function poisonFrog(m, c = '#2f7fd0') {
   S(m, '-7,0 -8,4 -4,5 -2,1', c, 0.8); // đùi sau
@@ -289,7 +277,7 @@ export const PROPS = {
   videoCamera, sugarCube,
   rifle, cartridge, disc: stan, memoryDisc: (m) => stan(m, '#c9b3d6'), goldCross, dioBone: bone0,
   throwKnife, roadRoller, cigarette, stoneMask, luckPluck: (m) => luckPluck(m), luckPluckFire: (m) => luckPluck(m, true),
-  scythe, mannishBoy, scorpion, standArrow, poisonFrog, snail, lightning, rainbow,
+  scythe, mannishBoy, scorpion, standArrow: ITEMS.requiem.standArrow, poisonFrog, snail, lightning, rainbow,
   baton: ITEMS.westwood.baton, meteor: (m) => ITEMS.westwood.meteor(m), colt: ITEMS.ringo.colt, wristWatch: (m) => ITEMS.ringo.wristWatch(m), bullet: ITEMS.sale.bullet, pebble: ITEMS.sale.pebble,
 };
 export { at, star };

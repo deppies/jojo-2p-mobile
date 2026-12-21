@@ -37,9 +37,15 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
   - Thử: đánh vào chân cột và mặt sàn, đợi 2 giây, bản sao ra đúng hướng và trúng được cả người đánh.
 - def.gimmick.focusY: lúc Toyohiro bắn dây thì camera lùi ra cho thấy.
 
-## Colosseum (mới có cảnh, CHƯA có cơ chế)
+## Colosseum (đã làm)
 - Cảnh ở src/stages/colosseum.js, ghi chú đối chiếu: design/ghi-chu/colosseum.md. Theo toàn cảnh lòng đấu trường ban đêm của anime tập 33.
 - Chỗ đứng: hai bậc khán đài bên trái (430, 535), một bậc bên phải trước cổng song sắt (520), hai tường gạch (468, 455), dãy vòm hai tầng ở giữa (458, 276), khúc cột đổ (594).
+- Cơ chế ở src/stages/requiem.js, số liệu ở đầu file. Người dùng đã chọn: hiện sau 10 giây; ngủ gục 4 giây (cả hai miễn đòn); tráo MỘT lần, giữ tới khi nó biến mất; KHÔNG có cách đuổi sớm, đánh nó không tác dụng; từ lúc trồi lên tới lúc chìm hẳn khoảng 45 giây.
+- Tự đặt TẠM, chờ người dùng chỉnh: trồi lên 1,3 giây, đi 24 px/giây (đi ngay từ lúc trồi lên, không chờ tráo xong: người dùng chọn), chìm 1,5 giây; lúc trả xác không phải ngủ lần nữa.
+- Mỗi trận Requiem chỉ hiện MỘT lần (người dùng chọn). Cảnh kết 4,3 giây (src/stages/timeerase.js, người dùng chốt thứ tự): màn hình nhiễu 0,9 giây; Diavolo hiện ra cạnh Requiem; King Crimson đập vỡ quả cầu ánh sáng sau lưng CHÍNH Diavolo (2,75 giây); vỡ rồi Requiem mới tan thành đốm sáng, hai linh hồn bay về. Chỉ nhiễu, KHÔNG có khoảng trống xoá thời gian. Trong cảnh hai người chơi đứng yên, miễn đòn; máy quay tiến sát (gimmick.camera).
+- Đổi xác là Fighter.swapBody: theo cơ thể có hình dáng, máu, vị trí, đà, choáng, miễn đòn; theo linh hồn có Stand, bộ chiêu, hồi chiêu, guard, dấu tam giác. Fighter thêm trường gì thuộc về CƠ THỂ thì phải thêm vào đó.
+- Hệ quả: đánh đối thủ lúc đang tráo là đánh vào xác của chính mình, trả xác thì nhận lại số máu đó; hạ được luôn thì vẫn thắng. Máy CHƯA tính tới điều này, vẫn đánh như thường.
+- Ngủ: f.mods.sleep = 'limp' (oặt người) rồi 'wake' (gượng dậy, Fighter.getUp).
 
 ## Quy tắc làm map
 - Bộ chạy map vẫn giữ ở src/stages/index.js để sau này thêm map; mỗi map một file trong src/stages/. Các quy tắc dưới đây dùng khi làm map mới.

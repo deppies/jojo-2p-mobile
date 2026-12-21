@@ -1,6 +1,7 @@
 // COLOSSEUM (phần 5 - Vento Aureo): lòng đấu trường Rome ban đêm, nơi Silver Chariot hoá Requiem (anime tập 33-34).
-// File này chỉ vẽ cảnh, chưa có cơ chế. Ghi chú đối chiếu: design/ghi-chu/colosseum.md
+// File này chỉ vẽ cảnh. Cơ chế (Chariot Requiem tráo xác): requiem.js. Ghi chú đối chiếu: design/ghi-chu/colosseum.md
 import { css, seeded } from '../art.js';
+import { requiem } from './requiem.js';
 
 const W = 2200;
 const FLOOR = 640;
@@ -594,7 +595,7 @@ export const colosseum = {
   id: 'colosseum',
   name: 'COLOSSEUM',
   part: 'PART 5',
-  tip: 'The ruins where the Requiem awoke.',
+  tip: 'Chariot Requiem swaps your bodies. Health stays with the body.',
   w: W,
   pad: { x: SIDE, top: TOP, bottom: 900 },
   sky: 0x1b1117,
@@ -605,4 +606,5 @@ export const colosseum = {
   plats: [WALL_L, MID, MID_UP, DRUM, WALL_R].map(spot),
   far,
   near,
+  gimmick: requiem,
 };

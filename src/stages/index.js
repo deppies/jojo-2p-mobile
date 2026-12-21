@@ -120,6 +120,11 @@ export class StageRunner {
     return this.gimmick?.focusY?.(this.s) ?? null;
   }
 
+  // Cơ chế map muốn máy quay nhìn vào đâu { x, y, zoom } (null: theo hai người chơi như thường)
+  get camera() {
+    return (!this.scene.over && !this.scene.rewind && this.gimmick?.camera?.(this, this.s)) || null;
+  }
+
   // Tâm hộp trên hình vẽ gốc
   get boxY() {
     return frameOf(this.def.box, 0).y;

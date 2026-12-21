@@ -244,7 +244,7 @@ export default class Fighter {
   }
 
   isStunned(now) {
-    return now < this.stunUntil;
+    return now < this.stunUntil || !!this.mods.sleep; // đang ngủ gục (Chariot Requiem) thì cũng không làm gì được
   }
 
   // Bàn chân (đầu dưới cẳng chân)
@@ -425,7 +425,8 @@ export default class Fighter {
 
     const stunned = this.isStunned(now);
     this.standOnSteps();
-    this.standOnTerrain(now, stunned && this.hp <= 0);
+    const limp = this.hp <= 0 || this.mods.sleep === 'limp'; // hết máu, hay đang ngủ gục
+    this.standOnTerrain(now, stunned && limp);
     const grounded = this.isGrounded();
     const f = this.face;
     const busy = now < this.busyUntil || now < this.staggerUntil;
@@ -480,7 +481,8 @@ export default class Fighter {
     }
 
     if (stunned) {
-      if (this.hp > 0) this.holdShape(grounded);
+      if (this.mods.sleep === 'wake' && this.hp > 0) this.getUp(this.mods.wake);
+      else if (!limp) this.holdShape(grounded);
       return; // hết máu: ngã oặt hoàn toàn
     }
 
@@ -576,6 +578,27 @@ export default class Fighter {
     const v = this.torso.velocity;
     const push = Phaser.Math.Clamp((standY - this.torso.position.y) * 0.06, -1.5, 1.5);
     if (this.torso.position.y > standY - 4) M.Body.setVelocity(this.torso, { x: v.x, y: v.y * 0.8 + push });
+  }
+
+  // Gượng dậy sau khi ngủ gục: co gối, khom người rồi đứng thẳng dần. k: 0 còn nằm, 1 đứng hẳn
+  getUp(k) {
+    const f = this.face;
+    const e = k * k * (3 - 2 * k);
+    const ground = this.groundY();
+    const tall = 14 + (UPPER_LEG + LOWER_LEG + TORSO_H / 2 - 12) * e;
+    const T = this.torso;
+    M.Body.setVelocity(T, { x: T.velocity.x * 0.8, y: Phaser.Math.Clamp((ground - tall - T.position.y) * 0.3, -6, 6) });
+    const low = 1 - e;
+    const pull = 0.05 + 0.12 * k;
+    this.spring(T, f * 1.1 * low, pull, 0.65);
+    this.spring(this.head, f * 0.9 * low, pull, 0.65);
+    for (const s of ['L', 'R']) {
+      const o = s === 'L' ? 0.16 : -0.16;
+      this.spring(this['uLeg' + s], o - f * 1.5 * low, pull, 0.65);
+      this.spring(this['lLeg' + s], o * 0.4 + f * 1.1 * low, pull, 0.65);
+      this.spring(this['uArm' + s], o - f * 0.4 * low, pull * 0.6, 0.75);
+      this.spring(this['lArm' + s], o - f * 0.6 * low, pull * 0.6, 0.75);
+    }
   }
 
   // Bị đánh văng hay choáng mà còn máu: giữ nguyên dáng người, không điều khiển được.
@@ -999,6 +1022,38 @@ export default class Fighter {
       homing: !!opts.homing,
       onHit: opts.onHit,
       dir: Math.sign(x) || this.face,
+    });
+  }
+
+  // Bỏ hết việc đang làm dở (Chariot Requiem: ngủ gục, tráo xác)
+  calm() {
+    const { now } = this.scene;
+    this.dropTapShot();
+    this.releaseGrip();
+    if (this.heldBy) this.heldBy.releaseGrip();
+    this.cancelDraw();
+    if (this.isFrozen(now)) this.unfreeze(now);
+    releasePins(this);
+    this.attack = null;
+    this.guarding = false;
+    this.busyUntil = this.rootUntil = this.windUntil = this.throwUntil = this.climbUntil = this.stuckUntil = 0;
+  }
+
+  // Đổi xác với o: hai cơ thể nằm yên tại chỗ, chỉ đổi người ở trong.
+  // Đi theo cơ thể: hình dáng, máu, dáng đang có, đà bay, choáng và miễn đòn. Stand, bộ chiêu, hồi chiêu, guard đi theo linh hồn.
+  swapBody(o) {
+    for (const k of ['look', 'hp', 'maxHp', 'face', 'stunUntil', 'flashUntil', 'iframeUntil', 'staggerUntil', 'slamFrom', 'slamUntil', 'lightHits', 'lightUntil']) [this[k], o[k]] = [o[k], this[k]];
+    const get = (b) => [{ ...b.position }, b.angle, { ...b.velocity }, b.angularVelocity];
+    const set = (b, [p, a, v, w]) => {
+      M.Body.setPosition(b, p);
+      M.Body.setAngle(b, a);
+      M.Body.setVelocity(b, v);
+      M.Body.setAngularVelocity(b, w);
+    };
+    this.parts.forEach((b, i) => {
+      const [mine, his] = [get(b), get(o.parts[i])];
+      set(b, his);
+      set(o.parts[i], mine);
     });
   }
 

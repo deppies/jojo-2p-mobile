@@ -4,8 +4,10 @@ import westwood from './westwood.js';
 import ringo from './ringo.js';
 import pucci from './pucci.js';
 import toyohiro from './toyohiro.js';
+import requiem from './requiem.js';
+import diavolo from './diavolo.js';
 
-const GAME = { sale, westwood, ringo, pucci, toyohiro };
+const GAME = { sale, westwood, ringo, pucci, toyohiro, requiem, diavolo };
 
 export const STICK = {}; // tên hình (look.sn, standLook.sn) -> { draw, legs, build, chest... }
 export const ITEMS = {}; // tên nhân vật -> { tên đồ vật: hàm vẽ }

@@ -280,7 +280,7 @@ export default class GameScene extends Phaser.Scene {
     const { viewW = this.worldW, camTop = CAM_TOP } = this.stage;
     const min = Phaser.Math.Clamp(width / viewW, 0.5, ZOOM_MAX); // map hẹp hơn màn hình thì lộ phần ngoài sân (stages/index.js)
     const zoom = Phaser.Math.Clamp(Math.min(width / dx, height / dy), min, ZOOM_MAX);
-    const want = { x: (a.x + b.x) / 2, y: (Math.max(a.y, b.y) + top) / 2 - 20, zoom };
+    const want = this.stage.camera ?? { x: (a.x + b.x) / 2, y: (Math.max(a.y, b.y) + top) / 2 - 20, zoom };
     if (!this.cam) this.cam = want;
     const k = 1 - Math.exp(-dt / 130);
     for (const q of ['x', 'y', 'zoom']) this.cam[q] += (want[q] - this.cam[q]) * k;
@@ -378,26 +378,17 @@ export default class GameScene extends Phaser.Scene {
     this.burst(f.x, f.torso.position.y, 20, 0x8aff9a);
   }
 
-  // Chariot Requiem: hai người đổi chỗ và đổi xác; máu, Stand và bộ chiêu đi theo linh hồn
-  soulSwap() {
+  // Chariot Requiem: hai linh hồn đổi xác (stages/requiem.js). Máu ở lại với cơ thể; Stand và bộ chiêu đi theo người chơi
+  soulSwap(text) {
     if (this.over || this.rewind) return;
     const [a, b] = this.fighters;
+    for (const f of this.fighters) f.calm();
+    a.swapBody(b);
+    this.hpTrail.reverse();
     for (const f of this.fighters) {
-      f.releaseGrip();
-      if (f.isFrozen(this.now)) f.unfreeze(this.now);
-      f.dropTapShot();
-      f.attack = null;
       f.iframeUntil = Math.max(f.iframeUntil, this.now + 400);
-    }
-    const dx = b.x - a.x;
-    const dy = b.torso.position.y - a.torso.position.y;
-    a.shift(dx, dy - 2, true);
-    b.shift(-dx, -dy - 2, true);
-    [a.look, b.look] = [b.look, a.look];
-    [a.face, b.face] = [b.face, a.face];
-    for (const f of this.fighters) {
-      this.popText(f, 'SWAPPED!', '#c8a0ff');
-      this.burst(f.x, f.torso.position.y, 44, 0xa86aff);
+      this.popText(f, text, '#c8a0ff');
+      this.burst(f.x, f.torso.position.y, 30, 0xa86aff);
     }
     this.uiFlash(0xc8a0ff);
   }
