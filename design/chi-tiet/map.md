@@ -12,7 +12,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 
 ## Cape Canaveral (đã làm)
 - Cape Canaveral: cảnh ở src/stages/canaveral.js, cơ chế ở src/stages/cmoon.js (số liệu TẠM ở đầu file, người dùng chơi thử rồi chỉnh).
-  Pucci và C-MOON đi vòng trong lòng hộp 2400 x 1350, 170 px/giây, dừng 1,5–3 giây giữa mỗi mặt, 30% quay đầu. Còn cách góc 260 px thì báo GRAVITY SHIFT! kèm mũi tên xanh, rồi bước lên mặt kế: mặt đó thành sàn cho cả hai.
+  Pucci và C-MOON đi vòng trong lòng hộp 2400 x 1350, 170 px/giây, dừng 1,5–3 giây giữa mỗi mặt, 30% quay đầu. Còn cách góc 260 px thì C-MOON giơ tay lên, KHÔNG hiện chữ hay mũi tên báo trước (người dùng chọn), rồi bước lên mặt kế: mặt đó thành sàn cho cả hai.
   Không gây sát thương, đánh vào Pucci không có tác dụng. Vật lý luôn kéo xuống: lúc đổi mặt thì xoay 90 độ mọi thứ trong trận (người, đạn, bẫy, chỗ bị ghim, đường bay thiên thạch) rồi camera xoay bù về trong 0,85 giây.
   Địa hình là ĐỒ VẬT trong cảnh (người dùng chọn, không dùng bục trơn): PROPS trong canaveral.js (quầy vé, bồn cây, tàu Explorer, dù, ban công, cục điều hoà, biển MOON CAFE, hộp chảo thu, xe thang, sàn ngắm cảnh trên cột, tên lửa, máy bay T-38, vệ tinh, bảng tên, biểu ngữ, giàn đèn; người dùng không thích thùng hàng).
   Mỗi đồ là hình chữ nhật [x, y, rộng, cao]; map xoay thì cạnh quay lên trên thành bục một chiều. Nhảy cao tối đa khoảng 230 (với mép thêm 70): đặt đồ mới thì hai bậc cách nhau không quá 220, tốt nhất dưới 190, theo hướng của mặt đang làm sàn.

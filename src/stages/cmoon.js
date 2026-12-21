@@ -15,7 +15,7 @@ const FLOOR = 640;
 const SPEED = 170; // Pucci đi bao nhiêu px mỗi giây
 const PAUSE = [1500, 3000]; // dừng lại giữa mỗi mặt bao lâu (ms)
 const REVERSE = 0.3; // dừng xong thì quay đầu với khả năng này
-const WARN = 260; // còn cách góc bấy nhiêu px thì báo trước (khoảng 1,3 giây + lúc bước lên)
+const WARN = 260; // còn cách góc bấy nhiêu px thì C-MOON giơ tay (không hiện chữ hay mũi tên báo trước: người dùng chọn)
 const CORNER = 34; // đứng cách góc bấy nhiêu thì bước lên mặt kế
 const STEP_MS = 520; // bước từ mặt này lên mặt kia
 const PULL = 0.6; // map vừa xoay: kéo thêm mỗi khung hình tới lúc chạm sàn mới, để cú rơi dài không lê thê
@@ -238,24 +238,6 @@ function drawPair(g, r, s, now) {
   drawStickNodes(g, put(walkPose(dir, s.walk / 15, moving), 0, 0), 'pucciMoon');
 }
 
-// Mũi tên xanh chạy về phía mặt sắp thành sàn
-function drawWarning(g, r, s, now) {
-  const x1 = s.dir > 0 ? r.w : 0;
-  const top = FLOOR - frameOf(r.def.box, s.o).h;
-  for (let y = FLOOR - 90; y > top + 40; y -= 170) {
-    for (let i = 0; i < 3; i++) {
-      const t = (now / 700 + i / 3) % 1;
-      const x = x1 - s.dir * (170 - 150 * t);
-      const al = Math.sin(Math.PI * t) * 0.85 * s.lift;
-      for (const [w, c] of [[13, 0x14301c], [7, 0x9df07a]]) {
-        g.lineStyle(w, c, al);
-        g.lineBetween(x - s.dir * 15, y - 21, x, y);
-        g.lineBetween(x - s.dir * 15, y + 21, x, y);
-      }
-    }
-  }
-}
-
 export const cmoon = {
   init(r) {
     return { o: 0, x: r.w / 2, dir: Math.random() < 0.5 ? 1 : -1, phase: 'walk', t: 0, walk: 0, gait: 1, lift: 0, warned: false, pauseAt: 0, drop: [false, false] };
@@ -301,10 +283,7 @@ export const cmoon = {
       return;
     }
     const left = toEdge(r, s);
-    if (left < WARN && !s.warned) {
-      s.warned = true;
-      scene.banner('GRAVITY SHIFT!', '#9df07a');
-    }
+    if (left < WARN) s.warned = true;
     if (left <= CORNER) {
       s.x = s.dir > 0 ? r.w - CORNER : CORNER;
       s.phase = 'step';
@@ -314,9 +293,5 @@ export const cmoon = {
 
   back(g, r, s, now) {
     drawPair(g, r, s, now);
-  },
-
-  front(g, r, s, now) {
-    if (s.warned && s.lift > 0) drawWarning(g, r, s, now);
   },
 };

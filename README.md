@@ -41,7 +41,7 @@ Hai người que ragdoll đánh nhau: bị đánh văng thì vẫn giữ dáng n
 Chọn nhân vật xong thì chọn map. Ô **RANDOM** bốc một map bất kỳ. Cơ chế của map tắt được trong Settings (GIMMICKS). Máy quay tự đi theo và thu phóng theo hai người.
 
 - **CLASSIC**: sàn phẳng, không cơ chế.
-- **CAPE CANAVERAL**: Pucci và C-MOON đi quanh sân; Pucci bước lên mặt nào thì mặt đó thành sàn cho cả hai người, cả map xoay theo. Có chữ GRAVITY SHIFT! báo trước, không mất máu. Đứng và trèo lên được quầy vé, tàu Explorer, sàn ngắm cảnh, tên lửa treo, ban công...
+- **CAPE CANAVERAL**: Pucci và C-MOON đi quanh sân; Pucci bước lên mặt nào thì mặt đó thành sàn cho cả hai người, cả map xoay theo. Không mất máu. Đứng và trèo lên được quầy vé, tàu Explorer, sàn ngắm cảnh, tên lửa treo, ban công...
 
 11 map JoJo trước đây đã bỏ (còn trong lịch sử git).
 
