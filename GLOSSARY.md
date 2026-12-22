@@ -8,7 +8,7 @@ Game đối kháng người que 2 người chơi, trong đó mỗi nhân vật J
 Năng lực của nhân vật không có Stand, dùng thay cho Stand (ví dụ Hamon).
 
 **Stand cận chiến**:
-Stand đứng trước người dùng, ra chiêu và đỡ đòn thay họ. Chiêu của nó không nhất thiết phải đấm vào người đối thủ (ví dụ Kraft Work).
+Stand đứng trước người dùng, ra chiêu thay họ. Chiêu của nó không nhất thiết phải đấm vào người đối thủ (ví dụ Kraft Work).
 
 ## Trận đấu
 

@@ -220,7 +220,7 @@ function stepTap(f, scene, now, dt) {
   let p = null;
   const shot = byId(scene, kw.shot);
   const atk = f.attack;
-  const free = !scene.over && !f.isStunned(now) && now >= f.staggerUntil && now >= f.busyUntil && !f.guarding && !f.heldBy && !f.isFrozen(now) && !(atk && now < atk.start + 260);
+  const free = !scene.over && !f.isStunned(now) && now >= f.staggerUntil && now >= f.busyUntil && !f.heldBy && !f.isFrozen(now) && !(atk && now < atk.start + 260);
   if (scene.reachOn && scene.projectiles.some((q) => !q.dead && q.pinned && q.owner === f && q.kind !== 'pebble')) {
     const o = f.torso.position;
     showReach(scene, { c: [o.x, o.y - 30, TUNE.tap.range], k: 'range' }); // mép vật đang ghim lọt vào vòng này thì Kraft Work tự gõ
@@ -454,7 +454,7 @@ function stepPins(f, scene, now) {
     const mid = { x: n.x - lo.x, y: n.y - lo.y }; // gối hay khuỷu
     const k = n.part.startsWith('lLeg') ? 30 : -26; // từ tâm thân xuống hông, hoặc lên vai
     const out = f.isStunned(now);
-    const pull = out || f.guarding || now < f.rootUntil ? 0 : f.runDir; // đang cố đi về phía nào
+    const pull = out || now < f.rootUntil ? 0 : f.runDir; // đang cố đi về phía nào
     const beat = (now / SHAKE_MS) * Math.PI * 2;
     let w = 0;
     if (out) {
@@ -752,8 +752,8 @@ export function saleAdvice(me, foe, now, scene) {
   }
   // Đối thủ đang bị ghim: lùi ra khỏi tầm tay họ
   if (held && gap < 230) return { ...out, move: -s, stay: true };
-  // Không đánh tay đôi được: đối thủ áp sát mà sắp ra đòn thì Kraft Work đứng ra đỡ
-  if (gap < 190 && foe.basicReadyAt - now < 150 && Math.random() < 0.1) out.guard = true;
+  // Không đánh tay đôi được: đối thủ áp sát mà sắp ra đòn thì có lúc lùi ra
+  if (gap < 190 && foe.basicReadyAt - now < 150 && Math.random() < 0.1) return { ...out, move: -s, stay: true };
   return out;
 }
 

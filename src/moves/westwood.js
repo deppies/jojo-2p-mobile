@@ -255,12 +255,12 @@ export function hitBaton(scene, f, now) {
   if (touched) scene.hitStand(o, touched, now);
   scene.burst(tip.x, tip.y, 14, 0xffffff);
   const res = scene.applyHit(f, o, a, now);
-  // Trúng thì trượt hết quãng; đỡ được thì trượt gần nửa quãng; Perfect, iframe, Love Train: không bị đẩy
-  if (res.perfect || res.iframe || res.locked || res.redirected || res.broke || o.hp <= 0 || o.isFrozen(now)) return;
+  // Trúng thì trượt hết quãng; iframe, Love Train: không bị đẩy
+  if (res.iframe || res.locked || res.redirected || o.hp <= 0 || o.isFrozen(now)) return;
   o.shoveDir = a.dir;
-  o.shoveV = res.blocked ? a.push * 0.45 : a.push;
+  o.shoveV = a.push;
   o.shoveUntil = now + a.pushMs;
-  if (!res.blocked) o.staggerUntil = Math.max(o.staggerUntil, o.shoveUntil);
+  o.staggerUntil = Math.max(o.staggerUntil, o.shoveUntil);
 }
 
 // Người bị dùi cui đẩy: trượt thẳng về sau theo phương ngang, chậm dần. Trả về true khi đang trượt.

@@ -52,7 +52,7 @@ if (import.meta.env.DEV) {
     if (!g || !g.p1 || !(active.includes('GameScene') || active.includes('PauseScene'))) return JSON.stringify(out);
     const now = g.now;
     const one = (f, k) => ({
-      [k + 'Char']: f.char.id, [k + 'Hurt']: f.hp < f.maxHp, [k + 'Air']: !f.isGrounded(), [k + 'Guard']: f.guarding,
+      [k + 'Char']: f.char.id, [k + 'Hurt']: f.hp < f.maxHp, [k + 'Air']: !f.isGrounded(),
       [k + 'BasicReady']: f.basicReady(now) >= 1, [k + 'SpecialReady']: f.specialReady(now) >= 1, [k + 'Held']: !!f.heldBy, [k + 'Stuck']: now < f.stuckUntil,
       [k + 'Sprint']: Math.abs(f.torso.velocity.x) > 7.2,
     });

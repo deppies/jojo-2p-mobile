@@ -26,7 +26,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 - Hoá thép: từ lúc hắn ra được tới lúc hắn về, ai rời cột SAU CÙNG thì hoá thép từng bộ phận từ chân lên đầu trong 5 giây, chậm dần, kín cả người thì chết.
   Có người vào cột (đối thủ vào thay, hoặc chính người đó quay lại) thì thép tan. KHÔNG có thanh thép mọc ra níu người. Toyohiro đang về mà có người hoá thép thì đứng lại xem, không cứu.
 - Dội đòn: đánh vào hai chân cột hay ba mặt sàn trong cột (cả từ trên xuống lẫn từ dưới lên) thì như đánh vào vật cản; 2 giây sau cột tạo bản sao của đòn rồi phóng ngược theo đúng đường đòn đã tới, KHÔNG nhắm người đánh; ai đứng trên đường đó đều trúng. KHÔNG hiện dấu báo trước (người dùng chọn).
-  Đạn, thiên thạch chạm cột thì vỡ, biến mất; bản sao cùng cỡ, cùng sát thương bay ra. Bản sao chạm cột nữa thì lại dội, tối đa 3 lần. Đòn tay đánh hụt đối thủ mà trúng chân cột: cánh tay thép thò ra đánh lại (Baton Strike thì cầm dùi cui, Cell Lock thì hai tay), ít nhất 6 sát thương, đỡ được.
+  Đạn, thiên thạch chạm cột thì vỡ, biến mất; bản sao cùng cỡ, cùng sát thương bay ra. Bản sao chạm cột nữa thì lại dội, tối đa 3 lần. Đòn tay đánh hụt đối thủ mà trúng chân cột: cánh tay thép thò ra đánh lại (Baton Strike thì cầm dùi cui, Cell Lock thì hai tay), ít nhất 6 sát thương.
   CHƯA LÀM (chưa nhân vật nào có): Stand đấm liên hoàn vào cột thì 2 giây sau hiện loạt cánh tay đấm liên hoàn theo hướng ngược lại. Làm nhân vật có đòn này thì phải làm luôn.
   Không dội: sỏi Pebble Throw, vật đang bị ghim hay đang rơi, Kinetic Touch, cú túm của Ringo.
 - Thêm hay sửa chiêu thì phải soát phần dội đòn (người dùng yêu cầu), trong src/stages/towerecho.js:
@@ -52,7 +52,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 - Chỗ đứng: mái hiên và nóc tiệm sô cô la (465, 270), thùng rác (566), thang thoát hiểm trong ngõ (392), nóc tiệm sách (300), nóc xe cảnh sát (562), cần đèn giao thông (412), gờ xanh và nóc tiệm TV (452, 258), hiên và ban công tiệm bên phải (500, 318).
 - Cơ chế ở src/stages/fables.js (mọi số liệu TẠM ở đầu file). Ba nhóm THAY PHIÊN nhau chui ra từ cuốn sách mở trên đất, mỗi nhóm ở lại 18–20 giây, nghỉ 5 giây. Người dùng đã chọn luật:
   - Van Gogh đi quanh map, thỉnh thoảng dừng. Ai CHẠM vào thì nhặt súng dưới đất tự bắn 2 phát vào đầu là CHẾT, bất kể còn bao nhiêu máu (phát đầu mất nửa số máu đang có, phát hai chết; Ringo vẫn được Second Chance cứu).
-    Bùa chạy chậm: phát đầu ở giây 5, phát hai ở giây 9,5. Trong lúc đó VẪN đi, nhảy, đỡ, ra chiêu bình thường (người dùng chọn): chỉ một tay bị giữ để cầm súng, tay kia đánh; hạ Van Gogh kịp thì thoát.
+    Bùa chạy chậm: phát đầu ở giây 5, phát hai ở giây 9,5. Trong lúc đó VẪN đi, nhảy, ra chiêu bình thường (người dùng chọn): chỉ một tay bị giữ để cầm súng, tay kia đánh; hạ Van Gogh kịp thì thoát.
   - Chạm Pinocchio thì mũi bắn dài ra đâm (16), đẩy lùi, KHÔNG đỡ được.
   - Tới gần Dê mẹ (210 px) thì hoá cả con sói, chỉ di chuyển (vẫn nhảy được) và cắn (9). Dê mẹ đuổi cắt kéo (14), dê con húc (4).
   - Mỗi nhân vật có 50 máu (kể cả từng dê con), thanh máu nhỏ trên đầu; đánh HẾT MÁU thì nó chết và bùa tan ngay. Một đòn trừ máu một lần, theo sát thương của đòn (Kinetic Touch, Cell Lock tính 10); trúng đòn thì khựng 0,32 giây, đang lấy đà thì hỏng đòn.
@@ -60,7 +60,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
   - Các nhân vật khác chỉ đi ở nền, không tác dụng: src/stages/parade.js, vẫn đi cả khi tắt cơ chế.
 - Tự đặt, chờ người dùng xem: sách mở, dấu ! đỏ trên đầu; mỗi lượt chỉ một người hoá sói (ai tới gần trước); phải hạ Dê mẹ thì sói mới trở lại thành người, dê con chết riêng từng con; người dính bùa vẫn bị đối thủ đánh; Van Gogh đứng co rúm tại chỗ lúc có người dính.
 - Hình: src/figures/stick/vangogh.js, pinocchio.js, beasts.js (dê, sói: vẽ bốn chân, không dùng ragdoll), fablecast.js (nhân vật nền); động tác ở src/stages/fabledraw.js. Xem ở design/thu-bohemian.html?row=0 tới 3.
-- Móc nối trong trận: f.mods.wolf (bỏ đỡ và chiêu), f.wolf (vẽ thành sói), f.mods.lean / low / hand { x, y, arm } / face (cúi, khuỵu gối, giữ một tay, giữ hướng mặt; tay bị giữ thì gunArm và cú đấm tự đổi sang tay kia); gimmick.prey (Kinetic Touch đánh nhân vật của map thay vì đặt bẫy); advise trả về must (máy phải tránh), hit (hướng để máy đánh nhân vật của map).
+- Móc nối trong trận: f.mods.wolf (bỏ chiêu), f.wolf (vẽ thành sói), f.mods.lean / low / hand { x, y, arm } / face (cúi, khuỵu gối, giữ một tay, giữ hướng mặt; tay bị giữ thì gunArm và cú đấm tự đổi sang tay kia); gimmick.prey (Kinetic Touch đánh nhân vật của map thay vì đặt bẫy); advise trả về must (máy phải tránh), hit (hướng để máy đánh nhân vật của map).
 - Chiêu mới: đạn tạo bằng spawnProjectile tự giết được nhân vật của map; đòn tay hay đòn Stand kiểu mới phải thêm vào strikes() trong fables.js.
 
 ## Quy tắc làm map

@@ -12,6 +12,6 @@ Tách từ CLAUDE.md. Đổi chiêu, số liệu hay ngoại hình thì sửa �
   Chặn ở đầu endMatch (deathRewind). Việc đã dùng (deathRewound) KHÔNG lưu vào snapshot. history giữ 12 giây để vừa tua xong vẫn còn đủ 6 giây mà tua tiếp.
   Khi dùng Six Second Rewind, Ringo làm động tác vặn đồng hồ: tay đeo đồng hồ gập ngang ngực, tay kia véo núm, đồng hồ vàng nhỏ có kim quay.
   Chiêu đặc biệt: Six Second Rewind (vặn đồng hồ 0,4 giây rồi tua CẢ TRẬN về 6 giây trước, gồm máu, vị trí, đạn của cả hai; chỉ chiêu đang cầm của Ringo không bị tua để khỏi tua mãi),
-  Self Defense (6 + 12, tự sáng tạo theo yêu cầu người dùng: túm áo, đá vào bụng cho gập người, rút súng nện báng vào gáy, đối thủ bất tỉnh 1 giây; túm qua cả thế đỡ; Ringo bị đánh giữa chừng thì tuột tay),
+  Self Defense (6 + 12, tự sáng tạo theo yêu cầu người dùng: túm áo, đá vào bụng cho gập người, rút súng nện báng vào gáy, đối thủ bất tỉnh 1 giây; túm qua cả Stand; Ringo bị đánh giữa chừng thì tuột tay),
   Deadeye (32, tự sáng tạo theo yêu cầu người dùng: hai tay ghì súng; đối thủ vào tầm 480 thì bị khóa, ngắm vào đầu 1,2 giây rồi bắn, đã khóa thì chạy ra ngoài tầm vẫn trúng;
   không ai vào tầm trong 1,8 giây thì cất súng, không bắn, hồi chiêu còn 2 giây. Dấu hiệu DUY NHẤT là ống ngắm trên đầu đối thủ to dần, chỉ hiện khi đã khóa, KHÔNG vẽ vạch ngắm (người dùng chọn). Không ngắm bằng joystick; bị đánh lúc đang ngắm thì mất phát bắn).

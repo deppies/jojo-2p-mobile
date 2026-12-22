@@ -1,6 +1,6 @@
 // Trang chỉnh số liệu (chỉ dùng với `npm run dev`): game ở giữa, khối TUNE của hai nhân vật đang đấu ở hai bên, nút thử ở dưới.
 // Đổi số là trận đang chạy dùng ngay số mới; "Lưu vào file" ghi vào src/moves/<tên>.js (tools/tune-server.js).
-// Thẻ "Luật chung" ở mỗi bên: máu, chạy nhảy, đỡ đòn, Perfect... của mọi nhân vật (src/rules.js, id 'rules').
+// Thẻ "Luật chung" ở mỗi bên: máu, chạy nhảy, trúng đòn... của mọi nhân vật (src/rules.js, id 'rules').
 // Nhân vật nào có `tune` trong khai báo thì tự hiện ở đây, không phải khai báo thêm.
 import '../src/main.js';
 import { CHARACTERS } from '../src/characters.js';
@@ -99,7 +99,7 @@ function renderSide(side) {
   const color = side ? '#ff5a5a' : '#4aa8ff';
   box.append(el('h2', {}, el('span', { className: 'dot', style: `background:${color}` }), side ? 'NGƯỜI 2' : 'NGƯỜI 1'));
   const tabs = el('div', { className: 'tabs' });
-  for (const [v, label, tip] of [['char', 'Nhân vật', 'Số riêng của nhân vật này (src/moves/<tên>.js)'], ['rules', 'Luật chung', 'Máu, chạy nhảy, đỡ đòn, Perfect... chung cho mọi nhân vật (src/rules.js)']]) {
+  for (const [v, label, tip] of [['char', 'Nhân vật', 'Số riêng của nhân vật này (src/moves/<tên>.js)'], ['rules', 'Luật chung', 'Máu, chạy nhảy, trúng đòn... chung cho mọi nhân vật (src/rules.js)']]) {
     const t = el('button', { textContent: label, title: tip, className: state.view[side] === v ? 'on' : '' });
     t.onclick = () => {
       state.view[side] = v;
@@ -220,7 +220,7 @@ function bar() {
     eachFighter((f) => {
       const now = scene().now;
       f.basicReadyAt = now;
-      f.specialReadyAt = now;
+      f.readyAts.fill(now);
       f.cooldownUntil = Math.min(f.cooldownUntil, now);
     }));
   sep();

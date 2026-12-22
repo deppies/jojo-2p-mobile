@@ -34,21 +34,15 @@ Trong trận, hình được chia tam giác sẵn và đẩy thẳng vào card �
 Stand vẽ cùng phong cách, cỡ ngang người dùng (không to hơn nhiều). Dấu tam giác màu trên đầu cho biết người chơi XANH/ĐỎ.
 
 Quy tắc Stand:
-- Stand cận chiến (ví dụ Kraft Work, Star Platinum): Stand đứng chắn trước mặt và ra đánh, đỡ đòn thay người dùng. Lúc đỡ, Stand đứng sát người dùng.
-- Stand tầm xa/đặc biệt (ví dụ Planet Waves): người dùng tự đánh, tự đỡ; Stand chỉ hiện sau lưng khi tung chiêu đặc biệt.
-- Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh, tự đỡ.
+- Stand cận chiến (ví dụ Kraft Work, Star Platinum): Stand đứng chắn trước mặt và ra đánh thay người dùng.
+- Stand tầm xa/đặc biệt (ví dụ Planet Waves): người dùng tự đánh; Stand chỉ hiện sau lưng khi tung chiêu đặc biệt.
+- Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh.
 - Đánh trúng Stand đang hiện ra thì người dùng mất máu như trúng người (Mandom, Oasis không có thân riêng).
-- Đang đỡ (mọi nhân vật): chiêu thường còn 30% sát thương, chiêu đặc biệt còn 40%. Đỡ chiêu đặc biệt thì bị đẩy lùi 60% lực (chiêu thường 30%).
-- Thanh Guard (số liệu ở src/rules.js, nhóm guard): Stand cận chiến 120, người tự đỡ 100. Mỗi cú bị đỡ trừ guard = sát thương gốc ×1,5 (chiêu thường) / ×2 (chiêu đặc biệt).
-  Thôi đỡ và không bị đánh 1 giây thì hồi: Stand cận chiến 20/giây, người tự đỡ 30/giây. Thanh mảnh dưới chân nhân vật, chỉ hiện khi đang đỡ hoặc guard chưa đầy.
-  Hết guard: GUARD BREAK. Người tự đỡ choáng 0,8 giây; Stand cận chiến bị đánh bật lùi, người dùng choáng 0,6 giây và không đỡ được 1 giây. Hết vỡ thế thì guard về 50%.
-- Perfect Guard: thế đỡ THỰC SỰ bật lên (sau thời gian giữ joystick xuống, không tính lúc bắt đầu đẩy) trong 180ms trước khi trúng đòn:
-  0 sát thương, không trừ guard, không bị đẩy; đòn cận chiến thì kẻ đánh bị khựng 0,5 giây, đạn thì dội ngược về kẻ bắn. Hiện chữ PERFECT!. Trong 1,2 giây sau đó đòn kế tiếp ×1,5 (COUNTER!).
-- Thả đỡ phải chờ 0,09 giây mới đánh được.
+- KHÔNG có đỡ đòn (người dùng bỏ cơ chế guard 2026-12-22): không thanh Guard, GUARD BREAK, PERFECT, COUNTER!. Muốn né thì lùi, nhảy.
 - Iframe chống stun lock: bị đánh văng thì tới lúc hết choáng + 0,3 giây miễn hẳn mọi đòn: không mất máu, không bị văng, choáng
   hay túm (Cell Lock). Không nhấp nháy hay hiện dấu hiệu gì (người dùng chọn).
 - Bẫy Kinetic Touch của Sale ghim được cả kẻ đang iframe (iframe chỉ chống bị đánh, không chống tự lao vào bẫy).
-- Máy: guard dưới 30% thì thôi đỡ, lùi ra; khoảng 20% số lần đỡ thì canh nhịp để ăn Perfect.
+- Máy: thấy đối thủ ra đòn ở gần thì có lúc lùi ra hay nhảy né.
 
 Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, điều người dùng đã chọn) nằm ở file riêng. BẮT BUỘC đọc file đó TRƯỚC khi vẽ, sửa chiêu, sửa máy (ComAI) hay cân bằng có dính tới nhân vật:
 - Viviano Westwood (Stone Ocean), Stand Planet Waves, không cận chiến, gọi thiên thạch: design/chi-tiet/westwood.md
@@ -69,7 +63,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   Người chơi tự chọn map, có ô RANDOM; Settings có nút tắt cơ chế; KHÔNG có Mũi tên Stand. Số liệu map đặt tạm, người dùng chơi thử rồi chỉnh.
   - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), Bohemian Rhapsody (đã làm), cầu trên sông Nile: ý tưởng từng map ở design/chi-tiet/map.md.
 - Chiêu tối thượng cho cả 6 người: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
-- Một trận một hiệp. Chiêu đặc biệt vẫn bốc ngẫu nhiên.
+- Một trận một hiệp. Chiêu đặc biệt chọn bằng nút đổi chiêu (không còn bốc ngẫu nhiên).
 - Âm thanh: nhạc và tiếng thường tự tạo bằng mã; vài tiếng gốc nổi tiếng (dừng thời gian, xoá thời gian...) do người dùng đưa file, dùng cả web lẫn Android.
 - Có bản cài Android, chạy mượt trên máy tầm trung. Chơi offline trên web: để sau 1.0.
 
@@ -93,24 +87,22 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Đóng gói Android bằng Capacitor.
 
 ## Điều khiển và hiệu năng
-- Điện thoại: mỗi người chỉ có 1 joystick và 1 nút chiêu, đặt ở góc dưới bên mình.
-  - Joystick: kéo trái/phải để đi; chạy liền một hướng 0,4 giây thì tự tăng tốc; giữ hướng lên 0,16 giây để nhảy (chỉ một lần, không nhảy trên không); giữ hướng xuống 0,15 giây để đỡ đòn (guard), thả ra là hết guard. Không có lướt. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.
-  - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, phát bắn của Ringo): đẩy hướng nào lúc ra đòn (thả nút với đòn thường, lúc chiêu tự tung với chiêu đặc biệt) thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood. Deadeye của Ringo cũng không: tự ngắm vào đầu.
-    Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
-  - Nút chiêu:
-    - Chạm nhanh: chiêu thường (basic), mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js). Không có chuỗi đòn. Secco tạm dùng cú đấm chung (BASIC trong specials.js) vì chưa duyệt chiêu.
-    - Giữ đủ 0,25 giây (input.specialHold trong src/rules.js): chiêu đặc biệt (special) tự tung ngay lúc thanh tích tụ đầy, không cần thả.
-      Đã tung rồi mà vẫn giữ thì không ra thêm gì, phải thả ra bấm lại. Đang hồi chiêu thì giữ không tích tụ, giữ quá 0,25 giây rồi thả cũng không ra chiêu thường.
-      Đầy thanh mà đang choáng/bận/đỡ thì chiêu chờ, hết là tự tung nếu vẫn giữ nút. Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
-      Hồi chiêu 8 giây tính từ lúc tung chiêu (special.cooldown trong src/rules.js), mỗi chiêu thường trúng rút 1 giây (bị đỡ: 0,35); trong lúc hồi vẫn dùng chiêu thường được.
-    - Chiêu tối thượng (ultimate): cũng giữ nút cho đầy thanh, nhưng chỉ dùng được khi đạt điều kiện đặc biệt để cân bằng (ví dụ gây đủ sát thương hoặc nhặt đủ vật phẩm). Điều kiện cụ thể chưa chốt.
-      Khi đã đủ điều kiện, chiêu tối thượng xuất hiện sau khi dùng xong chiêu đặc biệt hiện tại (thay cho lần bốc chiêu ngẫu nhiên kế tiếp).
-  - Không có nút đấm hay nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
-- Máy tính (bàn phím, tương ứng): người 1 A/D đi, W nhảy, S đỡ, F chiêu; người 2 mũi tên trái/phải đi, lên nhảy, xuống đỡ, L chiêu.
+- Điện thoại: mỗi người có 1 joystick, 1 nút chiêu và 1 nút đổi chiêu, đặt ở góc dưới bên mình.
+  - Joystick (to, bán kính 112): kéo trái/phải để đi; chạy liền một hướng 0,4 giây thì tự tăng tốc; giữ hướng lên 0,16 giây để nhảy (chỉ một lần, không nhảy trên không). Không có đỡ đòn, không có lướt. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.
+  - Đánh thường (basic): KÉO JOYSTICK RỒI THẢ, đánh về hướng vừa kéo (người dùng chọn, chấp nhận thôi đi cũng ra đòn). Kéo về giữa rồi thả: huỷ. Gạt xuống rồi thả ngay (dưới 0,2 giây) là tụt bục, không đánh.
+    Hướng vừa thả giữ cho đòn đó input.aimKeep ms (src/rules.js). Mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js); vòng vàng quanh joystick là đang hồi. Không có chuỗi đòn. Secco tạm dùng cú đấm chung (BASIC trong specials.js).
+  - Nút chiêu (nút ✊, KHÔNG hiện số chiêu; chiêu đang chọn xem ở ô dưới tên): bấm là tung chiêu đặc biệt đang chọn, theo hướng đang đẩy joystick; không đẩy thì tự nhắm. Đang bận thì nhớ 0,18 giây (input.buffer).
+    Thiên thạch không ngắm được: luôn bay về Westwood. Deadeye của Ringo cũng không: tự ngắm vào đầu.
+  - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).
+  - Ô chiêu 1 2 3... dưới tên (drawSlots trong GameScene.js): viền trắng là chiêu đang chọn, vàng là dùng được, tối là đang hồi. KHÔNG còn chữ "Special:" hay thanh tích tụ, KHÔNG bốc chiêu ngẫu nhiên.
+  - Hồi chiêu: mỗi chiêu hồi riêng 8 giây từ lúc tung (special.cooldown trong src/rules.js; chiêu nào có cooldown trong TUNE riêng thì dùng số đó), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
+  - Chiêu tối thượng (ultimate): chỉ dùng được khi đạt điều kiện đặc biệt. Điều kiện và cách hiện trong ô chiêu chưa chốt.
+  - Không có nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
+- Máy tính (bàn phím): phím hướng là joystick (người 1 WASD, người 2 bốn mũi tên): nhả hết phím hướng là đánh thường về hướng vừa giữ, KHÔNG có phím đánh thường riêng (người dùng chốt). F / L tung chiêu, R / O đổi chiêu.
 - Ragdoll mềm kiểu Supreme Duelist: lắc lư khi đi. Bị đánh văng hay choáng mà còn máu thì KHÔNG oặt người: giữ nguyên dáng, chỉ không điều khiển hay ra đòn được,
   vẫn bị đẩy lùi, hất lên, rơi xuống, đập tường như thường (holdShape trong src/Fighter.js); hết choáng là cử động được ngay. Chỉ lúc hết máu mới lộn văng oặt người.
-- Tay: đứng yên thì buông thõng thả lỏng; đang đi thì hai tay vươn về phía đi; chỉ giơ lên khi đánh hoặc tự đỡ. Người tự đánh thì mỗi cú chỉ một tay (luân phiên), tay kia buông thả.
-- Hướng mặt: đang đi thì quay theo hướng đi (dừng đi 0,25 giây rồi mới quay lại); đứng yên/đỡ/tung chiêu thì quay về đối thủ; lúc đánh thì quay theo hướng đánh; đang ngắm súng thì theo hướng ngắm; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Máy cũng theo quy tắc này.
+- Tay: đứng yên thì buông thõng thả lỏng; đang đi thì hai tay vươn về phía đi; chỉ giơ lên khi đánh. Người tự đánh thì mỗi cú chỉ một tay (luân phiên), tay kia buông thả.
+- Hướng mặt: đang đi thì quay theo hướng đi (dừng đi 0,25 giây rồi mới quay lại); đứng yên/tung chiêu thì quay về đối thủ; lúc đánh thì quay theo hướng đánh; đang ngắm súng thì theo hướng ngắm; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Máy cũng theo quy tắc này.
 - Chạy mượt 60fps trên điện thoại tầm trung.
 - Màn hình ngang, luôn phủ kín: khung game cao 720, rộng 1280–2000 theo tỉ lệ máy (src/screen.js). Không viết cứng 1280: trong trận dùng this.scale.width và pin() (GameScene.js) cho vật bám mép;
   màn menu xếp trong khung 1280x720 nằm giữa (menuLayout). Tai thỏ: safePad.
@@ -144,6 +136,6 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   - Chỗ nào đo trúng hay trượt (đòn tay, vũ khí, đạn, vùng túm, tầm khoá, bẫy, sóng...) thì gọi showReach (src/reach.js) đúng hình đo đó, để nút Tầm đánh vẽ ra. Game thật không bật nên không tốn gì.
   - Làm xong chiêu thì thử trên design/chinh-so.html: "Luôn ra" chiêu đó, bật Tầm đánh, dừng và chạy từng khung để soát ba phần lấy đà, ra đòn, thu về và tầm trúng; đổi thử vài số trong TUNE xem trận có đổi theo không.
   - Đổi cách chạy trận (vòng lặp, scene, camera, phím) thì thử lại trang chỉnh số: Dừng, +1 khung, tốc độ, Hộp va chạm, Tầm đánh, Lưu vào file (có bảng xác nhận).
-  - Luật chung cho mọi nhân vật (máu, va đập, chạy nhảy, giữ joystick/nút, hồi chiêu đặc biệt, trúng đòn, guard, perfect) nằm trong khối TUNE của src/rules.js, cùng cách viết như trên;
+  - Luật chung cho mọi nhân vật (máu, va đập, chạy nhảy, giữ joystick/nút, hồi chiêu đặc biệt, trúng đòn) nằm trong khối TUNE của src/rules.js, cùng cách viết như trên;
     trang chỉnh số có thẻ "Luật chung" ở mỗi bên. Thêm luật chung mới có số thì đặt vào đây, đọc qua TUNE lúc chạy, không viết hằng số trong Fighter.js.
 - Bộ chiêu các nhân vật lưu ở design/bo-chieu.md (bảng tóm tắt cho người dùng tra). Thêm, sửa hay bỏ chiêu, đổi số liệu trong khối TUNE thì cập nhật file này ngay trong cùng lần làm.

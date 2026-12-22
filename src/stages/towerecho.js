@@ -135,7 +135,7 @@ function catchBlows(r, s, dt) {
       const off = Math.abs(dy * v.ux - dx * v.uy); // lệch khỏi đường đánh
       if (v.hit[i] || d < -20 || d > ARM[v.move].reach + 18 + 50 * Math.abs(v.uy) || off > 85 - 45 * Math.abs(v.uy)) return;
       const dir = Math.sign(v.ux) || 1;
-      v.hit[i] = scene.hazard(f, { damage: v.damage, vx: v.ux * 9, vy: v.uy * 9 - 4, dir, blockable: true, text: 'REFLECTED!', color: '#e3b8ff' });
+      v.hit[i] = scene.hazard(f, { damage: v.damage, vx: v.ux * 9, vy: v.uy * 9 - 4, dir, text: 'REFLECTED!', color: '#e3b8ff' });
     });
   }
   s.arms = s.arms.filter((v) => v.t < RISE + HIT + KEEP + BACK);

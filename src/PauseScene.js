@@ -55,8 +55,8 @@ export default class PauseScene extends Phaser.Scene {
     this.select(0);
 
     const help = mode === 'cvc' ? '' : mode === 'com'
-      ? 'P1: A/D move · W jump · S guard, tap to drop · F normal move, hold 0.25s for special'
-      : 'P1: A/D · W · S · F      P2: ←/→ · ↑ · ↓ · L\nTap down: drop through   ·   Tap attack: normal move   ·   Hold 0.25s: special';
+      ? 'P1: A/D move · W jump · tap S: drop · release keys: attack · F skill · R switch skill'
+      : 'P1: WASD · F skill · R switch      P2: arrows · L skill · O switch\nRelease the stick / keys: attack that way   ·   Tap down: drop through   ·   ⇄: next skill';
     this.add.text(width / 2, height - 62, help, { ...bold(17, '#d9c8ff', 4), align: 'center', lineSpacing: 5 }).setOrigin(0.5);
 
     const kb = this.input.keyboard;

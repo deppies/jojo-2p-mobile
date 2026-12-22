@@ -1,13 +1,13 @@
 // Máy đánh (COM) cho chế độ Player vs COM.
-// Trả về đúng dạng điều khiển như Controls.read(): { move, jump, guard, drop, basic, special, charge, aim }
+// Trả về đúng dạng điều khiển như Controls.read(): { move, jump, drop, basic, special, cycle, aim }
 // nên Fighter không cần biết người hay máy đang điều khiển.
 //
 // Lối đánh đơn giản, có độ trễ phản ứng để không quá khó:
-// - Xa thì đi tới, vào tầm thì dùng chiêu thường; chiêu thường đang hồi thì lượn lờ giữ khoảng cách, chờ đỡ.
+// - Xa thì đi tới, vào tầm thì dùng chiêu thường; chiêu thường đang hồi thì lượn lờ giữ khoảng cách.
 // - Địa hình: gặp vách thì nhảy lên, gặp vực thì nhảy qua, đối thủ ở trên thì leo bục, ở dưới thì tụt xuống.
 // - Cơ chế của màn: nghe lời khuyên của màn (stage.advise), nhưng có lúc lơ đễnh không tránh.
-// - Thấy đối thủ ra đòn ở gần thì có lúc giơ tay đỡ; Perfect được thì đánh trả ngay.
-// - Hồi chiêu xong thì tung chiêu đặc biệt (giả vờ giữ nút 0,25 giây cho thanh tích tụ chạy).
+// - Thấy đối thủ ra đòn ở gần thì có lúc lùi ra hay nhảy né (không có đỡ đòn).
+// - Chiêu đang chọn còn hồi mà chiêu khác đã xong thì bấm đổi chiêu; chọn xong thì ngắm một nhịp rồi tung.
 
 import { dodgeGiant, meteorComing } from './moves/westwood.js';
 
@@ -17,7 +17,6 @@ import { deadeyeSoon, ringoDrop, ringoMove, ringoWants } from './moves/ringo.js'
 
 const REACT_MS = 260; // mất bao lâu mới phản ứng với đòn của đối thủ
 const THINK_MS = 180; // bao lâu đổi ý một lần
-const PERFECT_TRY = 0.2; // tỉ lệ máy canh nhịp đỡ Perfect
 const ALERT = 0.8; // tỉ lệ máy để ý tới cơ chế của màn (mỗi lần xảy ra)
 const GIANT_ALERT = 0.65; // tỉ lệ máy kịp chạy khỏi Giant Meteor của đối thủ
 
@@ -25,7 +24,7 @@ export default class ComAI {
   constructor() {
     this.nextThink = 0;
     this.move = 0;
-    this.guardUntil = 0;
+    this.dodgeFrom = 0;
     this.nextAttack = 0;
     this.chargeStart = -1;
     this.retreatUntil = 0;
@@ -33,11 +32,24 @@ export default class ComAI {
     this.adviceAt = 0;
     this.alert = true;
     this.nextJump = 0;
+    this.nextCycle = 0;
   }
 
   read(me, foe, now, scene) {
-    const out = { move: 0, jump: false, guard: false, drop: false, basic: false, special: false, charge: 0, aim: null };
+    const out = { move: 0, jump: false, drop: false, basic: false, special: false, cycle: false, aim: null };
     if (!me || !foe || me.hp <= 0) return out;
+
+    // Chiêu đang chọn còn hồi mà có chiêu khác đã xong: bấm đổi chiêu (mỗi lần bấm sang một ô, như người chơi)
+    const n = me.char.specials.length;
+    if (n > 1 && this.chargeStart < 0 && now >= this.nextCycle && me.specialReady(now) < 1) {
+      for (let k = 0; k < n; k++) {
+        if (k !== me.slot && me.specialReady(now, k) >= 1) {
+          out.cycle = true;
+          this.nextCycle = now + 250 + Math.random() * 400;
+          break;
+        }
+      }
+    }
 
     const dx = foe.x - me.x;
     const dist = Math.abs(dx);
@@ -93,46 +105,26 @@ export default class ComAI {
       return out;
     }
 
-    // Thấy đối thủ vừa ra đòn ở gần: sau một nhịp phản ứng, có lúc đỡ
+    // Thấy đối thủ vừa ra đòn ở gần (hay sắp ăn Deadeye): sau một nhịp phản ứng, có lúc lùi ra né
     const atk = foe.attack;
     if (atk && !atk.touch && now < atk.until && atk.no !== this.seenAttack) {
       this.seenAttack = atk.no;
       const near = dist < (atk.special ? 420 : 230);
-      if (near && Math.random() < (atk.special ? 0.55 : me.kw ? 0.6 : 0.35)) {
-        // Thỉnh thoảng canh đúng nhịp: bật thế đỡ sát lúc trúng đòn để ăn Perfect
-        const react = !this.guardingNow && Math.random() < PERFECT_TRY ? 40 : REACT_MS;
-        this.guardFrom = now + react;
-        this.guardUntil = now + react + 520;
-      }
+      if (near && Math.random() < (atk.special ? 0.45 : me.kw ? 0.5 : 0.25)) this.dodgeFrom = now + REACT_MS;
     }
-    if (sale?.guard && now >= this.guardUntil) {
-      this.guardFrom = now;
-      this.guardUntil = now + 380;
-    }
-    // Sắp ăn phát Deadeye của Ringo: có lúc kịp giơ tay đỡ
     if (deadeyeSoon(foe, now) && foe.drawAt !== this.seenDraw) {
       this.seenDraw = foe.drawAt;
-      if (Math.random() < 0.45) {
-        this.guardFrom = now;
-        this.guardUntil = now + 560;
-      }
+      if (Math.random() < 0.35) this.dodgeFrom = now + REACT_MS;
     }
-    // Guard sắp vỡ: thôi đỡ, lùi ra. Vừa Perfect: thôi đỡ để đánh trả
-    if (me.guardPts < me.guardMax * 0.3 && now < this.guardUntil) {
-      this.guardUntil = 0;
-      this.retreatUntil = now + 500;
-    }
-    if (now < me.counterUntil) this.guardUntil = 0;
-    this.guardingNow = now >= (this.guardFrom || 0) && now < this.guardUntil && this.chargeStart < 0;
-    if (this.guardingNow) {
-      out.guard = true;
-      return out;
+    if (this.dodgeFrom && now >= this.dodgeFrom) {
+      this.dodgeFrom = 0;
+      this.retreatUntil = now + 450;
+      if (Math.random() < 0.3) this.tryJump(out, me, now);
     }
 
-    // Đang giữ nút cho chiêu đặc biệt: giữ đủ 0,25 giây rồi thả
+    // Đã quyết dùng chiêu đặc biệt: áp sát cho vừa tầm rồi bấm
     if (this.chargeStart >= 0) {
       const t = (now - this.chargeStart) / 1000;
-      out.charge = Math.min(1, t * 4);
       const range = (me.special && me.special.range) || 520;
       if (gun && ringoDrop(me, dist)) {
         this.chargeStart = -1;
@@ -143,7 +135,6 @@ export default class ComAI {
       // Chiêu tầm gần thì áp sát rồi mới tung (chờ lâu quá thì tung luôn)
       if (t >= 0.3 && ((dist < range && Math.abs(dy) < 110) || t > 2.1)) {
         out.special = true;
-        out.charge = 0;
         this.chargeStart = -1;
         this.nextAttack = now + 500;
       }

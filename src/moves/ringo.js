@@ -115,7 +115,9 @@ function tickDeadeye(f, o, t, now) {
     f.drawAim = t - DRAW_UP - DRAW_KEEP; // nhảy thẳng tới lúc tra súng
     holdDraw(f);
     f.busyUntil = f.rootUntil = f.gunUntil;
-    f.specialReadyAt = Math.min(f.specialReadyAt, now + DEADEYE.idleCooldown);
+    const sp = f.char.specials.find((s) => s.name === 'Deadeye');
+    const i = f.char.specials.indexOf(sp);
+    f.setReadyAt(sp, Math.min(f.readyAts[i], now + DEADEYE.idleCooldown));
   }
 }
 
@@ -220,7 +222,6 @@ function tryGrab(f, now) {
   o.dropTapShot();
   if (o.gripTarget) o.releaseGrip();
   o.cancelDraw();
-  o.guarding = false;
   o.attack = null;
   o.mugBy = f;
   o.busyUntil = Math.max(o.busyUntil, now + STRIKE);
