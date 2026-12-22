@@ -8,7 +8,7 @@
 - Toàn bộ chữ hiển thị trong game là TIẾNG ANH (tên chiêu, nút, thông báo). Trả lời người dùng vẫn bằng tiếng Việt.
 
 ## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
-MỖI NHÂN VẬT MỘT FILE src/moves/<tên>.js: khối TUNE (số liệu cân bằng: sát thương, hồi chiêu, tầm...) ở đầu, mã chiêu ở giữa, khai báo nhân vật (tên, Stand, hình, chiêu) ở cuối; src/characters.js chỉ là danh sách. Trang chỉnh số design/chinh-so.html (npm run dev): game ở giữa, TUNE hai nhân vật hai bên, Lưu vào file ghi thẳng vào khối TUNE (tools/tune-server.js chỉ thay con số, giữ chú thích). Chỗ nào đo trúng/trượt (chiêu mới cũng vậy) thì gọi showReach (src/reach.js) để nút Tầm đánh vẽ ra; trong game thật nó không làm gì. Khai báo nhân vật có `tune: TUNE` là tự hiện ở trang đó và ở window.TUNE trong Console. Viết TUNE: mỗi số một khoá, chú thích tiếng Việt cùng dòng (trang hiện chú thích này), dòng chú thích ngay trên một nhóm là mô tả nhóm. Hình vẽ trong src/figures/ (core.js bộ vẽ chung, part*.js từng nhân vật, props.js vũ khí và đồ vật, index.js danh sách; sticknodes.js là cửa vào, render.js có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
+MỖI NHÂN VẬT MỘT FILE src/moves/<tên>.js: khối TUNE (số liệu cân bằng) ở đầu, mã chiêu ở giữa, khai báo nhân vật (tên, Stand, hình, chiêu) ở cuối; src/characters.js chỉ là danh sách. Cách viết TUNE và trang chỉnh số: xem Quy tắc làm việc. Hình vẽ trong src/figures/ (core.js bộ vẽ chung, part*.js từng nhân vật, props.js vũ khí và đồ vật, index.js danh sách; sticknodes.js là cửa vào, render.js có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
 Trước khi đề xuất hay làm (hoặc làm lại) một nhân vật: đọc kỹ trang wiki của nhân vật đó VÀ trang wiki của Stand của họ
 (JoJo Wiki jojowiki.com, thêm Fandom nếu cần): ngoại hình, tính cách, lối đánh trong truyện, năng lực Stand, các trận đấu đã có.
 Chiêu và lối đánh phải bám theo những gì nhân vật và Stand thật sự làm trong truyện; khi đề xuất thì nói rõ chiêu nào lấy từ cảnh nào, chiêu nào là tự sáng tạo thêm.
@@ -39,7 +39,7 @@ Quy tắc Stand:
 - Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh, tự đỡ.
 - Đánh trúng Stand đang hiện ra thì người dùng mất máu như trúng người (Mandom, Oasis không có thân riêng).
 - Đang đỡ (mọi nhân vật): chiêu thường còn 30% sát thương, chiêu đặc biệt còn 40%. Đỡ chiêu đặc biệt thì bị đẩy lùi 60% lực (chiêu thường 30%).
-- Thanh Guard (số liệu đầu src/Fighter.js): Stand cận chiến 120, người tự đỡ 100. Mỗi cú bị đỡ trừ guard = sát thương gốc ×1,5 (chiêu thường) / ×2 (chiêu đặc biệt).
+- Thanh Guard (số liệu ở src/rules.js, nhóm guard): Stand cận chiến 120, người tự đỡ 100. Mỗi cú bị đỡ trừ guard = sát thương gốc ×1,5 (chiêu thường) / ×2 (chiêu đặc biệt).
   Thôi đỡ và không bị đánh 1 giây thì hồi: Stand cận chiến 20/giây, người tự đỡ 30/giây. Thanh mảnh dưới chân nhân vật, chỉ hiện khi đang đỡ hoặc guard chưa đầy.
   Hết guard: GUARD BREAK. Người tự đỡ choáng 0,8 giây; Stand cận chiến bị đánh bật lùi, người dùng choáng 0,6 giây và không đỡ được 1 giây. Hết vỡ thế thì guard về 50%.
 - Perfect Guard: thế đỡ THỰC SỰ bật lên (sau thời gian giữ joystick xuống, không tính lúc bắt đầu đẩy) trong 180ms trước khi trúng đòn:
@@ -99,10 +99,10 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
     Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
   - Nút chiêu:
     - Chạm nhanh: chiêu thường (basic), mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js). Không có chuỗi đòn. Secco tạm dùng cú đấm chung (BASIC trong specials.js) vì chưa duyệt chiêu.
-    - Giữ đủ 0,25 giây (SPECIAL_HOLD_MS trong src/Controls.js): chiêu đặc biệt (special) tự tung ngay lúc thanh tích tụ đầy, không cần thả.
+    - Giữ đủ 0,25 giây (input.specialHold trong src/rules.js): chiêu đặc biệt (special) tự tung ngay lúc thanh tích tụ đầy, không cần thả.
       Đã tung rồi mà vẫn giữ thì không ra thêm gì, phải thả ra bấm lại. Đang hồi chiêu thì giữ không tích tụ, giữ quá 0,25 giây rồi thả cũng không ra chiêu thường.
       Đầy thanh mà đang choáng/bận/đỡ thì chiêu chờ, hết là tự tung nếu vẫn giữ nút. Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
-      Hồi chiêu 8 giây tính từ lúc tung chiêu (SPECIAL_COOLDOWN_MS trong src/Fighter.js), mỗi chiêu thường trúng rút 1 giây (bị đỡ: 0,35); trong lúc hồi vẫn dùng chiêu thường được.
+      Hồi chiêu 8 giây tính từ lúc tung chiêu (special.cooldown trong src/rules.js), mỗi chiêu thường trúng rút 1 giây (bị đỡ: 0,35); trong lúc hồi vẫn dùng chiêu thường được.
     - Chiêu tối thượng (ultimate): cũng giữ nút cho đầy thanh, nhưng chỉ dùng được khi đạt điều kiện đặc biệt để cân bằng (ví dụ gây đủ sát thương hoặc nhặt đủ vật phẩm). Điều kiện cụ thể chưa chốt.
       Khi đã đủ điều kiện, chiêu tối thượng xuất hiện sau khi dùng xong chiêu đặc biệt hiện tại (thay cho lần bốc chiêu ngẫu nhiên kế tiếp).
   - Không có nút đấm hay nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
@@ -136,4 +136,14 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   chờ người dùng duyệt rồi mới chốt và commit. Người dùng chưa duyệt thì chưa commit; người dùng muốn sửa thì sửa rồi cho xem lại.
 - Commit sau mỗi giai đoạn (sau khi người dùng đã duyệt).
 - Cập nhật README.
+- Số liệu và trang chỉnh số (người dùng tự chỉnh số bằng trang này, nên phải giữ cho nó luôn dùng được):
+  - Mọi số cân bằng của nhân vật (sát thương, lực văng, hồi chiêu, thời gian, tầm, tốc độ, số lượng...) đặt trong khối TUNE đầu src/moves/<tên>.js, KHÔNG viết số thẳng trong mã chiêu.
+    Mã chiêu đọc TUNE lúc chạy (không chép số ra biến lúc tải file), để đổi trên trang là trận dùng ngay. Số chỉ để vẽ, nhịp động tác thì để ngoài TUNE.
+  - Viết TUNE: mỗi số một khoá; chú thích tiếng Việt ở cuối dòng (trang chỉnh số hiện chú thích này), nói rõ đơn vị (ms, khung hình...); dòng chú thích ngay trên một nhóm là mô tả nhóm (tên chiêu, làm gì).
+    kind và name của chiêu thường ghi chú "đừng đổi". Khai báo nhân vật có tune: TUNE; chiêu đặc biệt bọc bằng tuned(TUNE.<chiêu>, {...}) để lock, duration, range lấy thẳng từ TUNE.
+  - Chỗ nào đo trúng hay trượt (đòn tay, vũ khí, đạn, vùng túm, tầm khoá, bẫy, sóng...) thì gọi showReach (src/reach.js) đúng hình đo đó, để nút Tầm đánh vẽ ra. Game thật không bật nên không tốn gì.
+  - Làm xong chiêu thì thử trên design/chinh-so.html: "Luôn ra" chiêu đó, bật Tầm đánh, dừng và chạy từng khung để soát ba phần lấy đà, ra đòn, thu về và tầm trúng; đổi thử vài số trong TUNE xem trận có đổi theo không.
+  - Đổi cách chạy trận (vòng lặp, scene, camera, phím) thì thử lại trang chỉnh số: Dừng, +1 khung, tốc độ, Hộp va chạm, Tầm đánh, Lưu vào file (có bảng xác nhận).
+  - Luật chung cho mọi nhân vật (máu, va đập, chạy nhảy, giữ joystick/nút, hồi chiêu đặc biệt, trúng đòn, guard, perfect) nằm trong khối TUNE của src/rules.js, cùng cách viết như trên;
+    trang chỉnh số có thẻ "Luật chung" ở mỗi bên. Thêm luật chung mới có số thì đặt vào đây, đọc qua TUNE lúc chạy, không viết hằng số trong Fighter.js.
 - Bộ chiêu các nhân vật lưu ở design/bo-chieu.md (bảng tóm tắt cho người dùng tra). Thêm, sửa hay bỏ chiêu, đổi số liệu trong khối TUNE thì cập nhật file này ngay trong cùng lần làm.

@@ -17,6 +17,7 @@ import { hitBaton, stepGiant } from './moves/westwood.js';
 import { stepSale, placeTrap, drawField, drawTap, tapCharge, tapPulse } from './moves/sale.js';
 import { TUNE as RINGO_TUNE, deathRewind, drawScope, homeBullet } from './moves/ringo.js';
 import { showReach } from './reach.js';
+import { TUNE as RULES } from './rules.js';
 
 const STEP_W = 36; // bậc sỏi Pebble Throw: rộng, dày
 const STEP_H = 12;
@@ -43,14 +44,10 @@ const CAM_TOP = -1000;
 const HITSTOP_LIGHT = 45;
 const HITSTOP_HEAVY = 85;
 const HITSTOP_PERFECT = 130;
-const BASE_HP = 150; // máu cơ bản (nhân với HP trong Settings)
 const CLASH_CD_MS = 4000; // vừa CLASH xong thì bấy lâu sau mới CLASH lại được
 const CLASH_MS = 80; // hai cú đấm ra gần như cùng lúc mà chạm nhau: CLASH
-const SLAM_SPEED = 9; // văng vào tường/đất nhanh hơn mức này thì mất thêm máu
-const SLAM_DAMAGE = 5;
 const EDGE = 24; // đạn và thiên thạch xuất hiện, khựng lại cách rìa map ít nhất bấy nhiêu (ngoài rìa thì camera không thấy)
 const METEOR_TURN = 0.35; // thiên thạch đổi hướng tối đa mỗi khung hình (rad)
-const FALL_DAMAGE = 12; // rớt khỏi màn
 const CAM_TURN_MS = 850; // map xoay vì trọng lực đổi chiều trong bao lâu
 
 // Màn đấu: 2 người que trên cùng một màn hình
@@ -122,7 +119,7 @@ export default class GameScene extends Phaser.Scene {
     this.p2 = new Fighter(this, x2, this.terrain.h(x2), P_COLORS[1], -2, -1, chars[1]);
     this.fighters = [this.p1, this.p2];
     for (const f of this.fighters) {
-      f.maxHp = Math.round(BASE_HP * this.settings.hpMul);
+      f.maxHp = Math.round(RULES.life.hp * this.settings.hpMul);
       f.hp = f.maxHp;
     }
     // Ai do máy điều khiển: PvP không ai, đấu máy thì người 2, COM VS COM thì cả hai
@@ -409,10 +406,10 @@ export default class GameScene extends Phaser.Scene {
     if (!f || !wall.isStatic || wall.fighter || this.over || (part !== f.torso && part !== f.head)) return;
     if (this.now < f.slamFrom || this.now > f.slamUntil || !f.isStunned(this.now)) return;
     const v = f.torso.velocity;
-    if (Math.abs(v.x * normal.x + v.y * normal.y) < SLAM_SPEED) return;
+    if (Math.abs(v.x * normal.x + v.y * normal.y) < RULES.life.slamSpeed) return;
     f.slamUntil = 0;
     const side = Math.abs(normal.x) > 0.7;
-    f.hp = Math.max(0, f.hp - Math.round(SLAM_DAMAGE * this.settings.dmgMul));
+    f.hp = Math.max(0, f.hp - Math.round(RULES.life.slamDamage * this.settings.dmgMul));
     f.flashUntil = this.now + 120;
     this.slamFx = { f, vx: side ? -v.x * 0.45 : v.x * 0.7, vy: side ? Math.min(v.y, -5) : -Math.abs(v.y) * 0.45 }; // nảy lại ở khung sau (đang giữa bước vật lý)
     this.popText(f, 'SLAM!', '#ffb04a');
@@ -423,7 +420,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   get fallDamage() {
-    return Math.round(FALL_DAMAGE * this.settings.dmgMul);
+    return Math.round(RULES.life.fallDamage * this.settings.dmgMul);
   }
 
   // Rớt xuống vực: mất máu, rơi lại từ trên trời xuống chỗ an toàn

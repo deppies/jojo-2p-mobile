@@ -26,7 +26,7 @@ Trang chỉnh số: chạy `npm run dev`, mở http://localhost:5173/design/chin
   Vòng đỏ là đòn đang có hiệu lực: chấm xanh dương của đối thủ lọt vào là trúng (đấm, dùi cui, Cell Lock, đạn, thiên thạch, sóng Kinetic Field; cú tự đấm thì cẳng tay tô đỏ chạm thân đối thủ là trúng).
   Vòng hay khung cam là tầm chờ: tầm khoá Deadeye, vùng túm Self Defense, tầm tự gõ của Sale. Dải hồng là bẫy Kinetic Touch.
 - Số liệu nằm ở khối `TUNE` đầu file nhân vật; mỗi nhân vật nằm trọn trong `src/moves/<tên>.js`, `src/characters.js` chỉ là danh sách.
-- Luật chung cho mọi nhân vật (guard, perfect, tốc độ chạy, nhảy, hồi chiêu đặc biệt) ở đầu `src/Fighter.js`, chưa có trên trang chỉnh số.
+- **Luật chung** (thẻ ở đầu mỗi bên): máu, va đập, chạy nhảy, giữ joystick/nút bao lâu, hồi chiêu đặc biệt, trúng đòn, guard, perfect. Áp dụng cho mọi nhân vật, lưu vào `src/rules.js`. Máu gốc (`life.hp`) đổi từ trận mới.
 - Trang này chỉ có khi chạy `npm run dev`, bản chơi trên web và Android không có.
 
 ## Chơi trên mạng (GitHub Pages)

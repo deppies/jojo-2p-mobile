@@ -1,9 +1,11 @@
 // Trang chỉnh số liệu (chỉ dùng với `npm run dev`): game ở giữa, khối TUNE của hai nhân vật đang đấu ở hai bên, nút thử ở dưới.
 // Đổi số là trận đang chạy dùng ngay số mới; "Lưu vào file" ghi vào src/moves/<tên>.js (tools/tune-server.js).
+// Thẻ "Luật chung" ở mỗi bên: máu, chạy nhảy, đỡ đòn, Perfect... của mọi nhân vật (src/rules.js, id 'rules').
 // Nhân vật nào có `tune` trong khai báo thì tự hiện ở đây, không phải khai báo thêm.
 import '../src/main.js';
 import { CHARACTERS } from '../src/characters.js';
 import { STAGES } from '../src/stages/index.js';
+import { TUNE as RULES } from '../src/rules.js';
 
 const game = window.game;
 const $ = (sel) => document.querySelector(sel);
@@ -40,11 +42,15 @@ const state = {
   hitbox: false,
   reach: false,
   lockHp: false,
+  view: ['char', 'char'], // mỗi bên đang xem số nhân vật hay luật chung
   pick: [null, null], // tên chiêu đặc biệt muốn thử (null: ngẫu nhiên như trong game)
 };
 const saved = {}; // id nhân vật -> { 'basic.damage': số đang nằm trong file }
 const notes = {}; // id nhân vật -> { đường dẫn: chú thích }
 const charOf = (id) => CHARACTERS.find((c) => c.id === id);
+const tuneOf = (id) => (id === 'rules' ? RULES : charOf(id)?.tune);
+const fileOf = (id) => (id === 'rules' ? 'src/rules.js' : `src/moves/${id}.js`);
+const tuneIds = () => [...new Set(state.chars), 'rules']; // mọi khối số đang chỉnh được
 const scene = () => game.scene.getScene('GameScene');
 const inMatch = () => game.scene.isActive('GameScene') || game.scene.isActive('PauseScene');
 
@@ -67,20 +73,20 @@ function leaves(o, pre = '') {
 }
 
 async function loadInfo(id) {
-  if (saved[id] || !charOf(id)?.tune) return;
+  if (saved[id] || !tuneOf(id)) return;
   try {
     const r = await fetch('/__tune/info?file=' + id);
     const j = await r.json();
     saved[id] = j.values || {};
     notes[id] = j.notes || {};
   } catch {
-    saved[id] = Object.fromEntries(leaves(charOf(id).tune));
+    saved[id] = Object.fromEntries(leaves(tuneOf(id)));
     notes[id] = {};
   }
 }
 
 const unsaved = (id) => {
-  const t = charOf(id)?.tune;
+  const t = tuneOf(id);
   return t ? leaves(t).filter(([p, v]) => saved[id] && p in saved[id] && saved[id][p] !== v) : [];
 };
 
@@ -92,6 +98,21 @@ function renderSide(side) {
   box.innerHTML = '';
   const color = side ? '#ff5a5a' : '#4aa8ff';
   box.append(el('h2', {}, el('span', { className: 'dot', style: `background:${color}` }), side ? 'NGƯỜI 2' : 'NGƯỜI 1'));
+  const tabs = el('div', { className: 'tabs' });
+  for (const [v, label, tip] of [['char', 'Nhân vật', 'Số riêng của nhân vật này (src/moves/<tên>.js)'], ['rules', 'Luật chung', 'Máu, chạy nhảy, đỡ đòn, Perfect... chung cho mọi nhân vật (src/rules.js)']]) {
+    const t = el('button', { textContent: label, title: tip, className: state.view[side] === v ? 'on' : '' });
+    t.onclick = () => {
+      state.view[side] = v;
+      renderSide(side);
+    };
+    tabs.append(t);
+  }
+  box.append(tabs);
+  if (state.view[side] === 'rules') {
+    box.append(el('div', { className: 'empty', textContent: 'Áp dụng cho cả hai bên và mọi nhân vật. Máu gốc (life.hp) đổi từ trận mới.' }));
+    tuneRows(box, 'rules', RULES, side);
+    return;
+  }
 
   const pickChar = el('select', { title: 'Nhân vật (bấm Trận mới để đổi người trong trận)' });
   for (const c of CHARACTERS) pickChar.append(el('option', { value: c.id, textContent: c.name, selected: c.id === id }));
@@ -113,9 +134,14 @@ function renderSide(side) {
     box.append(el('div', { className: 'empty', textContent: `${ch.name} chưa có khối TUNE (chưa có chiêu riêng).` }));
     return;
   }
+  tuneRows(box, id, ch.tune, side);
+}
+
+// Các dòng số của một khối TUNE (id: tên nhân vật hoặc 'rules')
+function tuneRows(box, id, tune, side) {
   const N = notes[id] || {};
   let group = null;
-  for (const [p, v] of leaves(ch.tune)) {
+  for (const [p, v] of leaves(tune)) {
     const top = p.split('.')[0];
     if (top !== group) {
       group = top;
@@ -126,16 +152,17 @@ function renderSide(side) {
     const input = el('input', { type: 'number', value: v, step: 'any' });
     const reset = el('button', { textContent: '↺', title: 'Về số trong file' });
     const row = el('div', { className: 'row' }, el('label', { textContent: p.split('.').slice(1).join('.') || key }, note ? el('small', { textContent: note }) : null), input, reset);
-    const mark = () => row.classList.toggle('changed', saved[id] && p in saved[id] && saved[id][p] !== getAt(ch.tune, p));
+    const mark = () => row.classList.toggle('changed', saved[id] && p in saved[id] && saved[id][p] !== getAt(tune, p));
     input.oninput = () => {
       const n = Number(input.value);
       if (input.value === '' || !Number.isFinite(n)) return;
-      setAt(ch.tune, p, n);
+      setAt(tune, p, n);
       mark();
       refreshStatus();
+      if (id === 'rules' && state.view[1 - side] === 'rules') renderSide(1 - side); // bên kia cũng đang xem luật chung
     };
     reset.onclick = () => {
-      setAt(ch.tune, p, saved[id][p]);
+      setAt(tune, p, saved[id][p]);
       input.value = saved[id][p];
       mark();
       refreshStatus();
@@ -198,7 +225,7 @@ function bar() {
     }));
   sep();
   btn('revert', 'Về số trong file', 'Bỏ hết số vừa đổi chưa lưu', revertAll);
-  btn('save', 'Lưu vào file', 'Ghi các số đã đổi vào src/moves/<tên>.js', saveAll).classList.add('save');
+  btn('save', 'Lưu vào file', 'Ghi các số đã đổi vào src/moves/<tên>.js và src/rules.js', saveAll).classList.add('save');
   b.append(el('span', { id: 'status' }));
   refreshButtons();
 }
@@ -213,7 +240,7 @@ function refreshButtons() {
 }
 
 function refreshStatus() {
-  const ids = [...new Set(state.chars)];
+  const ids = tuneIds();
   const n = ids.reduce((a, id) => a + unsaved(id).length, 0);
   const s = $('#status');
   s.textContent = n ? `${n} số đã đổi, chưa lưu` : 'Số trong trận = số trong file';
@@ -223,8 +250,8 @@ function refreshStatus() {
 }
 
 function revertAll() {
-  for (const id of new Set(state.chars)) {
-    const t = charOf(id)?.tune;
+  for (const id of tuneIds()) {
+    const t = tuneOf(id);
     if (t) for (const [p] of unsaved(id)) setAt(t, p, saved[id][p]);
   }
   renderSides();
@@ -237,7 +264,7 @@ function confirmSave(groups) {
     const rows = [];
     for (const [id, list] of groups) {
       for (const [p, v] of list) {
-        rows.push(el('tr', {}, el('td', { textContent: `src/moves/${id}.js` }), el('td', { textContent: p }), el('td', { className: 'num', textContent: saved[id][p] }), el('td', { textContent: '→' }), el('td', { className: 'num new', textContent: v })));
+        rows.push(el('tr', {}, el('td', { textContent: fileOf(id) }), el('td', { textContent: p }), el('td', { className: 'num', textContent: saved[id][p] }), el('td', { textContent: '→' }), el('td', { className: 'num new', textContent: v })));
       }
     }
     const ok = el('button', { className: 'ok', textContent: 'Xác nhận, ghi vào file' });
@@ -266,7 +293,7 @@ function confirmSave(groups) {
 
 async function saveAll() {
   const s = $('#status');
-  const groups = [...new Set(state.chars)].map((id) => [id, unsaved(id)]).filter(([, l]) => l.length);
+  const groups = tuneIds().map((id) => [id, unsaved(id)]).filter(([, l]) => l.length);
   if (!groups.length) return;
   const wasPaused = state.paused;
   state.paused = true; // dừng trận trong lúc xem lại
@@ -480,7 +507,7 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- Bắt đầu ----------
 async function start() {
-  await Promise.all(CHARACTERS.map((c) => loadInfo(c.id)));
+  await Promise.all([...CHARACTERS.map((c) => c.id), 'rules'].map(loadInfo));
   bar();
   hookLoop();
   window.dispatchEvent(new Event('resize')); // khung game vừa ô giữa

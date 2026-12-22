@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BASE_W, safePad } from './screen.js';
+import { TUNE as R } from './rules.js'; // giữ joystick, giữ nút bao lâu: R.input
 
 // Điều khiển cho 2 người.
 // Điện thoại: mỗi người 1 joystick (góc dưới phía ngoài) + 1 nút chiêu (góc dưới phía trong).
@@ -9,9 +10,6 @@ import { BASE_W, safePad } from './screen.js';
 // giữ xuống 0,15 giây để đỡ đòn, gạt xuống rồi thả ngay để tụt khỏi bục. Bàn phím thì nhạy hơn (0,06 giây).
 // Nút chiêu: chạm nhanh là chiêu thường; giữ đủ 0,25 giây thì chiêu đặc biệt tự tung ngay (không cần thả).
 
-export const HOLD_UP_MS = 160; // giữ joystick lên bao lâu thì nhảy
-export const HOLD_DOWN_MS = 150; // giữ xuống bao lâu thì đỡ; gạt nhanh hơn thế rồi thả là tụt qua bục
-export const SPECIAL_HOLD_MS = 250; // giữ nút chiêu bao lâu thì thành chiêu đặc biệt
 
 const KEYS = [
   { left: 'A', right: 'D', up: 'W', down: 'S', action: 'F' },
@@ -179,7 +177,7 @@ export default class Controls {
       if (upHeld) {
         if (aimOnly(st.upSince)) st.upFired = true;
         if (st.upSince < 0) st.upSince = now;
-        if (!st.upFired && now - st.upSince >= (k.up.isDown ? 60 : HOLD_UP_MS)) {
+        if (!st.upFired && now - st.upSince >= (k.up.isDown ? 60 : R.input.holdUp)) {
           jump = true;
           st.upFired = true;
         }
@@ -193,7 +191,7 @@ export default class Controls {
       if (downHeld) {
         if (st.downSince < 0 || aimOnly(st.downSince)) st.downSince = now;
       }
-      const guard = downHeld && now - st.downSince >= (k.down.isDown ? 60 : HOLD_DOWN_MS);
+      const guard = downHeld && now - st.downSince >= (k.down.isDown ? 60 : R.input.holdDown);
       // Gạt xuống rồi thả ngay (chưa kịp thành đỡ): tụt xuống khỏi bục. Bàn phím: chạm nhanh phím xuống.
       const drop = !downHeld && st.downSince >= 0 && now - st.downSince < 200 && !held;
       if (!downHeld) st.downSince = -1;
@@ -217,7 +215,7 @@ export default class Controls {
           st.chargeFrom = now;
           st.charge = 0;
         } else {
-          st.charge = Math.min(1, (now - st.chargeFrom) / SPECIAL_HOLD_MS);
+          st.charge = Math.min(1, (now - st.chargeFrom) / R.input.specialHold);
           if (st.charge >= 1 && canAct) {
             special = true;
             st.fired = true;
@@ -225,7 +223,7 @@ export default class Controls {
           }
         }
       } else if (st.pressSince >= 0) {
-        if (!st.fired && now - st.pressSince < SPECIAL_HOLD_MS) basic = true;
+        if (!st.fired && now - st.pressSince < R.input.specialHold) basic = true;
         st.pressSince = -1;
         st.fired = false;
         st.charge = 0;

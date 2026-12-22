@@ -77,7 +77,7 @@ export function scanTune(src) {
 
 const fileOf = (name) => {
   if (!/^[a-z0-9-]+$/.test(name || '')) return null;
-  const f = path.join(MOVES, name + '.js');
+  const f = name === 'rules' ? path.resolve('src/rules.js') : path.join(MOVES, name + '.js'); // rules: luật chung
   return fs.existsSync(f) ? f : null;
 };
 

@@ -24,6 +24,9 @@
       .row.changed input { border-color: #ffb020; color: #ffd84a; }
       .row button { padding: 0; width: 18px; height: 18px; border: 0; background: none; color: #ffb020; cursor: pointer; visibility: hidden; }
       .row.changed button { visibility: visible; }
+      .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+      .tabs button { flex: 1; background: #22273a; color: #c9cbd8; border: 1px solid #333a52; border-radius: 5px; padding: 4px 0; font: inherit; cursor: pointer; }
+      .tabs button.on { background: #ffd84a; color: #14081f; border-color: #ffd84a; font-weight: bold; }
       .empty { color: #8a8da0; margin-top: 10px; line-height: 1.4; }
       #bar { grid-column: 1 / 4; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; background: #1b1f2e; border-top: 1px solid #2b3045; }
       #bar .sep { width: 1px; height: 22px; background: #333a52; margin: 0 4px; }
