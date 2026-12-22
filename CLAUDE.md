@@ -8,7 +8,7 @@
 - Toàn bộ chữ hiển thị trong game là TIẾNG ANH (tên chiêu, nút, thông báo). Trả lời người dùng vẫn bằng tiếng Việt.
 
 ## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
-MỖI NHÂN VẬT MỘT FILE src/moves/<tên>.js: khối TUNE (số liệu cân bằng) ở đầu, mã chiêu ở giữa, khai báo nhân vật (tên, Stand, hình, chiêu) ở cuối; src/characters.js chỉ là danh sách. Cách viết TUNE và trang chỉnh số: xem Quy tắc làm việc. Hình vẽ trong src/figures/ (core.js bộ vẽ chung, part*.js từng nhân vật, props.js vũ khí và đồ vật, index.js danh sách; sticknodes.js là cửa vào, render.js có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
+MỖI NHÂN VẬT MỘT FILE src/moves/<tên>.js: khối TUNE (số liệu cân bằng) ở đầu, mã chiêu ở giữa, khai báo nhân vật (tên, Stand, hình, chiêu) ở cuối; src/characters.js chỉ là danh sách. Cách viết TUNE và trang chỉnh số: xem Quy tắc làm việc. Hình vẽ trong src/figures/ (core.js bộ vẽ chung, stick/ từng nhân vật, props.js khung vẽ đồ vật, index.js danh sách; sticknodes.js là cửa vào, render.js có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
 Trước khi đề xuất hay làm (hoặc làm lại) một nhân vật: đọc kỹ trang wiki của nhân vật đó VÀ trang wiki của Stand của họ
 (JoJo Wiki jojowiki.com, thêm Fandom nếu cần): ngoại hình, tính cách, lối đánh trong truyện, năng lực Stand, các trận đấu đã có.
 Chiêu và lối đánh phải bám theo những gì nhân vật và Stand thật sự làm trong truyện; khi đề xuất thì nói rõ chiêu nào lấy từ cảnh nào, chiêu nào là tự sáng tạo thêm.
@@ -19,17 +19,17 @@ dáng mảnh, không cơ bắp cuồn cuộn (người dùng chê bản cũ "buf
 Mẫu chuẩn để vẽ theo: Jotaro + Star Platinum, DIO + The World.
 Tổ chức file: MỖI NHÂN VẬT MỘT FILE trong src/figures/stick/ (jotaro.js, dio.js, johngalli.js...), gồm cả người, Stand và vũ khí, đồ vật của họ (export default { user, stand, items }; nhiều Stand thì stand là mảng). Đồ nghề dùng chung ở stick/common.js.
 Xem tất cả hình một lượt: design/tat-ca.html. Trang xem tự tìm file, không phải khai báo thêm: design/thu-phong-cach.html?who=<id người hoặc Stand>, design/thu-do-vat.html?who=<tên file>.
-Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật); Pucci trăng non + C-MOON (stick/pucci.js, chỉ đi trên map Cape Canaveral; cùng file đã vẽ mới Pucci lúc đầu, Whitesnake, Made in Heaven, đĩa, thánh giá, xương, CHƯA dùng trong trận). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để Kinetic Touch phủ xanh hai chân), rồi xoá hình cũ.
+Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật); Pucci trăng non + C-MOON (stick/pucci.js, chỉ đi trên map Cape Canaveral; cùng file đã vẽ mới Pucci lúc đầu, Whitesnake, Made in Heaven, đĩa, thánh giá, xương, CHƯA dùng trong trận). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để Kinetic Touch phủ xanh hai chân).
 Chariot Requiem (stick/requiem.js, chỉ đi trên map Colosseum, luôn cầm Mũi tên).
 Diavolo + King Crimson (stick/diavolo.js, nhân vật phụ trên map Colosseum, cảnh kết ở src/stages/timeerase.js).
 Van Gogh, Pinocchio, đàn dê và sói, dàn nhân vật truyện (stick/vangogh.js, pinocchio.js, beasts.js, fablecast.js; chỉ trên map Bohemian Rhapsody).
-Jotaro, DIO, Johngalli mới có bản vẽ mới, CHƯA nối; nhân vật chưa nối vẫn dùng hình cũ trong src/figures/part*.js, props.js.
+Jotaro, DIO (kèm Stand) đã vẽ, CHƯA nối; Johngalli mới có súng. Hình cũ (part*.js, đồ vật trong props.js) đã xoá 2026-12-22, còn trong lịch sử git.
 Nhiều session vẽ cùng lúc: mỗi session một nhân vật, chỉ sửa file của nhân vật đó, KHÔNG sửa stick/common.js, core.js hay trang xem; cần thêm đồ nghề thì viết ngay trong file của mình.
 Lúc vẽ: mở trang ảnh gốc và trang xem bản vẽ ở khung bên phải cho người dùng theo dõi; vẽ xong đặt cạnh ảnh gốc soát ít nhất một lần rồi mới gửi.
 Trên mặt vẫn phải vẽ đủ những nét riêng khác cho đúng nguyên tác: râu, sẹo, vết bớt, hình xăm, hoa văn, trang sức, mặt nạ, lông mày đặc trưng...
 Thiết kế nhân vật thì vẽ LUÔN vũ khí và vật dụng liên quan tới họ (súng, dao, đĩa, mũi tên...) để lúc làm bộ chiêu không phải thiết kế lại.
 Vẽ xong phải đối chiếu lại từng điểm với ảnh gốc, thiếu điểm nào thì bổ sung tới khi đủ.
-Ngoại hình theo hình gốc (manga/anime, tìm nhiều ảnh chứ không chỉ wiki), tự vẽ lại bằng khối màu. Bản thiết kế: design/nhan-vat.html (mở bằng npm run dev; dùng đúng mã vẽ của game).
+Ngoại hình theo hình gốc (manga/anime, tìm nhiều ảnh chứ không chỉ wiki), tự vẽ lại bằng khối màu. Xem hình: design/tat-ca.html (mở bằng npm run dev; dùng đúng mã vẽ của game).
 Trong trận, hình được chia tam giác sẵn và đẩy thẳng vào card đồ hoạ (mesh trong core.js, src/gfxmesh.js): khung toạ độ phải là phép biến đổi thẳng, và không ghép số thay đổi theo khung hình vào chuỗi hình.
 Stand vẽ cùng phong cách, cỡ ngang người dùng (không to hơn nhiều). Dấu tam giác màu trên đầu cho biết người chơi XANH/ĐỎ.
 
@@ -50,10 +50,9 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Ringo Roadagain (Steel Ball Run), Stand Mandom, tay súng, tua lại 6 giây: design/chi-tiet/ringo.md
 - Thêm nhân vật mới thì tạo design/chi-tiet/<tên>.md và thêm một dòng ở đây, không viết chi tiết vào CLAUDE.md.
   Mã thì tạo src/moves/<tên>.js theo mẫu moves/ringo.js (TUNE, chiêu, khai báo có tune: TUNE, export default) rồi thêm một dòng vào src/characters.js.
-- Đã thiết kế ngoại hình và đồ vật (src/figures/), CHƯA có chiêu nên chưa vào màn chọn: Jonathan (kiếm Luck & Pluck), Dio Phần 1 (mặt nạ đá),
-  DIO có áo và không áo + The World (dao, xe lu), Jotaro + Star Platinum (thuốc lá), Death 13 (lưỡi hái, Mannish Boy, bọ cạp),
-  Johngalli A. + Manhattan Transfer (súng bắn tỉa), Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO),
-  Weather Report + Stand (mây, sét, ếch độc, cầu vồng, ốc sên). Chữ hay mắt răng chỉ giữ ở mặt nạ, mặt Stand và mặt hề của Death 13.
+- Đã có hình (src/figures/stick/), CHƯA có chiêu nên chưa vào màn chọn: Jotaro + Star Platinum, DIO + The World, Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO), súng giấu trong gậy của Johngalli A.
+  Hình cũ đã xoá, phải vẽ mới từ đầu: Jonathan (kiếm Luck & Pluck), Dio Phần 1 (mặt nạ đá), Death 13 (lưỡi hái, Mannish Boy, bọ cạp), Johngalli A. + Manhattan Transfer, Weather Report + Stand (mây, sét, ếch độc, cầu vồng, ốc sên),
+  DIO không áo, dao, xe lu. Chữ hay mắt răng chỉ giữ ở mặt nạ, mặt Stand và mặt hề của Death 13.
 - Chiêu tối thượng của từng nhân vật: chưa làm.
 
 ## Bản 1.0 (người dùng chốt 2026-12-20)

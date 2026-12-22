@@ -76,10 +76,10 @@ Chọn nhân vật xong thì chọn map. Ô **RANDOM** bốc một map bất k�
 Nhân vật vẽ trên khung người que: khối màu hai tông sáng tối, mép mảnh cùng tông, nếp vải, tóc nhiều lớp; không vẽ mắt, mũi, miệng nhưng có đủ râu, sẹo, hình xăm, trang sức.
 Bảng tóm tắt bộ chiêu từng nhân vật: `design/bo-chieu.md`.
 
-Mã vẽ: `src/figures/` (`core.js` bộ vẽ chung, `part*.js` từng nhân vật, `props.js` vũ khí và đồ vật). Bản thiết kế xem bằng `npm run dev` rồi mở `/design/nhan-vat.html`.
-Đang vẽ lại theo phong cách mới (JoJo Stick Nodes, không viền, dáng mảnh): `src/figures/stick/`, mỗi nhân vật một file gồm người, Stand và đồ vật. Đã vào game: Sale, Westwood, Ringo (nối ở `stick/index.js`). Vẽ xong, chưa vào game: Jotaro, DIO (kèm Stand). Ghi chú đối chiếu với ảnh gốc: `design/ghi-chu/`. Xem ở `/design/thu-phong-cach.html?who=dio` và `/design/thu-do-vat.html?who=johngalli`.
+Mã vẽ: `src/figures/` (`core.js` bộ vẽ chung, `props.js` khung vẽ đồ vật, `stick/` từng nhân vật). Xem tất cả hình bằng `npm run dev` rồi mở `/design/tat-ca.html`.
+Phong cách vẽ (JoJo Stick Nodes, không viền, dáng mảnh): `src/figures/stick/`, mỗi nhân vật một file gồm người, Stand và đồ vật. Đã vào game: Sale, Westwood, Ringo (nối ở `stick/index.js`). Vẽ xong, chưa vào game: Jotaro, DIO (kèm Stand). Ghi chú đối chiếu với ảnh gốc: `design/ghi-chu/`. Xem ở `/design/thu-phong-cach.html?who=dio` và `/design/thu-do-vat.html?who=johngalli`.
 
-Đã thiết kế ngoại hình, chưa có bộ chiêu nên chưa vào màn chọn: Jonathan, Dio (Phần 1), DIO + The World, Jotaro + Star Platinum, Death 13, Johngalli A. + Manhattan Transfer, Pucci + Whitesnake / C-MOON / Made in Heaven, Weather Report + Stand.
+Đã có hình, chưa có bộ chiêu nên chưa vào màn chọn: DIO + The World, Jotaro + Star Platinum, Pucci + Whitesnake / C-MOON / Made in Heaven. Hình cũ đã xoá, phải vẽ mới: Jonathan, Dio (Phần 1), Death 13, Johngalli A. (mới có súng) + Manhattan Transfer, Weather Report + Stand.
 
 Dưới tên nhân vật là các ô chiêu 1, 2, 3...: viền trắng là chiêu đang chọn, ô vàng là dùng được, ô tối là đang hồi (phần sáng dâng dần lên).
 
