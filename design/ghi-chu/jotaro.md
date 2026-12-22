@@ -81,3 +81,4 @@ Chọn màu theo **anime** (da tím, khăn đỏ cam, găng và bốt đen ánh 
 - Mảnh giữa băng trán: trắng bạc (bản trước vẽ xanh ngọc là sai).
 - Vóc: wiki tả cao, vạm vỡ, cơ bắp hơn cả Jotaro; Stand thiên về sức mạnh nên phải trông KHOẺ (người dùng nhắc 2026-12-22). Làm bằng thân chữ V: vai và ngực nở, bắp tay, đùi nở, eo và ống chân thon. KHÔNG tăng dày đều cả người: build 0.86 bị chê gầy, 1.08 bị chê đầy đặn quá.
 - Khác ảnh: găng, bốt sáng hơn đen một bậc để thấy nếp.
+- Người dùng chốt 2026-12-22: Jotaro phải trông khoẻ (vai và ngực rộng, bắp tay nở, eo gọn); mặt Star Platinum đầy, góc hàm vuông, không hóp.
