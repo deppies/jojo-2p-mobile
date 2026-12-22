@@ -16,6 +16,7 @@ Phải báo trước chiêu và ngoại hình định làm, chờ người dùng
 
 Cách vẽ (phong cách mới, đang vẽ lại lần lượt từng nhân vật): kiểu JoJo Stick Nodes trên khung ragdoll. Màu phẳng hai tông sáng tối, KHÔNG viền đen, KHÔNG viền phát sáng;
 dáng mảnh, không cơ bắp cuồn cuộn (người dùng chê bản cũ "buffed"); tay chân là ống tròn đều, đầu ống bo tròn, bàn tay là đầu ống trơn không ngón; đầu tròn trơn. KHÔNG vẽ mắt, mũi, miệng, nhưng tóc, mũ, quần áo phải chi tiết và đẹp.
+  Stand cũng vậy: chỉ làm những điểm đặc trưng, chỉ vẽ mặt khi đó KHÔNG phải mặt người (King Crimson mặt trống, chỉ Epitaph trên trán có mặt; Star Platinum, The World mặt trống).
 Mẫu chuẩn để vẽ theo: Jotaro + Star Platinum, DIO + The World.
 Thiết kế nhân vật mới (hay vẽ lại): TRƯỚC KHI vẽ phải xem hình các nhân vật hiện có (design/tat-ca.html) và mã của vài người gần kiểu nhất để tham khảo tỉ lệ, độ dày, cách tô bóng, nếp vải, mức chi tiết; vẽ xong đặt đứng cạnh họ để soát cho đồng bộ.
 Tổ chức file: MỖI NHÂN VẬT MỘT FILE trong src/figures/stick/ (jotaro.js, dio.js, johngalli.js...), gồm cả người, Stand và vũ khí, đồ vật của họ (export default { user, stand, items }; nhiều Stand thì stand là mảng). Đồ nghề dùng chung ở stick/common.js.
@@ -53,7 +54,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   Mã thì tạo src/moves/<tên>.js theo mẫu moves/ringo.js (TUNE, chiêu, khai báo có tune: TUNE, export default) rồi thêm một dòng vào src/characters.js.
 - Đã có hình (src/figures/stick/), CHƯA có chiêu nên chưa vào màn chọn: Jotaro + Star Platinum, DIO + The World, Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO), súng giấu trong gậy của Johngalli A.
   Hình cũ đã xoá, phải vẽ mới từ đầu: Jonathan (kiếm Luck & Pluck), Dio Phần 1 (mặt nạ đá), Death 13 (lưỡi hái, Mannish Boy, bọ cạp), Johngalli A. + Manhattan Transfer, Weather Report + Stand (mây, sét, ếch độc, cầu vồng, ốc sên),
-  DIO không áo, dao, xe lu. Chữ hay mắt răng chỉ giữ ở mặt nạ, mặt Stand và mặt hề của Death 13.
+  DIO không áo, dao, xe lu. Chữ hay mắt răng chỉ giữ ở mặt nạ, mặt Stand không phải mặt người và mặt hề của Death 13.
 - Chiêu tối thượng của từng nhân vật: chưa làm.
 
 ## Bản 1.0 (người dùng chốt 2026-12-20)
