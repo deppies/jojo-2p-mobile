@@ -1,6 +1,6 @@
 # Bộ chiêu các nhân vật
 
-Bản tóm tắt để tra nhanh. Số liệu gốc nằm trong `src/characters.js`; đổi chiêu thì sửa cả file này.
+Bản tóm tắt để tra nhanh. Số liệu gốc nằm trong khối `TUNE` đầu mỗi file `src/moves/<tên>.js`; đổi chiêu thì sửa cả file này.
 Cập nhật lần cuối: 2026-12-20.
 
 | Nhân vật | Stand | Lối đánh | Tình trạng |

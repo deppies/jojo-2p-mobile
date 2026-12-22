@@ -8,7 +8,7 @@
 - Toàn bộ chữ hiển thị trong game là TIẾNG ANH (tên chiêu, nút, thông báo). Trả lời người dùng vẫn bằng tiếng Việt.
 
 ## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
-Dữ liệu nằm trong src/characters.js, hình vẽ trong src/figures/ (core.js bộ vẽ chung, part*.js từng nhân vật, props.js vũ khí và đồ vật, index.js danh sách; sticknodes.js là cửa vào, render.js có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
+MỖI NHÂN VẬT MỘT FILE src/moves/<tên>.js: khối TUNE (số liệu cân bằng: sát thương, hồi chiêu, tầm...) ở đầu, mã chiêu ở giữa, khai báo nhân vật (tên, Stand, hình, chiêu) ở cuối; src/characters.js chỉ là danh sách. Trang chỉnh số design/chinh-so.html (npm run dev): game ở giữa, TUNE hai nhân vật hai bên, Lưu vào file ghi thẳng vào khối TUNE (tools/tune-server.js chỉ thay con số, giữ chú thích). Chỗ nào đo trúng/trượt (chiêu mới cũng vậy) thì gọi showReach (src/reach.js) để nút Tầm đánh vẽ ra; trong game thật nó không làm gì. Khai báo nhân vật có `tune: TUNE` là tự hiện ở trang đó và ở window.TUNE trong Console. Viết TUNE: mỗi số một khoá, chú thích tiếng Việt cùng dòng (trang hiện chú thích này), dòng chú thích ngay trên một nhóm là mô tả nhóm. Hình vẽ trong src/figures/ (core.js bộ vẽ chung, part*.js từng nhân vật, props.js vũ khí và đồ vật, index.js danh sách; sticknodes.js là cửa vào, render.js có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
 Trước khi đề xuất hay làm (hoặc làm lại) một nhân vật: đọc kỹ trang wiki của nhân vật đó VÀ trang wiki của Stand của họ
 (JoJo Wiki jojowiki.com, thêm Fandom nếu cần): ngoại hình, tính cách, lối đánh trong truyện, năng lực Stand, các trận đấu đã có.
 Chiêu và lối đánh phải bám theo những gì nhân vật và Stand thật sự làm trong truyện; khi đề xuất thì nói rõ chiêu nào lấy từ cảnh nào, chiêu nào là tự sáng tạo thêm.
@@ -56,6 +56,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Ringo Roadagain (Steel Ball Run), Stand Mandom, tay súng, tua lại 6 giây: design/chi-tiet/ringo.md
 - Secco (Vento Aureo), Stand Oasis, đã duyệt hình dạng, CHƯA duyệt chiêu: design/chi-tiet/secco.md
 - Thêm nhân vật mới thì tạo design/chi-tiet/<tên>.md và thêm một dòng ở đây, không viết chi tiết vào CLAUDE.md.
+  Mã thì tạo src/moves/<tên>.js theo mẫu moves/ringo.js (TUNE, chiêu, khai báo có tune: TUNE, export default) rồi thêm một dòng vào src/characters.js.
 - Đã thiết kế ngoại hình và đồ vật (src/figures/), CHƯA có chiêu nên chưa vào màn chọn: Jonathan (kiếm Luck & Pluck), Dio Phần 1 (mặt nạ đá),
   DIO có áo và không áo + The World (dao, xe lu), Jotaro + Star Platinum (thuốc lá), Death 13 (lưỡi hái, Mannish Boy, bọ cạp),
   Johngalli A. + Manhattan Transfer (súng bắn tỉa), Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO),
@@ -97,7 +98,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   - Joystick cũng định hướng đòn đánh (đòn thường, chiêu đấm, phát bắn của Ringo): đẩy hướng nào lúc ra đòn (thả nút với đòn thường, lúc chiêu tự tung với chiêu đặc biệt) thì đánh hướng đó; không đẩy thì tự nhắm đối thủ. Thiên thạch không ngắm được: luôn bay về Westwood. Deadeye của Ringo cũng không: tự ngắm vào đầu.
     Nhấn nút chiêu trước rồi mới đẩy lên/xuống thì chỉ là ngắm (có mũi tên chỉ hướng), không nhảy hay đỡ.
   - Nút chiêu:
-    - Chạm nhanh: chiêu thường (basic), mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (char.basic trong characters.js). Không có chuỗi đòn. Secco tạm dùng cú đấm chung (BASIC trong specials.js) vì chưa duyệt chiêu.
+    - Chạm nhanh: chiêu thường (basic), mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js). Không có chuỗi đòn. Secco tạm dùng cú đấm chung (BASIC trong specials.js) vì chưa duyệt chiêu.
     - Giữ đủ 0,25 giây (SPECIAL_HOLD_MS trong src/Controls.js): chiêu đặc biệt (special) tự tung ngay lúc thanh tích tụ đầy, không cần thả.
       Đã tung rồi mà vẫn giữ thì không ra thêm gì, phải thả ra bấm lại. Đang hồi chiêu thì giữ không tích tụ, giữ quá 0,25 giây rồi thả cũng không ra chiêu thường.
       Đầy thanh mà đang choáng/bận/đỡ thì chiêu chờ, hết là tự tung nếu vẫn giữ nút. Mỗi lần dùng xong, một chiêu đặc biệt mới được chọn ngẫu nhiên trong bộ chiêu của nhân vật.
@@ -135,4 +136,4 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   chờ người dùng duyệt rồi mới chốt và commit. Người dùng chưa duyệt thì chưa commit; người dùng muốn sửa thì sửa rồi cho xem lại.
 - Commit sau mỗi giai đoạn (sau khi người dùng đã duyệt).
 - Cập nhật README.
-- Bộ chiêu các nhân vật lưu ở design/bo-chieu.md (bảng tóm tắt cho người dùng tra). Thêm, sửa hay bỏ chiêu, đổi số liệu trong characters.js thì cập nhật file này ngay trong cùng lần làm.
+- Bộ chiêu các nhân vật lưu ở design/bo-chieu.md (bảng tóm tắt cho người dùng tra). Thêm, sửa hay bỏ chiêu, đổi số liệu trong khối TUNE thì cập nhật file này ngay trong cùng lần làm.

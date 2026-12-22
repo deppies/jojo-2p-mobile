@@ -22,4 +22,4 @@ Tách từ CLAUDE.md. Đổi chiêu, số liệu hay ngoại hình thì sửa �
   Hiệu ứng khóa của Sale: thứ gì bị khóa thì CHÍNH NÓ chuyển màu xanh lá và có viền xanh ôm sát hình, không vẽ vòng tròn hay khung quanh. Dính bẫy thì chỉ xanh đúng bàn tay, bàn chân hay đầu bị ghim;
   đạn, sỏi, thiên thạch bị ghim cũng xanh cả vật (tinted trong draw.js).
   Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ).
-  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood gọi ra nó (ngoại lệ của miễn nhiễm). Số liệu: pinShots trong characters.js, các hằng số đầu src/moves/sale.js.
+  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood gọi ra nó (ngoại lệ của miễn nhiễm). Số liệu: khối TUNE đầu src/moves/sale.js (TUNE.pin là vật bị ghim).

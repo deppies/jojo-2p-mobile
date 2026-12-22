@@ -6,6 +6,7 @@ import StageScene from './StageScene.js';
 import GameScene from './GameScene.js';
 import PauseScene from './PauseScene.js';
 import { BASE_H, gameWidth, watchScreenSize } from './screen.js';
+import { CHARACTERS } from './characters.js';
 
 // Cấu hình game: cao 720, rộng 1280-2000 theo tỉ lệ màn hình để phủ kín, không hở hai bên (xem screen.js).
 // Vật lý dùng Matter.js có sẵn trong Phaser 3.
@@ -40,6 +41,8 @@ watchScreenSize(game);
 if (import.meta.env.DEV) {
   // Chỉ để kiểm tra khi phát triển (không có trong bản game): skill web-game-playtest đọc trạng thái trận ở đây
   window.game = game;
+  // Số liệu từng nhân vật (khối TUNE đầu src/moves/<tên>.js, nhân vật mới có tune là tự vào đây): đổi trong Console là có tác dụng ngay, tải lại trang thì về như cũ
+  window.TUNE = Object.fromEntries(CHARACTERS.filter((c) => c.tune).map((c) => [c.id, c.tune]));
   window.render_game_to_text = () => {
     const active = game.scene.getScenes(true).map((q) => q.scene.key);
     const g = game.scene.getScene('GameScene');

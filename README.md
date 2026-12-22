@@ -12,6 +12,23 @@ Làm bằng Phaser 3 + Matter.js + Vite.
    Muốn chơi trên điện thoại: điện thoại và máy tính dùng chung Wi-Fi, mở địa chỉ "Network" hiện ra, rồi xoay ngang điện thoại.
 5. Tắt game: bấm Ctrl + C trong PowerShell.
 
+## Tự chỉnh số liệu nhân vật
+
+Trang chỉnh số: chạy `npm run dev`, mở http://localhost:5173/design/chinh-so.html (mở cửa sổ to, máy tính).
+
+- Giữa là trận đấu, hai bên là số liệu của hai nhân vật đang đấu kèm chú thích. Đổi số là trận dùng ngay số mới; ô đã đổi tô vàng, nút ↺ trả một ô về số trong file.
+- **Lưu vào file**: hiện trước bảng mọi số đã đổi (file, tên số, số cũ → số mới), bấm Xác nhận mới ghi vào `src/moves/<tên>.js` (chú thích và phần còn lại giữ nguyên), Huỷ thì không ghi gì. **Về số trong file**: bỏ hết số chưa lưu.
+- Đang gõ số thì phím không điều khiển nhân vật. Gõ xong bấm Enter (hay Esc), hoặc bấm vào bất kỳ chỗ nào khác, là phím lại điều khiển nhân vật.
+- Ô chọn ở đầu mỗi bên: đổi nhân vật, và "Luôn ra" một chiêu đặc biệt để thử chiêu đó liên tục.
+- Thanh dưới: chế độ (COM VS COM, người 1 đấu máy, 2 người bàn phím), map, Trận mới; Dừng / +1 khung (xem từng hình động tác), tốc độ ×1 ×0.5 ×0.25 ×0.1;
+  Hộp va chạm (khung vật lý), Tầm đánh, Đầy máu, Khoá máu (không ai chết), Hồi chiêu ngay. Phím Space: dừng / chạy.
+- **Tầm đánh**: vẽ đúng những gì game dùng để tính trúng hay trượt. Chấm xanh dương là điểm đo trên người (đầu, thân, bắp tay, đùi, cổ), vòng xanh dương là Stand.
+  Vòng đỏ là đòn đang có hiệu lực: chấm xanh dương của đối thủ lọt vào là trúng (đấm, dùi cui, Cell Lock, đạn, thiên thạch, sóng Kinetic Field; cú tự đấm thì cẳng tay tô đỏ chạm thân đối thủ là trúng).
+  Vòng hay khung cam là tầm chờ: tầm khoá Deadeye, vùng túm Self Defense, tầm tự gõ của Sale. Dải hồng là bẫy Kinetic Touch.
+- Số liệu nằm ở khối `TUNE` đầu file nhân vật; mỗi nhân vật nằm trọn trong `src/moves/<tên>.js`, `src/characters.js` chỉ là danh sách.
+- Luật chung cho mọi nhân vật (guard, perfect, tốc độ chạy, nhảy, hồi chiêu đặc biệt) ở đầu `src/Fighter.js`, chưa có trên trang chỉnh số.
+- Trang này chỉ có khi chạy `npm run dev`, bản chơi trên web và Android không có.
+
 ## Chơi trên mạng (GitHub Pages)
 
 Link chơi: https://deppies.github.io/jojo-2p-mobile/ (xoay ngang điện thoại).

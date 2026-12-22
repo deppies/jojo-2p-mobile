@@ -9,6 +9,8 @@ import { S, begin, drawBody, rigOf } from '../figures/core.js';
 import { LOOKS } from '../figures/index.js';
 import { tintOf } from '../draw.js';
 import { FALL_Y } from '../terrain.js';
+import { tuned } from '../specials.js';
+import { showReach } from '../reach.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const Wrap = Phaser.Math.Angle.Wrap;
@@ -16,33 +18,78 @@ const clamp = Phaser.Math.Clamp;
 const GREEN = 0x4dff7a;
 const ARM = 52; // tay Kraft Work dài bấy nhiêu
 
-// Nội tại: đứng gần vật đang bị ghim thì Kraft Work tự gõ
-const TAP_RANGE = 180; // từ thân Sale tới mép vật
-const TAP_TOTAL = 1000;
-const TAP_GAP = 250;
-// Kinetic Touch đặt bẫy
-const TRAP_REACH = 200; // với tới mặt đất, tường, bục cách Sale bấy nhiêu
-const FEET_REACH = 340; // đang nhảy cũng chạm được xuống đất ngay bên dưới
-const SEEK = 420; // không đẩy joystick thì tự quay về vật bay gần nhất trong tầm này
-const TRAP_MS = 4000;
-const TRAP_HALF = 38; // bẫy rộng mỗi bên
-const PIN_MS = 2000; // bộ phận chạm bẫy bị ghim bấy lâu
-// Kinetic Field
-const FIELD_WIND = 160;
-const FIELD_MS = 1000;
-const FIELD_R = 240;
+// ===================== SỐ LIỆU SALE (chỉnh ở đây) =====================
+// Đơn vị: ms = mili giây (1000 = 1 giây). damage: máu bị trừ (máu gốc 180). knock: lực hất văng.
+// Bản dev: gõ TUNE.sale trong Console để xem và đổi thử ngay trong trận.
+export const TUNE = {
+  // Kinetic Touch (chiêu thường): chạm vào vật bay thì ghim nó; nhắm vào đất, tường, bục thì đặt bẫy. Không gây sát thương.
+  basic: {
+    kind: 'punch', name: 'Kinetic Touch', touch: true, light: true, // kiểu chiêu và tên: đừng đổi
+    damage: 0, knock: 0,
+    lunge: 4, // nhoài tới
+    windup: 120, active: 240, lag: 320,
+    cooldown: 2400,
+  },
+  // Vật bị ghim rồi được gõ cho bay đi (đạn, thiên thạch, vật của map)
+  pin: {
+    hits: 1, // số cú gõ nạp lực trước khi bay
+    power: 14, // mỗi cú thêm bấy nhiêu sát thương
+    maxDamage: 40,
+    speed: 22, // tốc độ bay đi
+    hold: 10000, // ghim bấy lâu rồi rơi xuống
+  },
+  // Nội tại: đứng gần vật đang bị ghim thì Kraft Work tự gõ chậm rồi bắn nó vào đối thủ
+  tap: {
+    range: 180, // từ thân Sale tới mép vật
+    total: 1000, // gõ đủ bấy lâu thì bắn
+    gap: 250, // mỗi cú gõ cách nhau
+  },
+  // Bẫy Kinetic Touch
+  trap: {
+    reach: 200, // với tới mặt đất, tường, bục cách Sale bấy nhiêu
+    feetReach: 340, // đang nhảy cũng chạm được xuống đất ngay bên dưới
+    seek: 420, // không đẩy joystick thì tự với tới vật bay gần nhất trong tầm này
+    ms: 4000, // bẫy còn bấy lâu
+    half: 38, // bẫy rộng mỗi bên
+    pinMs: 2000, // bộ phận chạm bẫy bị ghim bấy lâu
+  },
+  // Pebble Throw: ném sỏi, sỏi khựng giữa trời thành bậc thang
+  pebble: {
+    duration: 480,
+    count: 4, // số viên
+    stepX: 44, stepY: 26, // bậc sau cách bậc trước (ngang, dọc)
+    speed: 14,
+    size: 12,
+    hold: 20000, // sỏi đứng giữa trời bấy lâu
+  },
+  // Tap Shot: ghim một viên đạn trước mặt, gõ nạp lực rồi thả
+  tapShot: {
+    damage: 18,
+    knock: 12,
+    speed: 26,
+    taps: 4, // số cú gõ (càng nhiều càng lâu mới bắn)
+    gap: 180, // mỗi cú gõ cách nhau
+  },
+  // Kinetic Field: sóng xanh lan ra, vật bay nào chạm sóng thì bị ghim
+  field: {
+    wind: 160, // lấy đà
+    ms: 1000, // sóng bắt vật bay trong bấy lâu
+    radius: 240, // sóng lan xa nhất bấy nhiêu
+  },
+};
+// ======================================================================
+
+// Hình ảnh và nhịp động tác (không ảnh hưởng cân bằng)
 const RING_GAP = 140;
 const RING_LIFE = 440;
 const RINGS = 5;
-export const FIELD_TOTAL = FIELD_WIND + FIELD_MS + 140;
-// Tap Shot
 const SHOT_LIFT = 240; // đưa viên đạn từ hông lên trước mặt rồi ghim lại
-const SHOT_GAP = 180;
-const SHOT_TAPS = 4;
-export const SHOT_FIRE = SHOT_LIFT + SHOT_GAP * SHOT_TAPS + 40;
-// Pebble Throw
 const THROW_AT = 170;
 const THROW_MS = 480;
+
+// Thời gian bận của Kinetic Field và lúc viên đạn Tap Shot bay đi (tính theo TUNE)
+export const fieldTotal = () => TUNE.field.wind + TUNE.field.ms + 140;
+export const shotFire = () => SHOT_LIFT + TUNE.tapShot.gap * TUNE.tapShot.taps + 40;
 
 export const newKW = () => ({ traps: [], tapId: 0, tapping: false, k: 0, cx: 0, cy: 0, side: 1, phase: -1, fieldFrom: 0, shot: 0, shotFrom: 0, throwFrom: 0 });
 
@@ -63,15 +110,15 @@ const byId = (scene, id) => (id ? scene.projectiles.find((p) => p.id === id && !
 // ---------- Ra chiêu ----------
 export function startField(f, now) {
   f.kw.fieldFrom = now;
-  f.rootUntil = now + FIELD_WIND;
+  f.rootUntil = now + TUNE.field.wind;
 }
 
 // Kraft Work lấy viên đạn ở hông đưa lên, ghim nó trước mặt, gõ 4 cú rồi thả (cảnh bắn trúng bụng Mista)
 export function startTapShot(f, opp, now, scene) {
-  f.rootUntil = now + SHOT_FIRE;
+  f.rootUntil = now + shotFire();
   const p = scene.spawnProjectile({
-    kind: 'bullet', owner: f, x: f.x + f.face * 50, y: f.torso.position.y + 24, vx: 0, vy: 0, r: 5, damage: 18, knock: 12,
-    holdUntil: now + SHOT_FIRE, target: opp, speed: 26,
+    kind: 'bullet', owner: f, x: f.x + f.face * 50, y: f.torso.position.y + 24, vx: 0, vy: 0, r: 5, damage: TUNE.tapShot.damage, knock: TUNE.tapShot.knock,
+    holdUntil: now + shotFire(), target: opp, speed: TUNE.tapShot.speed,
   });
   f.kw.shot = p.id;
   f.kw.shotFrom = now;
@@ -92,10 +139,10 @@ export function interruptSale(f, now) {
   const p = byId(scene, kw.shot);
   kw.shot = 0;
   if (!p || !p.holdUntil) return;
-  const done = clamp(Math.floor((now - kw.shotFrom - SHOT_LIFT) / SHOT_GAP + 0.5), 0, SHOT_TAPS - 1);
+  const done = clamp(Math.floor((now - kw.shotFrom - SHOT_LIFT) / TUNE.tapShot.gap + 0.5), 0, TUNE.tapShot.taps - 1);
   f.rootUntil = 0;
   scene.pinProjectile(p, f, now, f.char.pinShots.hold, 0);
-  p.tapMs = done * TAP_GAP;
+  p.tapMs = done * TUNE.tap.gap;
 }
 
 // ---------- Mỗi khung hình (GameScene gọi sau khi đạn bay và sau khi xét đòn) ----------
@@ -138,8 +185,8 @@ function stepShot(f, scene, now) {
     p.ang = f.face > 0 ? 0 : Math.PI;
     return;
   }
-  const n = Math.floor((t - SHOT_LIFT) / SHOT_GAP + 0.5); // chạm ở giữa mỗi nhịp
-  if (n > (p.taps || 0) && n <= SHOT_TAPS) {
+  const n = Math.floor((t - SHOT_LIFT) / TUNE.tapShot.gap + 0.5); // chạm ở giữa mỗi nhịp
+  if (n > (p.taps || 0) && n <= TUNE.tapShot.taps) {
     p.taps = n;
     hitTap(scene, p, now, f.face);
   }
@@ -148,14 +195,15 @@ function stepShot(f, scene, now) {
 function stepField(f, scene, now) {
   const { kw } = f;
   if (!kw.fieldFrom) return;
-  const t = now - kw.fieldFrom - FIELD_WIND;
-  if (t > FIELD_MS + 140 || f.isStunned(now)) {
+  const t = now - kw.fieldFrom - TUNE.field.wind;
+  if (t > TUNE.field.ms + 140 || f.isStunned(now)) {
     kw.fieldFrom = 0;
     return;
   }
-  if (t < 0 || t > FIELD_MS) return;
+  if (t < 0 || t > TUNE.field.ms) return;
   const R = ringR(t);
   const { x, y } = f.torso.position;
+  showReach(scene, { c: [x, y, R], k: 'hit' }); // vật bay chạm vòng này là bị ghim
   for (const p of scene.projectiles) {
     if (p.dead || p.pinned || p.owner === f || p.kind === 'pebble') continue;
     if (Math.hypot(p.x - x, p.y - y) - p.r > R) continue;
@@ -164,7 +212,7 @@ function stepField(f, scene, now) {
     scene.popText(f, 'LOCK!', '#4dff7a');
   }
 }
-const ringR = (t) => 24 + (FIELD_R - 24) * Math.sin(clamp(t / RING_LIFE, 0, 1) * Math.PI * 0.5);
+const ringR = (t) => 24 + (TUNE.field.radius - 24) * Math.sin(clamp(t / RING_LIFE, 0, 1) * Math.PI * 0.5);
 
 // Nội tại: đứng gần vật đang bị ghim (trừ sỏi) thì gõ chậm đủ 1 giây rồi bắn nó vào đối thủ. Bỏ dở thì lần sau gõ tiếp.
 function stepTap(f, scene, now, dt) {
@@ -173,6 +221,10 @@ function stepTap(f, scene, now, dt) {
   const shot = byId(scene, kw.shot);
   const atk = f.attack;
   const free = !scene.over && !f.isStunned(now) && now >= f.staggerUntil && now >= f.busyUntil && !f.guarding && !f.heldBy && !f.isFrozen(now) && !(atk && now < atk.start + 260);
+  if (scene.reachOn && scene.projectiles.some((q) => !q.dead && q.pinned && q.owner === f && q.kind !== 'pebble')) {
+    const o = f.torso.position;
+    showReach(scene, { c: [o.x, o.y - 30, TUNE.tap.range], k: 'range' }); // mép vật đang ghim lọt vào vòng này thì Kraft Work tự gõ
+  }
   if (shot) p = now - kw.shotFrom >= SHOT_LIFT * 0.5 ? shot : null;
   else if (free) {
     let best = Infinity;
@@ -180,7 +232,7 @@ function stepTap(f, scene, now, dt) {
       if (q.dead || !q.pinned || q.owner !== f || q.kind === 'pebble') continue;
       const { gap } = contact(f, q);
       const d = gap - (q.id === kw.tapId ? 40 : 0); // đang gõ viên nào thì gõ cho xong viên đó
-      if (gap < TAP_RANGE && d < best) {
+      if (gap < TUNE.tap.range && d < best) {
         best = d;
         p = q;
       }
@@ -201,16 +253,16 @@ function stepTap(f, scene, now, dt) {
   else if (kw.k < 0.3) kw.side = f.face;
   if (shot) {
     const t = now - kw.shotFrom - SHOT_LIFT;
-    kw.phase = t < 0 || t > SHOT_GAP * SHOT_TAPS ? -1 : (t / SHOT_GAP) % 1;
+    kw.phase = t < 0 || t > TUNE.tapShot.gap * TUNE.tapShot.taps ? -1 : (t / TUNE.tapShot.gap) % 1;
     return;
   }
   const was = p.tapMs || 0;
   const is = (p.tapMs = was + (kw.k > 0.6 ? dt : 0)); // Stand ra tới nơi rồi mới gõ
-  kw.phase = (is / TAP_GAP) % 1;
+  kw.phase = (is / TUNE.tap.gap) % 1;
   p.pinUntil = Math.max(p.pinUntil, now + 300);
-  const beat = (t) => Math.floor(t / TAP_GAP + 0.5);
+  const beat = (t) => Math.floor(t / TUNE.tap.gap + 0.5);
   if (beat(is) > beat(was)) hitTap(scene, p, now, kw.side);
-  if (is < TAP_TOTAL) return;
+  if (is < TUNE.tap.total) return;
   p.tapMs = 0;
   p.energy += 1;
   scene.firePinned(p, f);
@@ -220,7 +272,7 @@ function stepTap(f, scene, now, dt) {
 // ---------- Bẫy Kinetic Touch ----------
 
 // Mặt đất, tường hay bục đầu tiên nằm trên hướng ngắm, trong tầm tay. Trả về điểm chạm và pháp tuyến hướng ra ngoài, hoặc null
-export function findSurface(f, aim, reach = TRAP_REACH) {
+export function findSurface(f, aim, reach = TUNE.trap.reach) {
   // Đẩy ngang thì dò ngang vai, ngang hông rồi sát chân, để vách thấp bên cạnh cũng chạm được
   for (const from of Math.abs(aim.y) < 0.5 ? [-28, 36, 84] : [-28]) {
     const s = castRay(f, aim, from, reach);
@@ -257,11 +309,11 @@ function castRay(f, aim, from, reach) {
   return null;
 }
 
-// Vật Kinetic Touch với tới được: đang bay tới trong tầm SEEK, hoặc đứng yên (đang ghim) ngay trong tầm tay
+// Vật Kinetic Touch với tới được: đang bay tới trong tầm TUNE.trap.seek, hoặc đứng yên (đang ghim) ngay trong tầm tay
 function reachable(f, from, aim) {
   const near = f.scene.nearestPinnable(f, from, 125, aim);
   if (near) return near;
-  const p = f.scene.nearestPinnable(f, from, SEEK, aim);
+  const p = f.scene.nearestPinnable(f, from, TUNE.trap.seek, aim);
   return p && !p.pinned && (from.x - p.x) * p.vx + (from.y - p.y) * p.vy > 0 ? p : null;
 }
 
@@ -277,7 +329,7 @@ export function touchSpot(f, atk) {
   if (!f.kw || !atk.touch) return null;
   if (atk.spot === undefined) {
     atk.spot = atk.aim && findSurface(f, atk.aim);
-    if (!atk.spot && !reachable(f, f.torso.position, atk.aim)) atk.spot = findSurface(f, { x: 0, y: 1 }, FEET_REACH);
+    if (!atk.spot && !reachable(f, f.torso.position, atk.aim)) atk.spot = findSurface(f, { x: 0, y: 1 }, TUNE.trap.feetReach);
   }
   return atk.spot;
 }
@@ -287,7 +339,7 @@ export function placeTrap(f, fist, atk, now) {
   const s = atk.spot;
   if (!s || atk.laid || atk.hitShot || fist.ext < 0.95) return;
   atk.laid = true;
-  f.kw.traps.push({ ...s, until: now + TRAP_MS });
+  f.kw.traps.push({ ...s, until: now + TUNE.trap.ms });
 }
 
 // Phần nhỏ có thể dính bẫy: bàn chân, bàn tay (đầu mút cẳng chân, cẳng tay), đầu. Tên khúc vật lý, điểm chạm, bán kính
@@ -311,6 +363,16 @@ function stepTraps(f, scene, now) {
   const { kw } = f;
   if (!kw.traps.length) return;
   kw.traps = kw.traps.filter((t) => ride(t, scene) && now < t.until);
+  if (scene.reachOn) {
+    // Bẫy vô hình: tay, chân, đầu lọt vào dải này là bị ghim
+    for (const t of kw.traps) {
+      const tx = -t.ny;
+      const ty = t.nx;
+      const h = TUNE.trap.half;
+      const at = (a, n) => ({ x: t.x + tx * a + t.nx * n, y: t.y + ty * a + t.ny * n });
+      showReach(scene, { poly: [at(-h, -18), at(h, -18), at(h, 10), at(-h, 10)], k: 'trap' });
+    }
+  }
   const o = f.opponent;
   if (!o || o.hp <= 0 || scene.over || o.pins.length) return; // đang dính một chỗ rồi thì thôi
   kw.traps = kw.traps.filter((t) => {
@@ -321,7 +383,7 @@ function stepTraps(f, scene, now) {
       const dy = q.y - t.y;
       const out = dx * t.nx + dy * t.ny; // cách bề mặt
       const along = Math.abs(dy * t.nx - dx * t.ny);
-      if (out > r + 5 || out < -18 || along > TRAP_HALF) continue;
+      if (out > r + 5 || out < -18 || along > TUNE.trap.half) continue;
       if (!hit || along < hit.along) hit = { part, q, along };
     }
     if (!hit) return true;
@@ -348,7 +410,7 @@ export const freeLimb = (f, limb, side) => {
 function pin(o, part, at, plat, now) {
   const b = o[part];
   const up = upper(part);
-  o.pins.push({ part, x: at.x, y: at.y, angle: b.angle, up: up ? Wrap(o[up].angle) : 0, base: part.startsWith('lArm') ? Wrap(o[up].angle) : 0, plat, until: now + PIN_MS });
+  o.pins.push({ part, x: at.x, y: at.y, angle: b.angle, up: up ? Wrap(o[up].angle) : 0, base: part.startsWith('lArm') ? Wrap(o[up].angle) : 0, plat, until: now + TUNE.trap.pinMs });
   o.climbUntil = 0;
 }
 
@@ -480,15 +542,15 @@ export function poseSale(me, pose, x, y, f, now, elbowAt) {
   if (kw.fieldFrom) {
     // Kinetic Field: bắt chéo tay trước ngực lấy đà, bung hai tay ra, mỗi làn sóng lại đẩy ra một nhịp, rồi hạ tay
     const t = now - kw.fieldFrom;
-    if (t < FIELD_WIND) {
+    if (t < TUNE.field.wind) {
       const k = Math.min(1, t / 100);
       hand(near, mix(pose['hand' + near], { x: x + f * 20, y: y + 2 }, k));
       hand(far, mix(pose['hand' + far], { x: x + f * 2, y: y + 6 }, k));
       pose.hip.x -= f * 4 * k;
       pose.head.y += 4 * k;
     } else {
-      const open = clamp((t - FIELD_WIND) / 80, 0, 1) * (1 - clamp((t - FIELD_WIND - FIELD_MS) / 140, 0, 1));
-      const beat = 1 - (((t - FIELD_WIND) % RING_GAP) / RING_GAP) * 0.18;
+      const open = clamp((t - TUNE.field.wind) / 80, 0, 1) * (1 - clamp((t - TUNE.field.wind - TUNE.field.ms) / 140, 0, 1));
+      const beat = 1 - (((t - TUNE.field.wind) % RING_GAP) / RING_GAP) * 0.18;
       hand(near, { x: x + f * (20 + 34 * open * beat), y: y + 4 - 16 * open });
       hand(far, { x: x - f * (44 * open * beat - 10), y: y + 6 - 10 * open });
       pose.head.x -= f * 3 * open;
@@ -545,7 +607,7 @@ export function poseSale(me, pose, x, y, f, now, elbowAt) {
 export function drawField(g, scene, now) {
   for (const f of scene.fighters) {
     if (!f.kw?.fieldFrom) continue;
-    const t = now - f.kw.fieldFrom - FIELD_WIND;
+    const t = now - f.kw.fieldFrom - TUNE.field.wind;
     const { x, y } = f.torso.position;
     for (let i = 0; i < RINGS; i++) {
       const a = t - i * RING_GAP;
@@ -563,7 +625,7 @@ export function drawField(g, scene, now) {
 }
 
 // Vật đang được gõ: đã nạp bao nhiêu phần (0..1), và độ giật của cú gõ vừa rồi (1 rồi tắt dần)
-export const tapCharge = (p) => Math.max((p.taps || 0) / SHOT_TAPS, (p.tapMs || 0) / TAP_TOTAL);
+export const tapCharge = (p) => Math.max((p.taps || 0) / TUNE.tapShot.taps, (p.tapMs || 0) / TUNE.tap.total);
 export const tapPulse = (p, now) => (p.tapAt ? clamp(1 - (now - p.tapAt) / 130, 0, 1) : 0);
 
 // Năng lượng vàng toé nhọn ở chỗ ngón tay gõ vào (như anime), và vài vạch nhịp "gõ" hai bên
@@ -677,7 +739,7 @@ export function saleAdvice(me, foe, now, scene) {
   if (pinned && gap > 90) {
     // Đứng lại bên vật đang bị ghim cho Kraft Work gõ
     const dx = pinned.x - o.x;
-    return { ...out, move: near > TAP_RANGE - 35 ? Math.sign(dx) : 0, stay: true };
+    return { ...out, move: near > TUNE.tap.range - 35 ? Math.sign(dx) : 0, stay: true };
   }
   const s = Math.sign(foe.x - me.x) || 1;
   const held = foe.pins.length && Math.max(...foe.pins.map((n) => n.until)) - now;
@@ -694,3 +756,81 @@ export function saleAdvice(me, foe, now, scene) {
   if (gap < 190 && foe.basicReadyAt - now < 150 && Math.random() < 0.1) out.guard = true;
   return out;
 }
+
+// ===================== KHAI BÁO NHÂN VẬT =====================
+// Tên, Stand, hình vẽ, chiêu thường và bộ chiêu đặc biệt. characters.js chỉ gom danh sách các nhân vật.
+// ---------- Sale — Kraft Work ----------
+// Stand điều khiển động năng: hút hết động năng của vật (hay người) nó chạm vào, ghim chặt giữa không trung,
+// rồi gõ nhẹ nhiều lần để nạp lại năng lượng và thả ra cùng lúc (trận Sale đấu Mista trên xe tải, Capri).
+const sale = {
+  id: 'sale',
+  tune: TUNE, // số liệu ở đầu file; trang design/chinh-so.html đọc và ghi khối này
+  name: 'Sale',
+  stand: 'Kraft Work',
+  standColor: 0x4dff7a,
+  // Lối chơi: ghim vật bay giữa không trung rồi gõ cho nó bay vào đối thủ. Đứng gần vật bị ghim thì Kraft Work tự gõ chậm
+  // 1 giây rồi bắn (nội tại, xem moves/sale.js); Kinetic Touch gõ vào thì bắn ngay.
+  // Hết thời gian ghim thì vật mất hết động năng, rơi xuống (rơi trúng người thì gây sát thương nhỏ).
+  pinShots: TUNE.pin,
+  standMelee: true, // Kraft Work là Stand cận chiến: Stand ra đánh và đỡ thay Sale
+  // Người gầy, tóc cam dựng nhọn, áo trắng, quần xanh lá đậm, cổ tay hình sao vàng
+  look: { sn: 'sale' }, // hình vẽ trong src/sticknodes.js
+  standLook: { sn: 'kraftWork', aura: 0x4dff7a },
+  // Tay Stand dài gần gấp đôi tay người nên đòn nhẹ hơn và chậm hơn một chút
+  // Kinetic Touch: chạm vào đạn/thiên thạch thì ghim nó; nhắm joystick vào đất, tường hay bục thì đặt bẫy vô hình ở đó 4 giây
+  // (như bàn tay Mista dính vào tay nắm xe tải). Không có tác dụng gì lên đối thủ hay Stand của họ (touch)
+  basic: TUNE.basic,
+  specials: [
+    tuned(TUNE.pebble, {
+      name: 'Pebble Throw',
+      run(f, opp, now, scene) {
+        // Kraft Work ném thấp 4 viên sỏi dẹt; mỗi viên bay tới chỗ định sẵn thì khựng lại giữa trời (ghim trễ, như truyện),
+        // xếp thành một hàng thẳng chéo lên làm bậc thang cho Sale leo (như cảnh Sale ghim sỏi bên đường để leo lại lên xe).
+        // Sỏi không làm gì ai chạm vào, chỉ Sale đứng lên được; không gõ được.
+        const aim = f.aimInput;
+        const side = (aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : Math.sign(opp.x - f.x)) || f.face;
+        f.face = side;
+        startThrow(f, now, () => {
+          const x = f.x + side * 70;
+          const y = f.torso.position.y - 10;
+          const P = TUNE.pebble;
+          for (let i = 0; i < P.count; i++) {
+            const to = { x: f.x + side * (70 + i * P.stepX), y: f.floorY - 20 - i * P.stepY };
+            const dx = to.x - x;
+            const dy = to.y - y;
+            const len = Math.hypot(dx, dy) || 1;
+            const speed = P.speed;
+            scene.spawnProjectile({
+              kind: 'pebble', owner: f, x, y, vx: (dx / len) * speed, vy: (dy / len) * speed, r: P.size,
+              harmless: true, stopAt: to, pinHold: P.hold, seed: Math.random() * 1000 + i,
+            });
+          }
+          scene.burst(x, y, 12, f.char.standColor);
+        });
+      },
+    }),
+    {
+      name: 'Tap Shot',
+      get duration() {
+        return shotFire() + 150;
+      },
+      run(f, opp, now, scene) {
+        // Kraft Work đưa một viên đạn lên ghim trước mặt, gõ 4 cú nạp lực rồi thả ra (cảnh bắn trúng bụng Mista).
+        // Sale bị đánh giữa chừng thì viên đạn vẫn bị ghim giữa trời, quay lại đứng gần là gõ tiếp.
+        startTapShot(f, opp, now, scene);
+      },
+    },
+    {
+      name: 'Kinetic Field',
+      get duration() {
+        return fieldTotal();
+      },
+      run(f, opp, now) {
+        // Các vòng sóng xanh lan ra từ người Sale trong 1 giây; vật bay nào chạm sóng thì bị ghim lại, thành của Sale.
+        startField(f, now);
+      },
+    },
+  ],
+};
+
+export default sale;

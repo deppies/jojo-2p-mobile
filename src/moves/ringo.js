@@ -3,11 +3,58 @@
 // để Mandom tua lại được; riêng deathRewound (đã dùng nội tại) cố ý KHÔNG lưu, nên mỗi trận chỉ một lần.
 
 import Phaser from 'phaser';
+import { tuned } from '../specials.js';
+import { showReach } from '../reach.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const clamp = Phaser.Math.Clamp;
 
-export const RINGO_STATE = ['drawAim', 'drawFired', 'deadeye', 'deadLock', 'mugStep', 'mugTarget', 'mugBy'];
+// ===================== SỐ LIỆU RINGO (chỉnh ở đây) =====================
+// Đơn vị: ms = mili giây (1000 = 1 giây). damage: máu bị trừ (máu gốc 180). knock: lực hất văng.
+// Bản dev: gõ TUNE.ringo trong Console để xem và đổi thử ngay trong trận.
+export const TUNE = {
+  // Quick Draw (chiêu thường): rút súng, đứng ngắm rồi bắn một phát. Trúng chỉ mất máu, không khựng không văng.
+  basic: {
+    kind: 'shot', name: 'Quick Draw', // kiểu chiêu và tên: đừng đổi
+    damage: 10,
+    knock: 5, // chỉ dùng cho phát hạ gục và khi bị đỡ
+    aim: 500, // đứng ngắm bấy lâu rồi mới bắn
+    cooldown: 2000,
+  },
+  // Six Second Rewind: vặn đồng hồ rồi cả trận quay về 6 giây trước (6 giây là theo truyện, nằm ở GameScene)
+  rewind: {
+    duration: 400, // vặn đồng hồ bấy lâu
+  },
+  // Self Defense: túm áo, đá vào bụng, nện báng súng vào gáy
+  selfDefense: {
+    duration: 180, // tóm được thì bận lâu hơn
+    range: 95, // máy chỉ tung khi đối thủ trong tầm này
+    reach: 100, // túm được người cách bấy nhiêu
+    dash: 9, // tốc độ vồ tới
+    lunge: 150, // vồ bấy lâu rồi mới túm
+    kickDamage: 6,
+    hitDamage: 12,
+    stun: 1000, // bất tỉnh bấy lâu
+  },
+  // Deadeye: đối thủ vào tầm thì khoá, ngắm vào đầu rồi bắn, chạy ra ngoài tầm vẫn trúng; bị đánh thì mất phát bắn
+  deadeye: {
+    duration: 1430,
+    range: 480, // tầm khoá mục tiêu
+    aim: 1200, // khoá xong ngắm bấy lâu rồi bắn
+    damage: 32,
+    knock: 13,
+    speed: 36, // tốc độ đạn
+    wait: 1800, // giơ súng chờ tối đa bấy lâu, không ai vào tầm thì cất súng...
+    idleCooldown: 2000, // ...và hồi chiêu chỉ còn bấy lâu
+  },
+  // Nội tại SECOND CHANCE: chết thì tua về 6 giây trước, một lần mỗi trận
+  secondChance: {
+    iframe: 1000, // tua xong được miễn đòn bấy lâu
+  },
+};
+// ======================================================================
+
+export const RINGO_STATE =['drawAim', 'drawFired', 'deadeye', 'deadLock', 'mugStep', 'mugTarget', 'mugBy'];
 export const RINGO_TIMERS = ['mugAt'];
 
 // ---------- Rút súng: với tay xuống bao (DRAW_GRAB), đưa súng lên (DRAW_UP), ngắm drawAim ms, bắn, giữ, tra lại ----------
@@ -16,9 +63,8 @@ export const DRAW_UP = 230;
 const DRAW_KEEP = 250; // bắn xong còn chĩa súng bấy lâu
 const DRAW_STOW = 180; // tra súng vào bao
 
-// Deadeye: đối thủ lọt vào range thì bị khóa, từ lúc đó ngắm aim ms rồi bắn; đã khóa thì chạy ra ngoài tầm vẫn trúng.
-// wait: giơ súng chờ tối đa bấy lâu, không ai vào tầm thì cất súng, hồi chiêu chỉ còn idleCooldown.
-export const DEADEYE = { aim: 1200, range: 480, damage: 32, knock: 13, speed: 36, wait: 1800, idleCooldown: 2000 };
+// Deadeye: số liệu ở TUNE.deadeye
+const DEADEYE = TUNE.deadeye;
 
 // Các mốc (tính từ drawAt) của lần rút súng đang diễn ra
 export function drawTimes(f) {
@@ -58,6 +104,7 @@ function holdDraw(f) {
 // Deadeye: đối thủ vào tầm thì khóa và bắt đầu đếm giờ ngắm; chờ mãi không ai vào tầm thì cất súng, không bắn
 function tickDeadeye(f, o, t, now) {
   f.aimDir = aimHead(f, o);
+  if (!f.deadLock) showReach(f.scene, { c: [f.x, f.torso.position.y - 24, DEADEYE.range], k: 'range' }); // đầu đối thủ lọt vào vòng là bị khoá
   if (f.deadLock) return;
   if (Math.hypot(o.head.position.x - f.x, o.head.position.y - (f.torso.position.y - 24)) <= DEADEYE.range) {
     f.deadLock = true;
@@ -127,7 +174,7 @@ export function homeBullet(p, target) {
 
 // ---------- Self Defense: túm áo, đá vào bụng cho gập người, nện báng súng vào gáy ----------
 // mugStep: 0 không, 1 đang vồ, 2 đã túm (co chân, đá), 3 đã đá (rút súng giơ lên), 4 đã nện (thu súng), 5 vồ hụt
-export const MUG = { reach: 100, lunge: 150, kickDamage: 6, hitDamage: 12, stun: 1000 };
+const MUG = TUNE.selfDefense;
 const KICK_AT = 260; // các mốc dưới tính từ lúc túm được
 const KICK_END = 430;
 const GUN_GRAB = 390;
@@ -145,7 +192,7 @@ export function startMug(f, o, now) {
   const aim = f.aimInput;
   const turn = aim && Math.abs(aim.x) > 0.3 ? aim.x : o.x - f.x;
   if (Math.abs(turn) > 0.01) f.face = Math.sign(turn);
-  M.Body.setVelocity(f.torso, { x: f.torso.velocity.x + f.face * 9, y: f.torso.velocity.y });
+  M.Body.setVelocity(f.torso, { x: f.torso.velocity.x + f.face * MUG.dash, y: f.torso.velocity.y });
   f.rootUntil = f.busyUntil = now + MUG.lunge + 30;
 }
 
@@ -197,6 +244,9 @@ function tickMug(f, now) {
   const t = now - f.mugAt;
   if (f.isStunned(now) || f.isFrozen(now) || f.heldBy || f.mugBy || now < f.staggerUntil) return breakMug(f, now, 0); // bị đánh: tuột tay
   if (f.mugStep === 1) {
+    // Vùng túm được: phía trước, cách thân tới MUG.reach, chênh cao dưới 90
+    const y = f.torso.position.y;
+    showReach(f.scene, { box: [f.x - f.face * 20, y - 90, f.x + f.face * MUG.reach, y + 90], k: t >= MUG.lunge ? 'hit' : 'range' });
     if (t >= MUG.lunge) tryGrab(f, now);
     return;
   }
@@ -372,7 +422,6 @@ function poseVictim(v, f, now) {
 // ---------- Nội tại SECOND CHANCE: chết thì tự tua cả trận về 6 giây trước, một lần mỗi trận ----------
 // (truyện: Ringo tua lại ngay trước khi cả hắn và Gyro cùng chết)
 const DEATH_HOLD_MS = 450; // gục xuống, đồng hồ hiện ra đứng im một nhịp rồi mới quay ngược
-export const DEATH_IFRAME_MS = 1000; // tua xong được miễn đòn một lúc, khỏi chết lại ngay
 
 // Gọi ở đầu endMatch. Trả về true nếu đã tua (trận chưa kết thúc).
 export function deathRewind(scene, winner) {
@@ -430,3 +479,55 @@ export const ringoDrop = (me, dist) => me.special.name === 'Self Defense' && dis
 
 // Đang bị Ringo nhắm Deadeye, sắp nổ súng
 export const deadeyeSoon = (foe, now) => isDeadeye(foe) && !foe.drawFired && drawTimes(foe).fire - (now - foe.drawAt) < 320;
+
+// ===================== KHAI BÁO NHÂN VẬT =====================
+// Tên, Stand, hình vẽ, chiêu thường và bộ chiêu đặc biệt. characters.js chỉ gom danh sách các nhân vật.
+// ---------- Ringo Roadagain — Mandom ----------
+// Mandom quay ngược thời gian đúng 6 giây. Ringo là tay súng đấu tay đôi: tự bắn, tự đỡ.
+const ringo = {
+  id: 'ringo',
+  tune: TUNE, // số liệu ở đầu file; trang design/chinh-so.html đọc và ghi khối này
+  name: 'Ringo Roadagain',
+  stand: 'Mandom',
+  standColor: 0xe07a9a,
+  standMelee: false,
+  rewinds: true, // trận có Ringo thì lưu lại những giây gần nhất
+  deathRewind: true, // nội tại SECOND CHANCE: chết thì tự tua cả trận về 6 giây trước, một lần mỗi trận (moves/ringo.js)
+  standCling: true, // Mandom bám trên vai Ringo
+  standMoves: ['Six Second Rewind'], // Mandom chỉ hiện khi tua thời gian
+  look: { sn: 'ringo' }, // hình vẽ trong src/sticknodes.js
+  standLook: { sn: 'mandom', aura: 0xd06cff },
+  // Quick Draw: rút khẩu Colt, đứng ngắm 0,5 giây rồi bắn một phát (theo joystick, không đẩy thì nhắm đối thủ).
+  // Trúng thì chỉ mất máu, không khựng không văng (knock chỉ dùng cho phát hạ gục và khi bị đỡ)
+  basic: TUNE.basic,
+  specials: [
+    tuned(TUNE.rewind, {
+      name: 'Six Second Rewind',
+      run(f, opp, now, scene) {
+        // Vặn đồng hồ, rồi cả trận (máu, vị trí, đạn của hai bên) quay về 6 giây trước
+        const ms = TUNE.rewind.duration;
+        f.windWatch(now, ms);
+        f.later(now + ms, (t) => scene.startRewind(f, t));
+      },
+    }),
+    tuned(TUNE.selfDefense, {
+      name: 'Self Defense',
+      run(f, opp, now) {
+        // Túm áo đối thủ, đá vào bụng cho gập người, nện báng súng vào gáy: bất tỉnh một lúc
+        startMug(f, opp, now);
+      },
+    }),
+    tuned(TUNE.deadeye, {
+      name: 'Deadeye',
+      get range() {
+        return TUNE.deadeye.range * 0.95; // máy tung chiêu khi đối thủ hơi trong tầm khoá
+      },
+      run(f, opp, now) {
+        // Hai tay ghì súng; đối thủ vào tầm thì khóa, ngắm vào đầu rồi bắn, chạy ra ngoài tầm vẫn trúng; bị đánh thì mất phát bắn
+        startDraw(f, opp, now, TUNE.deadeye.aim, true);
+      },
+    }),
+  ],
+};
+
+export default ringo;

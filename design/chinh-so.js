@@ -1,0 +1,490 @@
+// Trang chỉnh số liệu (chỉ dùng với `npm run dev`): game ở giữa, khối TUNE của hai nhân vật đang đấu ở hai bên, nút thử ở dưới.
+// Đổi số là trận đang chạy dùng ngay số mới; "Lưu vào file" ghi vào src/moves/<tên>.js (tools/tune-server.js).
+// Nhân vật nào có `tune` trong khai báo thì tự hiện ở đây, không phải khai báo thêm.
+import '../src/main.js';
+import { CHARACTERS } from '../src/characters.js';
+import { STAGES } from '../src/stages/index.js';
+
+const game = window.game;
+const $ = (sel) => document.querySelector(sel);
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+};
+
+// Chú thích chung cho những tên hay gặp (file không ghi chú riêng thì dùng cái này)
+const COMMON = {
+  damage: 'máu bị trừ (máu gốc 180)',
+  knock: 'lực hất văng',
+  cooldown: 'hồi chiêu (ms)',
+  duration: 'người dùng bận bấy lâu (ms)',
+  windup: 'lấy đà (ms)',
+  active: 'còn tính trúng trong bấy lâu (ms)',
+  lag: 'nghỉ sau đòn (ms)',
+  recover: 'thu về sau đòn (ms)',
+  lock: 'tung lúc đang Cell Lock: ghì thêm bấy lâu (ms)',
+  range: 'máy chỉ tung khi đối thủ trong tầm này',
+  speed: 'tốc độ',
+  size: 'cỡ (bán kính)',
+};
+
+// ---------- Trạng thái ----------
+const state = {
+  chars: ['westwood', 'sale'],
+  mode: 'cvc',
+  stage: 'classic',
+  speed: 1,
+  paused: false,
+  step: 0,
+  hitbox: false,
+  reach: false,
+  lockHp: false,
+  pick: [null, null], // tên chiêu đặc biệt muốn thử (null: ngẫu nhiên như trong game)
+};
+const saved = {}; // id nhân vật -> { 'basic.damage': số đang nằm trong file }
+const notes = {}; // id nhân vật -> { đường dẫn: chú thích }
+const charOf = (id) => CHARACTERS.find((c) => c.id === id);
+const scene = () => game.scene.getScene('GameScene');
+const inMatch = () => game.scene.isActive('GameScene') || game.scene.isActive('PauseScene');
+
+// Đọc/ghi một số trong TUNE theo đường dẫn 'basic.damage'
+const getAt = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
+function setAt(o, p, v) {
+  const ks = p.split('.');
+  const last = ks.pop();
+  ks.reduce((a, k) => a[k], o)[last] = v;
+}
+// Mọi số trong TUNE: [['basic.damage', 4], ...] theo đúng thứ tự trong file
+function leaves(o, pre = '') {
+  const out = [];
+  for (const [k, v] of Object.entries(o)) {
+    const p = pre ? pre + '.' + k : k;
+    if (typeof v === 'number') out.push([p, v]);
+    else if (v && typeof v === 'object' && !Array.isArray(v)) out.push(...leaves(v, p));
+  }
+  return out;
+}
+
+async function loadInfo(id) {
+  if (saved[id] || !charOf(id)?.tune) return;
+  try {
+    const r = await fetch('/__tune/info?file=' + id);
+    const j = await r.json();
+    saved[id] = j.values || {};
+    notes[id] = j.notes || {};
+  } catch {
+    saved[id] = Object.fromEntries(leaves(charOf(id).tune));
+    notes[id] = {};
+  }
+}
+
+const unsaved = (id) => {
+  const t = charOf(id)?.tune;
+  return t ? leaves(t).filter(([p, v]) => saved[id] && p in saved[id] && saved[id][p] !== v) : [];
+};
+
+// ---------- Bảng số hai bên ----------
+function renderSide(side) {
+  const box = $('#p' + (side + 1));
+  const id = state.chars[side];
+  const ch = charOf(id);
+  box.innerHTML = '';
+  const color = side ? '#ff5a5a' : '#4aa8ff';
+  box.append(el('h2', {}, el('span', { className: 'dot', style: `background:${color}` }), side ? 'NGƯỜI 2' : 'NGƯỜI 1'));
+
+  const pickChar = el('select', { title: 'Nhân vật (bấm Trận mới để đổi người trong trận)' });
+  for (const c of CHARACTERS) pickChar.append(el('option', { value: c.id, textContent: c.name, selected: c.id === id }));
+  pickChar.onchange = async () => {
+    state.chars[side] = pickChar.value;
+    state.pick[side] = null;
+    await loadInfo(pickChar.value);
+    newMatch();
+  };
+  box.append(pickChar);
+
+  const pickSp = el('select', { title: 'Chiêu đặc biệt sẽ bốc được (để thử một chiêu cho nhanh)' });
+  pickSp.append(el('option', { value: '', textContent: 'Chiêu đặc biệt: ngẫu nhiên' }));
+  for (const s of ch.specials) pickSp.append(el('option', { value: s.name, textContent: 'Luôn ra: ' + s.name, selected: s.name === state.pick[side] }));
+  pickSp.onchange = () => (state.pick[side] = pickSp.value || null);
+  box.append(pickSp);
+
+  if (!ch.tune) {
+    box.append(el('div', { className: 'empty', textContent: `${ch.name} chưa có khối TUNE (chưa có chiêu riêng).` }));
+    return;
+  }
+  const N = notes[id] || {};
+  let group = null;
+  for (const [p, v] of leaves(ch.tune)) {
+    const top = p.split('.')[0];
+    if (top !== group) {
+      group = top;
+      box.append(el('div', { className: 'group' }, el('b', { textContent: top }), N[top] ? el('small', { textContent: N[top] }) : null));
+    }
+    const key = p.split('.').pop();
+    const note = N[p] || COMMON[key] || '';
+    const input = el('input', { type: 'number', value: v, step: 'any' });
+    const reset = el('button', { textContent: '↺', title: 'Về số trong file' });
+    const row = el('div', { className: 'row' }, el('label', { textContent: p.split('.').slice(1).join('.') || key }, note ? el('small', { textContent: note }) : null), input, reset);
+    const mark = () => row.classList.toggle('changed', saved[id] && p in saved[id] && saved[id][p] !== getAt(ch.tune, p));
+    input.oninput = () => {
+      const n = Number(input.value);
+      if (input.value === '' || !Number.isFinite(n)) return;
+      setAt(ch.tune, p, n);
+      mark();
+      refreshStatus();
+    };
+    reset.onclick = () => {
+      setAt(ch.tune, p, saved[id][p]);
+      input.value = saved[id][p];
+      mark();
+      refreshStatus();
+    };
+    row.dataset.path = p;
+    mark();
+    box.append(row);
+  }
+}
+const renderSides = () => [0, 1].forEach(renderSide);
+
+// ---------- Thanh nút ----------
+const buttons = {};
+function bar() {
+  const b = $('#bar');
+  const btn = (key, text, title, fn) => {
+    const x = el('button', { textContent: text, title });
+    x.onclick = fn;
+    buttons[key] = x;
+    b.append(x);
+    return x;
+  };
+  const sep = () => b.append(el('span', { className: 'sep' }));
+
+  const mode = el('select', { title: 'Ai điều khiển' });
+  for (const [v, t] of [['cvc', 'COM VS COM'], ['com', 'Người 1 vs máy'], ['pvp', '2 người (bàn phím)']]) mode.append(el('option', { value: v, textContent: t, selected: v === state.mode }));
+  mode.onchange = () => {
+    state.mode = mode.value;
+    newMatch();
+  };
+  const stage = el('select', { title: 'Map' });
+  for (const s of STAGES) stage.append(el('option', { value: s.id, textContent: s.name || s.id, selected: s.id === state.stage }));
+  stage.onchange = () => {
+    state.stage = stage.value;
+    newMatch();
+  };
+  b.append(mode, stage);
+  btn('new', 'Trận mới', 'Bắt đầu lại trận với nhân vật, map và chế độ đang chọn', newMatch);
+  sep();
+  btn('pause', '⏸ Dừng', 'Dừng / chạy tiếp (Space khi không gõ số)', togglePause);
+  btn('step', '+1 khung', 'Đang dừng: chạy thêm đúng một khung hình (1/60 giây) để xem từng động tác', () => {
+    if (!state.paused) togglePause();
+    state.step++;
+  });
+  for (const s of [1, 0.5, 0.25, 0.1]) btn('speed' + s, '×' + s, 'Tốc độ trận', () => setSpeed(s));
+  sep();
+  btn('hitbox', 'Hộp va chạm', 'Hiện khung vật lý của người và vật', toggleHitbox);
+  btn('reach', 'Tầm đánh', 'Vẽ đúng các điểm và vòng mà game dùng để tính đòn trúng hay trượt', toggleReach);
+  btn('heal', 'Đầy máu', 'Hồi đầy máu cả hai', () => eachFighter((f) => (f.hp = f.maxHp)));
+  btn('lock', 'Khoá máu', 'Không ai chết: máu luôn đầy, đánh bao lâu cũng được', () => {
+    state.lockHp = !state.lockHp;
+    refreshButtons();
+  });
+  btn('cd', 'Hồi chiêu ngay', 'Chiêu thường và chiêu đặc biệt của cả hai dùng được ngay', () =>
+    eachFighter((f) => {
+      const now = scene().now;
+      f.basicReadyAt = now;
+      f.specialReadyAt = now;
+      f.cooldownUntil = Math.min(f.cooldownUntil, now);
+    }));
+  sep();
+  btn('revert', 'Về số trong file', 'Bỏ hết số vừa đổi chưa lưu', revertAll);
+  btn('save', 'Lưu vào file', 'Ghi các số đã đổi vào src/moves/<tên>.js', saveAll).classList.add('save');
+  b.append(el('span', { id: 'status' }));
+  refreshButtons();
+}
+
+function refreshButtons() {
+  buttons.pause.textContent = state.paused ? '▶ Chạy' : '⏸ Dừng';
+  buttons.pause.classList.toggle('on', state.paused);
+  for (const s of [1, 0.5, 0.25, 0.1]) buttons['speed' + s].classList.toggle('on', state.speed === s);
+  buttons.hitbox.classList.toggle('on', state.hitbox);
+  buttons.reach.classList.toggle('on', state.reach);
+  buttons.lock.classList.toggle('on', state.lockHp);
+}
+
+function refreshStatus() {
+  const ids = [...new Set(state.chars)];
+  const n = ids.reduce((a, id) => a + unsaved(id).length, 0);
+  const s = $('#status');
+  s.textContent = n ? `${n} số đã đổi, chưa lưu` : 'Số trong trận = số trong file';
+  s.classList.toggle('warn', n > 0);
+  buttons.save.disabled = !n;
+  buttons.revert.disabled = !n;
+}
+
+function revertAll() {
+  for (const id of new Set(state.chars)) {
+    const t = charOf(id)?.tune;
+    if (t) for (const [p] of unsaved(id)) setAt(t, p, saved[id][p]);
+  }
+  renderSides();
+  refreshStatus();
+}
+
+// Trước khi ghi: hiện mọi số đã đổi (file, tên số, số cũ → số mới), bấm Xác nhận mới ghi
+function confirmSave(groups) {
+  return new Promise((done) => {
+    const rows = [];
+    for (const [id, list] of groups) {
+      for (const [p, v] of list) {
+        rows.push(el('tr', {}, el('td', { textContent: `src/moves/${id}.js` }), el('td', { textContent: p }), el('td', { className: 'num', textContent: saved[id][p] }), el('td', { textContent: '→' }), el('td', { className: 'num new', textContent: v })));
+      }
+    }
+    const ok = el('button', { className: 'ok', textContent: 'Xác nhận, ghi vào file' });
+    const no = el('button', { textContent: 'Huỷ' });
+    const box = el('div', { className: 'modal' },
+      el('div', { className: 'dialog' },
+        el('h3', { textContent: `Ghi ${rows.length} số vào file?` }),
+        el('table', {}, el('thead', {}, el('tr', {}, ...['File', 'Số', 'Cũ', '', 'Mới'].map((t) => el('th', { textContent: t })))), el('tbody', {}, ...rows)),
+        el('div', { className: 'buttons' }, no, ok)));
+    const close = (v) => {
+      box.remove();
+      document.removeEventListener('keydown', key, true);
+      done(v);
+    };
+    const key = (e) => {
+      if (e.key === 'Escape') close(false);
+    };
+    ok.onclick = () => close(true);
+    no.onclick = () => close(false);
+    box.onclick = (e) => e.target === box && close(false);
+    document.addEventListener('keydown', key, true);
+    document.body.append(box);
+    no.focus();
+  });
+}
+
+async function saveAll() {
+  const s = $('#status');
+  const groups = [...new Set(state.chars)].map((id) => [id, unsaved(id)]).filter(([, l]) => l.length);
+  if (!groups.length) return;
+  const wasPaused = state.paused;
+  state.paused = true; // dừng trận trong lúc xem lại
+  refreshButtons();
+  const yes = await confirmSave(groups);
+  state.paused = wasPaused;
+  refreshButtons();
+  if (!yes) {
+    s.textContent = 'Đã huỷ, chưa ghi gì';
+    return;
+  }
+  const done = [];
+  for (const [id, list] of groups) {
+    try {
+      const r = await fetch('/__tune/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: id, values: Object.fromEntries(list) }) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error);
+      for (const [p, v] of list) saved[id][p] = v;
+      done.push(`${id}.js: ${j.changed} số`);
+    } catch (e) {
+      s.textContent = 'Lưu lỗi: ' + e.message;
+      return;
+    }
+  }
+  renderSides();
+  refreshStatus();
+  if (done.length) s.textContent = 'Đã lưu ' + done.join(', ');
+}
+
+// ---------- Điều khiển trận ----------
+function newMatch() {
+  for (const s of game.scene.getScenes(true)) game.scene.stop(s.scene.key);
+  game.scene.start('GameScene', { chars: [...state.chars], mode: state.mode, stage: state.stage });
+  state.paused = false;
+  refreshButtons();
+  renderSides();
+  refreshStatus();
+}
+
+function eachFighter(fn) {
+  const g = scene();
+  if (inMatch() && g?.fighters) g.fighters.forEach(fn);
+}
+
+function togglePause() {
+  state.paused = !state.paused;
+  refreshButtons();
+}
+
+function setSpeed(s) {
+  state.speed = s;
+  refreshButtons();
+}
+
+function toggleHitbox() {
+  state.hitbox = !state.hitbox;
+  drawHitbox();
+  refreshButtons();
+}
+function toggleReach() {
+  state.reach = !state.reach;
+  const g = scene();
+  if (g) g.reachOn = state.reach;
+  drawHitbox();
+  refreshButtons();
+}
+
+// Tầm đánh: đỏ là đòn đang có hiệu lực, cam là tầm chờ hay tầm khoá, hồng là bẫy Kinetic Touch.
+// Chấm xanh dương là điểm đo trên người (đầu, thân, bắp tay, đùi, cổ); vòng xanh dương là Stand đang hiện ra.
+const REACH_COLOR = { hit: 0xff3b3b, range: 0xffa030, trap: 0xff5ad8 };
+function drawReach(g) {
+  for (const s of g.reachShapes || []) {
+    const col = REACH_COLOR[s.k] || 0xff3b3b;
+    hb.lineStyle(2, col, 0.95);
+    hb.fillStyle(col, s.k === 'range' ? 0.06 : 0.2);
+    if (s.c) {
+      hb.fillCircle(s.c[0], s.c[1], s.c[2]);
+      hb.strokeCircle(s.c[0], s.c[1], s.c[2]);
+    } else if (s.box) {
+      const [x0, y0, x1, y1] = s.box;
+      hb.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+      hb.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+    } else {
+      const v = s.poly || s.body?.vertices;
+      if (!v) continue;
+      hb.lineStyle(3, col, 1);
+      hb.beginPath();
+      hb.moveTo(v[0].x, v[0].y);
+      for (let k = 1; k < v.length; k++) hb.lineTo(v[k].x, v[k].y);
+      hb.closePath();
+      hb.fillPath();
+      hb.strokePath();
+    }
+  }
+  const now = g.now;
+  for (const f of g.fighters || []) {
+    const n = f.pose().neck;
+    const pts = [f.head, f.torso, f.uArmL, f.uArmR, f.uLegL, f.uLegR].map((b) => b.position).concat(n);
+    hb.fillStyle(0xffffff, 1);
+    for (const q of pts) hb.fillCircle(q.x, q.y, 7);
+    hb.fillStyle(0x2b7bff, 1);
+    for (const q of pts) hb.fillCircle(q.x, q.y, 5);
+    hb.lineStyle(2, 0x4aa8ff, 0.9);
+    for (const q of f.standBody(now)) hb.strokeCircle(q.x, q.y, 18);
+  }
+}
+
+// Khung vật lý: xanh lá là thân người và vật bay, vàng là đất và tường, hồng là vùng cảm ứng
+let hb = null;
+function drawHitbox() {
+  const g = scene();
+  if (!inMatch() || !g?.matter?.world || !g.uiCam) return;
+  if (!hb || hb.scene !== g || !hb.active) {
+    hb = g.add.graphics().setDepth(2000);
+    hb.cameraFilter = g.uiCam.id | g.bgCam.id; // chỉ vẽ ở camera trận để đi theo nhân vật
+    if (!g.tuneHooked) {
+      // scene được dùng lại cho mọi trận, nên chỉ móc một lần
+      g.tuneHooked = true;
+      g.events.on('postupdate', drawHitbox); // vẽ lại sau vật lý, trước khi lên hình
+    }
+  }
+  hb.clear();
+  if (state.reach) drawReach(g);
+  if (!state.hitbox) return;
+  for (const body of g.matter.world.localWorld.bodies) {
+    for (const part of body.parts.length > 1 ? body.parts.slice(1) : body.parts) {
+      const col = part.isSensor ? 0xff4af0 : body.isStatic ? 0xffd84a : 0x00ff88;
+      const v = part.vertices;
+      hb.lineStyle(2, col, 0.9);
+      hb.fillStyle(col, 0.15);
+      hb.beginPath();
+      hb.moveTo(v[0].x, v[0].y);
+      for (let k = 1; k < v.length; k++) hb.lineTo(v[k].x, v[k].y);
+      hb.closePath();
+      hb.fillPath();
+      hb.strokePath();
+    }
+  }
+}
+
+// Mỗi khung hình trước khi game chạy: ép chiêu đặc biệt đã chọn, khoá máu
+function beforeStep() {
+  const g = scene();
+  if (!inMatch() || !g?.fighters) return;
+  g.reachOn = state.reach;
+  g.reachShapes = []; // hình đo của khung trước đã vẽ xong; khung này đo lại từ đầu
+  if ((state.reach || state.hitbox) && (!hb || hb.scene !== g || !hb.active)) drawHitbox(); // trận mới: tạo lại lớp vẽ
+  g.fighters.forEach((f, i) => {
+    if (state.lockHp && f.hp > 0) f.hp = f.maxHp;
+    const want = state.pick[i] && f.char.specials.find((s) => s.name === state.pick[i]);
+    if (want && f.special !== want && f.char.id === state.chars[i]) f.special = want;
+  });
+}
+
+// Thay vòng lặp của game: chạy chậm thì bỏ bớt khung (mỗi khung vẫn đúng 1/60 giây nên vật lý không đổi), dừng thì đứng hình
+function hookLoop() {
+  const loop = game.loop;
+  const run = loop.callback;
+  let acc = 0;
+  loop.callback = (time, delta) => {
+    if (state.paused) {
+      if (state.step > 0) {
+        state.step--;
+        beforeStep();
+        run(time, 1000 / 60);
+      }
+      return;
+    }
+    acc += state.speed;
+    if (acc < 1) return;
+    acc -= 1;
+    beforeStep();
+    run(time, state.speed < 1 ? 1000 / 60 : delta);
+  };
+}
+
+// Đang gõ số trong ô thì phím không tới game (mũi tên, A/D... không điều khiển nhân vật); Space để dừng/chạy khi không gõ
+// Gõ xong bấm Enter (hay Esc), chọn xong một ô chọn, bấm một nút, hay bấm vào bất kỳ chỗ nào khác (kể cả khung game):
+// thôi giữ bàn phím, phím lại điều khiển nhân vật.
+const release = () => {
+  const a = document.activeElement;
+  if (a && a !== document.body && a.matches('#app input, #app select, #app button')) a.blur();
+};
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('input, select, .dialog')) release(); // bắt ngay từ đầu, trước khi game kịp chặn cú bấm
+}, true);
+document.addEventListener('change', (e) => {
+  if (e.target.matches('#app select')) setTimeout(release, 0);
+}, true);
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#app button')) setTimeout(release, 0);
+}, true);
+for (const id of ['#p1', '#p2', '#bar']) {
+  for (const type of ['keydown', 'keyup']) {
+    $(id).addEventListener(type, (e) => {
+      if (!e.target.matches('input, select')) return;
+      e.stopPropagation();
+      if (type === 'keydown' && e.target.matches('input') && (e.key === 'Enter' || e.key === 'Escape')) {
+        e.preventDefault();
+        e.target.blur();
+      }
+    });
+  }
+}
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !e.target.matches('input, select, button')) {
+    e.preventDefault();
+    togglePause();
+  }
+});
+
+// ---------- Bắt đầu ----------
+async function start() {
+  await Promise.all(CHARACTERS.map((c) => loadInfo(c.id)));
+  bar();
+  hookLoop();
+  window.dispatchEvent(new Event('resize')); // khung game vừa ô giữa
+  newMatch();
+}
+if (game.isBooted) start();
+else game.events.once('ready', start);

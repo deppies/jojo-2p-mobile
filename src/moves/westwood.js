@@ -1,11 +1,69 @@
 // Chiêu của Viviano Westwood (Planet Waves): gọi thiên thạch, Giant Meteor, đánh dùi cui.
 // Lối chơi: gọi thiên thạch rơi chậm về phía mình, rồi giữ (Cell Lock) hoặc đẩy (Baton Strike) đối thủ vào đường bay.
-// Số liệu từng chiêu ở characters.js; file chung (Fighter, GameScene, ComAI) chỉ gọi các hàm ở đây.
+// Số liệu để cân bằng nằm hết trong TUNE ngay dưới đây; file chung (Fighter, GameScene, ComAI) chỉ gọi các hàm ở đây.
 // Trạng thái nằm hết trong f.attack, f.shove* và viên thiên thạch (dữ liệu thuần) nên Mandom tua lại được.
 import Phaser from 'phaser';
 import { begin } from '../figures/core.js';
 import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
+import { tuned } from '../specials.js';
+import { showReach } from '../reach.js';
+
+const rand = (a, b) => a + Math.random() * (b - a);
+
+// ===================== SỐ LIỆU WESTWOOD (chỉnh ở đây) =====================
+// Đơn vị: ms = mili giây (1000 = 1 giây). damage: máu bị trừ (máu gốc 180). knock: lực hất văng.
+// Bản dev: gõ TUNE.westwood trong Console để xem và đổi thử ngay trong trận.
+export const TUNE = {
+  // Cell Lock (chiêu thường): lao một quãng ngắn tới khoá đối thủ, ghì rồi quật ra. Đỡ được.
+  basic: {
+    kind: 'rush', name: 'Cell Lock', // kiểu chiêu và tên hiện trên màn hình: đừng đổi
+    damage: 4, // lúc khoá trúng
+    slam: 7, // lúc quật ra
+    knock: 12,
+    speed: 13, // tốc độ lao tới
+    windup: 130, // lấy đà
+    active: 150, // còn tính trúng trong bấy lâu
+    hold: 700, // ghì bấy lâu rồi quật
+    lag: 350, // nghỉ sau cú lao
+    cooldown: 2500,
+  },
+  // Meteor Shower: Planet Waves chỉ tay lên trời, sau đó một loạt thiên thạch xoè hình quạt bay qua đối thủ về phía Westwood
+  meteorShower: {
+    lock: 3200, // tung lúc đang Cell Lock: ghì thêm bấy lâu rồi mới quật
+    duration: 940, // Westwood bận bấy lâu
+    callMs: 700, // Planet Waves chỉ tay lên trời bấy lâu
+    fallAt: 4000, // tính từ lúc tung chiêu, bấy lâu sau thiên thạch mới hiện ra
+    count: 6, // số viên (ít nhất 3); viên cuối nhắm thẳng giữa người và hất văng
+    damage: 5, knock: 2, size: 12, travel: 100, // các viên đầu: chỉ làm khựng. travel: số khung hình bay (60 khung = 1 giây)
+    lastDamage: 10, lastKnock: 12, lastSize: 15, lastTravel: 118, // viên cuối
+    speed: 6,
+  },
+  // Giant Meteor: một viên rất to bay thẳng chậm về chỗ Westwood đứng lúc nó hiện ra
+  giantMeteor: {
+    lock: 1150,
+    duration: 1340,
+    callMs: 1100,
+    fallAt: 6000,
+    size: 120, // bán kính
+    frames: 190, // số khung hình bay (60 khung = 1 giây)
+    damage: 40,
+    knock: 18,
+  },
+  // Baton Strike: rút dùi cui vung ngang, đối thủ trượt lùi thẳng về sau
+  baton: {
+    lock: 0, // tung lúc đang Cell Lock: buông ra rồi đánh luôn
+    duration: 560,
+    range: 130, // máy chỉ tung khi đối thủ trong tầm này
+    damage: 10,
+    knock: 6,
+    push: 13, // tốc độ trượt lùi (bị đỡ thì còn 45%)
+    pushMs: 480, // trượt bấy lâu
+    windup: 220, active: 140, recover: 260,
+    lunge: 9, // bước tới theo cú vung
+  },
+};
+// ==========================================================================
 
 const M = Phaser.Physics.Matter.Matter;
 const clamp = Phaser.Math.Clamp;
@@ -45,22 +103,23 @@ export function standLift(f, now) {
 // ---------- Giant Meteor ----------
 const EDGE = 24; // chỗ xuất hiện cách rìa bản đồ ít nhất bấy nhiêu
 // Viên to bay thẳng một đường từ một điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc viên đá hiện ra.
-// Đường bay chốt từ đầu: Westwood bước đi thì viên đá cứ lao vào chỗ cũ. KHÔNG hiện dấu báo trước nào (người dùng chọn). o: { r, frames, damage, knock }
+// Đường bay chốt từ đầu: Westwood bước đi thì viên đá cứ lao vào chỗ cũ. KHÔNG hiện dấu báo trước nào (người dùng chọn). o: TUNE.giantMeteor
 export function giantMeteor(scene, f, o) {
   const to = { x: f.x, y: f.torso.position.y };
+  const r = o.size;
   const top = Math.min(to.y - 1150, -650);
   // Ngẫu nhiên, nhưng bỏ những điểm ngoài rìa bản đồ (camera không tới) và đường bị núi hay vách chắn mất; thử mãi không được thì rơi từ ngay trên đầu
   let x0 = to.x;
   for (let i = 0; i < 14; i++) {
     const x = to.x + (Math.random() * 2 - 1) * 950 * (1 - i / 20);
-    if (x < EDGE || x > scene.worldW - EDGE || !pathClear(scene, { x, y: top }, to, o.r)) continue;
+    if (x < EDGE || x > scene.worldW - EDGE || !pathClear(scene, { x, y: top }, to, r)) continue;
     x0 = x;
     break;
   }
   const vx = (to.x - x0) / o.frames;
   const vy = (to.y - top) / o.frames;
   scene.spawnProjectile({
-    kind: 'meteor', giant: true, owner: f, x: x0, y: top, vx, vy, r: o.r, damage: o.damage, knock: o.knock, struck: false, seed: Math.random() * 1000,
+    kind: 'meteor', giant: true, owner: f, x: x0, y: top, vx, vy, r, damage: o.damage, knock: o.knock, struck: false, seed: Math.random() * 1000,
   });
 }
 
@@ -92,7 +151,7 @@ export function stepGiant(scene, p) {
 // ---------- Baton Strike ----------
 // Rút dùi cui ở hông, vung ngang từ sau vai ra trước. Trúng thì đối thủ trượt lùi thẳng ra sau theo phương ngang,
 // vẫn đứng và không có iframe, nên thiên thạch đang tới vẫn đánh trúng được.
-// o: { damage, push, pushMs, windup, active, recover, lunge }
+// o: TUNE.baton
 export function batonStrike(f, opp, now, o) {
   const aim = f.aimInput;
   const turn = aim && Math.abs(aim.x) > 0.3 ? aim.x : opp.x - f.x;
@@ -101,7 +160,7 @@ export function batonStrike(f, opp, now, o) {
   const until = start + o.active;
   f.cooldownUntil = until + o.recover;
   f.rootUntil = Math.max(f.rootUntil, until + o.recover * 0.6);
-  f.attack = { baton: true, melee: true, special: true, light: true, chain: true, no: ++f.punchNo, start, until, end: until + o.recover, windup: o.windup, damage: f.boost(o.damage, now), knock: 6, dir: f.face, push: o.push, pushMs: o.pushMs, lunge: o.lunge };
+  f.attack = { baton: true, melee: true, special: true, light: true, chain: true, no: ++f.punchNo, start, until, end: until + o.recover, windup: o.windup, damage: f.boost(o.damage, now), knock: o.knock, dir: f.face, push: o.push, pushMs: o.pushMs, lunge: o.lunge };
 }
 
 // Góc dùi cui và cánh tay (0: chĩa thẳng ra trước, dương: lên trên) và độ duỗi tay
@@ -188,6 +247,7 @@ export function hitBaton(scene, f, now) {
   const { hand, tip } = batonLine(f, now);
   const sh = f.shoulder();
   const pts = [{ x: sh.x + f.face * 24, y: sh.y + 8 }, hand, { x: (hand.x + tip.x) / 2, y: (hand.y + tip.y) / 2 }, tip];
+  for (const q of pts) showReach(scene, { c: [q.x, q.y, 28], k: 'hit' });
   const touched = pts.map((q) => o.standTouch(q.x, q.y, 10, now)).find(Boolean);
   const body = [o.head, o.torso, o.uArmL, o.uArmR, o.uLegL, o.uLegR].map((b) => b.position);
   if (!touched && !body.some((b) => pts.some((q) => Math.hypot(q.x - b.x, q.y - b.y) < 28))) return;
@@ -245,3 +305,66 @@ export function dodgeGiant(scene, me) {
   }
   return null;
 }
+
+// ===================== KHAI BÁO NHÂN VẬT =====================
+// Tên, Stand, hình vẽ, chiêu thường và bộ chiêu đặc biệt. characters.js chỉ gom danh sách các nhân vật.
+// ---------- Viviano Westwood — Planet Waves ----------
+// Stand kéo thiên thạch từ ngoài vũ trụ rơi chậm về phía chính Westwood; thiên thạch của mình tan biến trước khi chạm mình.
+// Lối chơi: gọi thiên thạch rồi giữ đối thủ lại (Cell Lock) hoặc đẩy họ vào đường bay (Baton Strike). Số liệu: TUNE ở đầu file này
+const westwood = {
+  id: 'westwood',
+  tune: TUNE, // số liệu ở đầu file; trang design/chinh-so.html đọc và ghi khối này
+  name: 'Viviano Westwood',
+  stand: 'Planet Waves',
+  standColor: 0x8fa2ff,
+  standMelee: false, // Planet Waves không đánh cận chiến: Westwood tự đấm, tự đỡ
+  // Đồng phục quản ngục, người to vai
+  look: { sn: 'westwood' }, // hình vẽ trong src/sticknodes.js
+  standLook: { sn: 'planetWaves', aura: 0xff6a2a },
+  standMoves: ['Meteor Shower', 'Giant Meteor'], // Planet Waves chỉ hiện khi gọi thiên thạch
+  // Cell Lock: lao một quãng ngắn tới khóa đối thủ lại như quản ngục ghì tù nhân (Westwood kẹp cổ Jolyne), ghì 0,7 giây rồi quật ra. Đỡ được.
+  basic: TUNE.basic,
+  specials: [
+    tuned(TUNE.meteorShower, {
+      name: 'Meteor Shower',
+      run(f, opp, now, scene) {
+        // Planet Waves chỉ tay lên trời; một lúc sau khi tung chiêu Westwood mới hút một loạt thiên thạch rơi chậm về chính mình: các viên xòe hình quạt,
+        // mỗi viên lượn từ trời phía bên kia đối thủ, đi qua một điểm quanh người đối thủ rồi chụm về Westwood
+        const T = TUNE.meteorShower;
+        callMeteors(f, now, T.callMs, T.fallAt, () => {
+          const n = Math.max(3, T.count);
+          const side = Math.sign(opp.x - f.x) || f.face;
+          const oy = opp.torso.position.y;
+          for (let i = 0; i < n; i++) {
+            const last = i === n - 1;
+            const s = last ? 0 : (i - (n - 2) / 2) / ((n - 2) / 2); // -1..1 (viên cuối nhắm thẳng giữa người)
+            // Điểm nhắm rải dọc và ngang quanh đối thủ, nhưng không vượt qua phía Westwood
+            let ax = opp.x + s * 45 + rand(-10, 10);
+            if ((ax - f.x) * side < 50) ax = f.x + side * 50;
+            const ay = Math.min(oy + 40, oy - s * 70 + rand(-10, 10));
+            // Năm viên đầu chỉ làm khựng (dính nhiều viên được), viên cuối tới sau một nhịp và hất văng
+            scene.pullMeteor(f, ax, ay, last ? T.lastTravel : T.travel + Math.round(rand(-5, 5)), {
+              r: last ? T.lastSize : T.size, damage: last ? T.lastDamage : T.damage, knock: last ? T.lastKnock : T.knock, light: !last, chain: !last, speed: T.speed, y0: -60 - rand(0, 200), spread: 160 + rand(0, 160),
+            });
+          }
+        });
+      },
+    }),
+    tuned(TUNE.giantMeteor, {
+      name: 'Giant Meteor',
+      run(f, opp, now, scene) {
+        // Gọi xong một lúc mới có một viên rất to bay chậm theo đường thẳng, từ một điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc đó
+        callMeteors(f, now, TUNE.giantMeteor.callMs, TUNE.giantMeteor.fallAt, () => giantMeteor(scene, f, TUNE.giantMeteor));
+      },
+    }),
+    tuned(TUNE.baton, {
+      name: 'Baton Strike',
+      run(f, opp, now) {
+        // Rút dùi cui vung ngang: đối thủ trượt lùi thẳng về phía sau
+        batonStrike(f, opp, now, TUNE.baton);
+      },
+    }),
+  ],
+};
+
+export default westwood;

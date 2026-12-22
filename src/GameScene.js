@@ -15,7 +15,8 @@ import { ITEMS } from './figures/stick/index.js';
 import { PIT, FALL_Y } from './terrain.js';
 import { hitBaton, stepGiant } from './moves/westwood.js';
 import { stepSale, placeTrap, drawField, drawTap, tapCharge, tapPulse } from './moves/sale.js';
-import { DEATH_IFRAME_MS, deathRewind, drawScope, homeBullet } from './moves/ringo.js';
+import { TUNE as RINGO_TUNE, deathRewind, drawScope, homeBullet } from './moves/ringo.js';
+import { showReach } from './reach.js';
 
 const STEP_W = 36; // bậc sỏi Pebble Throw: rộng, dày
 const STEP_H = 12;
@@ -599,6 +600,7 @@ export default class GameScene extends Phaser.Scene {
         const target = f.opponent;
         const T = f.torso.position;
         const pts = [[26, -22], [52, -22], [26, 14]].map(([x, y]) => ({ x: T.x + f.face * x, y: T.y + y }));
+        for (const a of pts) showReach(this, { c: [a.x, a.y, 30], k: 'hit' });
         const touched = pts.map((a) => target.standTouch(a.x, a.y, 14, now)).find(Boolean);
         const body = [target.head, target.torso, target.uLegL, target.uLegR].map((b) => b.position);
         if (!touched && !body.some((b) => pts.some((a) => Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y) < 30))) continue;
@@ -611,6 +613,7 @@ export default class GameScene extends Phaser.Scene {
         continue;
       }
       if (!atk.melee) {
+        if (atk.fist) showReach(this, { body: atk.fist, k: 'hit' }); // tự đấm: cẳng tay chạm khối người đối thủ là trúng
         const { x, y } = f.pose()['hand' + atk.arm];
         const touched = f.opponent.standTouch(x, y, 8, now);
         if (!touched) continue;
@@ -636,6 +639,7 @@ export default class GameScene extends Phaser.Scene {
       if (!atk.aim || Math.abs(atk.aim.x) > 0.5) {
         for (const t of [0.5, 1]) arm.push({ x: f.x + (fist.shoulder.x - f.x) * t, y: fist.shoulder.y });
       }
+      for (const a of arm) showReach(this, { c: [a.x, a.y, 28], k: 'hit' });
       const touched = arm.map((a) => target.standTouch(a.x, a.y, 10, now)).find(Boolean);
       const body = [target.head, target.torso, target.uArmL, target.uArmR, target.uLegL, target.uLegR].map((b) => b.position);
       body.push(target.pose().neck);
@@ -799,7 +803,7 @@ export default class GameScene extends Phaser.Scene {
     owner.standUntil = Math.max(owner.standUntil, now + 400);
     if (t < 1) return;
     this.rewind = null;
-    if (death) owner.iframeUntil = Math.max(owner.iframeUntil, now + DEATH_IFRAME_MS);
+    if (death) owner.iframeUntil = Math.max(owner.iframeUntil, now + RINGO_TUNE.secondChance.iframe);
     // Giữ phần lịch sử trước chỗ vừa tua về, dời cho liền với hiện tại: tua lần nữa vẫn đủ 6 giây
     this.history.length = from + 1;
     const gap = now - h[0].v;
@@ -1029,6 +1033,7 @@ export default class GameScene extends Phaser.Scene {
       if (this.over || p.harmless || p.struck) continue; // sỏi Pebble Throw: ai chạm vào cũng không sao
       const hitR = p.giant ? p.r * 1.25 : p.r + (p.echoed ? 14 : 0); // Giant Meteor: quầng lửa quanh đá cũng trúng, đúng như hình vẽ
       // (echoed: đạn cột Super Fly dội về bay ngang nòng súng, lọt giữa đầu và thân, nên nới ra cho trúng)
+      showReach(this, { c: [p.x, p.y, hitR + 18], k: 'hit' });
       const touched = target.standTouch(p.x, p.y, hitR, now);
       const hit = touched || [target.head, target.torso, target.uLegL, target.uLegR].some(
         (b) => Phaser.Math.Distance.Between(p.x, p.y, b.position.x, b.position.y) < hitR + 18,
