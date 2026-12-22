@@ -83,7 +83,6 @@ export const ROWS = [
   ['Phần 3', 'Death 13', 'death13', [], [['scythe', 'Lưỡi hái', 1.5, 175, 0, -12, 0], ['mannishBoy', 'Mannish Boy (người dùng)', 2.8, 150, 0, 0, 60], ['scorpion', 'Bọ cạp', 4, 130, 0, 0, 10]]],
   ['Phần 5', 'Chariot Requiem', 'chariotRequiem', ['chariotArrow'], [['standArrow', 'Mũi tên Stand', 2.6, 180, 0.3]]],
   ['Phần 5', 'Sale', 'sale', ['kraftWork'], [['pebble', 'Viên sỏi', 3.6, 140], ['bullet', 'Viên đạn', 6, 100]]],
-  ['Phần 5', 'Secco (mặc Oasis)', 'secco', [], [['videoCamera', 'Máy quay', 3.6, 110], ['sugarCube', 'Đường viên', 5, 80]]],
   ['Phần 6', 'Johngalli A.', 'johngalli', ['manhattanTransfer'], [['rifle', 'Súng bắn tỉa tháo rời', 3.2, 280, 0, -44], ['cartridge', 'Đạn', 5, 110]]],
   ['Phần 6', 'Enrico Pucci', 'pucci', ['whitesnake', 'madeInHeaven'], []],
   ['Phần 6', 'Đồ của Pucci', null, [], [['disc', 'Đĩa Stand', 4, 110], ['memoryDisc', 'Đĩa ký ức', 4, 110], ['goldCross', 'Thánh giá', 4, 90], ['dioBone', 'Xương của DIO', 4.6, 120]]],

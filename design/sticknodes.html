@@ -16,7 +16,6 @@
 <svg id="stage" viewBox="20 200 1300 260" role="img" aria-label="Năm nhân vật vẽ kiểu Stick Nodes"></svg>
 <h2 style="font-size:18px;margin:18px 0 10px">Stand</h2>
 <svg id="stands" class="stage" viewBox="20 200 1340 260" role="img" aria-label="Bốn Stand vẽ kiểu Stick Nodes"></svg>
-<p>Oasis là bộ đồ Secco mặc trên người, đã vẽ chung với Secco ở trên.</p>
 <p>Màu phẳng, không viền. Tay chân thon dần về phía cổ tay, cổ chân. Tay chân phía sau tô tối hơn để tạo chiều sâu. Bộ khung có thêm bàn tay, bàn chân và thân dáng ngực nở eo thon.</p>
 <p>Trang phục theo hình gốc trên JoJo Wiki (manga và anime), tự vẽ lại bằng khối màu, không chép hình.</p>
 <script>
@@ -245,39 +244,10 @@ function stroke2(T, pts, c) {
   for (let i = 1; i < pts.length; i++) line(T(...pts[i - 1]), T(...pts[i]), 2.2, c);
 }
 
-const secco = figure(
-  { torso: 58, head: 30, armF: [14, -4], armB: [-2, -14], legF: [74, -14], legB: [6, -58], footF: 96, footB: 70 },
-  {
-    skin: '#a8a05c', torso: '#a8a05c', uArm: '#a8a05c', fArm: '#a8a05c', hand: '#c9c27e',
-    thigh: '#a8a05c', hips: '#a8a05c', shin: '#a8a05c', foot: '#a8a05c', neckC: '#a8a05c',
-    armDeco: ([sh, el, hd], back, c) => stitches([sh, el, hd], c('#d2382f')),
-    legDeco: ([hp, kn, ft], back, c) => stitches([hp, kn, ft], c('#d2382f')),
-    torsoDeco: ({ T }) => {
-      poly([T(2, 40), T(12, 46), T(12, 36)], '#eebf9c'); // khe ngực
-      line(T(4, 41), T(13, 40), 2.2, '#d2382f');
-      for (const [a, b] of [[[-8, 12], [8, 14]], [[-8, 22], [8, 24]], [[-9, 32], [-2, 33]]]) line(T(...a), T(...b), 2.2, '#d2382f');
-    },
-    headDeco: ({ H }) => {
-      poly([H(2, 4), H(16, 2), H(16, -4), H(2, -2)], '#eebf9c'); // khe mắt
-      for (const x of [4, 8, 12]) line(H(x, 5), H(x + 1, -5), 2.2, '#1f7a5c');
-      for (const x of [-7, -1, 5]) line(H(x, 12), H(x + 1, 6), 2.2, '#d2382f');
-    },
-  },
-  1170, 420,
-);
-function stitches([a, b, c], col) {
-  for (const t of [0.35, 0.6]) {
-    const p = lerp(a, b, t);
-    line(add(p, { x: -1, y: 0 }, 5), add(p, { x: 1, y: 0 }, 5), 2.2, col);
-  }
-  const p = lerp(b, c, 0.5);
-  line(add(p, { x: 0, y: -1 }, 4), add(p, { x: 0, y: 1 }, 4), 2.2, col);
-}
-
-const names = [['Viviano Westwood', 140], ['Sale', 395], ['Ringo Roadagain', 650], ['Secco', 1170]];
+const names = [['Viviano Westwood', 140], ['Sale', 395], ['Ringo Roadagain', 650]];
 document.getElementById('stage').innerHTML =
   `<ellipse cx="670" cy="420" rx="635" ry="10" fill="#8f7bbd"/>` +
-  westwood + sale + ringo + secco +
+  westwood + sale + ringo +
   names.map(([n, x]) => `<text x="${x}" y="448" text-anchor="middle" font-size="17" font-weight="600" fill="#2b2140">${n}</text>`).join('');
 // ---------- Stand ----------
 const ell = (c, rx, ry, rot, col, op = 1) => (out += `<ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="${col}" opacity="${op}" transform="translate(${f2(c.x)} ${f2(c.y)}) rotate(${rot})"/>`);

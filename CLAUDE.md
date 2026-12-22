@@ -48,7 +48,6 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Viviano Westwood (Stone Ocean), Stand Planet Waves, không cận chiến, gọi thiên thạch: design/chi-tiet/westwood.md
 - Sale (Vento Aureo), Stand Kraft Work, cận chiến, ghim vật bay và đặt bẫy: design/chi-tiet/sale.md
 - Ringo Roadagain (Steel Ball Run), Stand Mandom, tay súng, tua lại 6 giây: design/chi-tiet/ringo.md
-- Secco (Vento Aureo), Stand Oasis, đã duyệt hình dạng, CHƯA duyệt chiêu: design/chi-tiet/secco.md
 - Thêm nhân vật mới thì tạo design/chi-tiet/<tên>.md và thêm một dòng ở đây, không viết chi tiết vào CLAUDE.md.
   Mã thì tạo src/moves/<tên>.js theo mẫu moves/ringo.js (TUNE, chiêu, khai báo có tune: TUNE, export default) rồi thêm một dòng vào src/characters.js.
 - Đã thiết kế ngoại hình và đồ vật (src/figures/), CHƯA có chiêu nên chưa vào màn chọn: Jonathan (kiếm Luck & Pluck), Dio Phần 1 (mặt nạ đá),
@@ -58,11 +57,11 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Chiêu tối thượng của từng nhân vật: chưa làm.
 
 ## Bản 1.0 (người dùng chốt 2026-12-20)
-- 6 nhân vật: Westwood, Sale, Ringo, Secco (vẽ lại, làm chiêu), Jonathan, Dio Phần 1. Nghĩa các từ: GLOSSARY.md.
+- 5 nhân vật: Westwood, Sale, Ringo, Jonathan, Dio Phần 1 (Secco đã bỏ 2026-12-22). Nghĩa các từ: GLOSSARY.md.
 - CLASSIC + 5 map, làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.
   Người chơi tự chọn map, có ô RANDOM; Settings có nút tắt cơ chế; KHÔNG có Mũi tên Stand. Số liệu map đặt tạm, người dùng chơi thử rồi chỉnh.
   - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), Bohemian Rhapsody (đã làm), cầu trên sông Nile: ý tưởng từng map ở design/chi-tiet/map.md.
-- Chiêu tối thượng cho cả 6 người: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
+- Chiêu tối thượng cho cả 5 người: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
 - Một trận một hiệp. Chiêu đặc biệt chọn bằng nút đổi chiêu (không còn bốc ngẫu nhiên).
 - Âm thanh: nhạc và tiếng thường tự tạo bằng mã; vài tiếng gốc nổi tiếng (dừng thời gian, xoá thời gian...) do người dùng đưa file, dùng cả web lẫn Android.
 - Có bản cài Android, chạy mượt trên máy tầm trung. Chơi offline trên web: để sau 1.0.
@@ -90,7 +89,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Điện thoại: mỗi người có 1 joystick, 1 nút chiêu và 1 nút đổi chiêu, đặt ở góc dưới bên mình.
   - Joystick (to, bán kính 112): kéo trái/phải để đi; chạy liền một hướng 0,4 giây thì tự tăng tốc; giữ hướng lên 0,16 giây để nhảy (chỉ một lần, không nhảy trên không). Không có đỡ đòn, không có lướt. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.
   - Đánh thường (basic): KÉO JOYSTICK RỒI THẢ, đánh về hướng vừa kéo (người dùng chọn, chấp nhận thôi đi cũng ra đòn). Kéo về giữa rồi thả: huỷ. Gạt xuống rồi thả ngay (dưới 0,2 giây) là tụt bục, không đánh.
-    Hướng vừa thả giữ cho đòn đó input.aimKeep ms (src/rules.js). Mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js); vòng vàng quanh joystick là đang hồi. Không có chuỗi đòn. Secco tạm dùng cú đấm chung (BASIC trong specials.js).
+    Hướng vừa thả giữ cho đòn đó input.aimKeep ms (src/rules.js). Mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js); vòng vàng quanh joystick là đang hồi. Không có chuỗi đòn.
   - Nút chiêu (nút ✊, KHÔNG hiện số chiêu; chiêu đang chọn xem ở ô dưới tên): bấm là tung chiêu đặc biệt đang chọn, theo hướng đang đẩy joystick; không đẩy thì tự nhắm. Đang bận thì nhớ 0,18 giây (input.buffer).
     Thiên thạch không ngắm được: luôn bay về Westwood. Deadeye của Ringo cũng không: tự ngắm vào đầu.
   - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).

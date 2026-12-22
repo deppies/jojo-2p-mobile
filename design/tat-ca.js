@@ -64,7 +64,7 @@ for (const [file, d] of list) {
 // Nhân vật đã vẽ lại thì chỉ giữ những món chưa có bản mới
 const REDRAWN = { pucci: 1, sale: 1, westwood: 1, ringo: 1, jotaro: { items: ['cigarette'] }, dio: { figs: ['dioHigh'], items: ['throwKnife', 'roadRoller'] }, johngalli: { figs: ['johngalli', 'manhattanTransfer'], items: ['cartridge'] } };
 setSmooth(3);
-const cu = group('2. Hình cũ, chờ vẽ lại', 'Chưa theo phong cách mới. Trong số này chỉ Secco đang chơi được.');
+const cu = group('2. Hình cũ, chờ vẽ lại', 'Chưa theo phong cách mới.');
 for (const [part, title, name, stands, props] of ROWS) {
   const r = REDRAWN[name];
   if (r === 1) continue;

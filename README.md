@@ -72,9 +72,7 @@ Chọn nhân vật xong thì chọn map. Ô **RANDOM** bốc một map bất k�
 | Viviano Westwood (tóc húi cua, áo xanh nhạt tay ngắn, tự đánh) | Planet Waves (người cơ bắp đỏ cam, chỉ hiện khi gọi thiên thạch: một tay chỉ lên trời, ngửa đầu nhìn lên) | Gọi thiên thạch rơi chậm rồi giữ hoặc đẩy đối thủ vào. Chiêu thường **Cell Lock** (hồi 2,5 giây): lao một quãng ngắn tới khóa đối thủ 0,7 giây rồi quật ra, 4 + 7. Đang khóa vẫn tung chiêu đặc biệt được. Meteor Shower (gọi 0,7 giây, 4 giây sau khi tung chiêu mới hiện ra; 5 viên x 5 làm khựng rồi viên cuối 10 hất văng), Giant Meteor (40; gọi 1,1 giây, 6 giây sau khi tung chiêu mới hiện ra; một viên to gấp 10 lần bay thẳng từ điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc đó, không có dấu báo trước), Baton Strike (10; dùi cui đánh đối thủ trượt lùi thẳng về sau). Thiên thạch tan biến sát người gọi; hai Westwood đấu nhau thì trúng thiên thạch của nhau. |
 | Sale (tóc cam dựng, áo trắng dài không tay) | Kraft Work (giáp xanh lá; Stand cận chiến: ra đánh thay Sale) | Lối chơi: ghim vật bay rồi gõ bắn trả. **Nội tại**: đứng gần vật đang bị ghim thì Kraft Work tự gõ chậm 1 giây rồi bắn nó vào đối thủ (sát thương gốc + 14, tối đa 40). Chiêu thường **Kinetic Touch** (hồi 2,4 giây, không đánh được người): chạm đạn hay thiên thạch thì ghim nó 10 giây, chạm vật đang bị ghim thì bắn đi ngay; nhắm joystick vào đất, tường, bục thì đặt bẫy vô hình 4 giây (không có vật bay nào trong tầm thì tự đặt ngay dưới chân Sale), đối thủ chạm bàn chân hay bàn tay nào vào thì đúng phần đó bị ghim tại chỗ 2 giây, cả người chỉ giằng và lắc quanh chỗ đó được. Pebble Throw (4 viên sỏi ghim giữa trời 20 giây thành bậc thang: Sale leo được, đối thủ bị chặn, không gõ bắn được), Tap Shot (gõ 4 cú vào viên đạn rồi bắn, 18; bị đánh giữa chừng thì đạn vẫn bị ghim), Kinetic Field (1 giây sóng xanh lan ra quanh Sale, vật bay chạm sóng thì bị ghim). Thứ gì bị Sale khóa đều chuyển màu xanh. Vật hết thời gian ghim thì rơi xuống (rơi trúng: 3, thiên thạch 5-8). |
 | Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo, chỉ hiện khi tua thời gian) | Nội tại **Second Chance** (1 lần mỗi trận): chết thì cả trận tự tua về 6 giây trước. Chiêu thường **Quick Draw** (10, hồi 2 giây): rút súng, đứng ngắm 0,5 giây rồi bắn; trúng chỉ mất máu, không ngã. Six Second Rewind (vặn đồng hồ rồi cả trận quay về 6 giây trước: máu, vị trí, đạn của cả hai), Self Defense (6 + 12: túm áo, đá vào bụng, nện báng súng vào gáy, đối thủ bất tỉnh 1 giây), Deadeye (32: đối thủ vào tầm 480 thì bị khóa, ống ngắm trên đầu to dần 1,2 giây rồi bắn, đã khóa thì chạy ra xa vẫn trúng; bị đánh lúc đang ngắm thì mất phát bắn) |
-| Secco (dáng khom, luôn mặc Oasis) | Oasis (bộ đồ kaki khâu chỉ đỏ) | Chưa có. |
 
-Nhân vật chưa có chiêu đặc biệt (Secco) vẫn đi, nhảy và đấm được (12, hồi 1,6 giây); bấm nút chiêu thì chỉ gọi Stand hiện ra (Oasis đã mặc sẵn trên người).
 Nhân vật vẽ trên khung người que: khối màu hai tông sáng tối, mép mảnh cùng tông, nếp vải, tóc nhiều lớp; không vẽ mắt, mũi, miệng nhưng có đủ râu, sẹo, hình xăm, trang sức.
 Bảng tóm tắt bộ chiêu từng nhân vật: `design/bo-chieu.md`.
 
@@ -113,7 +111,7 @@ Mỗi người có **1 joystick** (sát mép ngoài), **1 nút chiêu ✊** (ph�
 
 Đang đi thì người quay mặt theo hướng đi, kể cả khi đối thủ ở sau lưng (dừng đi khoảng 0,25 giây rồi mới quay lại); đứng yên hay tung chiêu thì quay về phía đối thủ; lúc đánh thì quay theo hướng đánh, lúc ngắm súng thì theo hướng ngắm; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Người tự đánh (không có Stand cận chiến) đấm luân phiên từng tay một, tay kia buông thả.
 
-Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand của mình (Planet Waves cam đỏ, Kraft Work xanh lá, Mandom tím, Oasis vàng kaki): viền sáng ôm dáng người và lưỡi lửa uốn lượn bốc lên.
+Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand của mình (Planet Waves cam đỏ, Kraft Work xanh lá, Mandom tím): viền sáng ôm dáng người và lưỡi lửa uốn lượn bốc lên.
 
 ### Sát thương
 
@@ -148,7 +146,6 @@ Số "fps" ở giữa trên cùng cho biết game chạy mượt đến đâu (6
 - [x] Thanh máu kiểu truyện tranh: khung nghiêng vàng viền mực, vệt hồng cho thấy máu vừa mất, dưới 30% thì đỏ nhấp nháy; băng tên nhân vật và Stand; bỏ chữ BLUE/RED (màn thắng hiện tên nhân vật)
 - [x] Hệ thống đỡ đòn: thanh Guard, GUARD BREAK, PERFECT, chống stun lock; máy biết thả đỡ khi guard sắp vỡ
 - [x] Bỏ N'Doul (Geb); thiên thạch của Westwood hiện ra muộn hơn, không ép Baton Strike
-- [ ] Vẽ lại và chiêu đặc biệt của Secco (Oasis)
 - [ ] Thêm nhân vật JoJo, chiêu tối thượng
 - [x] Màn Start: Versus (PvP, Player vs COM), Settings (hệ số máu, hệ số sát thương); máy đánh cơ bản
 - [x] Màn đấu sa mạc Arizona lúc hoàng hôn (không khí Steel Ball Run): trời chuyển tím-hồng-cam, mặt trời lặn sau dãy mesa, xương rồng saguaro, đá, mây trôi và bụi cát bay; nền vẽ một lần thành ảnh nên nhẹ. (đã bỏ)

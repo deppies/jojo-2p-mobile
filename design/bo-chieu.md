@@ -8,7 +8,6 @@ Cập nhật lần cuối: 2026-12-20.
 | Viviano Westwood | Planet Waves | Gọi thiên thạch rơi chậm, giữ hoặc đẩy đối thủ vào | Xong |
 | Sale | Kraft Work | Ghim vật bay rồi gõ bắn trả, đặt bẫy | Xong |
 | Ringo Roadagain | Mandom | Tay súng giữ khoảng cách, tua thời gian để sửa sai | Xong |
-| Secco | Oasis | – | Chưa duyệt chiêu, tạm dùng cú đấm chung |
 
 Chiêu tối thượng: chưa nhân vật nào có.
 

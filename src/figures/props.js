@@ -252,29 +252,7 @@ export function rainbow(m) {
   });
 }
 
-// ---------- Đồ của nhân vật cũ ----------
-// Máy quay Cioccolata đưa cho Secco, và đường viên thưởng cho hắn
-export function videoCamera(m) {
-  const k = '#4a4d5e';
-  S(m, '-11,6! 8,6! 8,-6! -11,-6!', k);
-  F(m, '-11,-2! 8,-2! 8,-6! -11,-6!', sh(k));
-  S(m, '8,4! 13,5! 13,-5! 8,-4!', '#33364a');
-  F(m, '13,3.6! 13.8,3.4 13.8,-3.4 13,-3.6!', '#8fc4e0');
-  S(m, '-12,10! 2,10! 2,6.6! -12,6.6!', k, 0.8); // ống ngắm
-  S(m, '-13.4,10.6! -12,10.6! -12,6! -13.4,6!', '#33364a', 0.7);
-  S(m, '-8,3.6! 2,3.6! 2,-3.6! -8,-3.6!', '#6d7188', 0.7); // khoang băng
-  disc0(m, -5.4, 0, 1.6, '#33364a');
-  disc0(m, -0.6, 0, 1.6, '#33364a');
-  disc0(m, 5, 3.8, 0.9, '#e0433c'); // đèn đang quay
-}
-export function sugarCube(m) {
-  S(m, '-5,3! 0,5.6! 5,3! 5,-3! 0,-5.6! -5,-3!', '#f3f1ee');
-  F(m, '-5,3! 0,0.4! 0,-5.6! -5,-3!', sh('#f3f1ee'));
-  F(m, '5,3! 0,0.4! 0,-5.6! 5,-3!', '#dcd6de');
-}
-
 export const PROPS = {
-  videoCamera, sugarCube,
   rifle, cartridge, disc: stan, memoryDisc: (m) => stan(m, '#c9b3d6'), goldCross, dioBone: bone0,
   throwKnife, roadRoller, cigarette, stoneMask, luckPluck: (m) => luckPluck(m), luckPluckFire: (m) => luckPluck(m, true),
   scythe, mannishBoy, scorpion, standArrow: ITEMS.requiem.standArrow, poisonFrog, snail, lightning, rainbow,
