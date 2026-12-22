@@ -32,16 +32,24 @@ Theo toàn cảnh anime tập 33. Trong ảnh gốc rất tối; bản game làm
 
 ## Chariot Requiem: ngoại hình (stick/requiem.js, theo bản anime)
 - Ảnh đã mở trên https://jojowiki.com/Chariot_Requiem: Infobox_Manga, Infobox_Anime, Render, Chariot_requiem_face, Requiem_Creepin, Chariot_requiem_stops, ChariotRe1_ASBR, C.RequiemSpriteHFTF. Màu manga: đen ánh hồng tím; chọn bản anime: đen, nét tím trắng.
-- [x] Mũ phớt vành rộng (mẫu: Chariot_requiem_stops.png nhìn nghiêng, Render nhìn trước): chỏm cao hơi vuông, góc trước nhô; vành sau cuộn lên ôm lưng chỏm, vắt qua đỉnh thành mũi nhọn, mép sáng trắng uốn từ đỉnh xuống vành; vành trước dài chúi nhọn. Tai tròn lớn dưới vành. Mặt tối, cằm nhọn, KHÔNG vẽ mắt (ảnh gốc có một vệt sáng ở mắt).
+- [x] Mũ phớt vành rộng (mẫu: Chariot_requiem_stops.png nhìn nghiêng, Render nhìn trước): chỏm cao hơi vuông, góc trước nhô; vành bên hông gập lên áp chỏm, vắt qua đỉnh, mép sáng trắng uốn từ đỉnh xuống vành; vành trước dài chúi nhọn. Tai tròn lớn dưới vành. Mặt tối, cằm nhọn, KHÔNG vẽ mắt (ảnh gốc có một vệt sáng ở mắt).
 - [x] Vai: đĩa tròn lớn nhiều vòng như con mắt. Giáp ngực uốn hai nhịp, vòng xoáy ở bụng.
 - [x] Đai chéo treo một hàng răng nanh. Hông rộng, quần thon về gối, vệt sáng dài dọc ống chân, nẹp cổ chân, giày nhọn.
 - [x] Khói trắng quấn quanh. Bóng lúc đi chỉ là vệt nhỏ dưới chân (người dùng chê bóng to), không làm bóng ngả một bên như truyện.
 - [x] Người GẦY, chân dài, eo rất nhỏ (Render). Dáng LOM KHOM: lưng gù, đầu gục, tay thõng, nhưng hai CHÂN DUỖI THẲNG, lê từng bước ngắn thật chậm (người dùng yêu cầu).
 
+### Vẽ lại 2026-12-22 (theo GWModel-ChariotRequiem.png, bản thiết kế anime trước, sau, nghiêng)
+- KHÔNG viền sáng đều quanh khối: thân đen, mảng tím than, vệt sáng tím trắng hắt ở mép lưng và uốn lượn như nhựa đen.
+- Giáp vai: đĩa tròn dày như bánh xe, mặt lõm có vân xoáy, khe đen dựng đứng ở giữa, mái che nhỏ phía trên.
+- Đai rộng đeo chéo, răng nanh hình giọt nước treo rời từng chiếc. Quần phồng hẳn ở hông, nẹp gối gập nếp, ống chân có tấm bầu dục vót nhọn, hai nẹp cổ chân, bốt ngắn gót vuông.
+- Mặt trống (mặt người), chỉ có đường quai hàm hắt sáng; tai đeo vòng tròn lớn. Ảnh gốc có vệt mắt trắng và dấu hình mũi tên dưới mắt: không vẽ theo luật mặt trống.
+- Mũ (wiki: "a large hat with one side folded over its top", vẽ nghiêng theo Chariot_requiem_stops.png): vành trước và sau xoè nhọn, đuôi hơi vểnh, mũi trước chúi; vành BÊN HÔNG gần người xem gập dựng lên áp vào thành chỏm, xoè dần rồi vắt qua đỉnh; hai mép gập chụm thành chữ Y sáng ở mép vành. KHÔNG phải vành sau cuộn lên (đó là hình khi nhìn chính diện), không vẽ như cái lông. Chỏm vuông, góc trước nhô, đỉnh lõm. Vành to, phần gập vừa phải (người dùng chọn).
+- Mũi tên: tay nắm lùi về phía đuôi gãy, chừa một quãng (người dùng chọn). Giữ dáng lom khom.
+
 ## Mũi tên Stand
 - Ảnh đã mở trên https://jojowiki.com/Bow_and_Arrow: Arrow.png (anime, MẪU CHÍNH), ảnh đầu trang (manga màu), Arrow_creator.png; ChariotRe1_ASBR.png xem cách nó nắm cán.
 - [x] Đầu mũi rộng hình lưỡi liềm, lưỡi thép bạc, hai ngạnh; lòng vàng chạm hoa văn VÒNG TRÒN; con bọ hung vàng xoè cánh, ngọc đỏ ở trán, gai trước trán (Beetle_arrow_anime.png, MẪU CHÍNH).
-- [x] Cổ vàng nhiều vành, cán gỗ nâu đã GÃY: ngắn, đuôi vát nham nhở lộ thớ gỗ sáng (Beetle_arrow_anime.png, Silverchariotrequiem.jpg; người dùng nhắc).
+- [x] Cổ vàng nhiều vành, cán gỗ nâu DÀI (người dùng chọn 2026-12-22, trước đó vẽ ngắn), GÃY ở đuôi: đuôi vát nham nhở lộ thớ gỗ sáng (Beetle_arrow_anime.png, Silverchariotrequiem.jpg; người dùng nhắc).
 - [x] KHÔNG có lông đuôi, không có núm. Requiem nắm vào cán, cầm thấp ngang hông (PS2RequiemEmerges.png). Cỡ nhỏ (người dùng chê bản đầu to quá).
 
 ## Chariot Requiem: năng lực
