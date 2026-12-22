@@ -9,7 +9,7 @@
 
 ## Nhân vật (ưu tiên nhân vật ít phổ biến trước)
 MỖI NHÂN VẬT MỘT FILE src/moves/<tên>.js: khối TUNE (số liệu cân bằng) ở đầu, mã chiêu ở giữa, khai báo nhân vật (tên, Stand, hình, chiêu) ở cuối; src/characters.js chỉ là danh sách. Cách viết TUNE và trang chỉnh số: xem Quy tắc làm việc. Hình vẽ trong src/figures/ (core.js bộ vẽ chung, stick/ từng nhân vật, props.js khung vẽ đồ vật, index.js danh sách; sticknodes.js là cửa vào, render.js có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
-Trước khi đề xuất hay làm (hoặc làm lại) một nhân vật: đọc kỹ trang wiki của nhân vật đó VÀ trang wiki của Stand của họ
+Trước khi đề xuất hay làm (hoặc làm lại) một nhân vật: đọc kỹ trang wiki của nhân vật đó VÀ trang wiki của Stand của họ, xem cả trang Gallery của hai bên
 (JoJo Wiki jojowiki.com, thêm Fandom nếu cần): ngoại hình, tính cách, lối đánh trong truyện, năng lực Stand, các trận đấu đã có.
 Chiêu và lối đánh phải bám theo những gì nhân vật và Stand thật sự làm trong truyện; khi đề xuất thì nói rõ chiêu nào lấy từ cảnh nào, chiêu nào là tự sáng tạo thêm.
 Phải báo trước chiêu và ngoại hình định làm, chờ người dùng đồng ý rồi mới viết code.
@@ -29,7 +29,7 @@ Lúc vẽ: mở trang ảnh gốc và trang xem bản vẽ ở khung bên phải
 Trên mặt vẫn phải vẽ đủ những nét riêng khác cho đúng nguyên tác: râu, sẹo, vết bớt, hình xăm, hoa văn, trang sức, mặt nạ, lông mày đặc trưng...
 Thiết kế nhân vật thì vẽ LUÔN vũ khí và vật dụng liên quan tới họ (súng, dao, đĩa, mũi tên...) để lúc làm bộ chiêu không phải thiết kế lại.
 Vẽ xong phải đối chiếu lại từng điểm với ảnh gốc, thiếu điểm nào thì bổ sung tới khi đủ.
-Ngoại hình theo hình gốc (manga/anime, tìm nhiều ảnh chứ không chỉ wiki), tự vẽ lại bằng khối màu. Xem hình: design/tat-ca.html (mở bằng npm run dev; dùng đúng mã vẽ của game).
+Ngoại hình theo hình gốc (manga/anime, xem nhiều ảnh nhiều góc trong Gallery trên wiki), tự vẽ lại bằng khối màu. Xem hình: design/tat-ca.html (mở bằng npm run dev; dùng đúng mã vẽ của game).
 Trong trận, hình được chia tam giác sẵn và đẩy thẳng vào card đồ hoạ (mesh trong core.js, src/gfxmesh.js): khung toạ độ phải là phép biến đổi thẳng, và không ghép số thay đổi theo khung hình vào chuỗi hình.
 Stand vẽ cùng phong cách, cỡ ngang người dùng (không to hơn nhiều). Dấu tam giác màu trên đầu cho biết người chơi XANH/ĐỎ.
 
@@ -108,7 +108,8 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 ## Quy tắc làm việc
 - Làm bất cứ thứ gì lấy từ JoJo (nhân vật, Stand, chiêu, animation, map, cơ chế map, hiệu ứng) thì TRƯỚC KHI làm phải:
   1. đọc wiki (jojowiki.com, thêm Fandom nếu cần) về nhân vật, Stand, địa điểm hay cảnh liên quan. Đọc wiki là đọc CẢ CHỮ LẪN ẢNH trên trang: mở ảnh ra xem thật, không chỉ lấy phần chữ;
-  2. xem thêm ảnh ở nơi khác trên mạng (manga, anime) để biết hình dáng, tư thế, động tác thật.
+  2. xem các ảnh trên wiki, NHẤT LÀ trang Gallery (jojowiki.com/<tên trang>/Gallery): bản thiết kế anime, ảnh nhiều góc (chính diện, 3/4, nghiêng, lưng), cận mặt, cảnh manga và anime, để biết hình dáng, tư thế, động tác thật.
+     Wiki là đủ (người dùng chốt 2026-12-22), KHÔNG cần tìm ảnh ở nơi khác trên mạng.
   3. ngay lần đầu xem wiki và ảnh, lưu những điểm đáng chú ý vào design/ghi-chu/<tên file nhân vật>.md (map thì theo tên map) để sau này đối chiếu:
      ngoại hình từng phần (tóc, mặt, áo, quần, giày, phụ kiện, màu), Stand, đồ vật, tư thế và động tác đặc trưng, năng lực và cảnh đáng nhớ; kèm link trang và link ảnh đã xem,
      chỗ các nguồn khác nhau (manga, anime, màu) và đã chọn theo bản nào. Đã có file thì đọc trước, xem thêm được gì thì bổ sung. Vẽ xong soát theo từng dòng của file này.
