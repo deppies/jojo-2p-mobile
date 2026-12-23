@@ -1,4 +1,4 @@
-// Cơ chế riêng của Sale (Kraft Work): nội tại gõ vật bị ghim, bẫy Kinetic Touch, ghim bộ phận, Kinetic Field, Tap Shot, Pebble Throw.
+// Cơ chế riêng của Sale (Kraft Work): nội tại gõ vật bị ghim, Kinetic Punch và bẫy, ghim bộ phận, Kinetic Field, Tap Shot, Pebble Throw.
 // Fighter.js và GameScene.js chỉ gọi vào đây. Trạng thái:
 // - f.kw (chỉ Sale): dữ liệu thuần, vật bay nhớ bằng id, bục nhớ bằng số thứ tự, để Mandom tua được (saveSale / loadSale);
 // - f.pins (ai cũng có): các bộ phận đang bị bẫy ghim chặt;
@@ -22,12 +22,15 @@ const ARM = 52; // tay Kraft Work dài bấy nhiêu
 // Đơn vị: ms = mili giây (1000 = 1 giây). damage: máu bị trừ (máu gốc 180). knock: lực hất văng.
 // Bản dev: gõ TUNE.sale trong Console để xem và đổi thử ngay trong trận.
 export const TUNE = {
-  // Kinetic Touch (chiêu thường): chạm vào vật bay thì ghim nó; nhắm vào đất, tường, bục thì đặt bẫy. Không gây sát thương.
+  // Kinetic Punch (chiêu thường): Kraft Work đấm theo hướng ngắm. Trúng người thì gây sát thương, trúng vật bay thì ghim nó, trúng đất, tường, bục thì đặt bẫy.
   basic: {
-    kind: 'punch', name: 'Kinetic Touch', touch: true, light: true, // kiểu chiêu và tên: đừng đổi
-    damage: 0, knock: 0,
+    kind: 'punch', name: 'Kinetic Punch', kinetic: true, // kiểu chiêu và tên: đừng đổi
+    damage: 10, // trúng người hay Stand của họ
+    knock: 15, // lực đánh bay, bay theo hướng đấm
     lunge: 4, // nhoài tới
-    windup: 120, active: 240, lag: 320,
+    windup: 170, // lấy đà (ms)
+    active: 240, // nắm đấm có hiệu lực bấy lâu (ms)
+    lag: 320, // thu tay (ms)
     cooldown: 2400,
   },
   // Vật bị ghim rồi được gõ cho bay đi (đạn, thiên thạch, vật của map)
@@ -44,17 +47,17 @@ export const TUNE = {
     total: 1000, // gõ đủ bấy lâu thì bắn
     gap: 250, // mỗi cú gõ cách nhau
   },
-  // Bẫy Kinetic Touch
+  // Bẫy Kinetic Punch: đấm vào đất, tường hay bục
   trap: {
+    max: 1, // số bẫy tối đa; đặt thêm thì bẫy cũ nhất mất
     reach: 200, // với tới mặt đất, tường, bục cách Sale bấy nhiêu
-    feetReach: 340, // đang nhảy cũng chạm được xuống đất ngay bên dưới
-    seek: 420, // không đẩy joystick thì tự với tới vật bay gần nhất trong tầm này
     ms: 4000, // bẫy còn bấy lâu
     half: 38, // bẫy rộng mỗi bên
     pinMs: 2000, // bộ phận chạm bẫy bị ghim bấy lâu
   },
   // Pebble Throw: ném sỏi, sỏi khựng giữa trời thành bậc thang
   pebble: {
+    cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     duration: 480,
     count: 4, // số viên
     stepX: 44, stepY: 26, // bậc sau cách bậc trước (ngang, dọc)
@@ -64,6 +67,7 @@ export const TUNE = {
   },
   // Tap Shot: ghim một viên đạn trước mặt, gõ nạp lực rồi thả
   tapShot: {
+    cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     damage: 18,
     knock: 12,
     speed: 26,
@@ -72,6 +76,7 @@ export const TUNE = {
   },
   // Kinetic Field: sóng xanh lan ra, vật bay nào chạm sóng thì bị ghim
   field: {
+    cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     wind: 160, // lấy đà
     ms: 1000, // sóng bắt vật bay trong bấy lâu
     radius: 240, // sóng lan xa nhất bấy nhiêu
@@ -269,12 +274,15 @@ function stepTap(f, scene, now, dt) {
   scene.burst(p.x, p.y, Math.min(p.r, 50) + 14, 0xffe36b);
 }
 
-// ---------- Bẫy Kinetic Touch ----------
+// ---------- Kinetic Punch: bẫy ----------
 
 // Mặt đất, tường hay bục đầu tiên nằm trên hướng ngắm, trong tầm tay. Trả về điểm chạm và pháp tuyến hướng ra ngoài, hoặc null
 export function findSurface(f, aim, reach = TUNE.trap.reach) {
-  // Đẩy ngang thì dò ngang vai, ngang hông rồi sát chân, để vách thấp bên cạnh cũng chạm được
-  for (const from of Math.abs(aim.y) < 0.5 ? [-28, 36, 84] : [-28]) {
+  // Đấm ngang thì dò ngang vai, ngang hông rồi sát chân, để vách thấp bên cạnh cũng chạm được;
+  // đối thủ đang ở ngay phía đó thì chỉ đấm thẳng, không chúi xuống vách
+  const o = f.opponent;
+  const foe = o && (o.x - f.x) * aim.x > 0 && Math.abs(o.x - f.x) < reach + 40;
+  for (const from of Math.abs(aim.y) < 0.5 && !foe ? [-28, 36, 84] : [-28]) {
     const s = castRay(f, aim, from, reach);
     if (s) return s;
   }
@@ -309,37 +317,17 @@ function castRay(f, aim, from, reach) {
   return null;
 }
 
-// Vật Kinetic Touch với tới được: đang bay tới trong tầm TUNE.trap.seek, hoặc đứng yên (đang ghim) ngay trong tầm tay
-function reachable(f, from, aim) {
-  const near = f.scene.nearestPinnable(f, from, 125, aim);
-  if (near) return near;
-  const p = f.scene.nearestPinnable(f, from, TUNE.trap.seek, aim);
-  return p && !p.pinned && (from.x - p.x) * p.vx + (from.y - p.y) * p.vy > 0 ? p : null;
-}
-
-// Kinetic Touch không đẩy joystick: với tới vật bay gần nhất. Không nhắm người.
-export function touchAim(f, from) {
-  const p = reachable(f, from);
-  return p ? { x: p.x - from.x, y: p.y - from.y } : { x: f.face, y: 0 };
-}
-
-// Cú Kinetic Touch đang ra nhắm vào bề mặt nào (tính một lần lúc đấm ra): theo hướng joystick;
-// không đẩy, hoặc hướng đó không có gì, mà cũng không có vật bay nào trong tầm thì chạm xuống đất ngay dưới chân Sale
-export function touchSpot(f, atk) {
-  if (!f.kw || !atk.touch) return null;
-  if (atk.spot === undefined) {
-    atk.spot = atk.aim && findSurface(f, atk.aim);
-    if (!atk.spot && !reachable(f, f.torso.position, atk.aim)) atk.spot = findSurface(f, { x: 0, y: 1 }, TUNE.trap.feetReach);
-  }
+// Cú Kinetic Punch đang ra nhắm vào bề mặt nào (tính một lần lúc đấm ra), chỉ theo hướng ngắm; null: đấm vào khoảng không.
+export function punchSpot(f, atk) {
+  if (atk.spot === undefined) atk.spot = findSurface(f, atk.aim);
   return atk.spot;
 }
 
-// Nắm đấm chạm tới bề mặt: đặt bẫy ở đó. Không hiện dấu hiệu gì.
+// Nắm đấm chạm tới bề mặt: đặt bẫy ở đó, quá số bẫy cho phép thì bẫy cũ mất. Không hiện dấu hiệu gì.
 export function placeTrap(f, fist, atk, now) {
-  const s = atk.spot;
-  if (!s || atk.laid || atk.hitShot || fist.ext < 0.95) return;
-  atk.laid = true;
-  f.kw.traps.push({ ...s, until: now + TUNE.trap.ms });
+  if (!atk.spot || fist.ext < 0.95) return;
+  atk.spent = true;
+  f.kw.traps = [...f.kw.traps, { ...atk.spot, until: now + TUNE.trap.ms }].slice(-TUNE.trap.max);
 }
 
 // Phần nhỏ có thể dính bẫy: bàn chân, bàn tay (đầu mút cẳng chân, cẳng tay), đầu. Tên khúc vật lý, điểm chạm, bán kính
@@ -501,7 +489,7 @@ export function tapBase(f, b) {
   return mix(b, { x, y }, kw.k);
 }
 
-// Cú Kinetic Touch chạm vào bề mặt: cả Stand nhoài tới, hạ thấp người nếu chạm xuống đất
+// Cú Kinetic Punch chạm vào bề mặt: cả Stand nhoài tới, hạ thấp người nếu chạm xuống đất
 export function touchPlan(spot, sh, ext) {
   const dx = spot.x - sh.x;
   const dy = spot.y - sh.y;
@@ -510,6 +498,89 @@ export function touchPlan(spot, sh, ext) {
   const arm = Math.min(reach, ARM * (0.45 + 0.5 * ext));
   const u = { x: dx / d, y: dy / d };
   return { dash: { x: u.x * (reach - arm), y: u.y * (reach - arm) }, shoulder: { x: sh.x + u.x * (reach - arm), y: sh.y + u.y * (reach - arm) }, fist: { x: sh.x + u.x * reach, y: sh.y + u.y * reach } };
+}
+
+// Kinetic Punch dồn cả người: vặn mình ngả ra sau kéo nắm đấm tới sau lưng, rồi bung ra, ngực lao theo nắm đấm, tay kia giật về hông,
+// chân sau đạp duỗi, chân trước khuỵu. Nắm đấm lúc đang đấm nằm đúng chỗ tính trúng (standPunch), ở đây không đổi.
+function posePunch(me, pose, x, y, f, now, elbowAt) {
+  const atk = me.attack;
+  const t = now - atk.start;
+  if (t > 260) return;
+  const u = atk.aim;
+  const arm = atk.arm;
+  const other = arm === 'L' ? 'R' : 'L';
+  const front = f > 0 ? 'R' : 'L';
+  const back = front === 'R' ? 'L' : 'R';
+  const reach = (s, from, to) => {
+    pose['elbow' + s] = elbowAt(from, to, ARM / 2, ARM / 2, f);
+    pose['hand' + s] = to;
+  };
+  const legs = (kf, ff, kb, fb, k) => {
+    const h = pose.hip;
+    const set = (key, dx, dy) => { pose[key] = mix(pose[key], { x: h.x + f * dx, y: h.y + dy }, k); };
+    set('knee' + front, ...kf);
+    set('foot' + front, ...ff);
+    set('knee' + back, ...kb);
+    set('foot' + back, ...fb);
+  };
+  if (t < 0) {
+    // Lấy đà: kéo nhanh rồi ghì lại ở điểm xa nhất, rung nhẹ vì dồn sức
+    const k = 1 - (1 - clamp(1 + t / Math.max(1, atk.windup), 0, 1)) ** 2.4;
+    const shake = k > 0.85 ? Math.sin(now * 0.9) * 1.6 : 0;
+    const n = { x: x - u.x * 20 * k + shake, y: y - u.y * 8 * k + 5 * k };
+    pose.neck = n;
+    pose.head = { x: n.x + f * 4 * k, y: n.y - 23 };
+    pose.hip = { x: x + f * 5 * k, y: y + 56 + 5 * k };
+    legs([18, 20], [15, 50], [-14, 24], [-34, 49], k);
+    const sh = { x: n.x, y: n.y + 8 };
+    reach(arm, sh, mix(pose['hand' + arm], { x: sh.x - u.x * 40 - f * 4, y: sh.y - u.y * 30 + 12 }, k));
+    reach(other, sh, mix(pose['hand' + other], { x: sh.x + u.x * 40 + f * 4, y: sh.y + u.y * 40 - 4 }, k)); // tay trước chỉ hướng sắp đấm
+    return;
+  }
+  const fist = pose['hand' + arm];
+  const k = clamp(t / 45, 0, 1) * (1 - clamp((t - 195) / 65, 0, 1));
+  const n = { x: x + u.x * 15 * k, y: y + u.y * 8 * k + 5 * k };
+  pose.neck = n;
+  pose.head = { x: n.x + u.x * 9 * k, y: n.y - 23 + 3 * k };
+  pose.hip = { x: x - f * 3 - u.x * 14 * k, y: y + 56 + 4 * k };
+  legs([24, 18], [24, 49], [-22, 20], [-50, 42], k);
+  const sh = { x: n.x + f * 2, y: n.y + 8 };
+  reach(arm, sh, fist);
+  reach(other, sh, { x: n.x - f * 20 * k + f * 14 * (1 - k), y: n.y + 34 }); // giật về hông
+}
+
+// Vệt đấm: hình nêm thuôn từ sau vai tới nắm đấm, vài vạch gió song song, quầng sáng ở nắm đấm
+export function drawPunchTrail(g, me, now) {
+  const atk = me.attack;
+  if (!atk || !atk.kinetic) return;
+  const t = now - atk.start;
+  if (t < 0) {
+    // dồn lực: quầng xanh co dần vào nắm đấm
+    const k = clamp(1 + t / Math.max(1, atk.windup), 0, 1);
+    const h = me.standPose(now)['hand' + atk.arm];
+    g.lineStyle(2.5, GREEN, 0.7 * k);
+    g.strokeCircle(h.x, h.y, 34 - 22 * k);
+    return;
+  }
+  const fist = me.standFist(now);
+  if (!fist || t > 190) return;
+  const fade = 1 - t / 190;
+  const dx = fist.x - fist.from.x;
+  const dy = fist.y - fist.from.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const u = { x: dx / d, y: dy / d };
+  const at = (a, b) => ({ x: fist.x + u.x * a - u.y * b, y: fist.y + u.y * a + u.x * b });
+  const tail = -(d + 46);
+  for (const [w, c, a] of [[21, GREEN, 0.4], [11, 0xffffff, 0.6]]) {
+    g.fillStyle(c, a * fade);
+    g.fillPoints([at(tail, 0), at(-14, -w), at(4, -w * 0.8), at(16, 0), at(4, w * 0.8), at(-14, w)], true);
+  }
+  g.lineStyle(2.5, 0xffffff, 0.7 * fade);
+  for (const [b, a0, a1] of [[-32, -100, -26], [29, -120, -40], [-44, -70, -20], [42, -80, -10]]) {
+    const p = at(a0, b);
+    const q = at(a1, b * 0.8);
+    g.lineBetween(p.x, p.y, q.x, q.y);
+  }
 }
 
 // Sửa tư thế pose (cổ ở x, y; quay mặt f) theo việc Kraft Work đang làm. elbowAt: hàm gập khuỷu của Fighter
@@ -524,6 +595,7 @@ export function poseSale(me, pose, x, y, f, now, elbowAt) {
   };
 
   const atk = me.attack;
+  if (atk && atk.kinetic) posePunch(me, pose, x, y, f, now, elbowAt);
   if (atk && atk.melee && atk.spot && now >= atk.start) {
     // Thấp hơn chỗ đứng: quỳ một gối, bàn chân không lún xuống đất
     const floor = Math.max(me.floorY, atk.spot.ny < -0.5 ? atk.spot.y : 0);
@@ -704,7 +776,7 @@ const unit = (x, y) => {
   const l = Math.hypot(x, y) || 1;
   return { x: x / l, y: y / l };
 };
-// Trả về { move } muốn đi, { basic, aim } ra Kinetic Touch, { hold } nên giữ chiêu đặc biệt ngay, { wait } đừng tung vội; null nếu đánh như thường
+// Trả về { move } muốn đi, { basic, aim } ra Kinetic Punch, { hold } nên giữ chiêu đặc biệt ngay, { wait } đừng tung vội; null nếu đánh như thường
 export function saleAdvice(me, foe, now, scene) {
   const { kw } = me;
   if (!kw) return null;
@@ -730,11 +802,17 @@ export function saleAdvice(me, foe, now, scene) {
     if ((threat && threat.d < 900) || (foe.char.basic.kind === 'shot' && foe.basicReadyAt - now < 700) || foe.attack?.call) out.hold = true;
     else out.wait = true;
   } else if (me.special?.name === 'Pebble Throw' && gap > 260) out.hold = true; // ném sỏi chắn giữa hai người rồi bốc chiêu khác
-  if (threat && ready && threat.d < 60 + Math.hypot(threat.p.vx, threat.p.vy) * 8) return { ...out, basic: true }; // ghim viên đang lao tới
-  // Thấy đối thủ rút súng: có lúc kịp đưa tay ra đón viên đạn
-  if (ready && foe.drawAt && foe.drawAt !== kw.seen && now - foe.drawAt > 70) {
+  const toFoe = me.aimAt(foe);
+  // Đấm vào viên đang lao tới cho nó dừng lại
+  // (tính cả lúc lấy đà), mỗi viên có lúc phản ứng không kịp
+  if (threat && ready && threat.d < 60 + Math.hypot(threat.p.vx, threat.p.vy) * 17 && threat.p.id !== kw.saw) {
+    kw.saw = threat.p.id;
+    if (Math.random() < 0.65) return { ...out, basic: true, aim: unit(threat.p.x - o.x, threat.p.y - o.y + 28) };
+  }
+  // Thấy đối thủ ngắm súng từ xa: có lúc đoán đúng lúc súng nổ mà đấm đón viên đạn
+  if (ready && foe.drawAt && foe.drawAt !== kw.seen && now - foe.drawAt > 600) {
     kw.seen = foe.drawAt;
-    if (Math.random() < 0.55) return { ...out, basic: true };
+    if (Math.random() < 0.55) return { ...out, basic: true, aim: toFoe };
   }
   if (pinned && gap > 90) {
     // Đứng lại bên vật đang bị ghim cho Kraft Work gõ
@@ -745,15 +823,16 @@ export function saleAdvice(me, foe, now, scene) {
   const held = foe.pins.length && Math.max(...foe.pins.map((n) => n.until)) - now;
   if (me.special?.name === 'Tap Shot' && (held || gap > 200)) out.hold = true;
   const set = kw.traps.some((t) => Math.abs(t.x - foe.x) < 110);
-  if (ready && !set && me.floorY - o.y < 125 && !(held > 350) && gap < 430 && Math.random() < (gap < 230 ? 0.2 : 0.03)) {
+  if (ready && !set && me.floorY - o.y < 125 && !(held > 350) && gap < 430 && Math.random() < 0.03) {
     // Đặt bẫy: đối thủ ở gần thì ngay dưới chân họ, còn xa thì trước đường họ đi tới
     const dx = Math.max(40, Math.min(gap, 135));
     if (!scene.terrain.isPit(me.x + s * dx)) return { ...out, basic: true, aim: unit(s * dx, me.floorY - o.y + 28) };
   }
-  // Đối thủ đang bị ghim: lùi ra khỏi tầm tay họ
+  // Đối thủ đang bị ghim: trong tầm thì đấm, chưa đấm được thì lùi ra khỏi tầm tay họ
+  if (held && ready && gap < 170) return { ...out, basic: true, aim: toFoe };
   if (held && gap < 230) return { ...out, move: -s, stay: true };
-  // Không đánh tay đôi được: đối thủ áp sát mà sắp ra đòn thì có lúc lùi ra
-  if (gap < 190 && foe.basicReadyAt - now < 150 && Math.random() < 0.1) return { ...out, move: -s, stay: true };
+  // Chưa đấm được mà đối thủ áp sát, sắp ra đòn: có lúc lùi ra
+  if (!ready && gap < 190 && foe.basicReadyAt - now < 150 && Math.random() < 0.1) return { ...out, move: -s, stay: true };
   return out;
 }
 
@@ -769,7 +848,7 @@ const sale = {
   stand: 'Kraft Work',
   standColor: 0x4dff7a,
   // Lối chơi: ghim vật bay giữa không trung rồi gõ cho nó bay vào đối thủ. Đứng gần vật bị ghim thì Kraft Work tự gõ chậm
-  // 1 giây rồi bắn (nội tại, xem moves/sale.js); Kinetic Touch gõ vào thì bắn ngay.
+  // 1 giây rồi bắn (nội tại, xem moves/sale.js); Kinetic Punch đấm vào thì bắn ngay.
   // Hết thời gian ghim thì vật mất hết động năng, rơi xuống (rơi trúng người thì gây sát thương nhỏ).
   pinShots: TUNE.pin,
   standMelee: true, // Kraft Work là Stand cận chiến: Stand ra đánh và đỡ thay Sale
@@ -777,8 +856,8 @@ const sale = {
   look: { sn: 'sale' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'kraftWork', aura: 0x4dff7a },
   // Tay Stand dài gần gấp đôi tay người nên đòn nhẹ hơn và chậm hơn một chút
-  // Kinetic Touch: chạm vào đạn/thiên thạch thì ghim nó; nhắm joystick vào đất, tường hay bục thì đặt bẫy vô hình ở đó 4 giây
-  // (như bàn tay Mista dính vào tay nắm xe tải). Không có tác dụng gì lên đối thủ hay Stand của họ (touch)
+  // Kinetic Punch: Kraft Work đấm theo hướng ngắm, chạm gì trước thì tính cái đó (một cú một tác dụng): người hay Stand thì mất máu,
+  // đạn/thiên thạch thì ghim lại, đất, tường hay bục thì thành bẫy vô hình 4 giây (như bàn tay Mista dính vào tay nắm xe tải)
   basic: TUNE.basic,
   specials: [
     tuned(TUNE.pebble, {
@@ -788,7 +867,7 @@ const sale = {
         // xếp thành một hàng thẳng chéo lên làm bậc thang cho Sale leo (như cảnh Sale ghim sỏi bên đường để leo lại lên xe).
         // Sỏi không làm gì ai chạm vào, chỉ Sale đứng lên được; không gõ được.
         const aim = f.aimInput;
-        const side = (aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : Math.sign(opp.x - f.x)) || f.face;
+        const side = (aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : 0) || f.face;
         f.face = side;
         startThrow(f, now, () => {
           const x = f.x + side * 70;
@@ -809,7 +888,7 @@ const sale = {
         });
       },
     }),
-    {
+    tuned(TUNE.tapShot, {
       name: 'Tap Shot',
       get duration() {
         return shotFire() + 150;
@@ -819,8 +898,8 @@ const sale = {
         // Sale bị đánh giữa chừng thì viên đạn vẫn bị ghim giữa trời, quay lại đứng gần là gõ tiếp.
         startTapShot(f, opp, now, scene);
       },
-    },
-    {
+    }),
+    tuned(TUNE.field, {
       name: 'Kinetic Field',
       get duration() {
         return fieldTotal();
@@ -829,7 +908,7 @@ const sale = {
         // Các vòng sóng xanh lan ra từ người Sale trong 1 giây; vật bay nào chạm sóng thì bị ghim lại, thành của Sale.
         startField(f, now);
       },
-    },
+    }),
   ],
 };
 

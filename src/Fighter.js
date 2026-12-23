@@ -7,8 +7,8 @@ import { ITEMS } from './figures/stick/index.js';
 import { drawFur, drawWolf } from './figures/stick/beasts.js';
 import { tinted } from './draw.js';
 import { TUNE as R } from './rules.js';
-import { actingHand, actingLean, batonInHand, drawBaton, slideBack, standLift } from './moves/westwood.js';
-import { newKW, touchAim, freeLimb, saveSale, loadSale, interruptSale, releasePins, tapBase, touchSpot, touchPlan, poseSale, drawPinned } from './moves/sale.js';
+import { actingHand, actingLean, batonInHand, batonStance, batonStrike, drawBaton, standLift, TUNE as WESTWOOD } from './moves/westwood.js';
+import { newKW, freeLimb, saveSale, loadSale, interruptSale, releasePins, tapBase, drawPunchTrail, punchSpot, touchPlan, poseSale, drawPinned } from './moves/sale.js';
 import { DRAW_GRAB, DRAW_UP, RINGO_STATE, RINGO_TIMERS, drawTimes, mugGunDir, ringoPose, ringoTick, startDraw } from './moves/ringo.js';
 
 const M = Phaser.Physics.Matter.Matter;
@@ -17,6 +17,8 @@ const Wrap = Phaser.Math.Angle.Wrap;
 // Kích thước các phần cơ thể người que
 const TORSO_H = 60;
 const HEAD_R = 16;
+const LIMB_R = 8; // nửa bề ngang thân, đùi, cẳng chân khi xét vật bay trúng người
+const HIT_PAD = 4; // nới thêm cho vật bay dễ trúng hơn một chút
 const UPPER_ARM = 34;
 const LOWER_ARM = 32;
 const UPPER_LEG = 38;
@@ -25,8 +27,8 @@ const LOWER_LEG = 36;
 const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'lLegR'];
 
 // Trạng thái được lưu lại để Mandom tua ngược thời gian
-const STATE = ['hp', 'face', 'slot', 'nextArm', 'storedKnock', 'frozenColor', 'aimDir', 'gripTarget', 'heldBy', 'frozenHits', 'look', 'lightHits', 'runDir', 'climbTop', 'climbDir', 'shoveDir', 'shoveV', ...RINGO_STATE];
-const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'windUntil', 'gunUntil', 'heldUntil', 'walkFaceUntil', 'iframeUntil', 'staggerUntil', 'lightUntil', 'jumpAt', 'basicReadyAt', 'stuckUntil', 'runSince', 'climbUntil', 'clinchUntil', 'drawAt', 'recoilAt', 'throwUntil', 'slamFrom', 'slamUntil', 'shoveUntil', ...RINGO_TIMERS];
+const STATE = ['hp', 'face', 'slot', 'nextArm', 'storedKnock', 'frozenColor', 'aimDir', 'gripTarget', 'heldBy', 'frozenHits', 'look', 'lightHits', 'runDir', 'climbTop', 'climbDir', 'flyDir', 'flyHold', ...RINGO_STATE];
+const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'windUntil', 'gunUntil', 'heldUntil', 'iframeUntil', 'staggerUntil', 'lightUntil', 'jumpAt', 'basicReadyAt', 'stuckUntil', 'runSince', 'climbUntil', 'clinchUntil', 'drawAt', 'recoilAt', 'throwUntil', 'slamFrom', 'slamUntil', 'flyFrom', 'landAt', ...RINGO_TIMERS];
 
 // Luật chung (máu, chạy nhảy, trúng đòn...) nằm ở src/rules.js (R). Dưới đây chỉ là số để vẽ và đặt chỗ.
 const RECOIL_MS = 150; // súng giật lên sau mỗi phát
@@ -37,9 +39,10 @@ const FROZEN_HITS = 2; // người bị Kraft Work ghim: trúng đủ bấy nhi�
 const STAND_ARM = 52; // tay Stand duỗi thẳng dài bấy nhiêu; đấm xa hơn thì cả thân Stand lao tới
 
 // Độ duỗi của một cú đấm theo thời gian t (0..1): đấm ra nhanh, giữ một chút, thu về
-function punchExt(t) {
+// snap: phần thời gian để duỗi hết tay (nhỏ hơn thì bung nhanh hơn)
+function punchExt(t, snap = 0.35) {
   if (t < 0 || t > 1) return 0;
-  if (t < 0.35) return Math.sin((t / 0.35) * Math.PI * 0.5);
+  if (t < snap) return Math.sin((t / snap) * Math.PI * 0.5);
   if (t < 0.7) return 1;
   return 1 - (t - 0.7) / 0.3;
 }
@@ -106,7 +109,7 @@ export default class Fighter {
     this.busyUntil = 0;
     this.standUntil = 0;
     this.auraAlpha = 0; // aura quanh người lúc gọi Stand
-    this.iframeUntil = 0; // vừa bị đánh văng: miễn mọi đòn (không mất máu, không bị văng hay túm) tới lúc này
+    this.iframeUntil = 0; // chỉ dùng trong cảnh Chariot Requiem (ngủ gục, tráo xác, xoá thời gian): miễn mọi đòn tới lúc này. Bị đánh văng KHÔNG có iframe
     this.pending = [];
     this.slot = 0; // đang chọn chiêu thứ mấy (nút đổi chiêu: 1 → 2 → 3 → ... → 1)
     this.readyAts = char.specials.map(() => 0); // từng chiêu: lúc dùng được lại
@@ -118,12 +121,14 @@ export default class Fighter {
     this.flashUntil = 0;
     this.nextArm = 'R';
     this.rootUntil = 0; // đứng yên tại chỗ tới lúc này
-    this.walkFaceUntil = 0; // vừa đi xong thì giữ hướng đi tới lúc này
     this.aimDir = { x: face, y: 0 };
     this.windUntil = 0; // đang vặn đồng hồ (Mandom)
-    this.aimInput = null; // hướng người chơi đang đẩy joystick (null: tự nhắm đối thủ)
+    this.aimInput = null; // hướng người chơi đang đẩy joystick (null: đánh thẳng theo hướng mặt; máy tự đưa hướng ở ComAI)
     this.drawAt = 0; // bắt đầu rút súng (Quick Draw, Deadeye; xem moves/ringo.js)
     this.drawAim = 0; // lần rút này ngắm bao lâu
+    this.drawHip = false; // lần rút này bắn từ hông (Quick Draw phát gần)
+    this.drawGrab = DRAW_GRAB; // các mốc rút súng của lần này (moves/ringo.js)
+    this.drawUp = DRAW_UP;
     this.drawFired = false;
     this.deadeye = false; // lần rút này là Deadeye
     this.deadLock = false; // Deadeye đã khóa được đối thủ
@@ -140,9 +145,10 @@ export default class Fighter {
     this.clinchUntil = 0; // Cell Lock: tới lúc này thì quật đối thủ ra
     this.heldBy = null; // người đang khóa cổ mình
     this.heldUntil = 0;
-    this.shoveUntil = 0; // bị dùi cui đẩy trượt lùi (Baton Strike) tới lúc này
-    this.shoveDir = 0;
-    this.shoveV = 0;
+    this.flyFrom = 0; // bị đánh bay từ lúc này (0: không), xem flyBack
+    this.flyDir = 1;
+    this.flyHold = false; // còn trên không thì chưa hết choáng
+    this.landAt = 0; // chân chạm đất lúc này
     this.parts = [];
 
     // Mỗi người một nhóm va chạm riêng, để bậc sỏi Pebble Throw chặn được đối thủ mà không chặn người ném
@@ -324,27 +330,20 @@ export default class Fighter {
   update(input, opponent, now) {
     this.opponent = opponent;
     if (this.mods.wolf && input) input = { ...input, basic: false, special: false, aim: null }; // sói chỉ di chuyển, cú cắn do stages/fables.js lo
+    // Đang khựng, bị đẩy lùi: không đi, nhảy, tụt bục, đổi chiêu được (ra đòn đã bị chặn bằng busy bên dưới)
+    const reeling = now < this.staggerUntil;
+    if (reeling && input) input = { ...input, move: 0, jump: false, drop: false, cycle: false };
     this.aimInput = (input && input.aim) || null;
     input = ringoTick(this, input, now); // súng và Self Defense của Ringo; đang bị Ringo túm thì mất điều khiển
     // Hướng mặt: đang đánh thì giữ hướng đánh; đang ngắm súng thì theo hướng ngắm; đang đi thì quay theo hướng đi;
-    // đang nhảy hay bị đánh văng thì giữ hướng cũ; đứng yên/đỡ/tung chiêu thì quay về đối thủ
-    // (vừa dừng đi thì đợi một nhịp ngắn rồi mới quay lại, đỡ bị giật mặt qua lại)
+    // còn lại (đứng yên, nhảy, bị đánh văng, tung chiêu) giữ nguyên hướng cũ, không tự quay về đối thủ
     const hitting = (this.attack && now < this.attack.until) || (this.drawAt && now < this.drawAt + drawTimes(this).hold) || this.mugStep > 0;
     if (this.mods.face) this.face = this.mods.face; // map giữ hướng mặt (Bohemian Rhapsody)
     else if (!hitting && !this.isFrozen(now)) {
-      const stunned = this.isStunned(now);
-      const free = input && !stunned && now >= this.rootUntil && now >= this.busyUntil;
+      const free = input && !this.isStunned(now) && now >= this.rootUntil && now >= this.busyUntil;
       const mv = free ? Math.sign(input.move || 0) : 0;
-      const busy = now < this.busyUntil || now < this.rootUntil;
-      if (mv) {
-        this.face = mv;
-        this.walkFaceUntil = now + R.move.turnBack;
-      } else if (stunned || !this.isGrounded()) {
-        // giữ hướng cũ
-      } else if (opponent && (busy || now >= this.walkFaceUntil)) {
-        const d = opponent.x - this.x;
-        if (Math.abs(d) > 4) this.face = Math.sign(d);
-      }
+      // Không tự quay về đối thủ (người dùng chốt 2026-12-22): đi hướng nào thì quay mặt hướng đó, dừng lại vẫn giữ
+      if (mv) this.face = mv;
     }
 
     if (this.attack && this.attack.rush && now >= this.attack.until) {
@@ -377,6 +376,7 @@ export default class Fighter {
       this.unfreeze(now);
     }
 
+    if (this.flyFrom) this.flyBack(now);
     const stunned = this.isStunned(now);
     this.standOnSteps();
     const limp = this.hp <= 0 || this.mods.sleep === 'limp'; // hết máu, hay đang ngủ gục
@@ -400,8 +400,9 @@ export default class Fighter {
       const rush = this.attack && this.attack.rush && now < this.attack.until;
       const blend = grounded ? 0.25 : 0.11;
       if (rush) this.driveRush(now, grounded, stuck);
-      else if (slideBack(this, now)) {
-        // đang bị đẩy trượt lùi
+      else if (reeling) {
+        // trôi theo đà bị đánh, chậm dần, không tự hãm lại được
+        if (grounded) for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: v.x * R.hit.slide, y: p.velocity.y });
       }
       else if (this.climb(now, dir, grounded, busy || held)) {
         // đang trèo mép
@@ -423,10 +424,11 @@ export default class Fighter {
       }
       if (input.cycle) this.cycleSpecial();
       if (opponent && !busy) {
+        // Đang khóa cổ thì không đánh thường: thả joystick lúc đó không làm tuột tay
         if (now < this.specialBuf && now >= this.specialReadyAt) {
           this.specialBuf = 0;
           this.useSpecial(opponent, now);
-        } else if (now < this.basicBuf && now >= this.cooldownUntil && now >= this.basicReadyAt) {
+        } else if (now < this.basicBuf && !this.gripTarget && now >= this.cooldownUntil && now >= this.basicReadyAt) {
           this.basicBuf = 0;
           this.useBasic(opponent, now);
         }
@@ -435,6 +437,7 @@ export default class Fighter {
 
     if (stunned) {
       if (this.mods.sleep === 'wake' && this.hp > 0) this.getUp(this.mods.wake);
+      else if (!limp && this.flyFrom) this.flyShape(now, grounded);
       else if (!limp) this.holdShape(grounded);
       return; // hết máu: ngã oặt hoàn toàn
     }
@@ -452,10 +455,11 @@ export default class Fighter {
     else if (this.gripTarget) this.spring(this.torso, f * 0.32, 0.3, 0.6); // cúi người ghì xuống
     else if (now < this.throwUntil) this.spring(this.torso, f * 0.55, 0.35, 0.6); // gập người quật ra
     const lean = this.mods.lean ?? actingLean(this, now); // mods.lean, low, hand { x, y, arm }: map điều khiển người (Bohemian Rhapsody)
-    if (lean) this.spring(this.torso, f * lean, 0.25, 0.65);
+    const stance = this.mods.lean === undefined && batonStance(this, now); // thế thân lúc quật dùi cui
+    if (lean) this.spring(this.torso, f * lean, stance ? 0.4 : 0.25, stance ? 0.5 : 0.65);
 
     // Đỡ thân ở độ cao đứng khi chân chạm đất, để không bị khuỵu
-    if (grounded) this.holdUp(this.mods.low ?? 0);
+    if (grounded) this.holdUp(this.mods.low ?? (stance ? stance.low : 0));
 
     const t = now / 110;
     const moving = input && input.move !== 0 && grounded && now >= this.rootUntil;
@@ -465,6 +469,11 @@ export default class Fighter {
     this.spring(this.uLegR, -swing, 0.13 * tone, 0.88);
     this.spring(this.lLegL, swing * 0.4 + knee, 0.09 * tone, 0.9);
     this.spring(this.lLegR, -swing * 0.4 + knee, 0.09 * tone, 0.9);
+    if (stance && !this.mods.low) {
+      const front = f > 0 ? 'R' : 'L';
+      const back = front === 'R' ? 'L' : 'R';
+      ['uLeg' + front, 'lLeg' + front, 'uLeg' + back, 'lLeg' + back].forEach((k, i) => this.spring(this[k], f * stance.legs[i], 0.35, 0.55));
+    }
     if (this.mods.low) {
       // Hạ thấp người: gập gối cho vừa
       const q = Math.acos(Phaser.Math.Clamp(1 - this.mods.low / (UPPER_LEG + LOWER_LEG), 0.3, 1));
@@ -577,6 +586,73 @@ export default class Fighter {
     }
   }
 
+  // Bị đánh bay. hold: choáng tới khi rơi xuống (không thì theo đúng thời gian choáng của đòn)
+  startFly(dir, now, hold) {
+    this.flyFrom = now;
+    this.flyDir = dir;
+    this.flyHold = hold;
+    this.landAt = 0;
+  }
+
+  // Mỗi khung lúc bị đánh bay: gió cản, vệt gió, chạm đất thì tung bụi, còn đà thì trượt đi
+  flyBack(now) {
+    if (this.hp <= 0 || this.heldBy || this.mods.sleep || !this.isStunned(now)) {
+      this.flyFrom = 0;
+      return;
+    }
+    const v = this.torso.velocity;
+    const tick = (ms) => Math.floor(now / ms) !== Math.floor((now - 17) / ms);
+    const down = this.isGrounded() && now > this.flyFrom + 70 && v.y > -2;
+    if (!down) {
+      for (const p of this.parts) M.Body.setVelocity(p, { x: p.velocity.x * R.hit.air, y: p.velocity.y });
+      if (this.flyHold && !this.landAt && now < this.flyFrom + R.hit.flyMax) this.stunUntil = Math.max(this.stunUntil, now + R.hit.land);
+      if (tick(35) && Math.hypot(v.x, v.y) > 6) this.scene.streak(this.x, this.torso.position.y, v);
+      return;
+    }
+    if (!this.landAt) {
+      this.landAt = now;
+      this.scene.puff(this.x, this.floorY - 2);
+    } else if (tick(50) && Math.abs(v.x) > 2.5) this.scene.puff(this.x + this.flyDir * 14, this.floorY - 2);
+  }
+
+  // Dáng lúc bị đánh bay: ngực bị đẩy đi trước, đầu và tay chân kéo lại phía sau theo đà; gần rơi xuống thì thu chân về.
+  // Chạm đất: khuỵu gối, chúi người ghì lại
+  flyShape(now, grounded) {
+    const d = this.flyDir;
+    const v = this.torso.velocity;
+    if (this.landAt && grounded) {
+      const k = Phaser.Math.Clamp(1 - (now - this.landAt) / Math.max(1, R.hit.land + 60), 0, 1);
+      const q = 0.75 * k;
+      this.spring(this.torso, -d * 0.4 * k, 0.25, 0.6);
+      this.spring(this.head, -d * 0.25 * k, 0.25, 0.6);
+      for (const s of ['L', 'R']) {
+        const o = s === 'L' ? 0.2 : -0.2;
+        this.spring(this['uLeg' + s], -this.face * q + o, 0.3, 0.6);
+        this.spring(this['lLeg' + s], this.face * q + o * 0.5, 0.3, 0.6);
+        this.spring(this['uArm' + s], d * 0.7 * k + o, 0.2, 0.65);
+        this.spring(this['lArm' + s], d * 0.9 * k + o, 0.2, 0.65);
+      }
+      this.holdUp(16 * k);
+      for (const p of this.parts) M.Body.setVelocity(p, { x: p.velocity.x * SLIDE, y: p.velocity.y });
+      return;
+    }
+    const len = Math.hypot(v.x, v.y) || 1;
+    const drag = Fighter.pointAngle((-v.x / len) || 0, Math.max(-v.y / len, 0.35)); // tay chân bị kéo ngược chiều bay
+    const high = this.floorY - this.torso.position.y - 105; // còn cách đất bao xa
+    const k = Phaser.Math.Clamp(len / 9, 0.6, 1) * (v.y > 0 ? Phaser.Math.Clamp(high / 90, 0.15, 1) : 1);
+    const side = Math.min(1, Math.abs(v.x) / len + 0.25);
+    const sway = Math.sin((now - this.flyFrom) / 90) * 0.12;
+    this.spring(this.torso, d * 0.6 * k * side, 0.22, 0.65);
+    this.spring(this.head, -d * 0.3 * k, 0.16, 0.7);
+    for (const s of ['L', 'R']) {
+      const o = (s === 'L' ? 0.22 : -0.22) + sway;
+      this.spring(this['uLeg' + s], drag * 0.75 * k + o, 0.2, 0.65);
+      this.spring(this['lLeg' + s], drag * 0.5 * k + o * 0.5, 0.16, 0.7);
+      this.spring(this['uArm' + s], drag * k + o * 1.4, 0.2, 0.7);
+      this.spring(this['lArm' + s], drag * 1.15 * k + o, 0.14, 0.75);
+    }
+  }
+
   // Đẩy cánh tay đang đấm theo một đường thẳng: co sát cằm, duỗi thẳng ra theo hướng đấm, rồi thu về
   drivePunch(up, low, atk, now) {
     const sh = this.shoulder();
@@ -619,20 +695,20 @@ export default class Fighter {
   useBasic(opponent, now) {
     const b = this.char.basic;
     this.basicReadyAt = now + b.cooldown;
-    if (b.kind === 'rush') this.rushLock(opponent, now, b);
-    else if (b.kind === 'shot') startDraw(this, opponent, now, b.aim);
+    if (b.kind === 'baton') batonStrike(this, opponent, now, b);
+    else if (b.kind === 'shot') startDraw(this, opponent, now, b.farAim);
     else this.punch(opponent, now, { ...b, cooldown: b.lag });
   }
 
-  // Cell Lock (Westwood): lao tới, chạm người thì khóa cổ ghì lại một lúc rồi quật ra. Đỡ được, né được.
+  // Cell Lock (Westwood): lao tới, chạm người thì khóa cổ ghì lại một lúc rồi quật ra. Né được. b: TUNE.cellLock
   rushLock(opponent, now, b) {
-    const aim = this.aimInput || this.aimAt(opponent);
+    const aim = this.aimInput || { x: this.face, y: 0 }; // không có hướng thì lao thẳng về phía đang quay mặt (không tự nhắm)
     if (Math.abs(aim.x) > 0.2) this.face = Math.sign(aim.x);
     const start = now + b.windup; // nhún người kéo hai tay ra sau rồi mới lao
     this.cooldownUntil = start + b.active + b.lag;
     this.busyUntil = start + b.active; // giữ nút chiêu đặc biệt lúc đang lao thì chiêu chờ, khóa được là tung luôn
     this.attack = {
-      rush: true, basic: true, light: true, no: ++this.punchNo, start, until: start + b.active, end: start + b.active, rise: aim.y < -0.45 ? aim.y * 12 : 0,
+      rush: true, special: true, light: true, no: ++this.punchNo, start, until: start + b.active, end: start + b.active, rise: aim.y < -0.45 ? aim.y * 12 : 0,
       vec: { x: aim.x, y: aim.y }, speed: b.speed, dir: this.face, damage: this.boost(b.damage, now), knock: 3,
       onHit: (o, t) => this.clinch(o, t, b),
       onEnd: (t) => {
@@ -643,7 +719,7 @@ export default class Fighter {
     };
   }
 
-  // Một khung lao tới. Chân đang bị ghim (Kinetic Touch) thì chỉ vươn tay chứ không lao được.
+  // Một khung lao tới. Chân đang bị ghim (bẫy Kinetic Punch) thì chỉ vươn tay chứ không lao được.
   driveRush(now, grounded, stuck) {
     const a = this.attack;
     if (now < a.start) {
@@ -676,7 +752,7 @@ export default class Fighter {
 
   // Hết giờ khóa: quật đối thủ ra xa
   clinchThrow(now) {
-    const b = this.char.basic;
+    const b = WESTWOOD.cellLock;
     const o = this.gripTarget;
     this.releaseGrip();
     this.busyUntil = now + 260;
@@ -684,7 +760,7 @@ export default class Fighter {
     this.scene.applyHit(this, o, { damage: this.boost(b.slam, now), knock: b.knock, special: false, dir: this.face }, now);
   }
 
-  // Đang Cell Lock mà tung chiêu đặc biệt. sp.lock: số ms giữ thêm rồi mới quật; 0: buông ra ngay (Baton Strike)
+  // Đang Cell Lock mà tung chiêu đặc biệt. sp.lock: số ms giữ thêm rồi mới quật; 0 hay không có: buông ra ngay
   specialInClinch(sp, now) {
     const o = this.gripTarget;
     if (!sp.lock) return this.releaseGrip();
@@ -731,19 +807,19 @@ export default class Fighter {
     for (const p of due) p.fn(now);
   }
 
-  // Một cú đấm, theo hướng joystick nếu đang đẩy, không thì tự nhắm đối thủ. opts: { damage, speed, knock, lunge, active, cooldown, special }
+  // Một cú đấm, theo hướng joystick nếu đang đẩy, không thì thẳng về phía đang quay mặt (không tự nhắm). opts: { damage, speed, knock, lunge, active, cooldown, special }
   punch(opponent, now, opts) {
     const kept = this.mods.hand?.arm; // tay đang bị map giữ thì đánh bằng tay kia
     const arm = freeLimb(this, 'lArm', kept ? (kept === 'R' ? 'L' : 'R') : this.nextArm);
     this.nextArm = arm === 'R' ? 'L' : 'R';
     const start = now + (opts.windup || 0); // lấy đà xong mới đấm ra
     this.cooldownUntil = start + opts.cooldown;
-    const aim = this.aimInput;
-    // Quay mặt về hướng đánh (joystick, không thì về phía đối thủ)
-    const turn = aim && Math.abs(aim.x) > 0.3 ? aim.x : aim ? 0 : opts.touch ? touchAim(this, this.torso.position).x : opponent.x - this.x;
+    const aim = this.aimInput || (this.char.standMelee ? { x: this.face, y: 0 } : null);
+    // Quay mặt về hướng đánh (joystick; không có thì giữ hướng mặt)
+    const turn = aim && Math.abs(aim.x) > 0.3 ? aim.x : aim ? 0 : this.face;
     if (Math.abs(turn) > 0.01) this.face = Math.sign(turn);
     const side = aim ? aim.x : this.face; // lao người theo hướng đánh
-    const base = { aim, dir: aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : this.pins.length ? Math.sign(turn) || undefined : undefined, no: ++this.punchNo, arm, start, until: start + opts.active, damage: opts.touch ? 0 : this.boost(opts.damage, now), knock: opts.knock, special: !!opts.special, onHit: opts.onHit, light: !!opts.light, launch: opts.launch, basic: !opts.special && !opts.touch, touch: !!opts.touch, windup: opts.windup || 0 };
+    const base = { aim, dir: aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : this.pins.length ? Math.sign(turn) || undefined : undefined, no: ++this.punchNo, arm, start, until: start + opts.active, damage: this.boost(opts.damage, now), knock: opts.knock, special: !!opts.special, onHit: opts.onHit, light: !!opts.light, launch: opts.launch, basic: !opts.special, kinetic: !!opts.kinetic, windup: opts.windup || 0 };
 
     if (this.char.standMelee) {
       // Stand cận chiến ra đấm thay người dùng (vị trí nắm đấm tính trong standFist)
@@ -753,11 +829,10 @@ export default class Fighter {
       return;
     }
 
-    // Người tự đấm: khóa hướng đấm lúc ra đòn (joystick, hoặc nhắm cằm đối thủ), cánh tay đẩy theo drivePunch
+    // Người tự đấm: khóa hướng đấm lúc ra đòn (joystick, không có thì đấm thẳng ngang), cánh tay đẩy theo drivePunch
     const fist = this['lArm' + arm];
-    const sy = this.torso.position.y - TORSO_H / 2;
-    const dx = aim ? aim.x : opponent.x - this.x;
-    const dy = aim ? aim.y : opponent.head.position.y + 14 - sy;
+    const dx = aim ? aim.x : this.face;
+    const dy = aim ? aim.y : 0;
     const len = Math.hypot(dx, dy) || 1;
     this.attack = { ...base, fist, end: base.until, vec: { x: dx / len, y: dy / len } };
     const v = this.torso.velocity;
@@ -841,6 +916,9 @@ export default class Fighter {
     this.startCooldown(now, this.slot);
     if (showStand) this.standUntil = now + sp.duration;
     this.busyUntil = now + sp.duration;
+    // Tung chiêu theo hướng đang đẩy joystick: quay mặt sang đó trước (không tự quay về đối thủ)
+    const aim = this.aimInput;
+    if (!this.gripTarget && aim && Math.abs(aim.x) > 0.3) this.face = Math.sign(aim.x);
     if (this.gripTarget) this.specialInClinch(sp, now);
     sp.run(this, opponent, now, this.scene);
   }
@@ -855,7 +933,7 @@ export default class Fighter {
   startCooldown(now, i = this.slot) {
     const sp = this.char.specials[i];
     if (!sp) return;
-    this.cdMs[i] = (sp.cooldown ?? R.special.cooldown) * (this.raging ? R.special.rageCooldown : 1);
+    this.cdMs[i] = Math.max(1, (sp.cooldown ?? R.special.cooldown) * (this.raging ? R.special.rageCooldown : 1)); // ít nhất 1 ms: đặt hồi chiêu 0 không bị chia cho 0
     this.readyAts[i] = now + this.cdMs[i];
   }
 
@@ -874,7 +952,7 @@ export default class Fighter {
     return this.mods.hand?.arm === s ? (s === 'R' ? 'L' : 'R') : s; // tay bị map giữ (súng của Van Gogh) thì dùng tay kia
   }
 
-  // Hướng (dài 1) từ vai tới thân đối thủ
+  // Hướng (dài 1) từ vai tới thân đối thủ. Chỉ máy dùng để tự đưa hướng joystick (người chơi không được tự nhắm)
   aimAt(opponent) {
     const dx = opponent.x - this.x;
     const dy = opponent.torso.position.y - 10 - (this.torso.position.y - 24);
@@ -918,7 +996,7 @@ export default class Fighter {
     if (this.drawAt) {
       const t = now - this.drawAt;
       const { fire, hold, end } = drawTimes(this);
-      if (t < fire) k = Phaser.Math.Clamp((t - DRAW_GRAB) / (DRAW_UP - DRAW_GRAB), 0, 1);
+      if (t < fire) k = Phaser.Math.Clamp((t - this.drawGrab) / (this.drawUp - this.drawGrab), 0, 1);
       else if (t > hold) k = 1 - Phaser.Math.Clamp((t - hold) / (end - hold - 30), 0, 1);
     }
     const r = (now - this.recoilAt) / RECOIL_MS;
@@ -937,12 +1015,13 @@ export default class Fighter {
     const sh = this.shoulder();
     const T = this.torso.position;
     const hip = { x: T.x + this.face * 7, y: T.y + TORSO_H / 2 + 2 };
-    if (t < DRAW_GRAB) return hip;
+    if (t < this.drawGrab) return hip;
     const d = this.gunDir(now);
     const { hold, end } = drawTimes(this);
-    const k = t < hold ? Math.min(1, (t - DRAW_GRAB) / (DRAW_UP - DRAW_GRAB)) : Math.max(0, 1 - (t - hold) / (end - hold - 30));
+    const k = t < hold ? Math.min(1, (t - this.drawGrab) / (this.drawUp - this.drawGrab)) : Math.max(0, 1 - (t - hold) / (end - hold - 30));
     const reach = UPPER_ARM + LOWER_ARM - 4;
-    const out = { x: sh.x + d.x * reach, y: sh.y + d.y * reach };
+    // Bắn từ hông: súng chỉ đưa ra trước hông, khuỷu co; ngắm thì duỗi thẳng tay
+    const out = this.drawHip ? { x: hip.x + d.x * 26, y: hip.y - 10 + d.y * 26 } : { x: sh.x + d.x * reach, y: sh.y + d.y * reach };
     return { x: hip.x + (out.x - hip.x) * k, y: hip.y + (out.y - hip.y) * k };
   }
 
@@ -962,7 +1041,7 @@ export default class Fighter {
   }
 
   // Bắn một viên đạn rất nhanh theo hướng đang ngắm. opts: { special, light, basic, speed, homing (bám theo đầu đối thủ),
-  // noKnock (chỉ mất máu, không khựng không văng), onHit }
+  // noKnock (chỉ mất máu và bị đẩy nhẹ, không khựng không văng), falloff (hàm tính lại sát thương lúc trúng), onHit }
   shoot(now, damage, knock, opts = {}) {
     const { x, y } = this.aimDir;
     const speed = opts.speed || 30;
@@ -982,6 +1061,9 @@ export default class Fighter {
       light: !!opts.light,
       basic: !!opts.basic,
       noKnock: !!opts.noKnock,
+      falloff: opts.falloff,
+      x0: this.x + x * 34,
+      y0: this.torso.position.y - 24 + y * 34,
       homing: !!opts.homing,
       onHit: opts.onHit,
       dir: Math.sign(x) || this.face,
@@ -1055,7 +1137,7 @@ export default class Fighter {
   }
 
   // Bị đánh trúng (không có đỡ đòn).
-  // Vừa bị đánh văng (iframe): miễn hẳn, không mất máu, không bị văng hay choáng lại.
+  // Bị đánh văng không có iframe: đang bay hay đang choáng vẫn trúng đòn tiếp. iframeUntil chỉ do cảnh Chariot Requiem đặt.
   // atk.dir: hướng đòn (mặc định là hướng mặt kẻ đánh; đạn/thiên thạch tự đặt).
   takeHit(attacker, atk, now) {
     const dir = atk.dir ?? attacker.face;
@@ -1066,7 +1148,6 @@ export default class Fighter {
     this.hp = Math.max(0, this.hp - damage);
     this.flashUntil = now + 120;
     this.cancelDraw(); // trúng đòn lúc đang ngắm (kể cả đòn không làm khựng): mất phát bắn
-    const lift = atk.aim ? atk.aim.y * 0.6 : 0; // đánh lên thì hất cao hơn, đánh xuống thì dìm
     const low = 1 + R.hit.knockLowHp * (1 - this.hp / this.maxHp); // càng ít máu càng bay xa
     const k = atk.knock * (atk.light ? 1 : low);
     // chain: loạt nhiều viên (Meteor Shower), không tính vào giới hạn đòn nhẹ
@@ -1077,9 +1158,10 @@ export default class Fighter {
       this.storedKnock += k;
       if (this.frozenHits >= FROZEN_HITS) this.unfreeze(now, dir);
     } else if (atk.noKnock && this.hp > 0) {
-      // Quick Draw: chỉ mất máu, không khựng, không văng
+      // Quick Draw phát xa: mất máu, bị đẩy lùi nhẹ (knock), không khựng, không văng
+      if (atk.knock) M.Body.setVelocity(this.torso, { x: this.torso.velocity.x + dir * atk.knock, y: this.torso.velocity.y });
     } else if (light) {
-      // Đòn nhẹ: khựng lại chứ không ngã, không có iframe nên bị nối đòn
+      // Đòn nhẹ: khựng lại chứ không ngã
       if (!atk.chain) this.lightHits += 1;
       this.lightUntil = now + R.hit.lightMs;
       this.staggerUntil = now + R.hit.stagger;
@@ -1101,15 +1183,19 @@ export default class Fighter {
         }
         M.Body.setAngularVelocity(this.torso, limp ? dir * 0.12 : 0);
         this.stunUntil = now + 1000;
+        this.startFly(dir, now, false);
       } else {
         const kk = Math.max(k, 9);
-        for (const p of [this.torso, this.head]) {
-          M.Body.setVelocity(p, { x: dir * kk, y: kk * (lift - 0.65) });
-        }
-        this.flail(dir, kk);
+        // Bay theo đúng hướng lực: đấm ngang thì bay xa, chếch lên thì bay cao, đập xuống thì cắm xuống (đang đứng thì nảy lên một chút)
+        const side = atk.aim ? Math.abs(atk.aim.x) : 1;
+        const vx = dir * kk * Math.max(0.2, side);
+        let vy = kk * ((atk.aim ? atk.aim.y : 0) - R.hit.lift * side);
+        if (this.isGrounded()) vy = Math.min(vy, -kk * 0.35);
+        for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: vx, y: vy });
+        this.flail(vx, vy);
+        this.startFly(dir, now, true);
         this.stunUntil = now + (atk.special ? 650 : 450);
       }
-      this.iframeUntil = this.stunUntil + R.hit.iframe;
       this.armSlam(now);
     }
     if (this.hp <= 0) this.stunUntil = Infinity;
@@ -1130,8 +1216,8 @@ export default class Fighter {
     this.slamUntil = now + 1200;
   }
 
-  // Bị cơ chế của màn đấu làm đau (gai, lửa, dung nham, lưỡi hái...). force: bỏ qua iframe.
-  // Trả về false nếu đang iframe (không sao cả).
+  // Bị cơ chế của màn đấu làm đau (gai, lửa, dung nham, lưỡi hái...). Không có iframe sau khi trúng: bẫy nào chạm liên tục thì phải tự nhớ đã trúng.
+  // Trả về false nếu đang trong cảnh Chariot Requiem (không sao cả); force: bỏ qua cả lúc đó.
   hurt(damage, vx, vy, now, o = {}) {
     if (now < this.iframeUntil && !o.force) return false;
     this.dropTapShot();
@@ -1142,14 +1228,12 @@ export default class Fighter {
     this.cancelDraw();
     this.attack = null;
     this.rootUntil = 0;
-    if (this.isFrozen(now)) {
-      this.iframeUntil = now + 500;
-    } else {
+    if (!this.isFrozen(now)) {
       this.launch(vx, vy);
-      this.flail(Math.sign(vx) || this.face, Math.hypot(vx, vy) * 0.7);
+      this.flail(vx, vy);
+      this.startFly(Math.sign(vx) || this.face, now, false);
       for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: vx, y: vy });
       this.stunUntil = now + (o.stun || 520);
-      this.iframeUntil = this.stunUntil + R.hit.iframe + 200;
       this.armSlam(now);
     }
     if (this.hp <= 0) this.stunUntil = Infinity;
@@ -1157,14 +1241,16 @@ export default class Fighter {
   }
 
   // Trúng đòn thì tay chân bị kéo văng theo. Hết máu thì cả người lộn theo hướng bị đánh, tay chân văng loạn
-  flail(dir, k) {
+  flail(vx, vy) {
     const { torso, head } = this;
+    const dir = Math.sign(vx) || this.face;
+    const k = Math.hypot(vx, vy) * 0.84;
     const limp = this.hp <= 0;
     M.Body.setAngularVelocity(torso, limp ? dir * Math.min(0.26, 0.06 + k * 0.011) : 0);
     for (const p of this.parts) {
       if (p === torso || p === head) continue;
       const r = limp ? 0.3 + Math.random() * 0.5 : 0.62;
-      M.Body.setVelocity(p, { x: dir * k * r, y: -k * 0.65 * r });
+      M.Body.setVelocity(p, { x: vx * r, y: vy * r });
       M.Body.setAngularVelocity(p, limp ? (Math.random() - 0.5) * 0.5 : 0);
     }
   }
@@ -1197,9 +1283,8 @@ export default class Fighter {
     if (dir) {
       const v = Phaser.Math.Clamp(k * 0.85, 14, 30);
       for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: dir * v, y: -v * 0.45 });
-      this.flail(dir, v);
+      this.flail(dir * v, -v * 0.65);
       this.stunUntil = Math.max(this.stunUntil, now + 900);
-      this.iframeUntil = this.stunUntil + R.hit.iframe;
       this.armSlam(now);
       this.scene.burst(this.torso.position.x, this.torso.position.y, 26, 0xffd84a);
     }
@@ -1238,41 +1323,26 @@ export default class Fighter {
     const t = now - atk.start;
     if (t < 0 || t > 260) return null;
     if (this._plan && this._plan.now === now && this._plan.atk === atk) return this._plan;
-    const ext = punchExt(t / 260);
+    const ext = punchExt(t / 260, atk.kinetic ? 0.2 : 0.35);
     const side = this.standSide(now);
     const sh = { x: x + side * 4, y: y + 8 };
-    const o = this.opponent;
-    let dx = atk.aim ? atk.aim.x : o.head.position.x - sh.x;
-    let dy = atk.aim ? atk.aim.y : (o.head.position.y + o.torso.position.y) / 2 - sh.y;
-    if (atk.touch && !atk.aim) ({ x: dx, y: dy } = touchAim(this, sh)); // Kinetic Touch không nhắm người
     // chiêu đặc biệt vươn xa hơn; cộng thêm cú lao người như trước
-    let reach = 26 + (atk.special ? 104 : 74) * ext + Math.sin((t / 260) * Math.PI) * 22;
-    // Kraft Work: đòn thường ưu tiên đấm vào viên đạn trong tầm tay
-    const shot = this.char.pinShots && !atk.special && this.scene.nearestPinnable(this, sh, 125, atk.aim);
-    if (shot) {
-      dx = shot.x - sh.x;
-      dy = shot.y - sh.y;
-      reach = Math.min(reach, Math.hypot(dx, dy));
-    }
-    // Kinetic Touch: có nhân vật của map trong tầm (Bohemian Rhapsody) thì đánh nó thay vì đặt bẫy
-    if (atk.touch && atk.prey === undefined) atk.prey = !!this.scene.stage.prey(this, sh);
-    const prey = atk.prey && this.scene.stage.prey(this, sh);
-    if (prey) ({ x: dx, y: dy } = { x: prey.x - sh.x, y: prey.y - sh.y });
-    const spot = !shot && !atk.prey && touchSpot(this, atk);
+    const reach = 26 + (atk.special ? 104 : 74) * ext + Math.sin((t / 260) * Math.PI) * 22;
+    const spot = atk.kinetic && punchSpot(this, atk);
     if (spot) {
-      // Kinetic Touch nhắm vào đất, tường, bục: với tay chạm đúng chỗ đó
-      this._plan = { now, atk, ext, side, ...touchPlan(spot, sh, ext) };
+      // Kinetic Punch nhắm vào đất, tường, bục: đấm tới đúng chỗ đó
+      this._plan = { now, atk, from: sh, ext, side, ...touchPlan(spot, sh, ext) };
       return this._plan;
     }
-    const len = Math.hypot(dx, dy) || 1;
-    const u = { x: dx / len, y: dy / len };
+    const len = Math.hypot(atk.aim.x, atk.aim.y) || 1;
+    const u = { x: atk.aim.x / len, y: atk.aim.y / len };
     const arm = Math.min(reach, STAND_ARM * (0.45 + 0.55 * ext)); // lúc chưa duỗi thì tay còn co
     const lunge = reach - arm;
     // Thân Stand lao chủ yếu theo chiều ngang; phần dọc còn lại do tay vươn lên/xuống
     const dash = { x: u.x * lunge, y: u.y * lunge * 0.5 };
     const shoulder = { x: sh.x + dash.x, y: sh.y + dash.y };
     const fist = { x: sh.x + u.x * reach, y: sh.y + u.y * reach };
-    this._plan = { now, atk, dash, shoulder, fist, ext, side };
+    this._plan = { now, atk, from: sh, dash, shoulder, fist, ext, side };
     return this._plan;
   }
 
@@ -1284,7 +1354,7 @@ export default class Fighter {
     if (t < 0 || t > 260) return null;
     this.standBase(now); // tính cú đấm (standPunch) theo chỗ Stand đứng
     const plan = this._plan;
-    return { x: plan.fist.x, y: plan.fist.y, shoulder: plan.shoulder, ext: plan.ext };
+    return { x: plan.fist.x, y: plan.fist.y, from: plan.from, shoulder: plan.shoulder, ext: plan.ext };
   }
 
   standVisible(now) {
@@ -1304,9 +1374,24 @@ export default class Fighter {
     return [{ x, y: y - 24 }, { x, y: y + 12 }, { x: x - this.face * 3, y: y + 46 }];
   }
 
-  // Điểm trên Stand bị chạm khi một vật bán kính r ở (x, y), hoặc null
-  standTouch(x, y, r, now) {
-    return this.standBody(now).find((b) => Phaser.Math.Distance.Between(x, y, b.x, b.y) < r + 18) || null;
+  // Điểm trên Stand bị chạm khi một vật bán kính r ở (x, y), hoặc null.
+  // Có (fx, fy): vật vừa bay từ (fx, fy) tới (x, y) trong khung này, xét cả đoạn đường đó để đạn nhanh không bay lọt qua.
+  standTouch(x, y, r, now, fx = x, fy = y) {
+    return this.standBody(now).find((b) => segDist(fx, fy, x, y, b.x, b.y, b.x, b.y) < r + 18) || null;
+  }
+
+  // Vật bán kính r vừa bay từ (fx, fy) tới (x, y) có chạm người không: xét cả đoạn đường đó với đầu, thân, đùi, cẳng chân
+  // (mỗi khúc là một ống tròn dọc thân vật lý), để đạn nhanh không lọt qua khe hông hay bay qua chân. Tay không tính.
+  bodyTouch(x, y, r, fx = x, fy = y) {
+    const h = this.head.position;
+    if (segDist(fx, fy, x, y, h.x, h.y, h.x, h.y) < r + HEAD_R + HIT_PAD) return true;
+    for (const [b, len] of [[this.torso, TORSO_H], [this.uLegL, UPPER_LEG], [this.uLegR, UPPER_LEG], [this.lLegL, LOWER_LEG], [this.lLegR, LOWER_LEG]]) {
+      const ax = -Math.sin(b.angle) * (len / 2);
+      const ay = Math.cos(b.angle) * (len / 2);
+      const { x: cx, y: cy } = b.position;
+      if (segDist(fx, fy, x, y, cx - ax, cy - ay, cx + ax, cy + ay) < r + LIMB_R + HIT_PAD) return true;
+    }
+    return false;
   }
 
   // Stand vẽ phía trước người dùng: Stand cận chiến, hoặc Stand bám trên người (Mandom)
@@ -1377,6 +1462,7 @@ export default class Fighter {
     this.standAlpha += (target - this.standAlpha) * 0.3;
     if (this.standAlpha < 0.03) return;
     const look = now < this.standFlashUntil ? flashLook(this.char.standLook) : this.char.standLook;
+    drawPunchTrail(g, this, now);
     drawStandFigure(g, this.standPose(now), look, this.standAlpha * 0.88);
   }
 
@@ -1467,13 +1553,18 @@ export default class Fighter {
   // Ringo đang cầm súng trên tay (không phải còn trong bao)
   gunInHand(now) {
     if (!(now < this.gunUntil) || this.isStunned(now)) return false;
-    return !(this.drawAt && (now - this.drawAt < DRAW_GRAB || now - this.drawAt > drawTimes(this).end - 30));
+    return !(this.drawAt && (now - this.drawAt < this.drawGrab || now - this.drawAt > drawTimes(this).end - 30));
   }
 
   // Vẽ nhân vật có quần áo, tóc
   draw(g, now) {
     const look = now < this.flashUntil ? flashLook(this.look) : this.look;
     const p = this.pose();
+    // Khoảnh khắc trúng đòn mạnh (cả trận khựng lại): người rung lên vì lực
+    if (this.flyFrom === now && this.scene.hold > 0) {
+      const shake = (Math.floor(this.scene.hold / 17) % 2 ? 1 : -1) * 4;
+      for (const q of Object.values(p)) if (q && typeof q === 'object') q.x += shake;
+    }
     if (this.wolf?.form === 'wolf') return this.drawAsWolf(g, now);
     // Bị Kraft Work khóa: phủ xanh đúng phần bị khóa (cả người, hoặc chỉ hai chân). Trúng một phát lúc bị ghim thì viền đổi vàng: phát nữa là văng
     let lock = null;
@@ -1556,4 +1647,23 @@ function flashLook(look) {
     flashCache.set(look, w);
   }
   return flashCache.get(look);
+}
+
+// Khoảng cách gần nhất giữa hai đoạn thẳng AB và CD (đoạn suy biến thành điểm cũng được)
+export function segDist(ax, ay, bx, by, cx, cy, dx, dy) {
+  const ptSeg = (px, py, x1, y1, x2, y2) => {
+    const vx = x2 - x1;
+    const vy = y2 - y1;
+    const l2 = vx * vx + vy * vy;
+    const t = l2 ? Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / l2)) : 0;
+    return Math.hypot(px - x1 - vx * t, py - y1 - vy * t);
+  };
+  // Hai đoạn cắt nhau thì bằng 0
+  const cr = (x1, y1, x2, y2, x3, y3) => (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1);
+  const d1 = cr(cx, cy, dx, dy, ax, ay);
+  const d2 = cr(cx, cy, dx, dy, bx, by);
+  const d3 = cr(ax, ay, bx, by, cx, cy);
+  const d4 = cr(ax, ay, bx, by, dx, dy);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0;
+  return Math.min(ptSeg(ax, ay, cx, cy, dx, dy), ptSeg(bx, by, cx, cy, dx, dy), ptSeg(cx, cy, ax, ay, bx, by), ptSeg(dx, dy, ax, ay, bx, by));
 }

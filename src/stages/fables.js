@@ -23,7 +23,7 @@ const CLOSE = 800;
 const STAY = [20000, 18000, 18000]; // Van Gogh, Pinocchio, đàn dê ở lại bao lâu
 const SPEED = [45, 60, 35]; // px mỗi giây lúc đi dạo
 const HP = 50; // máu mỗi nhân vật truyện, kể cả từng dê con
-const PLAIN = 10; // đòn không có sát thương riêng (Kinetic Touch) hay chỉ túm (Cell Lock) thì tính bấy nhiêu
+const PLAIN = 10; // đòn không có sát thương riêng hay chỉ túm (Cell Lock) thì tính bấy nhiêu
 const DAZE = 320; // trúng đòn thì khựng lại
 const TOUCH = 38; // chạm: cách tâm người chưa tới bấy nhiêu (nhỏ hơn tầm mọi đòn đánh)
 const STAB = 16; // mũi Pinocchio
@@ -62,7 +62,7 @@ const clampX = (x) => Math.max(110, Math.min(WIDTH - 110, x));
 const feetOf = (f) => f.torso.position.y + 105;
 
 // ---------- Đòn đánh của người chơi chạm vào đâu ----------
-// Các điểm trên cánh tay, nắm đấm Stand, dùi cui... đang ra đòn (gồm cả Kinetic Touch của Sale)
+// Các điểm trên cánh tay, nắm đấm Stand, dùi cui... đang ra đòn (gồm cả Kinetic Punch của Sale)
 function strikes(f, now) {
   const a = f.attack;
   if (!a || a.call || now < a.start || now >= a.until) return [];
@@ -96,6 +96,7 @@ function struck(r, s, q, circles) {
   for (const [i, f] of r.fighters.entries()) {
     if (!strikes(f, scene.now).some((p) => circles.some((c) => Math.hypot(p.x - c.x, p.y - c.y) < c.r + 14))) continue;
     const a = f.attack;
+    if (a.kinetic) a.spent = true; // Kinetic Punch trúng nhân vật truyện thì thôi, không đặt bẫy phía sau
     if (fresh(`a${i}:${a.start}`)) return blow(f.face, a.rush ? PLAIN : a.damage || PLAIN);
   }
   for (const p of scene.projectiles) {
@@ -587,7 +588,7 @@ function drawGoats(g, r, s, now) {
 // Đánh trúng được mục tiêu ở (x, y) từ chỗ đang đứng không: trả về hướng nhắm
 function aimHit(f, x, y, now) {
   const { kind } = f.char.basic;
-  const reach = kind === 'shot' ? 430 : kind === 'rush' ? 150 : f.char.standMelee ? 135 : 95;
+  const reach = kind === 'shot' ? 430 : kind === 'baton' ? 125 : f.char.standMelee ? 135 : 95;
   const [dx, dy] = [x - f.x, y - (f.torso.position.y - 20)];
   const d = Math.hypot(dx, dy) || 1;
   return d < reach && (f.basicReady(now) >= 1 || f.drawAt) ? { x: dx / d, y: dy / d } : null;
@@ -686,20 +687,6 @@ export const fables = {
       drawAlert(g, s.x, top - 24, now);
     }
     for (const q of s.scraps) drawScraps(g, q.x, q.y, q.t / 700);
-  },
-
-  prey(r, s, f, from) {
-    if (s.phase !== 'on') return null;
-    const all = [...bodies[s.who](s), ...s.kids.filter((k) => !k.dead).flatMap(bodies.kid)];
-    let best = null;
-    let near = 130;
-    for (const c of all) {
-      const [dx, dy] = [c.x - from.x, c.y - from.y];
-      const d = Math.hypot(dx, dy);
-      const a = f.aimInput;
-      if (d < near && (a ? dx * a.x + dy * a.y > d * 0.5 : dx * f.face > -20)) [best, near] = [c, d];
-    }
-    return best;
   },
 
   // Máy: tránh chạm, gặp dịp thì đánh cho nhân vật chết; đang là sói thì chạy và cắn

@@ -11,5 +11,6 @@ export function tuned(t, def) {
   for (const k of ['lock', 'duration', 'range', 'cooldown']) {
     if (k in t && !(k in def)) Object.defineProperty(def, k, { get: () => t[k], enumerable: true });
   }
+  Object.defineProperty(def, 'tune', { value: t }); // trang chỉnh số dựa vào đây để biết nhóm số nào của chiêu nào
   return def;
 }

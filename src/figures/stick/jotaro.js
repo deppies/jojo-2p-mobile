@@ -124,7 +124,7 @@ function head(H) {
   for (const s of ['-10,9.4 -13.4,9.4 -16,8.4', '-9.6,13 -13,14.2 -16,14.4', '-10.6,16.6 -13,18 -15.4,20.2']) fold(H, s, 0.5, J.hairH);
 }
 
-// around(fn): bọc quanh lúc vẽ chân (trận đấu phủ xanh chân bị Kinetic Touch)
+// around(fn): bọc quanh lúc vẽ chân (trận đấu phủ xanh chân dính bẫy Kinetic Punch)
 function jotaro(R, around = (fn) => fn()) {
   const { T, H } = R;
   const h = hem(R, 1.4, 7, 19);

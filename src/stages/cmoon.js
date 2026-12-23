@@ -101,7 +101,7 @@ function turnFighter(f, T) {
     const n = T.v(spot.nx, spot.ny);
     f.attack = { ...f.attack, spot: { ...at({ ...spot }), nx: n.x, ny: n.y } };
   }
-  f.climbUntil = f.shoveUntil = 0;
+  f.climbUntil = 0;
   f.slamUntil = 0; // rơi vì trọng lực đổi chiều thì không mất máu
 }
 

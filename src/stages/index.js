@@ -2,7 +2,7 @@
 // Mỗi màn (def) gồm: id, name, part, tip (một câu tả cơ chế), w (bề rộng), spawns, ground, plats (xem terrain.js),
 // far(a, w, h): nền xa; near(a, w, bottom): đất và cảnh gần, vẽ theo tọa độ trận đấu;
 // gimmick: { init(r), update(r, s, dt), back(g, r, s, now), front(g, r, s, now), advise(r, s, f) }.
-// Thêm nếu cần: focusY, camera, skip, prey(r, s, f, from) (nhân vật của map đánh được trong tầm từ điểm from).
+// Thêm nếu cần: focusY, camera, skip.
 // Mọi trạng thái của cơ chế nằm trong s (dữ liệu thuần, đếm giờ bằng dt) để Mandom tua ngược được.
 
 import Terrain from '../terrain.js';
@@ -203,11 +203,6 @@ export class StageRunner {
     const { width, height } = this.scene.scale;
     const s = Math.max(1, (width + 200) / FAR_W); // màn hình rộng thì phóng nền cho phủ kín
     this.far.setScale(s).setPosition(-(FAR_W * s - width) * k, -(FAR_H * s - height) * ky);
-  }
-
-  // Nhân vật của map đứng trong tầm đánh từ điểm from: { x, y }, hoặc null
-  prey(f, from) {
-    return this.gimmick?.prey?.(this, this.s, f, from) || null;
   }
 
   advise(f) {

@@ -18,7 +18,6 @@ export const TUNE = {
     climbSpeed: 9, // tốc độ trèo lên
     reachCliff: 120, // mép vách đất cao hơn bàn chân tối đa bấy nhiêu thì với tới
     reachPlat: 70, // mép bục cao hơn bàn chân tối đa bấy nhiêu thì với tới
-    turnBack: 250, // dừng đi bấy lâu rồi mới quay mặt về đối thủ (ms)
   },
   // Điều khiển: giữ joystick bao lâu
   input: {
@@ -28,16 +27,20 @@ export const TUNE = {
   },
   // Hồi chiêu đặc biệt (mỗi chiêu hồi riêng)
   special: {
-    cooldown: 8000, // hồi chiêu đặc biệt, tính từ lúc tung chiêu (ms); chiêu nào có cooldown trong TUNE riêng thì dùng số đó
+    cooldown: 8000, // chỉ dùng cho chiêu đặc biệt không có số hồi riêng (ms); hiện mọi chiêu đều có số riêng, chỉnh ở ô của chiêu
     rageHp: 0.25, // máu dưới tỉ lệ này: MENACING, chiêu đặc biệt hồi nhanh hơn
     rageCooldown: 0.7, // lúc MENACING, hồi chiêu nhân với số này
   },
   // Trúng đòn
   hit: {
-    stagger: 290, // đòn nhẹ trúng: khựng bấy lâu, không ngã (ms)
+    stagger: 290, // đòn nhẹ trúng: khựng bấy lâu, không ngã, không đi hay làm gì được (ms)
+    slide: 0.75, // lúc khựng: mỗi khung hình giữ lại bấy nhiêu đà bị đẩy lùi (gần 1 thì trượt xa hơn)
+    lift: 0.55, // đòn mạnh đánh ngang: hất lên bằng bấy nhiêu phần lực văng (lớn hơn thì bay cao hơn)
+    air: 0.985, // đang bị đánh bay: mỗi khung hình giữ lại bấy nhiêu đà (nhỏ hơn thì bay ngắn hơn)
+    land: 180, // rơi xuống đất còn choáng thêm bấy lâu (ms)
+    flyMax: 1500, // bay lâu tới mấy cũng chỉ choáng tới mức này (ms)
     lightMax: 2, // trúng quá bấy nhiêu đòn nhẹ liên tiếp thì đòn sau thành đòn hất văng (chống khoá choáng)
     lightMs: 900, // đòn nhẹ cách nhau dưới bấy lâu thì tính là liên tiếp (ms)
     knockLowHp: 0.45, // càng ít máu càng bay xa: hết máu thì bay xa thêm tỉ lệ này
-    iframe: 300, // bị đánh văng: miễn mọi đòn tới lúc hết choáng + bấy lâu (ms)
   },
 };

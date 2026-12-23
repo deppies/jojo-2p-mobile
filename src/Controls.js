@@ -9,7 +9,7 @@ import { TUNE as R } from './rules.js'; // giữ joystick bao lâu: R.input
 // Joystick: kéo trái/phải để đi (chạy liền một hướng thì tự tăng tốc); giữ lên 0,16 giây để nhảy (bàn phím 0,06 giây);
 // gạt xuống rồi thả ngay để tụt khỏi bục. Không có đỡ đòn.
 // Thả joystick (bàn phím: nhả hết phím hướng): đánh thường về hướng vừa kéo (trừ lúc vừa gạt xuống để tụt).
-// Nút chiêu: bấm là tung chiêu đang chọn, theo hướng đang đẩy joystick (không đẩy thì tự nhắm đối thủ).
+// Nút chiêu: bấm là tung chiêu đang chọn, theo hướng đang đẩy joystick (không đẩy thì ra thẳng theo hướng mặt, không tự nhắm).
 // Nút đổi chiêu: bấm là đổi sang chiêu kế tiếp (1 → 2 → 3 → ... → 1).
 
 const KEYS = [
@@ -171,7 +171,7 @@ export default class Controls {
 
   // Trả về điều khiển của 2 người: { move, jump, drop, basic, special, cycle, aim, dragging }
   // basic/special/cycle chỉ đúng ở khung vừa kích hoạt.
-  // aim: hướng đánh (vector dài 1), null thì tự nhắm đối thủ. dragging: đang kéo joystick có hướng (để vẽ mũi tên).
+  // aim: hướng đánh (vector dài 1), null thì ra thẳng theo hướng mặt. dragging: đang kéo joystick có hướng (để vẽ mũi tên).
   read(now) {
     const none = { vx: 0, vy: 0, held: false, btn: false, cyc: false };
     const touch = this.touch ? this.readTouch() : [none, none];

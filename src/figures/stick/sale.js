@@ -60,7 +60,7 @@ function leg({ U, L: B, F: Ft }, far) {
   star(B, 3.6, 20, 3.6, 2.6, 0.4, far);
 }
 
-// around(fn): bọc quanh lúc vẽ chân (trận đấu phủ xanh chân bị Kinetic Touch)
+// around(fn): bọc quanh lúc vẽ chân (trận đấu phủ xanh chân dính bẫy Kinetic Punch)
 function sale(R, around = (fn) => fn()) {
   const { T, H } = R;
   arm(R.armB, true);

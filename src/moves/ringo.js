@@ -13,20 +13,28 @@ const clamp = Phaser.Math.Clamp;
 // Đơn vị: ms = mili giây (1000 = 1 giây). damage: máu bị trừ (máu gốc 180). knock: lực hất văng.
 // Bản dev: gõ TUNE.ringo trong Console để xem và đổi thử ngay trong trận.
 export const TUNE = {
-  // Quick Draw (chiêu thường): rút súng, đứng ngắm rồi bắn một phát. Trúng chỉ mất máu, không khựng không văng.
+  // Quick Draw (chiêu thường): đối thủ ở gần thì rút súng bắn ngay từ hông, đau và đẩy văng;
+  // ở xa thì đứng ngắm rồi bắn, ít đau, chỉ đẩy lùi nhẹ (không khựng).
   basic: {
     kind: 'shot', name: 'Quick Draw', // kiểu chiêu và tên: đừng đổi
-    damage: 10,
-    knock: 5, // chỉ dùng cho phát hạ gục và khi bị đỡ
-    aim: 500, // đứng ngắm bấy lâu rồi mới bắn
-    cooldown: 2000,
+    cooldown: 2000, // ms hồi giữa hai phát
+    near: 220, // đối thủ cách dưới bấy nhiêu (px) lúc thả joystick thì rút nhanh bắn từ hông
+    nearDraw: 150, // ms từ lúc thả joystick tới lúc nổ súng khi bắn từ hông
+    closeFlight: 260, // đạn bay chưa tới bấy nhiêu (px) mà trúng thì tính là phát gần
+    closeDamage: 14, // sát thương phát gần
+    closeKnock: 11, // lực văng phát gần (bị đánh văng như trúng đòn nặng)
+    farAim: 500, // ms đứng ngắm (sau khi rút súng lên) trước khi bắn xa
+    farDamage: 7, // sát thương phát xa; đạn bị Sale ghim gõ lại hay cột Super Fly dội về cũng tính theo số này
+    farKnock: 3, // lực đẩy lùi phát xa (chỉ đẩy, không khựng, không ngã)
   },
   // Six Second Rewind: vặn đồng hồ rồi cả trận quay về 6 giây trước (6 giây là theo truyện, nằm ở GameScene)
   rewind: {
+    cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     duration: 400, // vặn đồng hồ bấy lâu
   },
   // Self Defense: túm áo, đá vào bụng, nện báng súng vào gáy
   selfDefense: {
+    cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     duration: 180, // tóm được thì bận lâu hơn
     range: 95, // máy chỉ tung khi đối thủ trong tầm này
     reach: 100, // túm được người cách bấy nhiêu
@@ -38,6 +46,7 @@ export const TUNE = {
   },
   // Deadeye: đối thủ vào tầm thì khoá, ngắm vào đầu rồi bắn, chạy ra ngoài tầm vẫn trúng; bị đánh thì mất phát bắn
   deadeye: {
+    cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     duration: 1430,
     range: 480, // tầm khoá mục tiêu
     aim: 1200, // khoá xong ngắm bấy lâu rồi bắn
@@ -47,14 +56,10 @@ export const TUNE = {
     wait: 1800, // giơ súng chờ tối đa bấy lâu, không ai vào tầm thì cất súng...
     idleCooldown: 2000, // ...và hồi chiêu chỉ còn bấy lâu
   },
-  // Nội tại SECOND CHANCE: chết thì tua về 6 giây trước, một lần mỗi trận
-  secondChance: {
-    iframe: 1000, // tua xong được miễn đòn bấy lâu
-  },
 };
 // ======================================================================
 
-export const RINGO_STATE =['drawAim', 'drawFired', 'deadeye', 'deadLock', 'mugStep', 'mugTarget', 'mugBy'];
+export const RINGO_STATE = ['drawAim', 'drawHip', 'drawGrab', 'drawUp', 'drawFired', 'deadeye', 'deadLock', 'mugStep', 'mugTarget', 'mugBy'];
 export const RINGO_TIMERS = ['mugAt'];
 
 // ---------- Rút súng: với tay xuống bao (DRAW_GRAB), đưa súng lên (DRAW_UP), ngắm drawAim ms, bắn, giữ, tra lại ----------
@@ -66,9 +71,12 @@ const DRAW_STOW = 180; // tra súng vào bao
 // Deadeye: số liệu ở TUNE.deadeye
 const DEADEYE = TUNE.deadeye;
 
+// Bắn từ hông (phát gần): rút nhanh, súng chỉ đưa ngang hông chứ không duỗi thẳng tay
+const HIP_GRAB = 0.4; // phần thời gian nearDraw dùng để với tay xuống bao
+
 // Các mốc (tính từ drawAt) của lần rút súng đang diễn ra
 export function drawTimes(f) {
-  const fire = DRAW_UP + f.drawAim;
+  const fire = f.drawUp + f.drawAim;
   return { fire, hold: fire + DRAW_KEEP, end: fire + DRAW_KEEP + DRAW_STOW };
 }
 
@@ -82,14 +90,21 @@ function aimHead(f, o) {
   return { x: dx / len, y: dy / len };
 }
 
-// Bắt đầu rút súng, đứng yên mà ngắm (joystick lúc này là hướng bắn; Deadeye thì tự ngắm vào đầu)
+// Bắt đầu rút súng, đứng yên mà ngắm (joystick lúc này là hướng bắn, không đẩy thì bắn thẳng; Deadeye thì tự ngắm vào đầu)
 export function startDraw(f, o, now, aim, deadeye = false) {
+  const b = TUNE.basic;
+  const hip = !deadeye && Math.hypot(o.x - f.x, o.torso.position.y - f.torso.position.y) < b.near;
+  if (!deadeye) showReach(f.scene, { c: [f.x, f.torso.position.y, b.near], k: 'range' }); // đối thủ trong vòng: bắn từ hông
   f.drawAt = now;
+  f.drawHip = hip;
+  f.drawGrab = hip ? Math.round(b.nearDraw * HIP_GRAB) : DRAW_GRAB;
+  f.drawUp = hip ? b.nearDraw : DRAW_UP;
+  if (hip) aim = 0;
   f.drawAim = deadeye ? DEADEYE.wait + aim : aim; // Deadeye: khóa được đối thủ mới biết bắn lúc nào (tickDeadeye)
   f.drawFired = false;
   f.deadeye = deadeye;
   f.deadLock = false;
-  f.aimDir = deadeye ? aimHead(f, o) : f.aimInput || f.aimAt(o);
+  f.aimDir = deadeye ? aimHead(f, o) : f.aimInput || { x: f.face, y: 0 }; // không tự nhắm: không có hướng thì bắn thẳng về phía mặt
   holdDraw(f);
 }
 
@@ -108,11 +123,11 @@ function tickDeadeye(f, o, t, now) {
   if (f.deadLock) return;
   if (Math.hypot(o.head.position.x - f.x, o.head.position.y - (f.torso.position.y - 24)) <= DEADEYE.range) {
     f.deadLock = true;
-    f.drawAim = Math.max(0, t - DRAW_UP) + DEADEYE.aim;
+    f.drawAim = Math.max(0, t - f.drawUp) + DEADEYE.aim;
     holdDraw(f);
-  } else if (t >= DRAW_UP + DEADEYE.wait) {
+  } else if (t >= f.drawUp + DEADEYE.wait) {
     f.drawFired = true;
-    f.drawAim = t - DRAW_UP - DRAW_KEEP; // nhảy thẳng tới lúc tra súng
+    f.drawAim = t - f.drawUp - DRAW_KEEP; // nhảy thẳng tới lúc tra súng
     holdDraw(f);
     f.busyUntil = f.rootUntil = f.gunUntil;
     const sp = f.char.specials.find((s) => s.name === 'Deadeye');
@@ -131,7 +146,7 @@ function tickDraw(f, now) {
   if (f.drawFired) return;
   const o = f.opponent;
   if (f.deadeye) tickDeadeye(f, o, t, now);
-  else f.aimDir = f.aimInput || f.aimAt(o);
+  else if (f.aimInput) f.aimDir = f.aimInput; // đang ngắm: chỉ đổi theo joystick, không tự xoay theo đối thủ
   if (Math.abs(f.aimDir.x) > 0.3) f.face = Math.sign(f.aimDir.x);
   if (f.drawFired || t < drawTimes(f).fire) return;
   f.drawFired = true;
@@ -144,9 +159,20 @@ function tickDraw(f, now) {
     });
     f.scene.cameras.main.shake(90, 0.004);
   } else {
-    const b = f.char.basic;
-    f.shoot(now, f.boost(b.damage, now), b.knock, { light: true, basic: true, noKnock: true });
+    const b = TUNE.basic;
+    f.shoot(now, f.boost(b.farDamage, now), b.farKnock, { light: true, basic: true, noKnock: true, falloff: quickDrawHit });
+    if (f.drawHip) f.scene.cameras.main.shake(60, 0.003);
   }
+}
+
+// Quick Draw trúng: đạn bay chưa xa (phát gần) thì đau và đánh văng, bay xa thì ít đau, chỉ đẩy lùi nhẹ.
+// Tính lúc trúng, theo quãng đường viên đạn đã bay từ nòng súng (p.x0, p.y0).
+function quickDrawHit(p) {
+  const b = TUNE.basic;
+  const flown = Math.hypot(p.x - p.x0, p.y - p.y0);
+  showReach(p.owner.scene, { c: [p.x0, p.y0, b.closeFlight], k: 'range' });
+  if (flown < b.closeFlight) return { damage: p.owner.boost(b.closeDamage), knock: b.closeKnock, light: false, noKnock: false };
+  return { damage: p.owner.boost(b.farDamage), knock: b.farKnock, light: true, noKnock: true };
 }
 
 // Ống ngắm Deadeye trên đầu đối thủ: chỉ hiện khi đã khóa, to dần tới lúc nổ súng. Không có dấu hiệu nào khác.
@@ -192,7 +218,7 @@ export function startMug(f, o, now) {
   f.mugAt = now;
   f.mugTarget = null;
   const aim = f.aimInput;
-  const turn = aim && Math.abs(aim.x) > 0.3 ? aim.x : o.x - f.x;
+  const turn = aim && Math.abs(aim.x) > 0.3 ? aim.x : f.face;
   if (Math.abs(turn) > 0.01) f.face = Math.sign(turn);
   M.Body.setVelocity(f.torso, { x: f.torso.velocity.x + f.face * MUG.dash, y: f.torso.velocity.y });
   f.rootUntil = f.busyUntil = now + MUG.lunge + 30;
@@ -278,7 +304,6 @@ function tickMug(f, now) {
   // Bất tỉnh tại chỗ: choáng chứ không bay đi
   f.scene.popText(o, 'KNOCKED OUT!', '#ffd84a');
   o.stunUntil = now + MUG.stun;
-  o.iframeUntil = o.stunUntil + 300;
   o.slamUntil = 0;
   for (const b of o.parts) {
     M.Body.setVelocity(b, { x: f.face * 1.5, y: 3 });
@@ -386,7 +411,7 @@ function poseMug(f, now) {
 function poseDeadeye(f, now) {
   const t = now - f.drawAt;
   const { hold } = drawTimes(f);
-  const k = seg(t, DRAW_UP - 60, DRAW_UP + 200) * (1 - seg(t, hold - 60, hold + 80));
+  const k = seg(t, f.drawUp - 60, f.drawUp + 200) * (1 - seg(t, hold - 60, hold + 80));
   if (k < 0.05) return;
   f.spring(f.torso, f.face * 0.12 * k, 0.2, 0.7);
   f.spring(f.uLegL, 0.42 * k, 0.2, 0.7);
@@ -458,6 +483,7 @@ const KEEP = 300; // muốn đứng xa ít nhất bấy nhiêu
 export function ringoMove(dist, toward, me, scene) {
   if (dist > 520) return toward;
   if (dist > KEEP) return 0;
+  if (dist < TUNE.basic.near * 0.9 && me.basicReady(scene.now) >= 1) return 0; // áp sát quá: đứng lại bắn từ hông cho văng ra
   // Lưng sát mép sàn thì thôi lùi, băng qua phía bên kia
   const wall = toward > 0 ? me.x < 170 : me.x > scene.worldW - 170;
   return wall ? toward : -toward;
@@ -498,8 +524,8 @@ const ringo = {
   standMoves: ['Six Second Rewind'], // Mandom chỉ hiện khi tua thời gian
   look: { sn: 'ringo' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'mandom', aura: 0xd06cff },
-  // Quick Draw: rút khẩu Colt, đứng ngắm 0,5 giây rồi bắn một phát (theo joystick, không đẩy thì nhắm đối thủ).
-  // Trúng thì chỉ mất máu, không khựng không văng (knock chỉ dùng cho phát hạ gục và khi bị đỡ)
+  // Quick Draw: rút khẩu Colt bắn một phát (theo joystick, không đẩy thì bắn thẳng theo hướng mặt).
+  // Đối thủ ở gần: bắn từ hông ngay, đau và đánh văng. Ở xa: đứng ngắm rồi bắn, ít đau, chỉ đẩy lùi nhẹ.
   basic: TUNE.basic,
   specials: [
     tuned(TUNE.rewind, {

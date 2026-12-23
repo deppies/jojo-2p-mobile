@@ -21,7 +21,7 @@ Mẫu chuẩn để vẽ theo: Jotaro + Star Platinum, DIO + The World.
 Thiết kế nhân vật mới (hay vẽ lại): TRƯỚC KHI vẽ phải xem hình các nhân vật hiện có (design/tat-ca.html) và mã của vài người gần kiểu nhất để tham khảo tỉ lệ, độ dày, cách tô bóng, nếp vải, mức chi tiết; vẽ xong đặt đứng cạnh họ để soát cho đồng bộ.
 Tổ chức file: MỖI NHÂN VẬT MỘT FILE trong src/figures/stick/ (jotaro.js, dio.js, johngalli.js...), gồm cả người, Stand và vũ khí, đồ vật của họ (export default { user, stand, items }; nhiều Stand thì stand là mảng). Đồ nghề dùng chung ở stick/common.js.
 Xem tất cả hình một lượt: design/tat-ca.html. Trang xem tự tìm file, không phải khai báo thêm: design/thu-phong-cach.html?who=<id người hoặc Stand>, design/thu-do-vat.html?who=<tên file>.
-Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật); Pucci trăng non + C-MOON (stick/pucci.js, chỉ đi trên map Cape Canaveral; cùng file đã vẽ mới Pucci lúc đầu, Whitesnake, Made in Heaven, đĩa, thánh giá, xương, CHƯA dùng trong trận). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để Kinetic Touch phủ xanh hai chân).
+Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật); Pucci trăng non + C-MOON (stick/pucci.js, chỉ đi trên map Cape Canaveral; cùng file đã vẽ mới Pucci lúc đầu, Whitesnake, Made in Heaven, đĩa, thánh giá, xương, CHƯA dùng trong trận). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để bẫy Kinetic Punch phủ xanh hai chân).
 Chariot Requiem (stick/requiem.js, chỉ đi trên map Colosseum, luôn cầm Mũi tên).
 Diavolo + King Crimson (stick/diavolo.js, nhân vật phụ trên map Colosseum, cảnh kết ở src/stages/timeerase.js).
 Van Gogh, Pinocchio, đàn dê và sói, dàn nhân vật truyện (stick/vangogh.js, pinocchio.js, beasts.js, fablecast.js; chỉ trên map Bohemian Rhapsody).
@@ -41,9 +41,8 @@ Quy tắc Stand:
 - Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh.
 - Đánh trúng Stand đang hiện ra thì người dùng mất máu như trúng người (Mandom, Oasis không có thân riêng).
 - KHÔNG có đỡ đòn (người dùng bỏ cơ chế guard 2026-12-22): không thanh Guard, GUARD BREAK, PERFECT, COUNTER!. Muốn né thì lùi, nhảy.
-- Iframe chống stun lock: bị đánh văng thì tới lúc hết choáng + 0,3 giây miễn hẳn mọi đòn: không mất máu, không bị văng, choáng
-  hay túm (Cell Lock). Không nhấp nháy hay hiện dấu hiệu gì (người dùng chọn).
-- Bẫy Kinetic Touch của Sale ghim được cả kẻ đang iframe (iframe chỉ chống bị đánh, không chống tự lao vào bẫy).
+- KHÔNG có iframe (người dùng bỏ 2026-12-22): bị đánh văng, choáng, trúng bẫy map, rơi vực hay vừa tua bằng Second Chance vẫn trúng đòn tiếp được. Đòn thường hồi lâu nên không khoá choáng.
+  Bẫy map chạm liên tục thì tự nhớ đã trúng, một đòn chỉ trừ máu một lần. Ngoại lệ duy nhất: cảnh Chariot Requiem (ngủ gục, tráo xác, xoá thời gian).
 - Máy: thấy đối thủ ra đòn ở gần thì có lúc lùi ra hay nhảy né.
 
 Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, điều người dùng đã chọn) nằm ở file riêng. BẮT BUỘC đọc file đó TRƯỚC khi vẽ, sửa chiêu, sửa máy (ComAI) hay cân bằng có dính tới nhân vật:
@@ -91,23 +90,26 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   - Joystick (to, bán kính 112): kéo trái/phải để đi; chạy liền một hướng 0,4 giây thì tự tăng tốc; giữ hướng lên 0,16 giây để nhảy (chỉ một lần, không nhảy trên không). Không có đỡ đòn, không có lướt. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.
   - Đánh thường (basic): KÉO JOYSTICK RỒI THẢ, đánh về hướng vừa kéo (người dùng chọn, chấp nhận thôi đi cũng ra đòn). Kéo về giữa rồi thả: huỷ. Gạt xuống rồi thả ngay (dưới 0,2 giây) là tụt bục, không đánh.
     Hướng vừa thả giữ cho đòn đó input.aimKeep ms (src/rules.js). Mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js); vòng vàng quanh joystick là đang hồi. Không có chuỗi đòn.
-  - Nút chiêu (nút ✊, KHÔNG hiện số chiêu; chiêu đang chọn xem ở ô dưới tên): bấm là tung chiêu đặc biệt đang chọn, theo hướng đang đẩy joystick; không đẩy thì tự nhắm. Đang bận thì nhớ 0,18 giây (input.buffer).
-    Thiên thạch không ngắm được: luôn bay về Westwood. Deadeye của Ringo cũng không: tự ngắm vào đầu.
+  - Nút chiêu (nút ✊, KHÔNG hiện số chiêu; chiêu đang chọn xem ở ô dưới tên): bấm là tung chiêu đặc biệt đang chọn, theo hướng đang đẩy joystick; không đẩy thì ra thẳng theo hướng mặt. KHÔNG có tự nhắm (aim assist, người dùng bỏ 2026-12-22) cho đánh thường lẫn chiêu đặc biệt: Quick Draw đang ngắm không tự xoay theo đối thủ; máy tự đưa hướng joystick như người chơi (ComAI.read). Đang bận thì nhớ 0,18 giây (input.buffer).
+    Ngoại lệ (bản chất chiêu): thiên thạch không ngắm được, luôn bay về Westwood; Deadeye của Ringo tự khoá vào đầu; nội tại của Sale tự gõ vật bị ghim vào đối thủ.
   - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).
   - Ô chiêu 1 2 3... dưới tên (drawSlots trong GameScene.js): viền trắng là chiêu đang chọn, vàng là dùng được, tối là đang hồi. KHÔNG còn chữ "Special:" hay thanh tích tụ, KHÔNG bốc chiêu ngẫu nhiên.
-  - Hồi chiêu: mỗi chiêu hồi riêng 8 giây từ lúc tung (special.cooldown trong src/rules.js; chiêu nào có cooldown trong TUNE riêng thì dùng số đó), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
+  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây, Cell Lock 6 giây), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
   - Chiêu tối thượng (ultimate): chỉ dùng được khi đạt điều kiện đặc biệt. Điều kiện và cách hiện trong ô chiêu chưa chốt.
   - Không có nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Máy tính (bàn phím): phím hướng là joystick (người 1 WASD, người 2 bốn mũi tên): nhả hết phím hướng là đánh thường về hướng vừa giữ, KHÔNG có phím đánh thường riêng (người dùng chốt). F / L tung chiêu, R / O đổi chiêu.
-- Ragdoll mềm kiểu Supreme Duelist: lắc lư khi đi. Bị đánh văng hay choáng mà còn máu thì KHÔNG oặt người: giữ nguyên dáng, chỉ không điều khiển hay ra đòn được,
-  vẫn bị đẩy lùi, hất lên, rơi xuống, đập tường như thường (holdShape trong src/Fighter.js); hết choáng là cử động được ngay. Chỉ lúc hết máu mới lộn văng oặt người.
+- Ragdoll mềm kiểu Supreme Duelist: lắc lư khi đi. Bị đánh văng hay choáng mà còn máu thì KHÔNG oặt người, chỉ không điều khiển hay ra đòn được,
+  vẫn bị đẩy lùi, hất lên, rơi xuống, đập tường như thường (holdShape trong src/Fighter.js); hết choáng là cử động được ngay. 
+  Đòn mạnh thì phải ra lực (người dùng chốt 2026-12-23): cả trận khựng một nhịp, rồi người bay theo hướng đòn (có thể bay cao trên trời), ngực đi trước, đầu và tay chân kéo lại phía sau, vệt gió; rơi xuống thì khuỵu gối, còn đà thì trượt tung bụi (startFly, flyBack, flyShape trong src/Fighter.js; số ở rules.js hit).
+  Đòn nhẹ làm khựng, đẩy lùi cũng không điều khiển được: đang khựng (staggerUntil) thì không đi, nhảy hay ra đòn được (người dùng chốt 2026-12-23). Chỉ lúc hết máu mới lộn văng oặt người.
 - Tay: đứng yên thì buông thõng thả lỏng; đang đi thì hai tay vươn về phía đi; chỉ giơ lên khi đánh. Người tự đánh thì mỗi cú chỉ một tay (luân phiên), tay kia buông thả.
-- Hướng mặt: đang đi thì quay theo hướng đi (dừng đi 0,25 giây rồi mới quay lại); đứng yên/tung chiêu thì quay về đối thủ; lúc đánh thì quay theo hướng đánh; đang ngắm súng thì theo hướng ngắm; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Máy cũng theo quy tắc này.
+- Hướng mặt: KHÔNG tự quay về đối thủ (người dùng chốt 2026-12-22). Đang đi thì quay theo hướng đi; dừng lại vẫn giữ hướng đó; lúc đánh hay tung chiêu thì quay theo hướng joystick (không đẩy thì giữ hướng cũ); đang ngắm súng thì theo hướng ngắm; đang khoá cổ (Cell Lock) thì nhìn người bị khoá; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Máy cũng theo quy tắc này.
 - Chạy mượt 60fps trên điện thoại tầm trung.
 - Màn hình ngang, luôn phủ kín: khung game cao 720, rộng 1280–2000 theo tỉ lệ máy (src/screen.js). Không viết cứng 1280: trong trận dùng this.scale.width và pin() (GameScene.js) cho vật bám mép;
   màn menu xếp trong khung 1280x720 nằm giữa (menuLayout). Tai thỏ: safePad.
 
 ## Quy tắc làm việc
+- Sửa mã: đọc design/ban-do-ma.md trước (chiêu nào ở hàm nào, file nào, đổi chiêu phải sửa theo ở đâu), rồi chỉ mở đúng hàm cần sửa. Đổi cấu trúc mã thì cập nhật bản đồ trong cùng lần làm.
 - Làm bất cứ thứ gì lấy từ JoJo (nhân vật, Stand, chiêu, animation, map, cơ chế map, hiệu ứng) thì TRƯỚC KHI làm phải:
   1. đọc wiki (jojowiki.com, thêm Fandom nếu cần) về nhân vật, Stand, địa điểm hay cảnh liên quan. Đọc wiki là đọc CẢ CHỮ LẪN ẢNH trên trang: mở ảnh ra xem thật, không chỉ lấy phần chữ;
   2. xem các ảnh trên wiki, NHẤT LÀ trang Gallery (jojowiki.com/<tên trang>/Gallery): bản thiết kế anime, ảnh nhiều góc (chính diện, 3/4, nghiêng, lưng), cận mặt, cảnh manga và anime, để biết hình dáng, tư thế, động tác thật.
@@ -133,9 +135,9 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   - Mọi số cân bằng của nhân vật (sát thương, lực văng, hồi chiêu, thời gian, tầm, tốc độ, số lượng...) đặt trong khối TUNE đầu src/moves/<tên>.js, KHÔNG viết số thẳng trong mã chiêu.
     Mã chiêu đọc TUNE lúc chạy (không chép số ra biến lúc tải file), để đổi trên trang là trận dùng ngay. Số chỉ để vẽ, nhịp động tác thì để ngoài TUNE.
   - Viết TUNE: mỗi số một khoá; chú thích tiếng Việt ở cuối dòng (trang chỉnh số hiện chú thích này), nói rõ đơn vị (ms, khung hình...); dòng chú thích ngay trên một nhóm là mô tả nhóm (tên chiêu, làm gì).
-    kind và name của chiêu thường ghi chú "đừng đổi". Khai báo nhân vật có tune: TUNE; chiêu đặc biệt bọc bằng tuned(TUNE.<chiêu>, {...}) để lock, duration, range lấy thẳng từ TUNE.
+    kind và name của chiêu thường ghi chú "đừng đổi". Khai báo nhân vật có tune: TUNE; chiêu đặc biệt BẮT BUỘC bọc bằng tuned(TUNE.<chiêu>, {...}) để lock, duration, range, cooldown lấy thẳng từ TUNE và trang chỉnh số biết ô nào là chiêu nào.
   - Chỗ nào đo trúng hay trượt (đòn tay, vũ khí, đạn, vùng túm, tầm khoá, bẫy, sóng...) thì gọi showReach (src/reach.js) đúng hình đo đó, để nút Tầm đánh vẽ ra. Game thật không bật nên không tốn gì.
-  - Làm xong chiêu thì thử trên design/chinh-so.html: "Luôn ra" chiêu đó, bật Tầm đánh, dừng và chạy từng khung để soát ba phần lấy đà, ra đòn, thu về và tầm trúng; đổi thử vài số trong TUNE xem trận có đổi theo không.
+  - Làm xong chiêu thì thử trên design/chinh-so.html: tự cầm nhân vật tung chiêu đó (bấm Hồi tất cả chiêu để thử liền), bật Tầm đánh, dừng và chạy từng khung để soát ba phần lấy đà, ra đòn, thu về và tầm trúng; đổi thử vài số trong TUNE xem trận có đổi theo không.
   - Đổi cách chạy trận (vòng lặp, scene, camera, phím) thì thử lại trang chỉnh số: Dừng, +1 khung, tốc độ, Hộp va chạm, Tầm đánh, Lưu vào file (có bảng xác nhận).
   - Luật chung cho mọi nhân vật (máu, va đập, chạy nhảy, giữ joystick/nút, hồi chiêu đặc biệt, trúng đòn) nằm trong khối TUNE của src/rules.js, cùng cách viết như trên;
     trang chỉnh số có thẻ "Luật chung" ở mỗi bên. Thêm luật chung mới có số thì đặt vào đây, đọc qua TUNE lúc chạy, không viết hằng số trong Fighter.js.

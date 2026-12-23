@@ -19,12 +19,12 @@ Trang chỉnh số: chạy `npm run dev`, mở http://localhost:5173/design/chin
 - Giữa là trận đấu, hai bên là số liệu của hai nhân vật đang đấu kèm chú thích. Đổi số là trận dùng ngay số mới; ô đã đổi tô vàng, nút ↺ trả một ô về số trong file.
 - **Lưu vào file**: hiện trước bảng mọi số đã đổi (file, tên số, số cũ → số mới), bấm Xác nhận mới ghi vào `src/moves/<tên>.js` (chú thích và phần còn lại giữ nguyên), Huỷ thì không ghi gì. **Về số trong file**: bỏ hết số chưa lưu.
 - Đang gõ số thì phím không điều khiển nhân vật. Gõ xong bấm Enter (hay Esc), hoặc bấm vào bất kỳ chỗ nào khác, là phím lại điều khiển nhân vật.
-- Ô chọn ở đầu mỗi bên: đổi nhân vật, và "Luôn ra" một chiêu đặc biệt để thử chiêu đó liên tục.
+- Ô chọn ở đầu mỗi bên: đổi nhân vật. Bên dưới, mỗi chiêu là một ô: bấm vào thì số của chiêu đó (có cả hồi chiêu `cooldown`) hiện ra ngay bên dưới, ô đang mở tự đóng. Ô có số đã đổi chưa lưu thì hiện số lượng màu cam.
 - Thanh dưới: chế độ (COM VS COM, người 1 đấu máy, 2 người bàn phím), map, Trận mới; Dừng / +1 khung (xem từng hình động tác), tốc độ ×1 ×0.5 ×0.25 ×0.1;
-  Hộp va chạm (khung vật lý), Tầm đánh, Đầy máu, Khoá máu (không ai chết), Hồi chiêu ngay. Phím Space: dừng / chạy.
+  Hộp va chạm (khung vật lý), Tầm đánh, Đầy máu, Khoá máu (không ai chết), Hồi tất cả chiêu (đánh thường và mọi chiêu đặc biệt của hai bên). Phím Space: dừng / chạy.
 - **Tầm đánh**: vẽ đúng những gì game dùng để tính trúng hay trượt. Chấm xanh dương là điểm đo trên người (đầu, thân, bắp tay, đùi, cổ), vòng xanh dương là Stand.
   Vòng đỏ là đòn đang có hiệu lực: chấm xanh dương của đối thủ lọt vào là trúng (đấm, dùi cui, Cell Lock, đạn, thiên thạch, sóng Kinetic Field; cú tự đấm thì cẳng tay tô đỏ chạm thân đối thủ là trúng).
-  Vòng hay khung cam là tầm chờ: tầm khoá Deadeye, vùng túm Self Defense, tầm tự gõ của Sale. Dải hồng là bẫy Kinetic Touch.
+  Vòng hay khung cam là tầm chờ: tầm khoá Deadeye, vùng túm Self Defense, tầm tự gõ của Sale. Dải hồng là bẫy Kinetic Punch.
 - Số liệu nằm ở khối `TUNE` đầu file nhân vật; mỗi nhân vật nằm trọn trong `src/moves/<tên>.js`, `src/characters.js` chỉ là danh sách.
 - **Luật chung** (thẻ ở đầu mỗi bên): máu, va đập, chạy nhảy, giữ joystick/nút bao lâu, hồi chiêu đặc biệt, trúng đòn. Áp dụng cho mọi nhân vật, lưu vào `src/rules.js`. Máu gốc (`life.hp`) đổi từ trận mới.
 - Trang này chỉ có khi chạy `npm run dev`, bản chơi trên web và Android không có.
@@ -69,9 +69,9 @@ Chọn nhân vật xong thì chọn map. Ô **RANDOM** bốc một map bất k�
 
 | Nhân vật | Stand | Chiêu đặc biệt |
 |---|---|---|
-| Viviano Westwood (tóc húi cua, áo xanh nhạt tay ngắn, tự đánh) | Planet Waves (người cơ bắp đỏ cam, chỉ hiện khi gọi thiên thạch: một tay chỉ lên trời, ngửa đầu nhìn lên) | Gọi thiên thạch rơi chậm rồi giữ hoặc đẩy đối thủ vào. Chiêu thường **Cell Lock** (hồi 2,5 giây): lao một quãng ngắn tới khóa đối thủ 0,7 giây rồi quật ra, 4 + 7. Đang khóa vẫn tung chiêu đặc biệt được. Meteor Shower (gọi 0,7 giây, 4 giây sau khi tung chiêu mới hiện ra; 5 viên x 5 làm khựng rồi viên cuối 10 hất văng), Giant Meteor (40; gọi 1,1 giây, 6 giây sau khi tung chiêu mới hiện ra; một viên to gấp 10 lần bay thẳng từ điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc đó, không có dấu báo trước), Baton Strike (10; dùi cui đánh đối thủ trượt lùi thẳng về sau). Thiên thạch tan biến sát người gọi; hai Westwood đấu nhau thì trúng thiên thạch của nhau. |
-| Sale (tóc cam dựng, áo trắng dài không tay) | Kraft Work (giáp xanh lá; Stand cận chiến: ra đánh thay Sale) | Lối chơi: ghim vật bay rồi gõ bắn trả. **Nội tại**: đứng gần vật đang bị ghim thì Kraft Work tự gõ chậm 1 giây rồi bắn nó vào đối thủ (sát thương gốc + 14, tối đa 40). Chiêu thường **Kinetic Touch** (hồi 2,4 giây, không đánh được người): chạm đạn hay thiên thạch thì ghim nó 10 giây, chạm vật đang bị ghim thì bắn đi ngay; nhắm joystick vào đất, tường, bục thì đặt bẫy vô hình 4 giây (không có vật bay nào trong tầm thì tự đặt ngay dưới chân Sale), đối thủ chạm bàn chân hay bàn tay nào vào thì đúng phần đó bị ghim tại chỗ 2 giây, cả người chỉ giằng và lắc quanh chỗ đó được. Pebble Throw (4 viên sỏi ghim giữa trời 20 giây thành bậc thang: Sale leo được, đối thủ bị chặn, không gõ bắn được), Tap Shot (gõ 4 cú vào viên đạn rồi bắn, 18; bị đánh giữa chừng thì đạn vẫn bị ghim), Kinetic Field (1 giây sóng xanh lan ra quanh Sale, vật bay chạm sóng thì bị ghim). Thứ gì bị Sale khóa đều chuyển màu xanh. Vật hết thời gian ghim thì rơi xuống (rơi trúng: 3, thiên thạch 5-8). |
-| Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo, chỉ hiện khi tua thời gian) | Nội tại **Second Chance** (1 lần mỗi trận): chết thì cả trận tự tua về 6 giây trước. Chiêu thường **Quick Draw** (10, hồi 2 giây): rút súng, đứng ngắm 0,5 giây rồi bắn; trúng chỉ mất máu, không ngã. Six Second Rewind (vặn đồng hồ rồi cả trận quay về 6 giây trước: máu, vị trí, đạn của cả hai), Self Defense (6 + 12: túm áo, đá vào bụng, nện báng súng vào gáy, đối thủ bất tỉnh 1 giây), Deadeye (32: đối thủ vào tầm 480 thì bị khóa, ống ngắm trên đầu to dần 1,2 giây rồi bắn, đã khóa thì chạy ra xa vẫn trúng; bị đánh lúc đang ngắm thì mất phát bắn) |
+| Viviano Westwood (tóc húi cua, áo xanh nhạt tay ngắn, tự đánh) | Planet Waves (người cơ bắp đỏ cam, chỉ hiện khi gọi thiên thạch: một tay chỉ lên trời, ngửa đầu nhìn lên) | Gọi thiên thạch rơi chậm rồi giữ hoặc đẩy đối thủ vào. Chiêu thường **Baton Strike** (hồi 2,5 giây): dùi cui đánh bay đối thủ về sau, 10. Meteor Shower (gọi 0,7 giây, 4 giây sau khi tung chiêu mới hiện ra; 5 viên x 5 làm khựng rồi viên cuối 10 hất văng), Giant Meteor (40; gọi 1,1 giây, 6 giây sau khi tung chiêu mới hiện ra; một viên to gấp 10 lần bay thẳng từ điểm ngẫu nhiên trên trời về chỗ Westwood đứng lúc đó, không có dấu báo trước, giữa trời vỡ tung một phát thành 6 mảnh to bắn mọi phía, mỗi mảnh 15), Cell Lock (4 + 7; lao một quãng ngắn tới khóa đối thủ 3 giây rồi quật ra, đang khóa vẫn tung được chiêu khác). Thiên thạch tan biến sát người gọi; hai Westwood đấu nhau thì trúng thiên thạch của nhau. |
+| Sale (tóc cam dựng, áo trắng dài không tay) | Kraft Work (giáp xanh lá; Stand cận chiến: ra đánh thay Sale) | Lối chơi: ghim vật bay rồi gõ bắn trả. **Nội tại**: đứng gần vật đang bị ghim thì Kraft Work tự gõ chậm 1 giây rồi bắn nó vào đối thủ (sát thương gốc + 14, tối đa 40). Chiêu thường **Kinetic Punch** (hồi 2,4 giây): Kraft Work đấm theo hướng ngắm; trúng người thì 10 sát thương; trúng đạn hay thiên thạch thì ghim nó 10 giây, trúng vật đang bị ghim thì bắn đi ngay; trúng đất, tường, bục thì đặt bẫy vô hình 4 giây (tối đa 1 bẫy), đối thủ chạm bàn chân hay bàn tay nào vào thì đúng phần đó bị ghim tại chỗ 2 giây, cả người chỉ giằng và lắc quanh chỗ đó được. Pebble Throw (4 viên sỏi ghim giữa trời 20 giây thành bậc thang: Sale leo được, đối thủ bị chặn, không gõ bắn được), Tap Shot (gõ 4 cú vào viên đạn rồi bắn, 18; bị đánh giữa chừng thì đạn vẫn bị ghim), Kinetic Field (1 giây sóng xanh lan ra quanh Sale, vật bay chạm sóng thì bị ghim). Thứ gì bị Sale khóa đều chuyển màu xanh. Vật hết thời gian ghim thì rơi xuống (rơi trúng: 3, thiên thạch 5-8). |
+| Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo, chỉ hiện khi tua thời gian) | Nội tại **Second Chance** (1 lần mỗi trận): chết thì cả trận tự tua về 6 giây trước. Chiêu thường **Quick Draw** (hồi 2 giây): đối thủ ở gần thì rút súng bắn ngay từ hông (14, đánh văng); ở xa thì đứng ngắm 0,5 giây rồi bắn (7, chỉ đẩy lùi nhẹ, không ngã). Six Second Rewind (vặn đồng hồ rồi cả trận quay về 6 giây trước: máu, vị trí, đạn của cả hai), Self Defense (6 + 12: túm áo, đá vào bụng, nện báng súng vào gáy, đối thủ bất tỉnh 1 giây), Deadeye (32: đối thủ vào tầm 480 thì bị khóa, ống ngắm trên đầu to dần 1,2 giây rồi bắn, đã khóa thì chạy ra xa vẫn trúng; bị đánh lúc đang ngắm thì mất phát bắn) |
 
 Nhân vật vẽ trên khung người que: khối màu hai tông sáng tối, mép mảnh cùng tông, nếp vải, tóc nhiều lớp; không vẽ mắt, mũi, miệng nhưng có đủ râu, sẹo, hình xăm, trang sức.
 Bảng tóm tắt bộ chiêu từng nhân vật: `design/bo-chieu.md`.
@@ -94,9 +94,9 @@ Mỗi người có **1 joystick** (sát mép ngoài), **1 nút chiêu ✊** (ph�
 - Joystick: kéo trái/phải để đi; giữ lên khoảng 0,16 giây để nhảy (một lần). Không có đỡ đòn.
 - Chạy liền một hướng 0,4 giây thì tự tăng tốc. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.
 - Đánh thường: kéo joystick rồi thả, đánh về hướng vừa kéo (lên, xuống, chéo, ra sau; mũi tên quanh người chỉ hướng khi đánh thường đã hồi). Kéo về giữa rồi thả thì huỷ. Vừa gạt xuống tụt bục thì thả ra không đánh. Vòng vàng mảnh quanh joystick là đánh thường đang hồi. Đánh lên hất đối thủ cao hơn.
-- Nút chiêu: bấm là tung chiêu đang chọn, theo hướng đang đẩy joystick; không đẩy thì tự nhắm đối thủ. Thiên thạch không cần ngắm: luôn bay về Westwood. Bấm lúc đang bận thì chiêu ra ngay khi rảnh (trong 0,18 giây).
+- Nút chiêu: bấm là tung chiêu đang chọn, theo hướng đang đẩy joystick; không đẩy thì ra thẳng theo hướng mặt (game không tự nhắm hộ). Thiên thạch không cần ngắm: luôn bay về Westwood; Deadeye tự khoá vào đầu. Bấm lúc đang bận thì chiêu ra ngay khi rảnh (trong 0,18 giây).
 - Nút đổi chiêu ⇄: bấm là đổi sang chiêu kế tiếp (1 → 2 → 3 → 1), đổi được cả lúc chiêu đang hồi.
-- Mỗi chiêu hồi riêng 8 giây từ lúc tung, chỉ theo thời gian (vòng xanh xám quanh nút chiêu và ô chiêu dưới tên đầy dần).
+- Mỗi chiêu có số hồi riêng (đa số 8 giây, Cell Lock 6 giây), tính từ lúc tung, chỉ theo thời gian (vòng xanh xám quanh nút chiêu và ô chiêu dưới tên đầy dần).
 
 ### Trên máy tính
 
@@ -109,7 +109,7 @@ Mỗi người có **1 joystick** (sát mép ngoài), **1 nút chiêu ✊** (ph�
 | Tung chiêu đang chọn | F | L |
 | Đổi chiêu | R | O |
 
-Đang đi thì người quay mặt theo hướng đi, kể cả khi đối thủ ở sau lưng (dừng đi khoảng 0,25 giây rồi mới quay lại); đứng yên hay tung chiêu thì quay về phía đối thủ; lúc đánh thì quay theo hướng đánh, lúc ngắm súng thì theo hướng ngắm; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Người tự đánh (không có Stand cận chiến) đấm luân phiên từng tay một, tay kia buông thả.
+Người không tự quay về phía đối thủ: đi hướng nào thì quay mặt hướng đó và giữ nguyên khi dừng lại; lúc đánh hay tung chiêu thì quay theo hướng joystick, lúc ngắm súng thì theo hướng ngắm; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Người tự đánh (không có Stand cận chiến) đấm luân phiên từng tay một, tay kia buông thả.
 
 Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand của mình (Planet Waves cam đỏ, Kraft Work xanh lá, Mandom tím): viền sáng ôm dáng người và lưỡi lửa uốn lượn bốc lên.
 
@@ -121,8 +121,8 @@ Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand
 - Máu dưới 25%: **MENACING**, hồi chiêu nhanh hơn 30%.
 - Chiêu đặc biệt: xem bảng nhân vật ở trên.
 - Không có đỡ đòn: muốn tránh thì lùi ra hay nhảy.
-- Bị đánh văng thì tới lúc hết choáng + 0,3 giây miễn mọi đòn (không mất máu, không bị văng hay túm lại).
-- Bẫy Kinetic Touch của Sale ghim được cả người đang miễn đòn (tự rơi vào bẫy).
+- Không có miễn đòn: bị đánh văng hay choáng vẫn trúng đòn tiếp được.
+- Bẫy Kinetic Punch của Sale ghim được cả người đang bị đánh văng rơi vào.
 - Đánh trúng Stand đang hiện ra thì người dùng cũng mất máu.
 - Chiêu tối thượng: chưa làm (điều kiện mở chưa chốt).
 

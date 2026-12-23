@@ -52,7 +52,7 @@ Chọn màu theo **anime** (người dùng chọn xanh lá).
 - Gõ nhiều lần vào vật đang bị khoá để tích động năng rồi thả, mạnh như súng thật. Phải gõ nhẹ để giữ độ chính xác.
 - Chặn viên đạn ngay ở hộp sọ; nhưng vật bị khoá vẫn bị lực khác đẩy thêm, đó là lý do hắn thua.
 - Làm Mista dính vào tay nắm xe tải; há miệng đón đạn; gạt đạn bằng tay Kraft Work.
-- Đọc lại khi làm bộ chiêu mới: người ta có thể chỉ bị dính MỘT PHẦN cơ thể khi chạm vào thứ Kraft Work đã tác động (nguồn của bẫy Kinetic Touch): bàn tay Mista dính cứng vào tay nắm cửa xe, thân và chân vẫn đong đưa; tài xế thì dính nguyên tư thế lái.
+- Đọc lại khi làm bộ chiêu mới: người ta có thể chỉ bị dính MỘT PHẦN cơ thể khi chạm vào thứ Kraft Work đã tác động (nguồn của bẫy Kinetic Punch): bàn tay Mista dính cứng vào tay nắm cửa xe, thân và chân vẫn đong đưa; tài xế thì dính nguyên tư thế lái.
 - Gõ đạn: manga gõ bằng đầu ngón trỏ, bàn tay giơ ngang mặt, chữ tượng thanh dồn dập quanh tay; anime mỗi cú gõ toé mảng sáng vàng nhọn quanh viên đạn. Kraft Work cũng gõ cùng tay.
 - Tính cách: cẩn thận, tính toán, tham vọng, nhưng quá tự tin và hay giải thích chiêu.
 - Chỉ số: Power A, Speed A, Range E, Stamina C, Precision E, Potential E.

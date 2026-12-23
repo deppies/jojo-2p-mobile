@@ -15,6 +15,15 @@
       .group { margin: 12px 0 4px; padding-top: 8px; border-top: 1px solid #262a3a; }
       .group b { display: block; color: #ffd84a; font-size: 13px; }
       .group small { display: block; color: #9a9db0; margin-top: 2px; line-height: 1.35; }
+      .move { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 6px; padding: 9px 10px; background: #22273a; color: #e8e8ee; border: 1px solid #333a52; border-radius: 6px; font: inherit; text-align: left; cursor: pointer; }
+      .move:hover { background: #2a3048; }
+      .move.on { border-color: #ffd84a; border-radius: 6px 6px 0 0; }
+      .move .tag { flex: none; min-width: 12px; padding: 1px 6px; text-align: center; background: #0f1117; color: #ffd84a; border-radius: 4px; font-size: 11px; }
+      .move .name { flex: 1; min-width: 0; font-weight: 600; }
+      .move .count:not(:empty) { flex: none; padding: 0 6px; background: #ffb020; color: #14081f; border-radius: 8px; font-size: 11px; font-weight: 700; }
+      .move .arrow { flex: none; color: #9a9db0; }
+      .moveBody { padding: 6px 4px; border: 1px solid #ffd84a; border-top: 0; border-radius: 0 0 6px 6px; }
+      .moveBody .group { margin: 0 0 4px; padding: 0 4px 6px; border-top: 0; }
       .row { display: grid; grid-template-columns: 1fr 78px 18px; gap: 4px; align-items: center; padding: 3px 4px; border-radius: 4px; }
       .row:hover { background: #1e2232; }
       .row label { color: #c9cbd8; }

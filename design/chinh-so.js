@@ -17,7 +17,7 @@ const el = (tag, props = {}, ...kids) => {
 
 // Chú thích chung cho những tên hay gặp (file không ghi chú riêng thì dùng cái này)
 const COMMON = {
-  damage: 'máu bị trừ (máu gốc 180)',
+  damage: 'máu bị trừ (máu gốc: life.hp ở Luật chung)',
   knock: 'lực hất văng',
   cooldown: 'hồi chiêu (ms)',
   duration: 'người dùng bận bấy lâu (ms)',
@@ -43,7 +43,7 @@ const state = {
   reach: false,
   lockHp: false,
   view: ['char', 'char'], // mỗi bên đang xem số nhân vật hay luật chung
-  pick: [null, null], // tên chiêu đặc biệt muốn thử (null: ngẫu nhiên như trong game)
+  open: ['basic', 'basic'], // ô chiêu đang mở ở mỗi bên (khoá trong TUNE, null: đóng hết)
 };
 const saved = {}; // id nhân vật -> { 'basic.damage': số đang nằm trong file }
 const notes = {}; // id nhân vật -> { đường dẫn: chú thích }
@@ -118,34 +118,76 @@ function renderSide(side) {
   for (const c of CHARACTERS) pickChar.append(el('option', { value: c.id, textContent: c.name, selected: c.id === id }));
   pickChar.onchange = async () => {
     state.chars[side] = pickChar.value;
-    state.pick[side] = null;
+    state.open[side] = 'basic';
     await loadInfo(pickChar.value);
     newMatch();
   };
   box.append(pickChar);
 
-  const pickSp = el('select', { title: 'Chiêu đặc biệt sẽ bốc được (để thử một chiêu cho nhanh)' });
-  pickSp.append(el('option', { value: '', textContent: 'Chiêu đặc biệt: ngẫu nhiên' }));
-  for (const s of ch.specials) pickSp.append(el('option', { value: s.name, textContent: 'Luôn ra: ' + s.name, selected: s.name === state.pick[side] }));
-  pickSp.onchange = () => (state.pick[side] = pickSp.value || null);
-  box.append(pickSp);
-
   if (!ch.tune) {
     box.append(el('div', { className: 'empty', textContent: `${ch.name} chưa có khối TUNE (chưa có chiêu riêng).` }));
     return;
   }
-  tuneRows(box, id, ch.tune, side);
+  moveBoxes(box, id, ch, side);
 }
 
-// Các dòng số của một khối TUNE (id: tên nhân vật hoặc 'rules')
-function tuneRows(box, id, tune, side) {
+// Mỗi nhóm số trong TUNE là một ô: đánh thường, các chiêu đặc biệt theo thứ tự ô chiêu, rồi các nhóm còn lại (nội tại, bẫy...)
+function movesOf(id, ch) {
+  const N = notes[id] || {};
+  const list = [];
+  const add = (key, tag, title) => ch.tune[key] && !list.some((m) => m.key === key) && list.push({ key, tag, title });
+  add('basic', 'Thường', ch.basic.name);
+  ch.specials.forEach((s, i) => add(Object.keys(ch.tune).find((k) => ch.tune[k] === s.tune), String(i + 1), s.name));
+  for (const k of Object.keys(ch.tune)) add(k, 'Khác', (N[k] || k).split(/[:(.]/)[0].trim());
+  return list;
+}
+
+// Bấm một ô thì số của nó hiện ra ngay bên dưới, ô đang mở tự đóng; bấm lại thì đóng
+function moveBoxes(box, id, ch, side) {
+  for (const m of movesOf(id, ch)) {
+    const open = state.open[side] === m.key;
+    const head = el('button', { className: 'move' + (open ? ' on' : ''), type: 'button' },
+      el('span', { className: 'tag', textContent: m.tag }), el('span', { className: 'name', textContent: m.title }), el('span', { className: 'count' }), el('span', { className: 'arrow', textContent: open ? '▾' : '▸' }));
+    head.dataset.tune = id;
+    head.dataset.group = m.key;
+    head.setAttribute('aria-expanded', open);
+    head.onclick = () => {
+      state.open[side] = open ? null : m.key;
+      const top = box.scrollTop;
+      renderSide(side);
+      box.scrollTop = top;
+      box.querySelector(`.move[data-group="${m.key}"]`).scrollIntoView({ block: 'nearest' });
+    };
+    box.append(head);
+    if (open) {
+      const body = el('div', { className: 'moveBody' });
+      tuneRows(body, id, ch.tune, side, m.key);
+      box.append(body);
+    }
+  }
+  markBoxes();
+}
+
+// Ô nào có số đã đổi chưa lưu thì ghi số lượng lên ô, đang đóng cũng thấy
+function markBoxes() {
+  for (const b of document.querySelectorAll('.move')) {
+    const n = unsaved(b.dataset.tune).filter(([p]) => p.split('.')[0] === b.dataset.group).length;
+    const c = b.querySelector('.count');
+    c.textContent = n || '';
+    c.title = n ? `${n} số đã đổi, chưa lưu` : '';
+  }
+}
+
+// Các dòng số của một khối TUNE (id: tên nhân vật hoặc 'rules'); có only thì chỉ nhóm đó (tên nhóm đã nằm trên ô)
+function tuneRows(box, id, tune, side, only) {
   const N = notes[id] || {};
   let group = null;
   for (const [p, v] of leaves(tune)) {
     const top = p.split('.')[0];
+    if (only && top !== only) continue;
     if (top !== group) {
       group = top;
-      box.append(el('div', { className: 'group' }, el('b', { textContent: top }), N[top] ? el('small', { textContent: N[top] }) : null));
+      if (!only || N[top]) box.append(el('div', { className: 'group' }, only ? null : el('b', { textContent: top }), N[top] ? el('small', { textContent: N[top] }) : null));
     }
     const key = p.split('.').pop();
     const note = N[p] || COMMON[key] || '';
@@ -153,19 +195,24 @@ function tuneRows(box, id, tune, side) {
     const reset = el('button', { textContent: '↺', title: 'Về số trong file' });
     const row = el('div', { className: 'row' }, el('label', { textContent: p.split('.').slice(1).join('.') || key }, note ? el('small', { textContent: note }) : null), input, reset);
     const mark = () => row.classList.toggle('changed', saved[id] && p in saved[id] && saved[id][p] !== getAt(tune, p));
+    const syncOther = () => {
+      const o = 1 - side;
+      if ((state.view[o] === 'rules' ? 'rules' : state.chars[o]) === id) renderSide(o); // bên kia đang xem cùng khối số
+    };
     input.oninput = () => {
       const n = Number(input.value);
       if (input.value === '' || !Number.isFinite(n)) return;
       setAt(tune, p, n);
       mark();
       refreshStatus();
-      if (id === 'rules' && state.view[1 - side] === 'rules') renderSide(1 - side); // bên kia cũng đang xem luật chung
+      syncOther();
     };
     reset.onclick = () => {
       setAt(tune, p, saved[id][p]);
       input.value = saved[id][p];
       mark();
       refreshStatus();
+      syncOther();
     };
     row.dataset.path = p;
     mark();
@@ -216,7 +263,7 @@ function bar() {
     state.lockHp = !state.lockHp;
     refreshButtons();
   });
-  btn('cd', 'Hồi chiêu ngay', 'Chiêu thường và chiêu đặc biệt của cả hai dùng được ngay', () =>
+  btn('cd', 'Hồi tất cả chiêu', 'Đánh thường và mọi chiêu đặc biệt của cả hai bên dùng được ngay', () =>
     eachFighter((f) => {
       const now = scene().now;
       f.basicReadyAt = now;
@@ -247,6 +294,7 @@ function refreshStatus() {
   s.classList.toggle('warn', n > 0);
   buttons.save.disabled = !n;
   buttons.revert.disabled = !n;
+  markBoxes();
 }
 
 function revertAll() {
@@ -361,7 +409,7 @@ function toggleReach() {
   refreshButtons();
 }
 
-// Tầm đánh: đỏ là đòn đang có hiệu lực, cam là tầm chờ hay tầm khoá, hồng là bẫy Kinetic Touch.
+// Tầm đánh: đỏ là đòn đang có hiệu lực, cam là tầm chờ hay tầm khoá, hồng là bẫy Kinetic Punch.
 // Chấm xanh dương là điểm đo trên người (đầu, thân, bắp tay, đùi, cổ); vòng xanh dương là Stand đang hiện ra.
 const REACH_COLOR = { hit: 0xff3b3b, range: 0xffa030, trap: 0xff5ad8 };
 function drawReach(g) {
@@ -434,18 +482,14 @@ function drawHitbox() {
   }
 }
 
-// Mỗi khung hình trước khi game chạy: ép chiêu đặc biệt đã chọn, khoá máu
+// Mỗi khung hình trước khi game chạy: khoá máu, dọn hình đo của khung trước
 function beforeStep() {
   const g = scene();
   if (!inMatch() || !g?.fighters) return;
   g.reachOn = state.reach;
   g.reachShapes = []; // hình đo của khung trước đã vẽ xong; khung này đo lại từ đầu
   if ((state.reach || state.hitbox) && (!hb || hb.scene !== g || !hb.active)) drawHitbox(); // trận mới: tạo lại lớp vẽ
-  g.fighters.forEach((f, i) => {
-    if (state.lockHp && f.hp > 0) f.hp = f.maxHp;
-    const want = state.pick[i] && f.char.specials.find((s) => s.name === state.pick[i]);
-    if (want && f.special !== want && f.char.id === state.chars[i]) f.special = want;
-  });
+  if (state.lockHp) for (const f of g.fighters) if (f.hp > 0) f.hp = f.maxHp;
 }
 
 // Thay vòng lặp của game: chạy chậm thì bỏ bớt khung (mỗi khung vẫn đúng 1/60 giây nên vật lý không đổi), dừng thì đứng hình

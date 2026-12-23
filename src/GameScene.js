@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { BASE_H, MAX_W, addFullscreenButton, onLayout, safePad } from './screen.js';
 import { timeSkip } from './timeskip.js';
-import Fighter, { STEP_CAT } from './Fighter.js';
+import Fighter, { STEP_CAT, segDist } from './Fighter.js';
 import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
 import ComAI from './ComAI.js';
@@ -13,9 +13,9 @@ import { useMesh } from './gfxmesh.js';
 import { px } from './figures/props.js';
 import { ITEMS } from './figures/stick/index.js';
 import { PIT, FALL_Y } from './terrain.js';
-import { hitBaton, stepGiant } from './moves/westwood.js';
+import { giantCracks, hitBaton, meltNear, stepGiant } from './moves/westwood.js';
 import { stepSale, placeTrap, drawField, drawTap, tapCharge, tapPulse } from './moves/sale.js';
-import { TUNE as RINGO_TUNE, deathRewind, drawScope, homeBullet } from './moves/ringo.js';
+import { deathRewind, drawScope, homeBullet } from './moves/ringo.js';
 import { showReach } from './reach.js';
 import { TUNE as RULES } from './rules.js';
 
@@ -345,6 +345,30 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
+  // Sóng xung kích của đòn nặng (Kinetic Punch, Baton Strike). fist: { x, y, from } chỗ chạm và hướng đánh. Hai vòng dẹt vuông góc hướng đấm toả ra, tia sáng bắn tới trước
+  shock(fist, size, tint = 0x4dff7a) {
+    const a = Math.atan2(fist.y - fist.from.y, fist.x - fist.from.x);
+    const { x, y } = fist;
+    for (const [i, color] of [0xffffff, tint].entries()) {
+      const c = this.add.ellipse(x + Math.cos(a) * i * 16, y + Math.sin(a) * i * 16, 18, 52).setStrokeStyle(5 - i * 2, color, 0.9).setRotation(a).setScale(0.4 * size).setDepth(7);
+      this.tweens.add({ targets: c, scaleX: 1.5 * size, scaleY: 2 * size, x: c.x + Math.cos(a) * 26 * size, y: c.y + Math.sin(a) * 26 * size, alpha: 0, duration: 230 + i * 70, ease: 'Quad.easeOut', onComplete: () => c.destroy() });
+    }
+    for (let i = 0; i < 7; i++) {
+      const b = a + (i / 6 - 0.5) * 1.7;
+      const c = this.add.rectangle(x + Math.cos(b) * 14, y + Math.sin(b) * 14, 24 * size, 4, i % 2 ? tint : 0xffffff, 0.95).setRotation(b).setDepth(7);
+      const d = (46 + Math.random() * 34) * size;
+      this.tweens.add({ targets: c, x: x + Math.cos(b) * d, y: y + Math.sin(b) * d, scaleX: 0.2, alpha: 0, duration: 190 + Math.random() * 90, ease: 'Quad.easeOut', onComplete: () => c.destroy() });
+    }
+  }
+
+  // Vệt gió phía sau người đang bị đánh bay
+  streak(x, y, v) {
+    const a = Math.atan2(v.y, v.x);
+    const off = (Math.random() - 0.5) * 90;
+    const c = this.add.rectangle(x - Math.cos(a) * 40 - Math.sin(a) * off, y - Math.sin(a) * 40 + Math.cos(a) * off, 46, 3, 0xffffff, 0.55).setRotation(a).setDepth(2);
+    this.tweens.add({ targets: c, scaleX: 0.2, alpha: 0, x: c.x - Math.cos(a) * 26, y: c.y - Math.sin(a) * 26, duration: 220, onComplete: () => c.destroy() });
+  }
+
   // ---------- Cơ chế của màn đấu tác động lên người ----------
   // o: { damage, vx, vy, text, color, dir, force, big, stun }. Trả về true nếu trúng.
   hazard(f, o) {
@@ -432,7 +456,6 @@ export default class GameScene extends Phaser.Scene {
       f.hp = Math.max(0, f.hp - this.fallDamage);
       f.flashUntil = this.now + 200;
       f.stunUntil = this.now + 350;
-      f.iframeUntil = this.now + 1400;
       f.slamUntil = 0;
       this.popText(f, 'OUT!', '#ff7a5a');
       this.cameras.main.shake(160, 0.01);
@@ -531,7 +554,7 @@ export default class GameScene extends Phaser.Scene {
     const mul = this.settings.dmgMul;
     if (mul !== 1) atk = { ...atk, damage: Math.max(1, Math.round(atk.damage * mul)) };
     const res = target.takeHit(attacker, atk, now);
-    if (res.iframe) return res; // vừa bị đánh văng: miễn đòn
+    if (res.iframe) return res; // đang trong cảnh Chariot Requiem: miễn đòn
     {
       this.cameras.main.shake(atk.light ? 50 : atk.special ? 160 : 110, atk.light ? 0.003 : atk.special ? 0.01 : 0.007);
       this.hitstop(atk.light ? HITSTOP_LIGHT : HITSTOP_HEAVY);
@@ -605,11 +628,7 @@ export default class GameScene extends Phaser.Scene {
       }
       const fist = f.standFist(now);
       if (!fist || fist.ext < 0.5) continue;
-      if (f.char.pinShots && !atk.special) {
-        this.punchShots(f, fist, atk, now);
-        placeTrap(f, fist, atk, now);
-        if (atk.touch) continue; // Kinetic Touch không có tác dụng gì lên người hay Stand
-      }
+      if (atk.spent) continue; // Kinetic Punch: đã chặn vật bay hay đặt bẫy rồi, một cú một tác dụng
       const target = f.opponent;
       // Xét cả cánh tay từ vai tới nắm đấm: đứng quá gần thì nắm đấm vươn qua khỏi người vẫn tính trúng
       const arm = [0.4, 0.6, 0.8, 1].map((t) => ({
@@ -620,14 +639,32 @@ export default class GameScene extends Phaser.Scene {
       if (!atk.aim || Math.abs(atk.aim.x) > 0.5) {
         for (const t of [0.5, 1]) arm.push({ x: f.x + (fist.shoulder.x - f.x) * t, y: fist.shoulder.y });
       }
+      // Cả đoạn Stand vừa lao qua, để cú đấm xa không vọt qua người đứng gần
+      for (const t of [0, 0.5]) arm.push({ x: fist.from.x + (fist.shoulder.x - fist.from.x) * t, y: fist.from.y + (fist.shoulder.y - fist.from.y) * t });
       for (const a of arm) showReach(this, { c: [a.x, a.y, 28], k: 'hit' });
+      if (atk.kinetic && this.punchShots(f, arm, atk, now)) {
+        this.shock(fist, 1.15);
+        continue;
+      }
       const touched = arm.map((a) => target.standTouch(a.x, a.y, 10, now)).find(Boolean);
       const body = [target.head, target.torso, target.uArmL, target.uArmR, target.uLegL, target.uLegR].map((b) => b.position);
       body.push(target.pose().neck);
       const hit = touched || body.some(
         (b) => arm.some((a) => Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y) < 28),
       );
-      if (!hit) continue;
+      if (atk.kinetic && !atk.boom && (hit || fist.ext >= 0.95)) {
+        // Sóng xung kích ở nắm đấm: đấm trượt thì nhỏ, trúng người hay mặt phẳng thì to
+        atk.boom = true;
+        this.shock(fist, hit ? 1.5 : atk.spot ? 1.15 : 0.7);
+        if (atk.spot && !hit) {
+          this.puff(fist.x, fist.y - 2);
+          this.cameras.main.shake(70, 0.004);
+        }
+      }
+      if (!hit) {
+        if (atk.kinetic) placeTrap(f, fist, atk, now);
+        continue;
+      }
       atk.until = 0;
       if (touched) this.hitStand(target, touched, now);
       this.burst(fist.x, fist.y, 10, f.char.standColor);
@@ -642,50 +679,35 @@ export default class GameScene extends Phaser.Scene {
     return p.owner === f && !p.pinned && !p.falling;
   }
 
-  // Viên đạn gần nhất mà người này đấm được: đạn của đối thủ, hoặc đạn chính mình đang ghim/đang rơi
-  // (cả viên đạn Kraft Work đang gõ nạp trong Tap Shot). aim: hướng joystick, nếu có thì chỉ lấy đạn nằm về phía đó
-  nearestPinnable(f, from, range, aim) {
-    let best = null;
-    for (const p of this.projectiles) {
-      if (p.dead || p.kind === 'pebble' || (this.ownLoose(f, p) && !p.holdUntil)) continue; // sỏi Pebble Throw chỉ là bậc đứng, không gõ được
-      const d = Phaser.Math.Distance.Between(from.x, from.y, p.x, p.y) - p.r;
-      if (aim && (p.x - from.x) * aim.x + (p.y - from.y) * aim.y < 0.4 * (d + p.r)) continue;
-      if (d < range) {
-        range = d;
-        best = p;
-      }
-    }
-    return best;
-  }
-
   // Cú đầu ghim đạn lại, các cú sau nạp lực, đủ lực thì đạn bay vào đối thủ
-  punchShots(f, fist, atk, now) {
+  // arm: các điểm dọc cánh tay đang đấm; xét cả đoạn vật vừa bay trong khung này. Trả về true nếu cú đấm trúng một vật
+  punchShots(f, arm, atk, now) {
     const k = f.char.pinShots;
-    if (this.projectiles.some((p) => p.hitNo === atk.no && p.owner === f)) return; // cú này đã trúng một viên rồi
     let p = null;
     let best = Infinity;
     for (const q of this.projectiles) {
       if (q.dead || q.kind === 'pebble' || this.ownLoose(f, q)) continue;
-      const d = Phaser.Math.Distance.Between(fist.x, fist.y, q.x, q.y) - q.r;
+      const d = Math.min(...arm.map((a) => segDist(q.fromX ?? q.x, q.fromY ?? q.y, q.x, q.y, a.x, a.y, a.x, a.y))) - q.r;
       if (d <= 22 && d < best) {
         best = d;
         p = q;
       }
     }
-    if (!p) return;
-    p.hitNo = atk.no;
-    atk.hitShot = true;
+    if (!p) return false;
+    atk.spent = true;
     if (!p.pinned) {
       this.pinProjectile(p, f, now, k.hold, 0);
-      return;
+      this.burst(p.x, p.y, Math.min(p.r, 60) + 8, 0x4dff7a);
+      this.popText(f, 'LOCK!', '#4dff7a');
+      return true;
     }
     p.pinUntil = Math.max(p.pinUntil, now + k.hold);
     p.energy += 1;
-    if (p.energy < (p.need ?? k.hits)) return;
-    this.firePinned(p, f);
+    if (p.energy >= (p.need ?? k.hits)) this.firePinned(p, f);
+    return true;
   }
 
-  // Thả vật đang bị ghim: bay thẳng vào đối thủ với lực đã nạp (Kinetic Touch gõ vào, hoặc nội tại gõ đủ 1 giây)
+  // Thả vật đang bị ghim: bay thẳng vào đối thủ với lực đã nạp (Kinetic Punch đấm vào, hoặc nội tại gõ đủ 1 giây)
   firePinned(p, f) {
     const k = f.char.pinShots;
     const o = f.opponent;
@@ -705,10 +727,12 @@ export default class GameScene extends Phaser.Scene {
   pinProjectile(p, f, now, ms, energy) {
     if (p.owner?.kw?.shot === p.id) p.owner.kw.shot = 0;
     p.owner = f;
+    p.falloff = null; // đạn Quick Draw bị ghim: không còn tính gần xa
     p.pinned = true;
     p.falling = false;
     p.energy = energy;
     p.tapMs = 0;
+    p.fade = 1;
     p.struck = false; // Giant Meteor đã quét trúng một lần: bắn lại thì trúng được lần nữa
     p.holdUntil = 0;
     p.pinUntil = now + ms;
@@ -776,7 +800,6 @@ export default class GameScene extends Phaser.Scene {
     owner.standUntil = Math.max(owner.standUntil, now + 400);
     if (t < 1) return;
     this.rewind = null;
-    if (death) owner.iframeUntil = Math.max(owner.iframeUntil, now + RINGO_TUNE.secondChance.iframe);
     // Giữ phần lịch sử trước chỗ vừa tua về, dời cho liền với hiện tại: tua lần nữa vẫn đủ 6 giây
     this.history.length = from + 1;
     const gap = now - h[0].v;
@@ -898,10 +921,7 @@ export default class GameScene extends Phaser.Scene {
     const dx = o.x - p.x;
     const dy = o.torso.position.y - p.y;
     const d = Math.hypot(dx, dy) || 1;
-    if (d < p.r + 26 || p.frame > p.frames + 150) {
-      this.burst(p.x, p.y, p.r, 0xffffff);
-      return true;
-    }
+    if (p.frame > p.frames + 300) return true; // bình thường thì đã tan từ trước (meltNear)
     const s = Math.min(p.speed, d);
     // Vòng dần về phía Westwood chứ không bẻ góc đột ngột
     const from = Math.atan2(p.vy, p.vx);
@@ -947,6 +967,9 @@ export default class GameScene extends Phaser.Scene {
     for (const p of this.projectiles) {
       if (p.dead) continue;
       const target = p.owner === this.p1 ? this.p2 : this.p1;
+      // Chỗ vật đứng đầu khung này: lúc xét trúng sẽ xét cả đoạn đường từ đây tới chỗ mới
+      p.fromX = p.x;
+      p.fromY = p.y;
 
       if (p.stopAt && Phaser.Math.Distance.Between(p.x, p.y, p.stopAt.x, p.stopAt.y) <= Math.hypot(p.vx, p.vy)) {
         // Sỏi Pebble Throw: bay tới chỗ định sẵn thì khựng lại giữa trời
@@ -963,11 +986,11 @@ export default class GameScene extends Phaser.Scene {
       }
 
       if (p.holdUntil) {
-        // Đạn bị Kraft Work ghim lơ lửng, tới giờ thì bắn theo hướng joystick, không đẩy thì về phía đối thủ
+        // Đạn bị Kraft Work ghim lơ lửng, tới giờ thì bắn theo hướng joystick, không đẩy thì thẳng về phía Sale quay mặt
         if (now < p.holdUntil) continue;
         const aim = p.owner.aimInput;
-        const dx = aim ? aim.x : p.target.head.position.x - p.x;
-        const dy = aim ? aim.y : p.target.torso.position.y - 20 - p.y;
+        const dx = aim ? aim.x : p.owner.face;
+        const dy = aim ? aim.y : 0;
         const len = Math.hypot(dx, dy) || 1;
         p.vx = (dx / len) * p.speed;
         p.vy = (dy / len) * p.speed;
@@ -993,24 +1016,29 @@ export default class GameScene extends Phaser.Scene {
         p.y += p.vy;
       }
 
+      if (meltNear(this, p)) {
+        // Tới gần Westwood thì chậm dần, nhỏ dần rồi tan thành khói bụi
+        p.dead = true;
+        continue;
+      }
+
       if (p.pull && !p.energy && !p.falling && p.frame <= p.frames) {
         // còn đang lượn từ ngoài màn hình vào: chưa xét chạm đất, ra khỏi màn hình
       } else if (p.giant && !p.energy && !p.falling) {
         // Giant Meteor tự xét chạm đất (stepGiant)
       } else if (p.y > this.terrain.h(p.x) - p.r * 0.5 + (p.pull || (p.giant && p.energy) ? p.r : 0) || p.x < -50 || p.x > this.worldW + 50) {
         p.dead = true;
-        if (p.kind === 'meteor') this.impact(p.x, p.falling ? p.r * 0.6 : p.r);
+        if (p.kind === 'meteor') this.impact(p.x, p.falling ? p.r * 0.6 : p.r * (p.fade ?? 1));
         continue;
       }
 
       if (this.over || p.harmless || p.struck) continue; // sỏi Pebble Throw: ai chạm vào cũng không sao
-      const hitR = p.giant ? p.r * 1.25 : p.r + (p.echoed ? 14 : 0); // Giant Meteor: quầng lửa quanh đá cũng trúng, đúng như hình vẽ
+      const shield = p.kind === 'meteor' && target.heldBy === p.owner ? 18 : 0; // đang bị Westwood khoá sát người: hứng trọn thiên thạch trước khi nó kịp tan
+      const hitR = p.giant ? p.r * 1.25 : p.r + (p.echoed ? 14 : 0) + shield; // Giant Meteor: quầng lửa quanh đá cũng trúng, đúng như hình vẽ
       // (echoed: đạn cột Super Fly dội về bay ngang nòng súng, lọt giữa đầu và thân, nên nới ra cho trúng)
       showReach(this, { c: [p.x, p.y, hitR + 18], k: 'hit' });
-      const touched = target.standTouch(p.x, p.y, hitR, now);
-      const hit = touched || [target.head, target.torso, target.uLegL, target.uLegR].some(
-        (b) => Phaser.Math.Distance.Between(p.x, p.y, b.position.x, b.position.y) < hitR + 18,
-      );
+      const touched = target.standTouch(p.x, p.y, hitR, now, p.fromX, p.fromY);
+      const hit = touched || target.bodyTouch(p.x, p.y, hitR, p.fromX, p.fromY);
       if (!hit) continue;
       // Thiên thạch chỉ tha cho chính người gọi (target luôn là đối thủ của chủ nó), nên hai Westwood vẫn đánh trúng nhau.
       // Giant Meteor quá nặng: đánh trúng rồi vẫn lao tiếp, mỗi viên chỉ trúng một lần
@@ -1025,7 +1053,9 @@ export default class GameScene extends Phaser.Scene {
         this.applyHit(p.owner, target, { damage, knock: 3, special: false, dir: Math.sign(target.x - p.x) || dir, onHit: p.onHit }, now);
         continue;
       }
-      this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: p.special ?? true, light: p.light, chain: p.chain, basic: p.basic, noKnock: p.noKnock && !p.energy, dir, onHit: p.onHit }, now);
+      // falloff: sát thương đổi theo quãng bay (Quick Draw); vật đã bị ghim hay dội lại thì thôi, dùng số gốc
+      const fo = p.falloff ? p.falloff(p) : p;
+      this.applyHit(p.owner, target, { damage: fo.damage, knock: fo.knock, special: p.special ?? true, light: fo.light, chain: p.chain, basic: p.basic, noKnock: fo.noKnock && !p.energy, dir, onHit: p.onHit }, now);
     }
     this.projectiles = this.projectiles.filter((p) => !p.dead);
     this.warnings = this.warnings.filter((w) => now < w.until);
@@ -1099,9 +1129,31 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
+  // Vết nứt nóng đỏ lan từ giữa viên Giant Meteor ra mép, loé sáng ngay trước lúc vỡ tung. m: khung xoay theo đá (đá bán kính 10)
+  drawCracks(g, p, m, hash) {
+    const c = giantCracks(p);
+    if (!c) return;
+    const line = (w, color, alpha) => {
+      g.lineStyle(w, color, alpha);
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 + hash(i + 40) * 0.7;
+        let q = m(Math.cos(a), Math.sin(a));
+        for (let j = 1; j <= 3; j++) {
+          const d = 1 + (7.6 * c.k * j) / 3;
+          const b = a + (hash(i * 3 + j + 50) - 0.5) * 0.7;
+          const next = m(Math.cos(b) * d, Math.sin(b) * d);
+          g.lineBetween(q.x, q.y, next.x, next.y);
+          q = next;
+        }
+      }
+    };
+    line(p.r * (p.fade ?? 1) * (0.07 + 0.05 * c.hot), 0xff7a2a, 0.9);
+    line(p.r * (p.fade ?? 1) * (0.03 + 0.04 * c.hot), c.hot > 0.5 ? 0xffffff : 0xffd06a, 1);
+  }
+
   // Thiên thạch: hòn đá lởm chởm xoay tròn, mép phía trước nóng đỏ, đuôi lửa ba lớp thon dần và tàn lửa bay sau
   drawMeteor(g, p, now, body) {
-    const { r } = p;
+    const r = p.r * (p.fade ?? 1);
     const seed = p.seed || 0;
     const hash = (i) => {
       const v = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453;
@@ -1138,6 +1190,7 @@ export default class GameScene extends Phaser.Scene {
     const m = px(p, -rot, k);
     const hot = px(p, Math.atan2(-u.y, u.x), k);
     body(4, () => ITEMS.westwood.meteor(m, hot));
+    if (p.giant && !p.echoed) this.drawCracks(g, p, m, hash);
   }
 
   // ---------- Kết thúc trận ----------

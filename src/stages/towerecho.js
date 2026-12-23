@@ -101,7 +101,8 @@ function tipOf(f, now) {
   if (a.rush) return { x: f.x + f.face * 52, y };
   if (a.melee) {
     const q = f.standFist(now);
-    return q && q.ext > 0.5 ? q : null;
+    if (!q || q.ext <= 0.5) return null;
+    return a.spot ? { x: q.x - a.spot.nx * 6, y: q.y - a.spot.ny * 6 } : q; // Kinetic Punch dừng ngay mặt sàn: tính như đấm lún vào
   }
   return a.arm ? f.pose()['hand' + a.arm] : null;
 }
