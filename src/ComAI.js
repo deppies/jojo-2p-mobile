@@ -13,7 +13,7 @@ import { dodgeGiant, meteorComing } from './moves/westwood.js';
 
 import { saleAdvice } from './moves/sale.js';
 
-import { deadeyeSoon, ringoDrop, ringoMove, ringoWants } from './moves/ringo.js';
+import { deadeyeSoon, ringoMove, ringoPlan, ringoSteer } from './moves/ringo.js';
 
 const REACT_MS = 260; // mất bao lâu mới phản ứng với đòn của đối thủ
 const THINK_MS = 180; // bao lâu đổi ý một lần
@@ -46,9 +46,17 @@ export default class ComAI {
     const out = { move: 0, jump: false, drop: false, basic: false, special: false, cycle: false, aim: null };
     if (!me || !foe || me.hp <= 0) return out;
 
+    const gun = !!me.char.gun; // máy cầm Ringo: giữ khoảng cách mà bắn
+    if (gun && ringoSteer(me, foe, now, out)) return out; // đang gạt búa hay đang ngắm Deadeye
+    const plan = gun ? ringoPlan(me, foe, Math.abs(foe.x - me.x), scene) : null;
+    if (plan && plan.slot !== me.slot && now >= this.nextCycle) {
+      out.cycle = true;
+      this.chargeStart = -1;
+      this.nextCycle = now + 130 + Math.random() * 120;
+    }
     // Chiêu đang chọn còn hồi mà có chiêu khác đã xong: bấm đổi chiêu (mỗi lần bấm sang một ô, như người chơi)
     const n = me.char.specials.length;
-    if (n > 1 && this.chargeStart < 0 && now >= this.nextCycle && me.specialReady(now) < 1) {
+    if (!gun && n > 1 && this.chargeStart < 0 && now >= this.nextCycle && me.specialReady(now) < 1) {
       for (let k = 0; k < n; k++) {
         if (k !== me.slot && me.specialReady(now, k) >= 1) {
           out.cycle = true;
@@ -64,7 +72,6 @@ export default class ComAI {
     const toward = Math.sign(dx) || 1;
     const kind = me.char.basic.kind;
     const reach = kind === 'shot' ? 460 : kind === 'baton' ? 140 : me.char.standMelee ? 190 : 125; // tay súng (Ringo) đứng xa mà bắn
-    const gun = !!me.char.deathRewind; // máy cầm Ringo: giữ khoảng cách mà bắn
     const ready1 = me.basicReady(now) >= 1;
 
     // Cơ chế của màn đang đe dọa: tránh trước đã
@@ -133,14 +140,14 @@ export default class ComAI {
     if (this.chargeStart >= 0) {
       const t = (now - this.chargeStart) / 1000;
       const range = (me.special && me.special.range) || 520;
-      if (gun && ringoDrop(me, dist)) {
+      if (gun && (!plan || plan.slot !== me.slot)) {
         this.chargeStart = -1;
         return out;
       }
       out.move = dist > range * 0.85 ? toward : 0;
       this.travel(out, me, now, scene);
       // Chiêu tầm gần thì áp sát rồi mới tung (chờ lâu quá thì tung luôn)
-      if (t >= 0.3 && ((dist < range && Math.abs(dy) < 110) || t > 2.1)) {
+      if (t >= (gun ? 0.05 : 0.3) && ((dist < range && Math.abs(dy) < 110) || t > 2.1)) {
         out.special = true;
         this.chargeStart = -1;
         this.nextAttack = now + 500;
@@ -180,7 +187,7 @@ export default class ComAI {
       return out;
     }
     const lockNow = me.special && me.special.name === 'Cell Lock' && dist < 200 && meteorComing(scene, me, foe, false); // giữ đối thủ lại cho thiên thạch đang tới
-    const odds = gun ? (ringoWants(me, dist, scene) ? 0.08 : 0) : lockNow ? 0.5 : sale?.hold ? 0.3 : sale?.wait ? 0.003 : 0.02;
+    const odds = gun ? (plan && plan.slot === me.slot ? plan.odds : 0) : lockNow ? 0.5 : sale?.hold ? 0.3 : sale?.wait ? 0.003 : 0.02;
     if (ready && now >= this.nextAttack && Math.random() < odds) {
       this.chargeStart = now;
       return out;

@@ -52,7 +52,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 - Cảnh ở src/stages/bohemian.js, ghi chú đối chiếu: design/ghi-chu/bohemian.md. Theo phố trong anime tập 26, ban ngày.
 - Chỗ đứng: mái hiên và nóc tiệm sô cô la (465, 270), thùng rác (566), thang thoát hiểm trong ngõ (392), nóc tiệm sách (300), nóc xe cảnh sát (562), cần đèn giao thông (412), gờ xanh và nóc tiệm TV (452, 258), hiên và ban công tiệm bên phải (500, 318).
 - Cơ chế ở src/stages/fables.js (mọi số liệu TẠM ở đầu file). Ba nhóm THAY PHIÊN nhau chui ra từ cuốn sách mở trên đất, mỗi nhóm ở lại 18–20 giây, nghỉ 5 giây. Người dùng đã chọn luật:
-  - Van Gogh đi quanh map, thỉnh thoảng dừng. Ai CHẠM vào thì nhặt súng dưới đất tự bắn 2 phát vào đầu là CHẾT, bất kể còn bao nhiêu máu (phát đầu mất nửa số máu đang có, phát hai chết; Ringo vẫn được Second Chance cứu).
+  - Van Gogh đi quanh map, thỉnh thoảng dừng. Ai CHẠM vào thì nhặt súng dưới đất tự bắn 2 phát vào đầu là CHẾT, bất kể còn bao nhiêu máu (phát đầu mất nửa số máu đang có, phát hai chết; Ringo chỉ thoát được nếu tua trước phát hai).
     Bùa chạy chậm: phát đầu ở giây 5, phát hai ở giây 9,5. Trong lúc đó VẪN đi, nhảy, ra chiêu bình thường (người dùng chọn): chỉ một tay bị giữ để cầm súng, tay kia đánh; hạ Van Gogh kịp thì thoát.
   - Chạm Pinocchio thì mũi bắn dài ra đâm (16), đẩy lùi, KHÔNG đỡ được.
   - Tới gần Dê mẹ (210 px) thì hoá cả con sói, chỉ di chuyển (vẫn nhảy được) và cắn (9). Dê mẹ đuổi cắt kéo (14), dê con húc (4).

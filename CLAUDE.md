@@ -41,14 +41,14 @@ Quy tắc Stand:
 - Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh.
 - Đánh trúng Stand đang hiện ra thì người dùng mất máu như trúng người (Mandom, Oasis không có thân riêng).
 - KHÔNG có đỡ đòn (người dùng bỏ cơ chế guard 2026-12-22): không thanh Guard, GUARD BREAK, PERFECT, COUNTER!. Muốn né thì lùi, nhảy.
-- KHÔNG có iframe (người dùng bỏ 2026-12-22): bị đánh văng, choáng, trúng bẫy map, rơi vực hay vừa tua bằng Second Chance vẫn trúng đòn tiếp được. Đòn thường hồi lâu nên không khoá choáng.
+- KHÔNG có iframe (người dùng bỏ 2026-12-22): bị đánh văng, choáng, trúng bẫy map, rơi vực hay vừa tua thời gian vẫn trúng đòn tiếp được. Đòn thường hồi lâu nên không khoá choáng.
   Bẫy map chạm liên tục thì tự nhớ đã trúng, một đòn chỉ trừ máu một lần. Ngoại lệ duy nhất: cảnh Chariot Requiem (ngủ gục, tráo xác, xoá thời gian).
 - Máy: thấy đối thủ ra đòn ở gần thì có lúc lùi ra hay nhảy né.
 
 Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, điều người dùng đã chọn) nằm ở file riêng. BẮT BUỘC đọc file đó TRƯỚC khi vẽ, sửa chiêu, sửa máy (ComAI) hay cân bằng có dính tới nhân vật:
 - Viviano Westwood (Stone Ocean), Stand Planet Waves, không cận chiến, gọi thiên thạch: design/chi-tiet/westwood.md
 - Sale (Vento Aureo), Stand Kraft Work, cận chiến, ghim vật bay và đặt bẫy: design/chi-tiet/sale.md
-- Ringo Roadagain (Steel Ball Run), Stand Mandom, tay súng, tua lại 6 giây: design/chi-tiet/ringo.md
+- Ringo Roadagain (Steel Ball Run), Stand Mandom, tay súng Colt 6 viên, dám liều rồi tua lại 6 giây: design/chi-tiet/ringo.md
 - Thêm nhân vật mới thì tạo design/chi-tiet/<tên>.md và thêm một dòng ở đây, không viết chi tiết vào CLAUDE.md.
   Mã thì tạo src/moves/<tên>.js theo mẫu moves/ringo.js (TUNE, chiêu, khai báo có tune: TUNE, export default) rồi thêm một dòng vào src/characters.js.
 - Đã có hình (src/figures/stick/), CHƯA có chiêu nên chưa vào màn chọn: Jotaro + Star Platinum, DIO + The World, Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO), súng giấu trong gậy của Johngalli A.
@@ -90,11 +90,11 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   - Joystick (to, bán kính 112): kéo trái/phải để đi; chạy liền một hướng 0,4 giây thì tự tăng tốc; giữ hướng lên 0,16 giây để nhảy (chỉ một lần, không nhảy trên không). Không có đỡ đòn, không có lướt. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.
   - Đánh thường (basic): KÉO JOYSTICK RỒI THẢ, đánh về hướng vừa kéo (người dùng chọn, chấp nhận thôi đi cũng ra đòn). Kéo về giữa rồi thả: huỷ. Gạt xuống rồi thả ngay (dưới 0,2 giây) là tụt bục, không đánh.
     Hướng vừa thả giữ cho đòn đó input.aimKeep ms (src/rules.js). Mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js); vòng vàng quanh joystick là đang hồi. Không có chuỗi đòn.
-  - Nút chiêu (nút ✊, KHÔNG hiện số chiêu; chiêu đang chọn xem ở ô dưới tên): bấm là tung chiêu đặc biệt đang chọn, theo hướng đang đẩy joystick; không đẩy thì ra thẳng theo hướng mặt. KHÔNG có tự nhắm (aim assist, người dùng bỏ 2026-12-22) cho đánh thường lẫn chiêu đặc biệt: Quick Draw đang ngắm không tự xoay theo đối thủ; máy tự đưa hướng joystick như người chơi (ComAI.read). Đang bận thì nhớ 0,18 giây (input.buffer).
-    Ngoại lệ (bản chất chiêu): thiên thạch không ngắm được, luôn bay về Westwood; Deadeye của Ringo tự khoá vào đầu; nội tại của Sale tự gõ vật bị ghim vào đối thủ.
+  - Nút chiêu (nút ✊, KHÔNG hiện số chiêu; chiêu đang chọn xem ở ô dưới tên): bấm là tung chiêu đặc biệt đang chọn, theo hướng đang đẩy joystick; không đẩy thì ra thẳng theo hướng mặt. KHÔNG có tự nhắm (aim assist, người dùng bỏ 2026-12-22) cho đánh thường lẫn chiêu đặc biệt: đang ngắm súng không tự xoay theo đối thủ; máy tự đưa hướng joystick như người chơi (ComAI.read). Đang bận thì nhớ 0,18 giây (input.buffer).
+    Ngoại lệ (bản chất chiêu): thiên thạch không ngắm được, luôn bay về Westwood; phát bắn trả True Man's World của Ringo tự nhắm; nội tại của Sale tự gõ vật bị ghim vào đối thủ.
   - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).
   - Ô chiêu 1 2 3... dưới tên (drawSlots trong GameScene.js): viền trắng là chiêu đang chọn, vàng là dùng được, tối là đang hồi. KHÔNG còn chữ "Special:" hay thanh tích tụ, KHÔNG bốc chiêu ngẫu nhiên.
-  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây, Cell Lock 6 giây), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
+  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây, Cell Lock 6 giây, Deadeye 10 giây), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
   - Chiêu tối thượng (ultimate): chỉ dùng được khi đạt điều kiện đặc biệt. Điều kiện và cách hiện trong ô chiêu chưa chốt.
   - Không có nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Máy tính (bàn phím): phím hướng là joystick (người 1 WASD, người 2 bốn mũi tên): nhả hết phím hướng là đánh thường về hướng vừa giữ, KHÔNG có phím đánh thường riêng (người dùng chốt). F / L tung chiêu, R / O đổi chiêu.

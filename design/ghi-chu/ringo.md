@@ -43,8 +43,8 @@ Ghi từ trang wiki và ảnh đã mở xem ngày 20/12/2026. Hình vẽ ở `sr
 - Đấu Gaucho: chỉ ra súng Gaucho lệch, nhắc về khoảng cách năm bước cho công bằng; bị sượt vai, bắn trúng ngực rồi chào tiễn.
 - Bị Hot Pants đánh úp (Cream Starter) thì tua lại để né, sau đó bắn cả Hot Pants, Johnny, Gyro.
 - Đấu Gyro trong nhà gỗ: gãy xương đòn trái, bắn vào núm đồng hồ để tua; cuối cùng mảnh gỗ cắm vào xương đòn. Câu cuối: chào mừng tới "thế giới của đàn ông".
-- Nguồn của nội tại Second Chance: trang Mandom có ảnh Ringo tua lại ngay trước khi cả hắn và Gyro cùng chết.
-- Wiki không có cảnh hắn túm, đá hay nện báng súng, cũng không có cảnh ngắm lâu vào đầu: Self Defense và Deadeye là tự sáng tạo theo yêu cầu người dùng (có cảnh Johnny bị hắn bắn vào đầu). Wiki không ghi giới hạn số lần tua.
+- Trang Mandom có ảnh Ringo tua lại ngay trước khi cả hắn và Gyro cùng chết (từng là nguồn của nội tại Second Chance, đã bỏ 2026-12-23).
+- Wiki không có cảnh hắn ngắm lâu: Deadeye là tự sáng tạo. True Man's World lấy từ trận Gaucho. Wiki không ghi giới hạn số lần tua.
 - Tính cách: điềm tĩnh, trọng đấu công bằng, coi đấu súng là cách hoàn thiện bản thân.
 
 ## Các nguồn khác nhau, đã chọn
@@ -77,3 +77,10 @@ Tìm thêm ngoài wiki ngày 20/12/2026 chỉ ra trang bán mô hình, không c�
 - Đồng hồ: `5/54/latest/20261206074539/Ringo_Wristwatch_Anime.png`, `b/bb/latest/20251223010222/Mandom2.png`, `e/e0/latest/20251223145308/Mandom3.png`
 - Mô hình Medicos: `f/f6/latest/20241105015922/Ringo_Roadagain_SAS_Promo_1.jpg`, `5/53/latest/20241105090804/Ringo_Roadagain_SAS_Promo_2.jpg`, `2/2a/latest/20241105090942/Ringo_Roadagain_SAS_Promo_4.jpg`, `f/f1/latest/20241105091042/Ringo_Roadagain_%26_Mandom_SAS_Promo_1.jpg`, `d/df/latest/20241105091343/Ringo_Roadagain_%26_Mandom_SAS_Promo_3.jpg`
 - Ngồi lau súng: `a/aa/latest/20261204143327/RingoCreatesGuns.png`
+
+## Khẩu Colt thật (người dùng chọn làm theo, đọc ngày 23/12/2026)
+Trang: https://en.wikipedia.org/wiki/Colt_Single_Action_Army
+- Ổ quay 6 viên.
+- Bắn đơn (single-action): phải kéo búa ra sau rồi mới bóp cò, mỗi phát một lần.
+- Bắn liên hoàn (fanning): giữ cò, tay kia gạt búa liên tục.
+- Nạp: kéo búa nửa chừng cho ổ xoay tự do, dùng que đẩy vỏ đạn bên phải nòng đẩy vỏ ra.

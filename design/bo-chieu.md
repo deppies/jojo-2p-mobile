@@ -7,18 +7,18 @@ Cập nhật lần cuối: 2026-12-23.
 |---|---|---|---|
 | Viviano Westwood | Planet Waves | Gọi thiên thạch rơi chậm, giữ hoặc đẩy đối thủ vào | Xong |
 | Sale | Kraft Work | Ghim vật bay rồi gõ bắn trả, đặt bẫy | Xong |
-| Ringo Roadagain | Mandom | Tay súng giữ khoảng cách, tua thời gian để sửa sai | Xong |
+| Ringo Roadagain | Mandom | Tay súng dám liều, sai thì tua lại | Xong |
 
 Chiêu tối thượng: chưa nhân vật nào có.
 
 ## Cách dùng chung
 - **Chiêu thường:** kéo joystick rồi thả, đánh về hướng vừa kéo.
 - **Chiêu đặc biệt:** bấm nút chiêu là tung chiêu đang chọn (ô 1 2 3 dưới tên). Nút ⇄ trên joystick đổi sang chiêu kế tiếp 1 → 2 → 3 → 1.
-- **Không tự nhắm:** không đẩy joystick thì đòn ra thẳng theo hướng mặt; đang ngắm súng cũng không tự xoay theo đối thủ. Chỉ thiên thạch, Deadeye và nội tại của Sale tự nhắm (bản chất chiêu).
+- **Không tự nhắm:** không đẩy joystick thì đòn ra thẳng theo hướng mặt; đang ngắm súng cũng không tự xoay theo đối thủ. Chỉ thiên thạch, phát bắn trả True Man's World và nội tại của Sale tự nhắm (bản chất chiêu).
 - **Không có đỡ đòn, không có miễn đòn (iframe):** đang bị đánh văng hay choáng vẫn trúng đòn tiếp.
 - **Bị đánh bay (đòn mạnh):** văng theo hướng lực: đánh ngang thì bay xa, chếch lên thì bay cao trên trời, đập xuống thì bay thấp; càng ít máu càng bay xa. Không điều khiển được cho tới khi rơi xuống đất 0,18 giây (tối đa khoảng 1,5 giây). Rơi xuống còn đà thì trượt đi. Áp dụng cho mọi đòn không ghi là đòn nhẹ.
-- **Bị đẩy lùi, khựng (đòn nhẹ):** không đi, nhảy, đổi chiêu hay ra đòn được cho tới khi hết khựng (đòn nhẹ 0,29 giây). Riêng Quick Draw phát xa chỉ đẩy nhẹ, không khựng.
-- **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây, Cell Lock 6 giây), tính từ lúc tung, chỉ theo thời gian.
+- **Bị đẩy lùi, khựng (đòn nhẹ):** không đi, nhảy, đổi chiêu hay ra đòn được cho tới khi hết khựng (đòn nhẹ 0,29 giây).
+- **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây, Cell Lock 6 giây, Deadeye 10 giây), tính từ lúc tung, chỉ theo thời gian.
 
 ## Viviano Westwood (Planet Waves)
 Tự đánh. Stand chỉ hiện khi gọi thiên thạch. Thiên thạch của mình sắp đâm vào mình thì bay chậm dần, nhỏ dần rồi tan thành khói bụi, không chạm người. Chỉ miễn nhiễm thiên thạch của chính mình: hai Westwood đấu nhau thì đánh trúng nhau được.
@@ -60,16 +60,19 @@ Cơ chế ghim:
 - Hết thời gian ghim thì vật rơi xuống; rơi trúng người gây sát thương nhỏ (sỏi thì không).
 
 ## Ringo Roadagain (Mandom)
-Tự bắn. Mandom chỉ hiện khi tua thời gian. Lối chơi: dùng súng giữ khoảng cách, tua thời gian để sửa sai lầm.
+Tự bắn. Mandom chỉ hiện khi tua thời gian. Lối chơi: tay súng dám liều, vì sai thì tua lại. Bị áp sát là điểm yếu.
 
-| Chiêu | Sát thương | Cách hoạt động |
-|---|---|---|
-| **Second Chance** (nội tại, 1 lần mỗi trận) | – | Ringo chết vì bất cứ lý do gì thì cả trận tự tua về 6 giây trước. Tua xong không được miễn đòn. Vừa tua bằng Six Second Rewind vẫn dùng được. Trận chưa đủ 6 giây thì tua về lúc đầu trận. Tua lại không lấy lại được lượt dùng. |
-| **Quick Draw** (thường, hồi 2 giây) | gần 14, xa 7 | Ngắm bằng joystick. Đối thủ cách dưới 220 lúc thả joystick: rút súng bắn ngay từ hông (0,15 giây). Ở xa hơn: rút Colt (0,23 giây), đứng yên ngắm 0,5 giây rồi bắn. Đạn bay chưa tới 260 mà trúng là phát gần: 14 và đánh văng (lực 11). Bay xa hơn là phát xa: 7, chỉ đẩy lùi nhẹ (lực 3), không khựng, không ngã. Đạn bị Sale ghim hay cột Super Fly dội lại tính như phát xa. Bị đánh trước khi bắn thì mất phát bắn. |
-| **Six Second Rewind** | – | Vặn đồng hồ 0,4 giây, rồi cả trận (máu, vị trí, đạn) quay về 6 giây trước. |
-| **Self Defense** | 6 + 12 | Vồ tới túm áo (tầm khoảng 1 sải tay, túm qua cả Stand), đá vào bụng cho gập người, nện báng súng vào gáy: bất tỉnh 1 giây (KNOCKED OUT!). Vồ hụt thì khựng 0,42 giây; Ringo bị đánh giữa chừng thì tuột tay. |
-| **Deadeye** | 32 | Đứng yên, hai tay ghì súng. Đối thủ vào tầm 480 (khoảng 1/3 màn hình) thì bị khóa: ống ngắm hiện trên đầu, to dần trong 1,2 giây rồi súng nổ, đạn bám theo đầu nên chạy ra ngoài tầm vẫn trúng. Thoát bằng cách đánh Ringo (mất phát bắn), hoặc nấp sau vách. Không ai vào tầm trong 1,8 giây thì Ringo cất súng, không bắn, chiêu hồi còn 2 giây. |
+Khẩu Colt có 6 viên, mọi chiêu súng dùng chung (ổ đạn hiện cạnh ô chiêu). Hết đạn thì tự nạp cả ổ trong 4 giây, vẫn đi chậm được. Bấm chiêu súng lúc đó chỉ hiện CLICK!, không mất hồi chiêu.
+Đang rút súng hay đang ngắm: đòn nhẹ không cắt được, đòn mạnh, bị ghim cứng hay bị khóa cổ thì mất phát bắn.
+
+| Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
+|---|---|---|---|---|
+| – | **Quick Draw** (thường) | 16 | 2 giây | Rút súng, duỗi một tay bắn một phát (nổ sau 0,35 giây), rồi kéo búa. Lúc bắn đi chậm lại. Làm khựng và đẩy lùi. |
+| 1 | **Fan the Hammer** | 7 mỗi viên | 8 giây | Bắn hết đạn còn trong ổ, cách nhau 0,11 giây, viên nào cũng hất văng. Xoay hướng bằng joystick. Mỗi viên nòng nảy lên 13 độ (phải kéo joystick ghì xuống) và đẩy Ringo lùi lại, có thể tự rơi vực. |
+| 2 | **True Man's World** | 30 | 8 giây | Đứng chờ 1,5 giây. Bị đối thủ gây sát thương (kể cả đạn, thiên thạch, bị túm) thì mất đủ máu nhưng đứng vững, bắn trả ngay một phát tự nhắm. Bẫy map và đòn cột Super Fly dội về không tính. Hết máu thì thua, không bắn trả. Không ai đánh thì đứng hở 0,45 giây. |
+| 3 | **Deadeye** | 16 tới 45 | 10 giây | Đứng yên ngắm bằng joystick, bấm nút chiêu lần nữa để bắn. Ngắm đủ 1,5 giây thì đau hết mức, quá 4 giây thì tự bắn. Trượt thì đứng hở 1 giây. Không có dấu hiệu báo trước. |
+| 4 | **Six Second Rewind** | – | 8 giây | Vặn đồng hồ 0,4 giây rồi cả trận (máu, vị trí, đạn, hồi chiêu, đạn trong ổ) quay về đúng 6 giây trước. Bị đánh giữa chừng vẫn tua, chỉ chết mới cản được. |
 
 Tương tác:
-- Sale ghim được đạn Deadeye như đạn thường.
-- Người vừa bị nện bất tỉnh vẫn trúng đòn được: Ringo nối thêm được Quick Draw.
+- Sale ghim được mọi viên đạn của Ringo; cột Super Fly dội lại được.
+- Không còn tự cứu khi chết (Second Chance đã bỏ 2026-12-23): muốn sống thì phải tua trước khi hết máu.

@@ -47,7 +47,7 @@ function crossLeg(ax, ay, bx, by) {
 }
 
 // Thứ cần nhớ để tạo lại bản sao của vật bay
-const COPY = ['kind', 'giant', 'pull', 'damage', 'knock', 'special', 'light', 'chain', 'noKnock', 'seed'];
+const COPY = ['kind', 'giant', 'pull', 'damage', 'knock', 'special', 'light', 'chain', 'seed'];
 
 function catchShots(r, s, dt) {
   const { scene } = r;

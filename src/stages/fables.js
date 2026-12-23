@@ -208,7 +208,7 @@ function wander(r, s, dt) {
   if (Math.abs(s.goal - s.x) < 6) s.rest = 1100 + Math.random() * 1500;
 }
 
-const canCatch = (s, f, i, now) => f.hp > 0 && !s.victims[i] && s.cool[i] <= 0 && now >= f.iframeUntil && !f.heldBy && !f.gripTarget && !f.isFrozen(now) && !f.mugStep && !f.mugBy;
+const canCatch = (s, f, i, now) => f.hp > 0 && !s.victims[i] && s.cool[i] <= 0 && now >= f.iframeUntil && !f.heldBy && !f.gripTarget && !f.isFrozen(now);
 const touching = (s, f, h) => Math.abs(f.x - s.x) < TOUCH && feetOf(f) > FLOOR - h;
 
 // ---------- Van Gogh ----------

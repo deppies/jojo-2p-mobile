@@ -17,7 +17,7 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/rules.js | TUNE luật chung: life, move, input (buffer, aimKeep, holdUp), special (cooldown), hit (stagger, lightMax) | – |
 | src/specials.js | `BASIC` (cú đấm chung, hiện không ai dùng), `tuned()` nối TUNE vào chiêu | – |
 | src/Controls.js | joystick, nút chiêu, nút đổi chiêu, bàn phím; thả joystick = đánh thường | `read`, `readTouch`, `layout`, vẽ: `drawState`, `showCycle` |
-| src/ComAI.js | máy: `read` (tự đưa hướng nhắm khi ra đòn) → `think` (quyết đi, nhảy, đánh); `attack` | gọi riêng từng nhân vật: `saleAdvice`, `ringoMove`/`ringoWants`/`ringoDrop`, `meteorComing`/`dodgeGiant` |
+| src/ComAI.js | máy: `read` (tự đưa hướng nhắm khi ra đòn) → `think` (quyết đi, nhảy, đánh); `attack` | gọi riêng từng nhân vật: `saleAdvice`, `ringoMove`/`ringoPlan`/`ringoSteer`, `meteorComing`/`dodgeGiant` |
 | src/Fighter.js | thân ragdoll, di chuyển, ra đòn, trúng đòn, vẽ | `update`, `useBasic`, `rushLock`, `punch`, `useSpecial`, `cycleSpecial`, `takeHit`, bị đánh bay `startFly`/`flyBack`/`flyShape`, `holdShape`, `shoot`, `gunDir`/`gunHand`, `bodyTouch`, `standTouch`, `standPunch`, `snapshot`/`restore`, `pose`, `draw` |
 | src/GameScene.js | trận: camera, máu, ô chiêu, vật bay, va chạm, tua thời gian, kết trận | `update`, `applyHit`, `checkHit`, `checkStandHits`, `clash`, `spawnProjectile`, `updateProjectiles`, `pinProjectile`/`firePinned`, `drawSlots`, `drawHealth`, `endMatch` |
 | src/reach.js | `showReach`: vẽ hình đo tầm cho nút Tầm đánh | – |
@@ -26,7 +26,7 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/settings.js | cài đặt lưu máy (GIMMICKS, nhân máu...) | – |
 | design/chinh-so.html + .js, tools/tune-server.js | trang chỉnh số | xem mục Trang chỉnh số bên dưới |
 
-Cờ trong khai báo nhân vật mà Fighter/GameScene đọc: `standMelee` (Stand đứng trước đánh thay), `standCling` (Mandom bám vai), `standWorn` (Stand mặc trên người), `standMoves` (chiêu nào mới hiện Stand), `rewinds`, `deathRewind`, `lean`, `look`/`standLook` (hình vẽ), `basic.kind` (`punch` | `baton` | `shot`).
+Cờ trong khai báo nhân vật mà Fighter/GameScene đọc: `standMelee` (Stand đứng trước đánh thay), `standCling` (Mandom bám vai), `standWorn` (Stand mặc trên người), `standMoves` (chiêu nào mới hiện Stand), `rewinds`, `gun` (có ổ đạn, dáng bắn của Ringo), `lean`, `look`/`standLook` (hình vẽ), `basic.kind` (`punch` | `baton` | `shot`).
 
 ## Nhân vật
 Mỗi file src/moves/<tên>.js: `TUNE` ở đầu, mã chiêu ở giữa, khai báo nhân vật ở cuối (`specials: [tuned(TUNE.x, { name, run })]`).
@@ -54,15 +54,19 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 | Máy | – | `saleAdvice` (gần cuối file) |
 
 ### Ringo — src/moves/ringo.js
+Trạng thái chính là `f.gunMode` (quick, fan, duel, whiff, answer, eye), `f.ammo`, `f.reloadAt`.
 | Chiêu | TUNE | Mã |
 |---|---|---|
-| Quick Draw (thường, `kind: 'shot'`) | `basic` (near, nearDraw, closeFlight, close*/far*) | `startDraw` (chọn bắn từ hông hay ngắm), `drawTimes`, `holdDraw`, `tickDraw` (bắn), `quickDrawHit` (sát thương theo quãng bay); Fighter `shoot`, `gunDir`, `gunHand`, `cancelDraw` |
-| Six Second Rewind | `rewind` | run trong khai báo → `Fighter.windWatch`, `GameScene.startRewind` |
-| Self Defense | `selfDefense` | `startMug`, `tryGrab`, `tickMug`, `breakMug`, `endMug`, dáng `poseMug`, `kickLeg`, `poseVictim`, `mugGunDir` |
-| Deadeye | `deadeye` | `startDraw(..., true)`, `tickDeadeye`, `aimHead`, `homeBullet`, vẽ `drawScope`, dáng `poseDeadeye` |
-| Second Chance (nội tại) | `secondChance` | `deathRewind` (GameScene `endMatch` gọi) |
-| Chung | – | `ringoTick` (Fighter gọi mỗi khung), `ringoPose`, `RINGO_STATE`/`RINGO_TIMERS` (thêm trạng thái mới vào đây để tua lại được) |
-| Máy | – | `ringoMove`, `ringoWants`, `ringoDrop`, `deadeyeSoon` |
+| Quick Draw (thường, `kind: 'shot'`) | `basic` | `quickDraw`, `tickDraw` |
+| Fan the Hammer | `fan` | `startFan`, `tickFan` (độ nảy `fanClimb`, đẩy lùi) |
+| True Man's World | `duel` | `startDuel`; `Fighter.takeHit` hỏi `standsFirm` rồi gọi `answerHit`; `applyHit` bỏ qua `onHit` khi `res.firm` |
+| Deadeye | `deadeye` | `startEye`, bấm lần nữa trong `ringoTick`, `fireEye` |
+| Six Second Rewind | `rewind` | run trong khai báo → `Fighter.windWatch`, `GameScene.startRewind`, `playRewind`, cảnh `drawRewind` |
+| Ổ đạn | `gun` | `canShoot`, `dryFire`, `tickReload`, `gunWalk`, ổ đạn trên màn hình `drawCylinder`; chiêu cần đạn ghi `can` trong khai báo |
+| Dáng | – | `ringoPose` (`poseShot`, `poseDuel`, `poseReload`), `cockTilt`; Fighter `gunDir`, `gunHand`, `shoot`, `cancelDraw`, `drawGun` |
+| Hiệu ứng | – | `muzzle`, `heavyHit`, `dropCasing` |
+| Chung | – | `newGun`, `draw`, `drawTimes`, `ringoTick` (Fighter gọi mỗi khung), `RINGO_STATE`/`RINGO_TIMERS` (thêm trạng thái mới vào đây để tua lại được) |
+| Máy | – | `ringoMove`, `ringoPlan` (chọn chiêu), `ringoSteer` (lái súng), `deadeyeSoon` |
 
 ## Map
 | Map | Cảnh | Cơ chế |

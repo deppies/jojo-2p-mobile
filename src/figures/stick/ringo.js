@@ -322,9 +322,11 @@ function colt(m) {
   ring(m, -1, 2, 0.45, K.stlH);
 }
 // Đồng hồ vàng. t: góc kim giây (số 60 ở trên); núm khía bên phải
-const DIGIT = { 0: '-1,1! 1,1! 1,-1! -1,-1! -1,1!', 1: '0,1! 0,-1!', 3: '-1,1! 1,1! 1,-1! -1,-1!', 4: '-1,1! -1,0! 1,0! 1,1! 1,-1!', 5: '1,1! -1,1! -1,0! 1,0! 1,-1! -1,-1!', 6: '1,1! -1,1! -1,-1! 1,-1! 1,0! -1,0!' };
-function wristWatch(m, t = 0.7) {
-  for (const g of [1, -1]) {
+const ROUND = Array.from({ length: 48 }, (_, i) => `${Math.sin((i * Math.PI) / 24).toFixed(3)},${Math.cos((i * Math.PI) / 24).toFixed(3)}!`).join(' ');
+const DIGIT = { 0: '-1,1! 1,1! 1,-1! -1,-1! -1,0.85!', 1: '0,1! 0,-1!', 3: '-1,1! 1,1! 1,-1! -1,-1!', 4: '-1,1! -1,0! 1,0! 1,1! 1,-1!', 5: '1,1! -1,1! -1,0! 1,0! 1,-1! -1,-1!', 6: '1,1! -1,1! -1,-1! 1,-1! 1,0! -1,0!' };
+// strap: false thì chỉ vẽ mặt đồng hồ (cảnh tua thời gian)
+function wristWatch(m, t = 0.7, strap = true) {
+  for (const g of strap ? [1, -1] : []) {
     const q = (x, y) => m(x, y * g);
     nP(q, '-2.2,3! 2.2,3! 2,6! 1.6,10.4! -1.6,10.4! -2,6!', K.goldD);
     for (let i = 0; i < 4; i++) {
@@ -338,11 +340,12 @@ function wristWatch(m, t = 0.7) {
   }
   nP(m, '3.6,0.5! 4.3,0.5! 4.3,1! 5.4,1! 5.4,-1! 4.3,-1! 4.3,-0.5! 3.6,-0.5!', K.gold);
   for (const y of [-0.6, -0.2, 0.2, 0.6]) nline(m, `4.4,${y}! 5.4,${y}!`, 0.16, K.goldD);
-  ring(m, 0, 0, 4, K.goldD);
-  ring(m, -0.08, 0.08, 3.8, K.gold);
+  const disc = strap ? ring : (q, x, y, r, c) => F((u, v) => q(x + u * r, y + v * r), ROUND, c); // vẽ to thì phải tròn hẳn
+  disc(m, 0, 0, 4, K.goldD);
+  disc(m, -0.08, 0.08, 3.8, K.gold);
   nline(m, '-3.2,1.4 -2.4,2.5 -1.2,3.3', 0.3, K.goldH);
-  ring(m, 0, 0, 3.1, K.goldD);
-  ring(m, 0, 0, 2.95, K.face);
+  disc(m, 0, 0, 3.1, K.goldD);
+  disc(m, 0, 0, 2.95, K.face);
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI) / 6;
     const q = (x, y) => m(Math.sin(a) * (2.55 + y) + Math.cos(a) * x, Math.cos(a) * (2.55 + y) - Math.sin(a) * x);

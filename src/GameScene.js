@@ -15,7 +15,7 @@ import { ITEMS } from './figures/stick/index.js';
 import { PIT, FALL_Y } from './terrain.js';
 import { giantCracks, hitBaton, meltNear, stepGiant } from './moves/westwood.js';
 import { stepSale, placeTrap, drawField, drawTap, tapCharge, tapPulse } from './moves/sale.js';
-import { deathRewind, drawScope, homeBullet } from './moves/ringo.js';
+import { drawCylinder } from './moves/ringo.js';
 import { showReach } from './reach.js';
 import { TUNE as RULES } from './rules.js';
 
@@ -23,7 +23,7 @@ const STEP_W = 36; // bậc sỏi Pebble Throw: rộng, dày
 const STEP_H = 12;
 const REWIND_MS = 6000; // Mandom quay lại bao xa
 const HISTORY_MS = 12000; // lưu gấp đôi, để vừa tua xong vẫn còn đủ 6 giây mà tua tiếp
-const REWIND_PLAY_MS = 800; // cảnh tua ngược chiếu trong bao lâu
+const REWIND_PLAY_MS = 1000; // cảnh tua ngược chiếu trong bao lâu
 const SNAP_MS = 50; // cách bao lâu lưu trạng thái một lần
 const P_COLORS = [0x4aa3ff, 0xff5a5a];
 const P_CSS = ['#4aa3ff', '#ff5a5a'];
@@ -559,7 +559,7 @@ export default class GameScene extends Phaser.Scene {
       this.cameras.main.shake(atk.light ? 50 : atk.special ? 160 : 110, atk.light ? 0.003 : atk.special ? 0.01 : 0.007);
       this.hitstop(atk.light ? HITSTOP_LIGHT : HITSTOP_HEAVY);
       if (!atk.light) this.impactLines(target, atk);
-      if (atk.onHit) atk.onHit(target, now);
+      if (atk.onHit && !res.firm) atk.onHit(target, now); // Ringo đang chịu đòn (True Man's World): không bị túm, không bị khóa
     }
     if (target.hp <= 0 && !this.over) this.endMatch(attacker);
     return res;
@@ -727,7 +727,6 @@ export default class GameScene extends Phaser.Scene {
   pinProjectile(p, f, now, ms, energy) {
     if (p.owner?.kw?.shot === p.id) p.owner.kw.shot = 0;
     p.owner = f;
-    p.falloff = null; // đạn Quick Draw bị ghim: không còn tính gần xa
     p.pinned = true;
     p.falling = false;
     p.energy = energy;
@@ -780,26 +779,34 @@ export default class GameScene extends Phaser.Scene {
     return Math.max(0, i);
   }
 
-  // Tua về bản lưu thứ from. death: nội tại của Ringo lúc chết (moves/ringo.js)
-  startRewind(owner, now, from = this.rewindFrom(now), death = false) {
+  // Tua về đúng 6 giây trước
+  startRewind(owner, now) {
     if (this.over || this.rewind || !this.history.length) return;
-    this.rewind = { owner, start: now, special: owner.special, from, snaps: this.history.slice(from), death };
+    const from = this.rewindFrom(now);
+    this.rewind = { owner, start: now, special: owner.special, from, snaps: this.history.slice(from), tick: 0 };
     this.syncWorld();
   }
 
   playRewind(now) {
-    const { owner, start, special, from, death } = this.rewind;
+    const { owner, start, special, from } = this.rewind;
     const h = this.rewind.snaps;
     const t = Math.min(1, (now - start) / REWIND_PLAY_MS);
     this.restore(h[Math.round((h.length - 1) * (1 - t))], now);
     // Người dùng Mandom giữ chiêu tua lại đang chọn và phải hồi chiêu lại, nếu không sẽ tua lại mãi
-    if (!death) {
-      owner.special = special;
-      owner.startCooldown(now);
-    }
+    owner.special = special;
+    owner.startCooldown(now);
     owner.standUntil = Math.max(owner.standUntil, now + 400);
+    const tick = Math.floor(t * 6);
+    if (tick !== this.rewind.tick && t < 1) {
+      this.rewind.tick = tick;
+      this.cameras.main.shake(60, 0.004); // mỗi giây lùi lại, kim giật một nấc
+    }
     if (t < 1) return;
     this.rewind = null;
+    // Đồng hồ dừng cứng: khựng cả trận một nhịp
+    this.uiFlash(0xd0202c);
+    this.cameras.main.shake(200, 0.012);
+    this.hitstop(HITSTOP_PERFECT);
     // Giữ phần lịch sử trước chỗ vừa tua về, dời cho liền với hiện tại: tua lần nữa vẫn đủ 6 giây
     this.history.length = from + 1;
     const gap = now - h[0].v;
@@ -807,31 +814,44 @@ export default class GameScene extends Phaser.Scene {
     this.syncWorld();
   }
 
-  // Màn hình ngả màu vàng cũ, đồng hồ quay ngược
+  // Màn hình ngả đỏ, đồng hồ của Ringo hiện thật to: mỗi giây lùi lại kim giật ngược một nấc rồi khựng
   drawRewind(now) {
     const g = this.uiFx;
-    const { width } = this.scale;
+    const { width, height } = this.scale;
     const t = Math.min(1, (now - this.rewind.start) / REWIND_PLAY_MS);
-    const x = width / 2;
-    const y = 270;
-    g.fillStyle(0xc98a3a, 0.22);
-    g.fillRect(0, 0, width, this.scale.height);
-    g.fillStyle(0x2a1d14, 0.75);
-    g.fillCircle(x, y, 78);
-    g.lineStyle(7, 0xffd84a, 1);
-    g.strokeCircle(x, y, 78);
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI) / 6;
-      g.lineStyle(i % 3 ? 2 : 5, 0xfff1c4, 1);
-      g.lineBetween(x + Math.cos(a) * 60, y + Math.sin(a) * 60, x + Math.cos(a) * 69, y + Math.sin(a) * 69);
+    const n = Math.floor(t * 6);
+    const k = Math.min(1, (t * 6 - n) / 0.4); // nấc này đi được bao nhiêu
+    const jerk = t >= 1 ? 0 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2; // vọt quá một chút rồi về
+    const hit = t >= 1 ? 1 : 1 - k; // vừa giật: cả màn đỏ gắt lên
+    const show = Math.min(1, t / 0.08);
+    g.fillStyle(0xb00a18, (0.5 + 0.2 * hit) * show);
+    g.fillRect(0, 0, width, height);
+    // Bốn mép tối lại, dồn mắt vào đồng hồ
+    for (let i = 0; i < 5; i++) {
+      const s = 34 * (5 - i);
+      g.fillStyle(0x1a0206, 0.13 * show);
+      g.fillRect(0, 0, width, s);
+      g.fillRect(0, height - s, width, s);
+      g.fillRect(0, 0, s * 1.4, height);
+      g.fillRect(width - s * 1.4, 0, s * 1.4, height);
     }
-    const a = -Math.PI / 2 - t * Math.PI * 4;
-    g.lineStyle(5, 0xffffff, 1);
-    g.lineBetween(x, y, x + Math.cos(a) * 54, y + Math.sin(a) * 54);
-    g.lineStyle(7, 0xe07a9a, 1);
-    g.lineBetween(x, y, x + Math.cos(a / 6) * 34, y + Math.sin(a / 6) * 34);
-    g.fillStyle(0xffd84a, 1);
-    g.fillCircle(x, y, 7);
+    const x = width / 2;
+    const y = height * 0.46;
+    // Vạch nêm quanh đồng hồ, giật ngược theo kim
+    const turn = (-(n + jerk) * Math.PI) / 6;
+    for (let i = 0; i < 24; i++) {
+      const a = turn + (i * Math.PI) / 12;
+      const r0 = 190 + 12 * hit;
+      const r1 = r0 + (i % 2 ? 40 : 110);
+      const w = i % 2 ? 0.018 : 0.034;
+      g.fillStyle(i % 2 ? 0xff6a5a : 0xffe0d4, 0.85 * show);
+      g.fillTriangle(x + Math.cos(a - w) * r1, y + Math.sin(a - w) * r1, x + Math.cos(a + w) * r1, y + Math.sin(a + w) * r1, x + Math.cos(a) * r0, y + Math.sin(a) * r0);
+    }
+    g.fillStyle(0x1a0206, 0.7 * show);
+    g.fillCircle(x + 8, y + 10, 178);
+    const scale = (40 + 2.4 * hit) * (1.5 - 0.5 * show); // mặt đồng hồ bán kính 4
+    begin(g, x, 1);
+    ITEMS.ringo.wristWatch(px({ x, y }, 0, scale), turn, false);
   }
 
   // ---------- Đạn và thiên thạch ----------
@@ -1010,7 +1030,6 @@ export default class GameScene extends Phaser.Scene {
           continue;
         }
       } else {
-        if (p.homing && !p.energy && !p.falling && !p.returned) homeBullet(p, target);
         p.vy += p.gravity;
         p.x += p.vx;
         p.y += p.vy;
@@ -1053,9 +1072,7 @@ export default class GameScene extends Phaser.Scene {
         this.applyHit(p.owner, target, { damage, knock: 3, special: false, dir: Math.sign(target.x - p.x) || dir, onHit: p.onHit }, now);
         continue;
       }
-      // falloff: sát thương đổi theo quãng bay (Quick Draw); vật đã bị ghim hay dội lại thì thôi, dùng số gốc
-      const fo = p.falloff ? p.falloff(p) : p;
-      this.applyHit(p.owner, target, { damage: fo.damage, knock: fo.knock, special: p.special ?? true, light: fo.light, chain: p.chain, basic: p.basic, noKnock: fo.noKnock && !p.energy, dir, onHit: p.onHit }, now);
+      this.applyHit(p.owner, target, { damage: p.damage, knock: p.knock, special: p.special ?? true, light: p.light, chain: p.chain, basic: p.basic, echoed: p.echoed, dir, onHit: p.onHit }, now);
     }
     this.projectiles = this.projectiles.filter((p) => !p.dead);
     this.warnings = this.warnings.filter((w) => now < w.until);
@@ -1195,7 +1212,7 @@ export default class GameScene extends Phaser.Scene {
 
   // ---------- Kết thúc trận ----------
   endMatch(winner) {
-    if (this.over || this.rewind || deathRewind(this, winner)) return;
+    if (this.over || this.rewind) return;
     this.over = true;
     this.stopped = null;
     // Cú hạ gục: khựng một nhịp rồi quay chậm
@@ -1316,7 +1333,6 @@ export default class GameScene extends Phaser.Scene {
     for (const f of this.fighters) f.draw(this.gfx, now);
     for (const f of this.fighters) if (f.standInFront) f.drawStand(this.gfx, now);
     this.drawProjectiles(now);
-    for (const f of this.fighters) drawScope(this.fx, f, now);
     this.drawMenace(this.fx, now);
     this.drawAim();
     this.uiFx.clear();
@@ -1425,6 +1441,7 @@ export default class GameScene extends Phaser.Scene {
       if (!n || f.wolf) return;
       const total = n * S + (n - 1) * GAP;
       const x0 = i === 0 ? this.uiL + 52 : this.uiR - 52 - total;
+      if (f.char.gun) drawCylinder(g, f, i === 0 ? x0 + total + 34 : x0 - 34, Y + S / 2, now); // ổ đạn 6 lỗ
       for (let k = 0; k < n; k++) {
         const x = x0 + k * (S + GAP);
         const r = this.rewind ? 1 : f.specialReady(now, k);
