@@ -77,9 +77,9 @@ Nhân vật vẽ trên khung người que: khối màu hai tông sáng tối, m�
 Bảng tóm tắt bộ chiêu từng nhân vật: `design/bo-chieu.md`.
 
 Mã vẽ: `src/figures/` (`core.js` bộ vẽ chung, `props.js` khung vẽ đồ vật, `stick/` từng nhân vật). Xem tất cả hình bằng `npm run dev` rồi mở `/design/tat-ca.html`.
-Phong cách vẽ (JoJo Stick Nodes, không viền, dáng mảnh): `src/figures/stick/`, mỗi nhân vật một file gồm người, Stand và đồ vật. Đã vào game: Sale, Westwood, Ringo (nối ở `stick/index.js`). Vẽ xong, chưa vào game: Jotaro, DIO (kèm Stand). Ghi chú đối chiếu với ảnh gốc: `design/ghi-chu/`. Xem ở `/design/thu-phong-cach.html?who=dio` và `/design/thu-do-vat.html?who=johngalli`.
+Phong cách vẽ (JoJo Stick Nodes, không viền, dáng mảnh): `src/figures/stick/`, mỗi nhân vật một file gồm người, Stand và đồ vật. Đã vào game: Sale, Westwood, Ringo (nối ở `stick/index.js`). Vẽ xong, chưa vào game: Jotaro, DIO (kèm Stand), Jonathan, Dio Phần 1, Johngalli A. (kèm Manhattan Transfer). Ghi chú đối chiếu với ảnh gốc: `design/ghi-chu/`. Xem ở `/design/thu-phong-cach.html?who=dio` và `/design/thu-do-vat.html?who=johngalli`.
 
-Đã có hình, chưa có bộ chiêu nên chưa vào màn chọn: DIO + The World, Jotaro + Star Platinum, Pucci + Whitesnake / C-MOON / Made in Heaven. Hình cũ đã xoá, phải vẽ mới: Jonathan, Dio (Phần 1), Death 13, Johngalli A. (mới có súng) + Manhattan Transfer, Weather Report + Stand.
+Đã có hình, chưa có bộ chiêu nên chưa vào màn chọn: DIO + The World, Jotaro + Star Platinum, Pucci + Whitesnake / C-MOON / Made in Heaven, Jonathan, Dio (Phần 1), Johngalli A. + Manhattan Transfer. Hình cũ đã xoá, phải vẽ mới: Death 13, Weather Report + Stand.
 
 Dưới tên nhân vật là các ô chiêu 1, 2, 3...: viền trắng là chiêu đang chọn, ô vàng là dùng được, ô tối là đang hồi (phần sáng dâng dần lên).
 
