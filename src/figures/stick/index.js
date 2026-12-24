@@ -2,6 +2,8 @@
 import sale from './sale.js';
 import westwood from './westwood.js';
 import ringo from './ringo.js';
+import jotaro from './jotaro.js';
+import dio from './dio.js';
 import pucci from './pucci.js';
 import toyohiro from './toyohiro.js';
 import requiem from './requiem.js';
@@ -11,7 +13,7 @@ import pinocchio from './pinocchio.js';
 import beasts from './beasts.js';
 import fablecast from './fablecast.js';
 
-const GAME = { sale, westwood, ringo, pucci, toyohiro, requiem, diavolo, vangogh, pinocchio, beasts, fablecast };
+const GAME = { sale, westwood, ringo, jotaro, dio, pucci, toyohiro, requiem, diavolo, vangogh, pinocchio, beasts, fablecast };
 
 export const STICK = {}; // tên hình (look.sn, standLook.sn) -> { draw, legs, build, chest... }
 export const ITEMS = {}; // tên nhân vật -> { tên đồ vật: hàm vẽ }

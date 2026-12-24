@@ -21,7 +21,7 @@ const RISE = 140;
 const HIT = 90;
 const KEEP = 170;
 const BACK = 240;
-const ARM = { punch: { reach: 74 }, rush: { reach: 82 }, kick: { reach: 92 }, barrage: { reach: 96 } }; // với xa bao nhiêu tính từ chân cột
+const ARM = { punch: { reach: 74 }, rush: { reach: 82 }, kick: { reach: 92 }, barrage: { reach: 96 }, finger: { reach: 300 } }; // với xa bao nhiêu tính từ chân cột
 
 const FLURRY = 2000; // cánh tay thép đấm liên hoàn bấy lâu
 const keep = (v) => (v.move === 'barrage' ? FLURRY : KEEP); // giữ đòn bấy lâu rồi mới rút về
@@ -104,7 +104,7 @@ function tipOf(f, now) {
   if (a.kick) return { x: f.x + f.face * 84, y: y + 12 };
   if (a.rush) return { x: f.x + a.vec.x * 56, y: y + a.vec.y * 56 };
   if (a.melee) {
-    const q = f.standFist(now);
+    const q = f.standFist(now); // Inhale không phải cú đánh nên không có đầu mút, cột không dội
     if (!q || q.ext <= 0.5) return null;
     return a.spot ? { x: q.x - a.spot.nx * 6, y: q.y - a.spot.ny * 6 } : q; // Kinetic Punch dừng ngay mặt sàn: tính như đấm lún vào
   }
@@ -128,7 +128,7 @@ function catchBlows(r, s, dt) {
     s.lastNo[i] = a.no;
     const [dx, dy] = [f.x - tip.x, f.torso.position.y - 20 - tip.y]; // ngược hướng đánh
     const n = Math.hypot(dx, dy) || 1;
-    s.swing[i] = { no: a.no, ...at, move: a.flurry ? 'barrage' : a.kick ? 'kick' : a.rush ? 'rush' : 'punch', ux: dx / n, uy: dy / n, damage: a.flurry ? a.damage : Math.max(BLOW_MIN, a.damage), hits: a.hits || 1, foeHp: foe.hp };
+    s.swing[i] = { no: a.no, ...at, move: a.flurry ? 'barrage' : a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'rush' : 'punch', ux: dx / n, uy: dy / n, damage: a.flurry ? a.damage : Math.max(BLOW_MIN, a.damage), hits: a.hits || 1, foeHp: foe.hp };
     scene.burst(at.x, at.y, 12, 0xffffff);
   });
   for (const v of s.arms) {
@@ -139,7 +139,7 @@ function catchBlows(r, s, dt) {
       const [dx, dy] = [f.x - v.x, f.torso.position.y - v.y];
       const d = dx * v.ux + dy * v.uy;
       const off = Math.abs(dy * v.ux - dx * v.uy); // lệch khỏi đường đánh
-      if (v.hit[i] > beat || d < -20 || d > ARM[v.move].reach + 18 + 50 * Math.abs(v.uy) || off > 85 - 45 * Math.abs(v.uy)) return;
+      if (v.hit[i] > beat || d < -20 || d > ARM[v.move].reach + 18 + 50 * Math.abs(v.uy) || off > (v.move === 'finger' ? 60 : 85 - 45 * Math.abs(v.uy))) return;
       const dir = Math.sign(v.ux) || 1;
       const last = beat === v.hits - 1;
       const k = last ? 9 : 0.8; // đấm liên hoàn: các cú đầu chỉ giữ chân, cú cuối mới hất văng
@@ -229,6 +229,19 @@ function drawArm(g, v) {
       limb(g, root, elbow(root, hand, ARM.barrage.reach / 2 + 3), hand);
     }
     if (b.t < FLURRY + 60) drawBarrageFront(g, b);
+    return;
+  }
+  if (v.move === 'finger') {
+    // Star Finger: bàn tay thép thò ra, hai ngón vươn dài đâm thẳng
+    const hand = at(46 * rise * (1 - back), 0);
+    limb(g, at(-4, 0), elbow(at(-4, 0), hand, 26), hand);
+    const tip = 46 + (ARM.finger.reach - 46) * hit * (1 - back);
+    for (const y of [-5, 4]) {
+      for (const [w, color, o] of [[4.4, 0x6c7492, 0], [2.6, 0xaab4ca, -0.8], [0.9, 0xe6ebf6, -1.8]]) {
+        g.fillStyle(color, rise);
+        g.fillPoints([at(40 * (1 - back), y - w + o), at(tip - 10, y - w * 0.7 + o), at(tip + (y < 0 ? 0 : 6), y + o), at(tip - 10, y + w * 0.7 + o), at(40 * (1 - back), y + w + o)], true);
+      }
+    }
     return;
   }
   // Đấm một tay, hoặc hai tay chộp tới (Guard Toss, Deadlock)

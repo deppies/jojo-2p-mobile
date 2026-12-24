@@ -49,3 +49,18 @@ Ghi từ các trang và ảnh đã mở xem ngày 2026-12-22. Hình vẽ: `src/f
 - Gáy: chùm lọn thẳng mảnh từ sau tai chĩa ra sau và xuống; vẽ ngắn hơn bản gốc vì người dùng muốn nhỏ. Có tóc mai trước tai.
 - Băng trán hạ thấp, trái tim ở mép trước.
 - Người dùng bảo làm lại lần nữa (cùng ngày): bản đo sát hình nghiêng trông hẹp, nhiều gai mảnh, rối ở cỡ nhỏ. Bản hiện tại: 7 gai to và đầy, xoè từ sau ra trước; mỗi gai một mảng tối ở mép sau lõm, một mảng sáng ở mép trước bầu; gáy 3 lọn ngắn.
+
+## Cách đánh, cảnh đáng nhớ (xem 2026-12-24, để làm chiêu)
+Trang đã đọc: https://jojowiki.com/The_World (Abilities), https://jojowiki.com/Dio_Brando (Personality, Abilities), https://jojowiki.com/DIO%27s_World_(Story_Arc) (trận cuối).
+Ảnh đã mở (cỡ nhỏ, jojowiki.com/File:...): TheWorldMudaRushAnime, WorldKnives, JotaroKnives, Kakyoin_Death, DIO_WRYYYYYYYYY_Anime, StandPower, Clash_SPvsTW, DIO_High_Anime, SCep47-33, The_World_Knives, TheWorldTimeStop, The_World_&_Hierophant.
+- The World: cận chiến, tầm hiện hình khoảng 10 m, không tự đánh được kẻ ở xa. Chủ yếu đấm liên hoàn (MUDA MUDA), thỉnh thoảng đá. Khoẻ và nhanh hơn Star Platinum; hơn cả về kỹ thuật: đá thấp, động tác giả.
+- Dừng thời gian: lúc đầu 5 giây, sau khi hút máu Joseph tới 9 giây. Phải chủ động bật nên đánh bất ngờ thì không kịp dừng. Dùng để né, dời chỗ, dời đối thủ, đánh lén; người ngoài thấy như dịch chuyển tức thời.
+  Vật ném trong lúc dừng bay thêm vài mét rồi khựng lại, hết dừng mới bay tiếp.
+- Dao: lấy ở cửa hàng, dừng thời gian rồi ném cả loạt vây quanh Jotaro; thời gian chạy lại thì bay vào cùng lúc; ném thêm một con dao cuối. Trước đó ném một con vào cổ Joseph. Ảnh: dao toả tròn, mũi chĩa vào giữa.
+- Đấm xuyên bụng Kakyoin trong lúc dừng; Kakyoin văng vào tháp nước. Ảnh: Stand đứng trước, tay duỗi thẳng.
+- Dời đối thủ: Polnareff leo cầu thang mà cứ thấy mình ở bậc dưới; Phillips chạy khỏi xe lại thấy mình trong xe.
+- Vật quanh mình: búng ngón tay gạt Emerald Splash; đấm ống khói cho gạch vụn văng vào Joseph; ném người Phillips vào xe; nhổ biển báo giao thông định chặt đầu Jotaro (SCep47-33: biển tròn xanh, cán dài); ép xe lu từ trên xuống.
+- Ma cà rồng: cắm ngón tay vào người để hút máu, hồi thương tích (chân đứt nối lại); bắn máu từ chân làm Jotaro mù một lúc rồi đá; bản Phần 1 có tia mắt và đóng băng (Phần 3 trong truyện không dùng, game Heritage for the Future thì có tia mắt).
+- Mồi tóc (flesh bud) cắm vào trán để điều khiển người.
+- Đòn cuối: cú đá của The World đối cú đấm của Star Platinum.
+- Tính cách khi đánh: ung dung, trêu đùa, bước chậm tới gần; giữ khoảng cách khi thấy nguy hiểm; dùng mọi thủ đoạn để thắng.

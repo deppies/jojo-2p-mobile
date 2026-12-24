@@ -1,5 +1,10 @@
 // Máu tóe khi trúng đạn: giọt máu bay theo đường đạn, rơi xuống, đọng thành vệt trên đất rồi mờ dần. Chỉ để nhìn, không ảnh hưởng trận.
+// Dao của DIO đã cắm vào đất, bục, vách (kind 'knife', moves/dio.js stickKnife) cũng nằm chung danh sách này.
 // scene.blood là dữ liệu thuần, đếm tuổi bằng dt: cả trận khựng thì máu đứng yên theo, Mandom tua thì máu bay ngược lại (GameScene.record / restore).
+
+import { begin } from './figures/core.js';
+import { px } from './figures/props.js';
+import { ITEMS } from './figures/stick/index.js';
 
 const MOST = 160; // nhiều nhất bấy nhiêu giọt cùng lúc
 const DARK = 0x7d0912;
@@ -42,6 +47,13 @@ export function stepBlood(scene, dt) {
   const k = dt / (1000 / 60);
   for (const b of scene.blood) {
     b.age += dt;
+    const q = b.kind === 'knife' && scene.terrain.plats[b.plat];
+    if (q) {
+      // Dao cắm trên bục thì đi theo bục; bục biến mất thì dao cũng mất
+      b.x += q.dx;
+      b.y += q.dy;
+      if (!q.active) b.age = b.life;
+    }
     if (b.kind !== 'drop') continue;
     b.vy += 0.5 * k;
     b.vx *= 0.985 ** k;
@@ -67,6 +79,9 @@ export function drawBlood(g, scene) {
         const [c, s] = [Math.cos(a), Math.sin(a)];
         g.fillTriangle(b.x - s * r * 0.4, b.y + c * r * 0.4, b.x + s * r * 0.4, b.y - c * r * 0.4, b.x + c * r * far, b.y + s * r * far);
       }
+    } else if (b.kind === 'knife') {
+      begin(g, b.x, 1, Math.min(1, (1 - t) * 2));
+      ITEMS.dio.knife(px({ x: b.x - Math.cos(b.ang) * b.r * 1.6, y: b.y + Math.sin(b.ang) * b.r * 1.6 }, b.ang, b.r / 4)); // mũi lún vào trong một chút
     } else if (b.kind === 'drop') {
       // Giọt đang bay kéo đuôi ngược hướng bay
       const a = Math.min(1, (1 - t) * 3);

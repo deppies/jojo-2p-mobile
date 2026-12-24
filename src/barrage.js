@@ -27,6 +27,9 @@ export const hash = (i) => {
 // Cú cuối chạm lúc nào (khớp với nhịp tính sát thương: cú thứ hits)
 export const finishAt = (b) => b.ms * (1 - 1 / b.hits);
 
+// Còn trong loạt đấm (cú cuối chưa co tay lấy đà)
+export const stillWild = (b) => b.t < finishAt(b) - WIND;
+
 // ---------- Hai tay ----------
 // Tay i (0, 1) đang ở đâu: { x, y, from: vai, ext: duỗi 0..1, active: đang là tay đấm }
 export function barrageArm(b, i) {

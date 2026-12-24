@@ -2,12 +2,12 @@
 import { F, M, L, fold, dot, free, corner, lerp, add, hem, flat, P, ARM, LEG, nline, nP } from './common.js';
 
 const J = {
-  coat: flat('#4b413d'), coatD: '#332b2a', coatH: '#6d6058', coatB: flat('#2c2526'), line: '#87786c', // nâu đen ngả ấm
-  lin: flat('#efe7cb'), linD: flat('#c0b594'), linL: '#988c6e',
-  pant: flat('#463d3b'), pantD: '#302929', pantH: '#655953', pantB: flat('#2a2424'),
+  coat: flat('#47423d'), coatD: '#292624', coatH: '#756d62', coatB: flat('#252221'), line: '#91877a', // nâu xám, bóng sâu
+  lin: flat('#efe7cb'), linIn: flat('#d6ccac'), linD: flat('#c0b594'), linL: '#988c6e',
+  pant: flat('#423d39'), pantD: '#272422', pantH: '#6a6259', pantB: flat('#242120'),
   tank: flat('#93a184'), tankD: '#71806a', tankH: '#b3bf9f', tankL: '#59674f', tab: flat('#b3a6da'), tabD: '#8577b4',
   skin: flat('#f0be94'), skinD: '#d09a72', skinB: flat('#c08c69'), skinH: '#fbd9b6',
-  hat: flat('#463c3a'), hair: flat('#23212c'), hairB: flat('#17161e'), hairH: '#5d596f', brim: flat('#2c2526'),
+  hat: flat('#433e3a'), hair: flat('#23212c'), hairB: flat('#17161e'), hairH: '#5d596f', brim: flat('#262322'),
   gold: flat('#f2bd3a'), goldD: flat('#b27c1e'), goldH: '#ffe79a',
   teal: flat('#35a596'), yel: flat('#ecc04c'), red: '#cf4b45', pt: '#7d5a1c',
   shoe: flat('#39445a'), shoeD: '#262e40', shoeB: flat('#232a3a'), shoeH: '#76849f',
@@ -106,9 +106,12 @@ function cap(H) {
   F(H, '4,4.6 15.6,5.8! 21,4 25.4,0.6! 18.6,2.4 11,3.8', J.coatH);
 }
 
+// khuôn đầu và bóng quai hàm, dùng chung cho Jotaro và Star Platinum (người dùng chốt hai đầu cùng dáng)
+const SKULL = '0,15.4 10,11.6 14.8,2 13.8,-7 8.4,-14.8! 1,-16 -7.6,-12.4 -13,-5 -14.6,3 -10,11.6';
+const JAW = '-9.4,-10.6 -7.6,-12.4 1,-16 8.4,-14.8! 11,-11! 4,-12.4 -1,-10.6 -4.6,-5!';
 function head(H) {
-  P(H, '0,15.4 10,11.6 14.8,2 13.8,-7 8.4,-14.8! 1,-16 -7.6,-12.4 -13,-5 -14.6,3 -10,11.6', J.skin);
-  F(H, '-9.4,-10.6 -7.6,-12.4 1,-16 8.4,-14.8! 11,-11! 4,-12.4 -1,-10.6 -4.6,-5!', J.skinD); // quai hàm
+  P(H, SKULL, J.skin);
+  F(H, JAW, J.skinD); // quai hàm
   F(H, '-4,6! 15,6! 14.8,-1 13,-4.4! 8,-2.4 3,-0.8 -3,-1!', J.skinD); // bóng lưỡi trai
   // tóc gáy ngắn, lọn to chĩa ra sau, hai lớp
   M(H, ['-6,-6! -13,-10! -20.4,-11.4! -17.4,-5.6! -24,-4.4! -18.6,0.4! -25.4,5! -19,7! -25,13.4! -18.6,14! -21.6,21.4! -14,20! -4,16!'], J.hairB, 0.25);
@@ -128,10 +131,10 @@ function head(H) {
 function jotaro(R, around = (fn) => fn()) {
   const { T, H } = R;
   const h = hem(R, 1.4, 7, 19);
-  const at = (t, k = 0) => add(lerp(h.b, h.f, t), DN, k);
+  const at = (t, k = 0, x = 0) => add(add(lerp(h.b, h.f, t), DN, k), h.ax, x * R.k); // x: lệch ra trước (+) hay ra sau (-)
   // vạt áo phía xa: lót kem bên trong, mép vải ngoài
-  free([corner(T(-11, 10)), corner(T(12, 10)), corner(at(1, -1)), corner(at(0.72, 3)), corner(at(0.4, -2)), corner(at(0))], J.linD, 0);
-  for (const [t, u] of [[0.52, 0.46], [0.66, 0.62], [0.8, 0.78]]) crease(lerp(T(4, 4), at(t), 0.2), at(u + 0.03, -1), 1, h.ax, J.linL);
+  free([corner(T(-11, 10)), corner(T(12, 10)), corner(at(1, -1)), corner(at(0.72, 3)), corner(at(0.4, -2)), at(0.2, 3), corner(at(0, 1, -8)), lerp(T(-13, 2), at(0, 1, -8), 0.5)], J.linIn, 0);
+  for (const [t, u] of [[0.08, 0.02], [0.24, 0.2], [0.52, 0.46], [0.66, 0.62], [0.8, 0.78]]) crease(lerp(T(4, 4), at(t), 0.2), at(u + 0.03, -1), 1, h.ax, J.linD);
   free([corner(T(6, 10)), corner(T(13.4, 10)), lerp(T(13.6, 0), h.f, 0.5), corner(at(1, -1)), corner(at(0.85, 1.4))], J.coatB, 0);
   arm(R.armB, true);
   around(() => leg(R.legB, true));
@@ -169,14 +172,17 @@ function jotaro(R, around = (fn) => fn()) {
   P(T, '8.6,58! 14,54 15.6,45 14,33 14.8,18 13.6,5! 10.8,5! 11.8,18 10.8,32 12,43', J.lin);
   F(T, '14,54 15.6,45 14,33 14.8,18 13.6,5! 12.8,5! 13.6,18 12.6,33 14,45', J.linD);
   for (const s of ['12,46 13.6,43 14.6,42', '11.2,27 12.8,25 14,25']) fold(T, s, 0.5, J.linL);
-  // vạt áo phía gần, gấu lượn sóng
-  free([corner(T(-11, 14)), corner(T(-0.6, 14)), lerp(T(0.6, 2), at(0.44), 0.45), corner(at(0.44, 1)), at(0.34, 3.4), corner(at(0.22, 0)), at(0.1, 3), corner(at(0, 0)), lerp(T(-12.6, 2), h.b, 0.45)], J.coat, 0);
-  free([corner(T(-11, 14)), corner(T(-7.8, 14)), lerp(T(-9, 2), at(0.13), 0.5), corner(at(0.13, 2.4)), corner(at(0)), lerp(T(-12.6, 2), h.b, 0.45)], J.coatD, 0);
-  crease(T(-6, 9), at(0.23, 0.4), 2, h.ax, J.coatD);
-  crease(T(-3, 7), at(0.35, 2.4), 1.7, h.ax, J.coatD);
-  crease(T(-5, 2), at(0.29, 1.4), 1, h.ax, J.coatH);
-  crease(T(-9.6, 4), at(0.08, 1.6), 0.8, h.ax, J.coatH);
-  free([corner(T(-1.6, 13)), lerp(T(-0.4, 2), at(0.42), 0.45), corner(at(0.41, 1.4)), corner(at(0.47, 0.4)), lerp(T(1.6, 2), at(0.46), 0.45), corner(T(0.4, 13))], J.lin, 0); // mép lót
+  // vạt áo phía gần: hất ra sau, mép trước lật lên thấy lót kem (dáng theo video tham khảo)
+  const tail = at(0, -15, -20);
+  const edge = at(0.12, -5, -1);
+  const bow = add(lerp(T(-13, 2), tail, 0.5), h.ax, -2 * R.k);
+  free([corner(T(-3, 13)), corner(T(0.8, 13)), lerp(T(1, 0), edge, 0.5), corner(at(0.12, -2, 3)), corner(edge), lerp(T(-3, 0), edge, 0.5)], J.lin, 0);
+  free([corner(T(-11, 14)), corner(T(-0.6, 14)), lerp(T(-1, 0), edge, 0.5), corner(edge), at(0.04, -4, -5), corner(at(0, -9, -8)), at(0, -8, -13), corner(tail), bow], J.coat, 0);
+  free([corner(T(-11, 14)), corner(T(-7.8, 14)), lerp(T(-9, 2), at(0, -9, -11), 0.5), corner(at(0, -8.4, -13)), corner(tail), bow], J.coatD, 0);
+  crease(T(-5.4, 9), at(0, -7, -7), 2, h.ax, J.coatD);
+  crease(T(-2.6, 7), at(0.06, -5, -3), 1.5, h.ax, J.coatD);
+  crease(T(-4.4, 2), at(0.02, -6, -5), 0.9, h.ax, J.coatH);
+  crease(T(-9.6, 4), at(0, -12, -16), 0.9, h.ax, J.coatH);
   // thân áo gần
   P(T, '-3.6,58! -12.8,55 -16.6,44.6 -13.4,29 -11,12! 0,12! 0.4,28 3.2,44 0,55.6', J.coat);
   F(T, '-3.6,58! -12.8,55 -16.6,44.6 -13.4,29 -11,12! -7.4,12! -8.6,28 -9.8,43 -6,55', J.coatD);
@@ -220,7 +226,7 @@ function jotaro(R, around = (fn) => fn()) {
 
 // ---------- Star Platinum ----------
 const Z = {
-  skin: flat('#9180dc'), skinB: flat('#5f4ea3'), d: flat('#6a58b6'), h: '#c3b8f7', ln: '#443583', face: flat('#6a58b6'), chin: flat('#4c3994'), chinH: '#7460c2',
+  skin: flat('#806ad6'), skinB: flat('#4d3d94'), d: flat('#5644a6'), h: '#b9aaf6', ln: '#35276f', chin: flat('#3f2e86'), chinH: '#6551b8',
   hair: flat('#1e1730'), hairB: flat('#120d1f'), hairH: flat('#64559a'),
   gold: flat('#d9b162'), goldB: flat('#8f7040'), goldD: flat('#a37b3a'), goldH: '#f7e3ac', gem: flat('#e9eef4'), gemD: '#a9b4c8',
   str: flat('#f0c650'), strB: flat('#ab8a3a'),
@@ -351,78 +357,54 @@ function sLeg({ U, L: shin, F: Ft }, far) {
   boss(U, 3.2, 98, 6.8, 3.1, far);
 }
 
-// Tóc mọc thẳng từ mép băng trán, dựng lên thành khối dày rồi thổi chéo ra sau. Mỗi lọn: [điểm sống lọn, nửa bề rộng gốc]
-const S_CAP = '15.6,9! 18,14 18,22 13,29 4,31 -6,29 -15,23 -20,14 -19.6,5 -15,-2 -11.6,-5.6 -10,-4! -7,3 -5,7! 4,6.6! 15.6,7!';
-const S_LOCK = [
-  [[[12.4, 16], [15.6, 25], [12, 32], [14, 38], [10.4, 45]], 5.4],
-  [[[7, 18], [8.4, 28], [2, 35], [2.6, 42], [-4.6, 50]], 6.6],
-  [[[1, 18], [-2, 28], [-10.6, 33], [-12, 40], [-21.6, 46]], 7],
-  [[[-4, 16], [-10, 23], [-20.6, 25], [-25, 32], [-36, 35]], 7],
-  [[[-7, 11], [-16, 13], [-26, 11.4], [-32, 16.6], [-43, 16.4]], 6.8],
-  [[[-8, 5], [-17, 4.6], [-25, 0.6], [-31, 3.6], [-41, -0.6]], 6.2],
-  [[[-9, 1], [-15, -3], [-21, -9], [-26, -8.4], [-32, -14.6]], 5],
-];
-const S_TIP = [ // ngọn nhỏ tách ra giữa các lọn lớn
-  [[[8, 26], [6.4, 34], [8.6, 39], [4.6, 45]], 3.2], [[[-4, 28], [-5, 36], [-10.6, 41], [-11, 48.6]], 3.4],
-  [[[-14, 25], [-18.6, 32], [-26, 35], [-28.4, 41.6]], 3.4], [[[-20, 16], [-28, 21.6], [-35, 21.6], [-41, 26]], 3.2],
-  [[[-21, 6], [-29, 8.6], [-35.6, 6], [-43, 8]], 3], [[[-17, -3], [-25, -3], [-30.6, -7], [-37, -7]], 2.8],
-];
-// Dựng lọn tóc bụng đầy, vót nhọn quanh sống lọn; lệch (dx, dy) để làm mép sáng
-function lock([q, w], dx = 0, dy = 0) {
-  const a = [], b = [], n = q.length - 1, r = (v) => Math.round(v * 100) / 100;
-  for (let k = 0; k < n; k++) {
-    const p = q[Math.max(0, k - 1)], t = q[k + 1], l = Math.hypot(t[0] - p[0], t[1] - p[1]);
-    const h = w * (1 - k / n) ** 0.7, nx = (-(t[1] - p[1]) / l) * h, ny = ((t[0] - p[0]) / l) * h;
-    a.push(`${r(q[k][0] + nx + dx)},${r(q[k][1] + ny + dy)}`);
-    b.unshift(`${r(q[k][0] - nx + dx)},${r(q[k][1] - ny + dy)}`);
-  }
-  return [...a, `${q[n][0]},${q[n][1]}!`, ...b].join(' ');
-}
-const S_ALL = [...S_TIP, ...S_LOCK].map(([q, w]) => [q.map(([x, y], k) => (k < 2 ? [x, y] : [x * 0.92, 10 + (y - 10) * 0.9])), w]);
-const S_RIM = S_ALL.map((l) => lock(l, -0.5, -1)); // mép tím ló dưới mỗi lọn
-const S_DARK = S_ALL.map((l) => lock(l));
-const S_BAND = [ // khe sáng mảnh uốn theo lọn
-  ['13.4,17 14.8,24 11.6,31 13,37', 0.5], ['9.4,15 10,24 5,31 4.6,38 0.6,44', 0.6], ['4,16 3,26 -4.6,32 -6.6,39', 0.55], ['-0.4,18 -5,27 -13,32 -17,40', 0.6],
-  ['-5,15 -12,20 -20,21.6 -26.6,29', 0.6], ['-8.6,17 -14,24 -22,28', 0.45], ['-9,10 -17,11 -26,8.6 -34,13.6', 0.6], ['-12,14 -20,16.4 -27,15', 0.45],
-  ['-11.4,5 -18,3.4 -25,-1 -33,1', 0.55], ['-12,0 -16.6,-4.4 -22,-8.4', 0.5],
-];
+// Đầu theo góc nghiêng của bản thiết kế anime SC-STD001-03: tóc phồng ra trước trán rồi lượn sóng dài ra sau, ngọn hất lên.
+// Toạ độ đo từ bản thiết kế; sFit thu bớt phần tóc sau và phần trên cho vừa khung người.
+const sFit = (s) => s.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${(x < 0 ? x * 0.74 : +x).toFixed(2)},${(y > 9 ? 9 + (y - 9) * 0.76 : +y).toFixed(2)}`);
+const S_HAIR = sFit('12.4,9! 13.4,13 17.7,19.4 16.4,24.8 11,31 7,34.4 0.6,40 -5.6,44 -12.5,43! -6.4,40.6 -4.4,36.8! -12,38.6 -20.8,37.9 -27,42.8 -33.2,44.1! -28.4,39 -26,34.8! -36,37.6 -45,35 -51.9,36.7! -49,31.6 -40,31.6 -33.4,27.9! -44,23.4 -49.8,26! -46,20.4 -37,21 -28.7,18.8! -41.5,16 -52.4,18.4 -57.6,23.3! -55.6,14.6 -46.4,9.4 -35.4,7.6! -45.2,1.4 -51,0.8 -57.1,3.3! -51.4,-3.2 -42,-1.8 -36,-1! -44,-6 -50,-8.7! -42,-8.4 -34,-5! -38,-9.6 -44,-13.6! -30.5,-9.6 -19,-7 -12.4,-9.4! -8,-5! -6,9!');
+const S_RIM = S_HAIR.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${(x - 0.5).toFixed(2)},${(y - 1).toFixed(2)}`); // mép tím ló dưới
+const S_BAND = [ // khe tím uốn theo lọn
+  ['14.4,16 13.4,23 8,29.6 1,35.4 -5,41', 0.8], ['9.7,13.9 6.6,23 -0.6,27.3 -11.6,26 -17.4,29.8 -23.6,34 -35.4,34.6', 1],
+  ['3.6,29.7 -3.6,34.6 -12,35.4 -20,35.8', 0.7], ['7.4,12.6 4,18 -3.7,20.4 -11,19.4 -20.2,15 -31,17.4 -42.1,14.6', 1],
+  ['3,11 -3.7,14 -12,12.4 -21.4,12.8', 0.75], ['-20,24 -28,24.6 -35,23.6 -42,23.2', 0.7],
+  ['-13.5,7 -22,6.6 -33,3.6 -43.9,-0.4', 0.9], ['-15,1.4 -22,-0.6 -29,-5.6 -36,-9.6', 0.8], ['-26,10.8 -34,11.6 -43,12.6 -50,16', 0.7],
+].map(([q, w]) => [sFit(q), w]);
 function sHead(H) {
-  for (const l of S_RIM) F(H, l, Z.hairH);
-  // mặt trống, hàm góc cạnh thon về trước; chỉ có bóng quai hàm
-  P(H, '0,15.4 10,11.6 14.8,2 14.8,-6 14.2,-12.4 13,-17.2! 11,-19 5.4,-18.8! -6,-14.8! -11.4,-7.4 -13.4,3 -10,11.6', Z.skin);
-  F(H, '-11.4,-7.4 -6,-14.8! 5.4,-18.8! 6.4,-16.4! -3.6,-12.2! -7.4,-6!', Z.face);
-  // chụp cằm: miếng ôm sát mũi cằm, mép trên phẳng, đáy bo tròn
-  P(H, '6.6,-14! 13.9,-13.4! 13.3,-17 11.2,-19.4 7.4,-19.4 6,-17', Z.chin);
-  F(H, '7.8,-14.6! 13.2,-14.1! 12.9,-15.6 7.8,-15.9', Z.chinH);
-  // mảng sẫm mỏng dưới băng trán, một dải chạy xuống sống mũi
-  F(H, '-6,9! 15.2,9! 15,4.6 13,3.4! 12.4,-0.4 11.4,-3.6! 9.9,-3.6! 9.2,-0.4 8.4,3.4! 3.4,3.4 -1.6,4.6 -5.6,6.6!', Z.hair);
-  P(H, S_CAP, Z.hair);
-  for (const l of S_DARK) F(H, l, Z.hair);
-  for (const [s, w] of S_BAND) fold(H, s, w, Z.hairH);
-  // tai đĩa tròn hai vòng
-  dot(H(-7.2, -0.6), 5.4, Z.ln);
-  dot(H(-7, -0.4), 4.7, Z.skin);
-  dot(H(-7, -0.4), 3, Z.ln);
-  dot(H(-6.8, -0.2), 2.4, Z.d);
-  // băng trán ba mảnh: hai cánh vót về phía tai, giữa là bầu dục dựng đứng
-  P(H, '-9.6,13! -3,11.8 4.8,12.2! 4.8,6.4! -2,7 -8.2,9.4!', Z.gold);
-  P(H, '10.4,12! 16.4,11! 16.2,6.2! 10.4,6.4!', Z.gold);
-  F(H, '-6.6,11! -2,10.4 3.8,10.8! 3.8,8! -1.6,8.4!', Z.hairB);
-  F(H, '11.6,10.6! 15.2,9.8! 15,7.6! 11.6,7.8!', Z.hairB);
-  fold(H, '-9.2,12.7 -3,11.4 4.4,11.8', 0.6, Z.goldH);
-  P(H, '7.6,15.4 10.4,13 11,9.4 10.4,5.8 7.6,3.4 4.8,5.8 4.2,9.4 4.8,13', Z.goldD);
-  P(H, '7.7,14.6 9.8,12.4 10.2,9.4 9.8,6.4 7.7,4.4 5.6,6.4 5.2,9.4 5.6,12.4', Z.gold);
-  P(H, '7.7,13 8.9,11.6 9.2,9.4 8.9,7.2 7.7,5.8 6.5,7.2 6.2,9.4 6.5,11.6', Z.gem);
-  F(H, '7.7,5.8 6.5,7.2 6.2,9.4 6.5,11.6 7.2,8.4', Z.gemD);
+  F(H, S_RIM, Z.hairH);
+  // mặt trống, cùng khuôn đầu với Jotaro
+  P(H, SKULL, Z.skin);
+  F(H, JAW, Z.d);
+  // chụp cằm ôm mũi cằm
+  P(H, '6,-10.6! 12,-10! 10.6,-12.4 8.4,-14.8! 5,-15.9 4.8,-13.4', Z.chin);
+  F(H, '6.8,-11.4! 10.9,-11! 10,-12.4! 6.6,-12.8!', Z.chinH);
+  P(H, S_HAIR, Z.hair);
+  for (const [q, w] of S_BAND) fold(H, q, w, Z.hairH);
+  // băng trán: cánh vót dần về tai, huy hiệu tròn ở mép trước
+  P(H, '13,12.4! 3,11.4 -9.4,9! -8.8,6.6! 3,5.6 13,5.2!', Z.gold);
+  F(H, '13,5.2! 3,5.6 -8.8,6.6! -9,7.3! 3,6.8 13,6.4!', Z.goldD);
+  F(H, '9.4,10.6! 3,10 -4.6,8.7! -4.4,8! 3,7.6 9.4,7.5!', Z.hairB);
+  fold(H, '-8.8,8.7 3,10.8 10,11.6', 0.6, Z.goldH);
+  const m = (u, v) => H(12.2 + u * 3.1, 8.9 + v * 4.6);
+  P(m, O8, Z.goldD);
+  F((u, v) => m(u * 0.82, v * 0.84), O8, Z.gold);
+  F((u, v) => m(u * 0.56, v * 0.62), O8, Z.gem);
+  F((u, v) => m(u * 0.56, v * 0.62), '0,-1 -0.71,-0.71 -1,0 -0.71,0.71 -0.1,0.9 -0.3,-0.1', Z.gemD);
+  // tai đĩa tròn hai vòng, nằm ngay trên góc hàm
+  dot(H(-9.4, 0), 6, Z.ln);
+  dot(H(-9.2, 0.2), 5.2, Z.skin);
+  dot(H(-9.2, 0.2), 3.4, Z.ln);
+  dot(H(-9, 0.4), 2.7, Z.d);
 }
 
 function starPlatinum(R, around = (fn) => fn()) {
   const { T, H } = R;
   const h = hem(R, 0.74, 7, 12);
-  const at = (t, k = 0) => add(lerp(h.b, h.f, t), DN, k);
-  // vạt khăn sau: hẹp, bay ra sau
-  free([corner(T(-10.6, 7)), corner(T(3, 6)), corner(at(0.44, -2)), corner(at(0.24, -5)), corner(at(0.02, 5)), lerp(T(-13, 0), at(0), 0.5)], Z.whtB, 0);
-  crease(T(-7, 3), at(0.16, 0), 1.2, h.ax, Z.whtL);
+  const at = (t, k = 0, x = 0) => add(add(lerp(h.b, h.f, t), DN, k), h.ax, x * R.k);
+  // vạt khăn sau: rộng, hất ra sau
+  const tail = at(0, -5, -15);
+  free([corner(T(-10.6, 7)), corner(T(3, 6)), corner(at(0.44, 0)), corner(at(0.26, -3)), corner(at(0.08, 7, -2)), corner(at(0, 0, -7)), corner(tail), add(lerp(T(-12, 0), tail, 0.5), DN, -2 * R.k)], Z.whtB, 0);
+  free([corner(T(-10.6, 7)), corner(T(-6, 5)), lerp(T(-8, 0), at(0, 0, -7), 0.5), corner(at(0, 0, -7)), corner(tail), add(lerp(T(-12, 0), tail, 0.5), DN, -2 * R.k)], Z.whtD, 0);
+  crease(T(-6, 3), at(0.1, 2, -2), 1.3, h.ax, Z.whtL);
+  crease(T(-9, 4), at(0, -3, -10), 1.1, h.ax, Z.whtL);
   sArm(R.armB, true);
   pad(R.armB.U, T, true);
   around(() => sLeg(R.legB, true));
@@ -452,8 +434,8 @@ function starPlatinum(R, around = (fn) => fn()) {
   L(T, W_T2, 1.5, Z.str);
   for (const x of [-7, 11.4]) { dot(T(x, 47.4), 1.9, Z.goldD); dot(T(x + 0.2, 47.7), 1.3, Z.goldH); }
   // vạt khăn trước: hẹp, cài hai khuy, rủ chữ V, hở đùi bên hông
-  free([corner(T(-3.4, 8.6)), T(1, 5.6), T(6, 5.6), corner(T(11, 8.6)), lerp(T(13.4, 0), at(1), 0.55), corner(at(0.98, 0)), corner(at(0.8, 4)), corner(at(0.7, -1)), corner(at(0.5, 5)), lerp(T(-3, 0), at(0.5), 0.5)], Z.wht, 0);
-  free([corner(T(-3.4, 8.6)), corner(T(-0.6, 6.6)), lerp(T(0, 0), at(0.6), 0.5), corner(at(0.6, 2)), corner(at(0.5, 5)), lerp(T(-3, 0), at(0.5), 0.5)], Z.whtD, 0);
+  free([corner(T(-3.4, 8.6)), T(1, 5.6), T(6, 5.6), corner(T(11, 8.6)), lerp(T(13.4, 0), at(1), 0.55), corner(at(0.98, 0)), corner(at(0.8, 4)), corner(at(0.7, -1)), corner(at(0.5, 5)), corner(at(0.36, 1)), lerp(T(-4.4, 0), at(0.36), 0.5)], Z.wht, 0);
+  free([corner(T(-3.4, 8.6)), corner(T(-0.6, 6.6)), lerp(T(0, 0), at(0.6), 0.5), corner(at(0.6, 2)), corner(at(0.5, 5)), corner(at(0.36, 1)), lerp(T(-4.4, 0), at(0.36), 0.5)], Z.whtD, 0);
   crease(T(6, 1), at(0.76, 1.6), 1.6, h.ax, Z.whtD);
   crease(T(9.8, 3), at(0.9, 1), 1.2, h.ax, Z.whtD);
   for (const s of ['-1.6,7 4,0 9.4,7', '-1,3 4,-4.6 9,3.4', '1,-5 4.6,-9 7.4,-5.4']) fold(T, s, 0.6, Z.whtL);
@@ -490,6 +472,6 @@ function cigarette(m) {
 
 export default {
   user: { id: 'jotaro', name: 'Jotaro', draw: jotaro, legs: (R) => { leg(R.legB, true); leg(R.legF, false); }, rig: { build: 0.96, chest: 1.18, shoulder: 13.4, headScale: 0.93 } },
-  stand: { id: 'sp', name: 'Star Platinum', draw: starPlatinum, rig: { build: 0.96, chest: 1.16, shoulder: 13.6, headScale: 0.94 } },
+  stand: { id: 'sp', name: 'Star Platinum', draw: starPlatinum, rig: { build: 0.96, chest: 1.16, shoulder: 13.6, headScale: 0.93 } },
   items: [{ id: 'cigarette', name: 'Thuốc lá', draw: cigarette, big: 12 }],
 };

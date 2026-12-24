@@ -298,6 +298,9 @@ export const cmoon = {
     }
   },
 
+  // C-MOON đã giơ tay, đang bước sang mặt kế, hay mọi người còn đang rơi
+  unsteady: (s) => s.warned || s.phase === 'step' || s.drop.some(Boolean),
+
   back(g, r, s, now) {
     drawPair(g, r, s, now);
   },

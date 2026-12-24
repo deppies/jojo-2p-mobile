@@ -196,6 +196,7 @@ export const requiem = {
     }
   },
 
+  unsteady: (s) => s.phase === 'rise', // Requiem đang trồi lên: sắp ngủ gục
   camera: (r, s) => (s.phase === 'erase' ? eraseCamera(r, s) : null),
 
   skip: (s) => (s.phase === 'erase' ? eraseSkip(s) : null),

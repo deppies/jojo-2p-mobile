@@ -1,0 +1,54 @@
+# Jotaro Kujo (Phần 3)
+
+Người dùng duyệt bộ chiêu 2026-12-24. Đã viết mã: src/moves/jotaro.js (chiêu), src/flurry.js (đấm liên hoàn), src/timestop.js (dừng thời gian). Đã test bằng script 2026-12-24. Tư liệu wiki: design/ghi-chu/jotaro.md.
+
+Người dùng đã chốt (2026-12-24):
+- Lối chơi: áp sát rồi dồn đòn liên tục.
+- Điểm yếu: sợ kẻ đánh xa, giữ khoảng cách.
+- Star Platinum chỉ hiện khi ra đòn rồi biến mất.
+- Chiêu thường: một cú đấm "ORA!" nặng, có lấy đà rõ, trúng thì Đánh bay.
+- Chiêu đặc biệt: Ora Ora (đấm liên hoàn), Star Finger, dừng thời gian (có hồi chiêu, không phải chiêu tối thượng), hít mạnh.
+- Hít mạnh (cảnh hút sạch Justice; phần kéo người là tự thêm): hít khoảng 1 giây, kéo đối thủ phía trước lại gần; tầm vừa phải, đứng xa hẳn thì không hút tới.
+- Dừng thời gian: 5 giây như truyện; Jotaro đi lại và ra đòn tự do, đối thủ đứng yên. Mã: src/timestop.js.
+- Ora Ora: đau hơn hẳn Kinetic Barrage của Sale (30), hồi cũng khoảng 8 giây.
+- Star Finger: đâm rất đau, chảy máu, lấy đà lâu, hụt thì hở.
+- Star Finger dài theo anime: tầm trung, xa hơn hẳn cú đấm.
+- Hít mạnh chỉ kéo đối thủ, không kéo vật bay.
+- Dừng thời gian, chi tiết: dùng được mọi chiêu theo hồi chiêu bình thường. Đòn trúng thì dồn lại: đối thủ đứng yên, hết giờ mọi đòn nổ cùng lúc, cộng hết sát thương rồi Đánh bay, không có mức trần. Hồi khoảng 45 giây. KHÔNG gì cắt được: Jotaro bị đánh bay lúc lấy đà thì thời gian vẫn dừng. Đầu trận dùng được ngay.
+- Hai Jotaro (DIO sau này theo cùng luật): đang bị dừng vẫn bấm được chiêu dừng thời gian của mình để cử động. Người dừng trước hết 5 giây thì tới lượt họ đứng yên, người dừng sau vẫn cử động tới hết giờ của mình.
+- Hai người cùng dừng, ví dụ: giây 0 A dừng; giây 2 B dừng, cả hai cùng cử động; giây 5 A hết giờ, đứng yên; giây 7 B hết giờ, thời gian chạy lại.
+- Ringo tua ngay sau đó: giữ luật tua cả trận, trả lại cả máu lẫn lượt dừng thời gian của Jotaro.
+- Hình lúc dừng thời gian: theo video mẫu, xem design/ghi-chu/dung-thoi-gian.md; bắt buộc có vệt khí đông cứng quanh cảnh.
+- Hít mạnh: đi hay chạy ngược lại thì bị kéo chậm hơn, có thể thoát. Hít xong đối thủ rảnh ngay, không Khựng.
+- Tên và số tạm (người dùng chơi thử rồi chỉnh):
+  | Ô | Tên | Sát thương | Hồi | Lấy đà |
+  |---|---|---|---|---|
+  | thường | ORA! | 15 | 2,5 giây | 0,2 giây |
+  | 1 | Ora Ora Rush | 45 trong 2 giây | 8 giây | 0,2 giây |
+  | 2 | Star Finger | 35 | 8 giây | 0,5 giây |
+  | 3 | Inhale | 0 | 8 giây | 0,25 giây |
+  | 4 | Star Platinum: The World | – | 45 giây | 0,5 giây |
+- Người sau bấm dừng thời gian: đòn đang dồn lên họ nổ ngay lúc đó (đủ giết thì thua luôn). Lúc cả hai cùng cử động thì đòn trúng ai nổ luôn trên người đó. Ai đang đứng yên thì đòn trúng họ lại dồn tới hết giờ.
+- Sóng đảo màu lúc bắt đầu: khoảng 1 giây, chưa tính vào 5 giây, cả hai đứng yên.
+- KHÔNG có aura vàng quanh Jotaro, chỉ giữ màu thật. KHÔNG hiện đồng hồ hay dấu hiệu sắp hết giờ, người chơi tự canh.
+
+Claude đặt, người dùng đã duyệt 2026-12-24:
+- Lúc dừng: hồi chiêu của Jotaro vẫn chạy, của đối thủ thì đứng. Vật bay, bẫy, cơ chế map đứng yên, chạm vào không sao; thời gian chạy lại mới có tác dụng. 6 giây tua của Ringo không tính quãng dừng.
+- Ora Ora Rush: đi chậm, đối thủ choáng tại chỗ, cú cuối Đánh bay, đòn nhẹ không cắt được (như Sale), nhưng KHÔNG chặn vật bay để giữ điểm yếu.
+- Star Finger: đâm một mục tiêu, không xuyên bục, vách; tầm 450 (lúc đầu 350, sửa trên trang chỉnh số 2026-12-24); hụt thì hở khoảng 0,6 giây.
+- Inhale: tầm khoảng 400; Jotaro đứng yên lúc hít. Kéo đối thủ tới sát (TUNE.inhale.stop) thì tự dừng, không hít hết giờ (người dùng yêu cầu 2026-12-24). Đổi hướng được lúc đang hít, Jotaro được giảm 30% sát thương lúc hít (người dùng yêu cầu 2026-12-24; TUNE.inhale.turn, cut). Đòn nhẹ không cắt được, chỉ đòn mạnh cắt (người dùng chốt 2026-12-24).
+- Đầu Star Platinum to bằng đầu Jotaro (người dùng yêu cầu 2026-12-24; headScale 0.93).
+
+Thêm lúc viết mã, người dùng chưa xem:
+- Ora Ora Rush xoay hướng được lúc đang đấm, giống Kinetic Barrage (TUNE.rush.turn).
+- Star Finger đâm trúng thì chỉ bận thêm 0,24 giây, không bị hở 0,6 giây như lúc hụt.
+- Đang bị dừng mà bấm dừng thời gian của mình thì không có động tác lấy đà (người đang đứng yên), sóng đảo màu chạy ngay.
+- Đòn dồn nổ ra bay với lực 20, đòn nào mạnh hơn thì theo đòn đó (TUNE.world.knock).
+- Inhale: lực kéo là TUNE.inhale.pull; chạy ngược lại thì nhích ra được, chạy tăng tốc hay nhảy ra xa thì thoát.
+- Dáng đi: sải bước dài, chậm, lưng thẳng, tay vung rất ít.
+
+Super Fly: ORA! dội như cú đấm thường, Ora Ora Rush dội như Kinetic Barrage, Star Finger dội bằng bàn tay thép vươn hai ngón (kiểu finger trong ARM). Inhale và dừng thời gian không phải cú đánh nên không dội.
+
+Máy đấu máy trên CLASSIC 2026-12-24, sau khi nâng máy (thắng – thua – hoà, mỗi cặp 40 trận): Jotaro – Sale 30 – 10, Jotaro – Ringo 23 – 16 – 1 (sau khi tăng sức Ringo), Jotaro – Westwood khoảng 40 – 60 (đo hai lần).
+Các cặp khác: Sale – Ringo và Westwood – Ringo xem chi-tiet/ringo.md, Sale – Westwood 24 – 16. Trước khi nâng máy (50 trận): Jotaro thắng Sale 43 – 7, Ringo 36 – 11 – 3, Westwood 33 – 17.
+Chưa chỉnh số của Jotaro, chờ người dùng quyết.

@@ -11,7 +11,8 @@ import { tintOf } from '../draw.js';
 import { FALL_Y } from '../terrain.js';
 import { tuned } from '../specials.js';
 import { showReach } from '../reach.js';
-import { barrageArm, barrageHit, drawBarrageBack, drawBarrageFront, flash, hash, poseBarrage, starShape } from '../barrage.js';
+import { flash, starShape } from '../barrage.js';
+import { flurryLine, gapTo, inFlurry, mix, out3, punchImpact, seg, standLegs, startFlurry, stepFlurry, unit } from '../flurry.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const Wrap = Phaser.Math.Angle.Wrap;
@@ -55,9 +56,9 @@ export const TUNE = {
     reach: 200, // với tới mặt đất, tường, bục cách Sale bấy nhiêu
     ms: 4000, // bẫy còn bấy lâu (ms)
     half: 38, // bẫy rộng mỗi bên
-    pinMs: 2000, // bộ phận chạm bẫy bị ghim bấy lâu (ms)
+    pinMs: 4000, // bộ phận chạm bẫy bị ghim bấy lâu (ms)
   },
-  // Kinetic Barrage: đấm liên hoàn, trúng thì đối thủ choáng tại chỗ (không bị kéo), cú cuối hất văng, chặn mọi vật bay trong tầm. Chỉ đòn mạnh cắt được
+  // Kinetic Barrage: đấm liên hoàn, trúng thì đối thủ choáng tại chỗ (không bị kéo), cú cuối hất văng, chặn mọi vật bay ở phía đang đấm (từ sau lưng thì vẫn trúng). Chỉ đòn mạnh cắt được
   barrage: {
     cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     range: 135, // máy chỉ tung khi đối thủ trong tầm này
@@ -69,6 +70,7 @@ export const TUNE = {
     reach: 150, // với tới bấy nhiêu, tính từ thân Sale
     half: 46, // vùng đấm rộng mỗi bên
     walk: 0.3, // lúc đấm: tốc độ đi nhân với số này
+    turn: 400, // đẩy joystick lúc đang đấm: loạt đấm xoay theo nhanh bấy nhiêu (độ mỗi giây; 180 là quay ngược lại); cú cuối thì chốt hướng
     lag: 260, // thu tay (ms)
   },
   // Release: Kraft Work đứng sau lưng búng tay, mọi vật đang ghim trên cả map cùng bay đi; chưa gõ thì rơi xuống. Đang bị đánh vẫn dùng được
@@ -110,11 +112,10 @@ export const TUNE = {
 const LIFT = 260; // Tap Shot: đưa viên đạn từ hông lên trước mặt
 const SNAP_KEEP = 380; // Release: búng xong giữ dáng bấy lâu rồi mới biến
 const SLAM_AT = 230; // Rubble Lock: nắm đấm chạm đất lúc này
-const RUSH_BACK = 140; // Kinetic Barrage: đấm xong thu về trong bấy lâu
 const FISTS = { fist: 0x9dca7b, dark: 0x5f9150, cuff: 0x2b6c63, light: 0xd0ebae, glow: GREEN }; // màu nắm đấm Kraft Work
 const FLICK_MS = 260; // Tap Shot: hất tay thả viên đạn
 
-export const newKW = () => ({ traps: [], tapId: 0, k: 0, cx: 0, cy: 0, side: 1, phase: -1, shot: 0, shotFrom: 0, flickAt: 0, snapFrom: 0, snapped: false, slamFrom: 0, rush: false });
+export const newKW = () => ({ traps: [], tapId: 0, k: 0, cx: 0, cy: 0, side: 1, phase: -1, shot: 0, shotFrom: 0, flickAt: 0, snapFrom: 0, snapped: false, slamFrom: 0 });
 
 // ---------- Lưu và trả lại khi Mandom tua thời gian ----------
 const copy = (list) => list.map((t) => ({ ...t }));
@@ -131,18 +132,6 @@ export function loadSale(f, s, shift) {
 }
 
 const byId = (scene, id) => (id ? scene.projectiles.find((p) => p.id === id && !p.dead) : null);
-const unit = (x, y) => {
-  const l = Math.hypot(x, y) || 1;
-  return { x: x / l, y: y / l };
-};
-// Khoảng cách từ điểm p tới đoạn a → b
-function gapTo(p, a, b) {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const k = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
-  return Math.hypot(p.x - a.x - dx * k, p.y - a.y - dy * k);
-}
-
 // ---------- Ghim, gõ, thả ----------
 const isRubble = (p) => p.kind === 'rubble';
 const mine = (f) => (p) => !p.dead && p.pinned && p.owner === f;
@@ -223,22 +212,6 @@ export function catchOnBody(scene, p, f, now) {
 }
 
 // ---------- Ra chiêu ----------
-export function startBarrage(f, now) {
-  const B = TUNE.barrage;
-  const aim = f.aimInput ? unit(f.aimInput.x, f.aimInput.y) : { x: f.face, y: 0 };
-  const start = now + B.windup;
-  f.attack = {
-    aim, dir: Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : f.face, no: ++f.punchNo, arm: 'R', start, until: start + B.ms, windup: B.windup, fist: null,
-    melee: true, flurry: true, special: true, damage: B.damage, hits: B.hits, knock: B.knock, beat: -1, caught: false,
-  };
-  f.kw.rush = true;
-  f.cooldownUntil = start + B.ms + B.lag;
-}
-
-// Sale đang đấm liên hoàn: đi chậm lại; đòn nhẹ không cắt được (Fighter.takeHit)
-export const inBarrage = (f, now) => !!f.attack?.flurry && now < f.attack.until;
-export const saleWalk = (f, now) => (inBarrage(f, now) ? TUNE.barrage.walk : 1);
-
 export function startRelease(f, now) {
   f.kw.snapFrom = now;
   f.kw.snapped = false;
@@ -294,7 +267,7 @@ function raiseRubble(scene, f) {
     const r = R.sizeMin + (R.sizeMax - R.sizeMin) * Math.random();
     const to = rubbleSpot(scene, f, r, spots);
     spots.push({ ...to, r });
-    const x = at.x + (Math.random() * 2 - 1) * 46;
+    const x = scene.insideX(at.x + (Math.random() * 2 - 1) * 46); // sát mép map: kéo vào trong TRƯỚC khi tính hướng, không thì đá bay trượt chỗ khựng
     const y = at.y - r - 6;
     const u = unit(to.x - x, to.y - y);
     scene.spawnProjectile({ kind: 'rubble', owner: f, x, y, vx: u.x * 21, vy: u.y * 21, r, damage: R.damage, knock: R.knock, harmless: true, stopAt: to, pinHold: R.hold, seed: Math.random() * 1000 + i });
@@ -330,7 +303,7 @@ function slamSpot(f) {
 }
 
 // Sale bị đánh giữa chừng: viên đạn Tap Shot vẫn bị ghim giữa trời, giữ nguyên lực đã gõ (đứng gần thì nội tại gõ tiếp).
-// Release đã giơ tay thì vẫn búng; Kinetic Barrage chỉ đòn mạnh cắt được (xem stepBarrage)
+// Release đã giơ tay thì vẫn búng; Kinetic Barrage chỉ đòn mạnh cắt được (src/flurry.js)
 export function interruptSale(f, now) {
   const { kw, scene } = f;
   if (!kw) return;
@@ -348,14 +321,8 @@ export function interruptSale(f, now) {
 // ---------- Mỗi khung hình (GameScene gọi sau khi đạn bay và sau khi xét đòn) ----------
 export function stepSale(scene, now, dt) {
   for (const f of scene.fighters) {
-    if (!f.kw) continue;
+    if (!f.kw || f.halted) continue; // đang bị dừng thời gian: bẫy, việc gõ đứng yên hết
     const { kw } = f;
-    if (kw.rush && !f.attack?.flurry) {
-      // đang đấm liên hoàn thì bị đòn mạnh cắt
-      kw.rush = false;
-      f.busyUntil = Math.min(f.busyUntil, now);
-      f.cooldownUntil = Math.min(f.cooldownUntil, now);
-    } else if (kw.rush && now >= f.attack.until) kw.rush = false;
     if (kw.slamFrom && now > kw.slamFrom + TUNE.rubble.duration) kw.slamFrom = 0;
     if (kw.snapFrom) {
       const t = now - kw.snapFrom;
@@ -369,7 +336,7 @@ export function stepSale(scene, now, dt) {
     stepShot(f, scene, now);
     stepTraps(f, scene, now);
   }
-  for (const f of scene.fighters) stepPins(f, scene, now);
+  for (const f of scene.fighters) if (!f.halted) stepPins(f, scene, now);
 }
 
 // Chỗ tay Kraft Work chạm vào vật: mép vật phía Sale (vật to như thiên thạch khổng lồ cũng tính theo mép)
@@ -383,6 +350,14 @@ function contact(f, p) {
 }
 
 // Tap Shot: viên đạn đi theo tay từ hông lên trước mặt, đứng đó cho Kraft Work gõ (stepTap), đủ lực thì bắn thẳng vào đối thủ
+// Máy của đối thủ: viên Tap Shot còn bao lâu nữa thì bắn (ms), null là không gõ
+export function tapShotIn(f, now) {
+  if (!f.kw?.shot) return null;
+  const p = byId(f.scene, f.kw.shot);
+  if (!p) return null;
+  return now < f.kw.shotFrom + LIFT ? LIFT + TUNE.tapShot.tap : (1 - tapCharge(p)) * TUNE.tapShot.tap;
+}
+
 function stepShot(f, scene, now) {
   const { kw } = f;
   if (!kw.shot) return;
@@ -424,7 +399,7 @@ function stepTap(f, scene, now, dt) {
   let p = null;
   const shot = byId(scene, kw.shot);
   const atk = f.attack;
-  const free = !scene.over && !kw.slamFrom && !f.isStunned(now) && now >= f.staggerUntil && now >= f.busyUntil && !f.heldBy && !f.isFrozen(now) && !(atk && now < atk.start + 260) && !inBarrage(f, now);
+  const free = !scene.over && !kw.slamFrom && !f.isStunned(now) && now >= f.staggerUntil && now >= f.busyUntil && !f.heldBy && !f.isFrozen(now) && !(atk && now < atk.start + 260) && !inFlurry(f, now);
   if (scene.reachOn && scene.projectiles.some((q) => mine(f)(q) && !isRubble(q))) {
     const o = f.torso.position;
     showReach(scene, { c: [o.x, o.y - 30, TUNE.tap.range], k: 'range' }); // mép vật đang ghim lọt vào vòng này thì Kraft Work tự gõ
@@ -461,104 +436,30 @@ function stepTap(f, scene, now, dt) {
 }
 
 // ---------- Kinetic Barrage ----------
-// Người bị đánh giật theo từng cú: trúng cao thì bật ngửa, trúng bụng thì gập người, hai tay văng theo
-function jolt(o, dir, up) {
-  if (o.pins.length || o.torso.isStatic || o.isFrozen(o.scene.now)) return;
-  M.Body.setAngularVelocity(o.torso, dir * up * 0.13);
-  M.Body.setAngularVelocity(o.head, dir * up * 0.34);
-  for (const s of ['L', 'R']) {
-    const w = -dir * up * (0.2 + 0.2 * Math.random());
-    M.Body.setAngularVelocity(o['uArm' + s], w);
-    M.Body.setAngularVelocity(o['lArm' + s], w * 1.4);
-  }
-}
-
-// Sale lúc Kraft Work đấm liên hoàn: đứng tấn rộng, chỉ tay về phía đang đấm (Fighter hỏi mỗi khung). Đang nhích đi thì bước bình thường
-export function saleStance(f, now, moving) {
-  if (moving || !f.attack?.flurry || now >= f.attack.until + 200) return null;
-  return { lean: -0.06, low: 13, legs: [-0.62, -0.1, 0.5, 0.72], k: 0.3 };
-}
-export function saleHand(f, s, now) {
-  const atk = f.attack;
-  if (!atk?.flurry || now >= atk.until + 200 || s !== (f.face > 0 ? 'R' : 'L')) return null;
-  const sh = f.shoulder();
-  return { x: sh.x + atk.aim.x * 50, y: sh.y + atk.aim.y * 50 };
-}
-
-// Vùng đấm: ống tròn từ thân Sale theo hướng đấm
-function rushLine(f, aim) {
-  const T = f.torso.position;
-  const a = { x: T.x, y: T.y - 16 };
-  return [a, { x: a.x + aim.x * TUNE.barrage.reach, y: a.y + aim.y * TUNE.barrage.reach }];
-}
-
-// GameScene.checkStandHits gọi mỗi khung lúc đang đấm: chặn vật bay, gõ vật đang ghim, đánh và làm choáng đối thủ
+// GameScene.checkStandHits gọi mỗi khung lúc Sale đang đấm: chặn vật bay, gõ vật đang ghim; đánh người thì ở src/flurry.js
 export function stepBarrage(scene, f, now) {
-  const B = TUNE.barrage;
-  const atk = f.attack;
-  const o = f.opponent;
-  const [a, b] = rushLine(f, atk.aim);
-  for (const k of [0, 0.33, 0.66, 1]) showReach(scene, { c: [a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, B.half], k: 'hit' });
-
+  const { half } = TUNE.barrage;
+  const [a, b] = flurryLine(f);
+  const { aim } = f.attack;
+  // Chỉ chặn phía đang đấm: vật bay tới từ sau lưng thì trúng người như thường (người dùng yêu cầu 2026-12-24)
+  const behind = (p) => (p.x - a.x) * aim.x + (p.y - a.y) * aim.y < 0;
   // Vật bay lọt vào vùng đấm (kể cả ở khung kế tiếp, vì đạn rất nhanh) thì bị ghim
   for (const p of scene.projectiles) {
-    if (p.dead || p.pinned || p.star || isRubble(p) || scene.ownLoose(f, p)) continue;
+    if (p.dead || p.pinned || p.star || isRubble(p) || behind(p) || scene.ownLoose(f, p)) continue;
     for (const k of [0, 0.25, 0.5, 0.75, 1]) {
       const q = { x: p.x + p.vx * k, y: p.y + p.vy * k };
-      if (gapTo(q, a, b) > B.half + p.r + 8) continue;
+      if (gapTo(q, a, b) > half + p.r + 8) continue;
       Object.assign(p, q);
       scene.pinProjectile(p, f, now, TUNE.pin.hold);
       scene.burst(p.x, p.y, Math.min(p.r, 60) + 6, GREEN);
       break;
     }
   }
-
-  // Chạm người hay Stand của đối thủ
-  const P = o.pose();
-  const onBody = [P.head, P.neck, P.hip, P.kneeL, P.kneeR, o.torso.position].some((q) => gapTo(q, a, b) < B.half);
-  const touched = !onBody && [0.35, 0.7, 1].map((k) => o.standTouch(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, B.half - 18, now)).find(Boolean);
-  // Đang choáng vì loạt đấm thì người giật qua giật lại, nới vùng một chút để không tuột giữa chừng; ra hẳn ngoài tầm thì thôi
-  if (atk.caught && !onBody && !touched && gapTo(o.torso.position, a, b) > B.half + 24) atk.caught = false;
-
-  const beat = Math.min(B.hits - 1, Math.floor(((now - atk.start) / B.ms) * B.hits));
-  if (beat > atk.beat) {
-    atk.beat = beat;
+  stepFlurry(scene, f, now, () => {
     for (const p of scene.projectiles) {
-      if (mine(f)(p) && !isRubble(p) && gapTo(p, a, b) < B.half + p.r + 8) tapOn(p, f, TUNE.tap.gap);
+      if (mine(f)(p) && !isRubble(p) && gapTo(p, a, b) < half + p.r + 8) tapOn(p, f, TUNE.tap.gap);
     }
-    if ((atk.caught || onBody || touched) && o.hp > 0) {
-      const last = beat === B.hits - 1;
-      if (!atk.caught && !o.duelAt) o.cancelDraw(); // đang rút súng hay đang ngắm thì bị đấm mất phát bắn (True Man's World vẫn bắn trả được)
-      atk.caught = true;
-      if (touched) scene.hitStand(o, touched, now);
-      // Mỗi cú một chỗ: cao, thấp, giữa
-      const high = [-44, 14, -14, -52, 26][beat % 5];
-      const at = { x: o.x - atk.aim.x * 14 + (Math.random() - 0.5) * 22, y: o.torso.position.y - 8 + high + (Math.random() - 0.5) * 12 };
-      if (last) {
-        const u = unit(atk.aim.x, atk.aim.y - 0.25);
-        at.y = o.torso.position.y - 18;
-        punchImpact(scene, { ...at, from: a }, 1.7);
-        barrageHit(scene, at, atk.aim, FISTS, 1.6);
-        scene.applyHit(f, o, { damage: B.damage, knock: B.knock, special: true, dir: atk.dir, aim: u }, now);
-        scene.hitstop(140);
-        atk.caught = false;
-      } else {
-        barrageHit(scene, at, atk.aim, FISTS);
-        scene.applyHit(f, o, { damage: B.damage, knock: 0, light: true, chain: true, flurry: true, dir: atk.dir }, now);
-        jolt(o, atk.dir, high < -10 ? 1 : -1);
-      }
-      if (f.attack !== atk) return; // bị bắn trả giữa chừng
-    }
-  }
-
-  // Đang ăn đấm: choáng tại chỗ, không đi, nhảy hay ra đòn được. KHÔNG kéo hay đẩy đi (người dùng chốt 2026-12-24); trên không thì vẫn rơi theo trọng lực
-  if (!atk.caught || o.heldBy || o.isFrozen(now) || o.hp <= 0) return;
-  o.staggerUntil = Math.max(o.staggerUntil, now + 160);
-  if (o.pins.length || o.torso.isStatic) return;
-  // Giữ nguyên chỗ đang đứng (người giật làm trôi vài điểm); bị dời hẳn đi vì chuyện khác (map xoay...) thì lấy chỗ mới
-  const x = o.torso.position.x;
-  if (!(Math.abs(atk.holdX - x) < 30)) atk.holdX = x;
-  for (const q of [o.torso, o.head]) M.Body.setVelocity(q, { x: q.velocity.x * 0.4 + (atk.holdX - x) * 0.15, y: q.velocity.y });
+  });
 }
 
 // ---------- Kinetic Punch: bẫy ----------
@@ -575,7 +476,7 @@ export function findSurface(f, aim, reach = TUNE.trap.reach) {
   }
   return null;
 }
-function castRay(f, aim, from, reach) {
+export function castRay(f, aim, from, reach) {
   const T = f.scene.terrain;
   const o = f.torso.position;
   let x = o.x;
@@ -710,6 +611,15 @@ function fix(b, x, y, angle) {
   M.Body.setAngularVelocity(b, 0);
 }
 
+// Thời gian đang dừng với f: mọi mốc giờ của Sale, của bẫy, của chỗ bị ghim lùi lại theo (Fighter.delay)
+export function delaySale(f, dt) {
+  for (const n of f.pins) n.until += dt;
+  const { kw } = f;
+  if (!kw) return;
+  for (const t of kw.traps) t.until += dt;
+  for (const k of ['shotFrom', 'flickAt', 'snapFrom', 'slamFrom']) if (kw[k]) kw[k] += dt;
+}
+
 function stepPins(f, scene, now) {
   if (!f.pins.length) return;
   f.pins = f.pins.filter((n) => {
@@ -764,16 +674,13 @@ function stepPins(f, scene, now) {
 }
 
 // ---------- Tư thế Kraft Work ----------
-const mix = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
-const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
-const out3 = (k) => 1 - (1 - k) ** 3;
 // Độ duỗi của Kinetic Punch (t: ms từ lúc đấm ra): bật ra gần như tức thì, khựng cứng, rồi mới thu về
 export const punchReach = (t) => (t < 0 ? 0 : t < 42 ? out3(t / 42) : t < 195 ? 1 : 1 - seg(t, 195, 260) ** 2);
 
 // Kraft Work đang làm việc riêng (ngoài cú đấm thường): phải hiện ra
 export const saleOut = (f, now) => {
   const { kw } = f;
-  return !!kw && (kw.k > 0.05 || kw.snapFrom > 0 || kw.slamFrom > 0 || (kw.flickAt > 0 && now < kw.flickAt + FLICK_MS) || (!!f.attack?.flurry && now < f.attack.until + RUSH_BACK));
+  return !!kw && (kw.k > 0.05 || kw.snapFrom > 0 || kw.slamFrom > 0 || (kw.flickAt > 0 && now < kw.flickAt + FLICK_MS));
 };
 export const saleBehind = (f) => !!f.kw?.snapFrom; // búng tay thì đứng sau lưng Sale
 
@@ -786,12 +693,6 @@ export function tapBase(f, b, now) {
     const t = now - kw.snapFrom;
     const k = out3(seg(t, 0, 90));
     return { x: o.x - f.face * (30 + 22 * k), y: o.y - 40 - 26 * k + Math.sin(now / 160) * 2 };
-  }
-  const atk = f.attack;
-  if (atk?.flurry && now < atk.until + RUSH_BACK) {
-    const t = now - atk.start;
-    const k = t < 0 ? -0.3 * out3(1 + t / atk.windup) : out3(seg(t, 0, 70)) * (1 - seg(now, atk.until, atk.until + RUSH_BACK));
-    return { x: b.x + atk.aim.x * 18 * k, y: b.y + atk.aim.y * 18 * k };
   }
   if (kw.slamFrom) {
     const t = now - kw.slamFrom;
@@ -813,28 +714,6 @@ export function touchPlan(spot, sh, ext) {
   const arm = Math.min(reach, ARM * (0.45 + 0.5 * ext));
   const u = { x: dx / d, y: dy / d };
   return { dash: { x: u.x * (reach - arm), y: u.y * (reach - arm) }, shoulder: { x: sh.x + u.x * (reach - arm), y: sh.y + u.y * (reach - arm) }, fist: { x: sh.x + u.x * reach, y: sh.y + u.y * reach } };
-}
-
-// Dữ liệu vẽ của Kinetic Barrage (src/barrage.js); b: chỗ Stand đứng
-const rushOf = (f, b, now) => ({ x: b.x, y: b.y, u: f.attack.aim, side: f.attack.dir, t: now - f.attack.start, ms: f.attack.until - f.attack.start, hits: f.attack.hits, reach: ARM, colors: FISTS });
-// Fighter.standFist hỏi lúc đang đấm liên hoàn (cột Super Fly, nhân vật truyện cũng đo theo đây): tay đang đấm
-export function barrageFist(f, b, now) {
-  if (now < f.attack.start || now >= f.attack.until) return null;
-  const r = rushOf(f, b, now);
-  const h = [0, 1].map((i) => barrageArm(r, i)).find((q) => q.active);
-  return { x: h.x, y: h.y, from: h.from, shoulder: h.from, ext: h.ext };
-}
-
-// Thế đứng của Stand: hông, gối, bàn chân tính từ hông, k: đổi sang thế này bao nhiêu phần
-function legs(pose, f, k, kf, ff, kb, fb) {
-  const front = f > 0 ? 'R' : 'L';
-  const back = front === 'R' ? 'L' : 'R';
-  const h = pose.hip;
-  const set = (key, [dx, dy]) => { pose[key] = mix(pose[key], { x: h.x + f * dx, y: h.y + dy }, k); };
-  set('knee' + front, kf);
-  set('foot' + front, ff);
-  set('knee' + back, kb);
-  set('foot' + back, fb);
 }
 
 // Kinetic Punch: đấm thẳng, gọn. Người thẳng và cứng, tay kia khép sát hông. Nắm đấm co ở sườn, bật thẳng ra,
@@ -860,7 +739,7 @@ function posePunch(me, pose, x, y, f, now, elbowAt) {
   pose.neck = n;
   pose.head = { x: n.x + f * 2 * hold, y: n.y - 24 };
   pose.hip = { x: n.x - f * 6 * hold, y: n.y + 55 };
-  legs(pose, f, hold, [15, 24], [17, 52], [-12, 26], [-27, 52]);
+  standLegs(pose, f, hold, [15, 24], [17, 52], [-12, 26], [-27, 52]);
   const sh = { x: n.x + f * 4 * ext, y: n.y + 8 };
   reach(other, sh, mix(pose['hand' + other], { x: n.x + f * 9, y: n.y + 33 }, hold)); // khép ở hông
   const rib = { x: n.x - f * 7, y: n.y + 26 };
@@ -872,7 +751,6 @@ export function drawPunchTrail(g, me, now) {
   const atk = me.attack;
   if (!atk) return;
   const t = now - atk.start;
-  if (atk.flurry) return now < atk.until ? drawBarrageBack(g, rushOf(me, me.standBase(now), now)) : undefined;
   if (!atk.kinetic || t < 0 || t > 110) return;
   const fist = me.standFist(now);
   if (!fist) return;
@@ -884,12 +762,6 @@ export function drawPunchTrail(g, me, now) {
     g.fillStyle(c, a * fade);
     g.fillPoints([at(-d - 30, 0), at(-8, -w), at(10, 0), at(-8, w)], true);
   }
-}
-
-// Phần vẽ đè lên Stand: loạt nắm đấm nhoè, vệt chấn động
-export function drawRush(g, me, now) {
-  const atk = me.attack;
-  if (atk?.flurry && now < atk.until + 60) drawBarrageFront(g, rushOf(me, me.standBase(now), now));
 }
 
 // Sửa tư thế pose (cổ ở x, y; quay mặt f) theo việc Kraft Work đang làm. elbowAt: hàm gập khuỷu của Fighter
@@ -917,13 +789,6 @@ export function poseSale(me, pose, x, y, f, now, elbowAt) {
   }
 
   const atk = me.attack;
-  if (atk?.flurry && now < atk.until + RUSH_BACK) {
-    const side = atk.dir;
-    return poseBarrage(pose, rushOf(me, { x, y }, now), {
-      elbowAt, arm: ARM, now, wind: clamp(1 + (now - atk.start) / Math.max(1, atk.windup), 0, 1), rest: seg(now, atk.until, atk.until + RUSH_BACK),
-      legs: (k, kf, ff, kb, fb) => legs(pose, side, k, kf, ff, kb, fb),
-    });
-  }
   if (atk && atk.kinetic) posePunch(me, pose, x, y, f, now, elbowAt);
   if (atk && atk.melee && atk.spot && now >= atk.start && now < atk.start + 300) {
     // Chỉ trong lúc đấm: f.attack còn nằm đó sau khi đấm xong, không chặn thì dáng quỳ đè mất động tác gõ của Tap Shot
@@ -1033,23 +898,6 @@ export function drawSnap(g, me, pose, now) {
 
 // ---------- Hiệu ứng ----------
 // Lúc ghim, lúc gõ thì im lìm: vật chỉ xanh lên. Lúc thả, lúc đấm trúng mới bung ra.
-
-// Chỗ nắm đấm chạm: một tia chớp trắng dẹt vuông góc cú đấm và một vòng xanh mảnh, gọn, tắt nhanh
-export function punchImpact(scene, fist, size) {
-  const a = Math.atan2(fist.y - fist.from.y, fist.x - fist.from.x);
-  const bolt = (g, c, w, l) => {
-    g.fillStyle(c, 1);
-    g.fillPoints([{ x: 0, y: -l }, { x: w, y: 0 }, { x: 0, y: l }, { x: -w, y: 0 }], true);
-    g.fillPoints([{ x: -w, y: 0 }, { x: 0, y: -w * 0.7 }, { x: l * 0.8, y: 0 }, { x: 0, y: w * 0.7 }], true);
-  };
-  flash(scene, fist.x, fist.y, 7, { duration: 170 }, (g) => {
-    g.setRotation(a);
-    bolt(g, GREEN, 11 * size, 46 * size);
-    bolt(g, 0xffffff, 6 * size, 36 * size);
-  });
-  const ring = scene.add.ellipse(fist.x, fist.y, 16, 40).setStrokeStyle(3, 0xd8ffe2, 0.95).setRotation(a).setScale(0.5 * size).setDepth(7);
-  scene.tweens.add({ targets: ring, scaleX: 1.2 * size, scaleY: 1.7 * size, alpha: 0, duration: 200, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
-}
 
 // Vật vừa được thả: nổ bung ở chỗ nó đứng, luồng lực phụt ngược ra sau, vòng xung kích to (u: hướng bay)
 function blast(scene, p, u) {
@@ -1166,23 +1014,29 @@ export function drawPinned(g, p, look, pins) {
 export function salePlan(me, foe, gap, now, scene) {
   const ready = (i) => me.specialReady(now, i) >= 1;
   const dy = foe.torso.position.y - me.torso.position.y;
-  let near = false; // có đá ngay trên đầu đối thủ
+  let rocks = 0; // mọi viên đá đang treo
+  let over = 0; // số viên ngay trên đầu đối thủ
   let shots = 0; // số vật đã đầy lực mà đường bay trúng đối thủ
   for (const p of scene.projectiles) {
     if (!mine(me)(p)) continue;
     if (isRubble(p)) {
-      if (Math.abs(p.x - foe.x) < p.r + 16 && p.y < foe.torso.position.y - 40) near = true;
-    } else if (tapCharge(p) >= 0.95) {
+      rocks += 1;
+      if (Math.abs(p.x - foe.x) < p.r + 16 && p.y < foe.torso.position.y - 40) over += 1;
+    } else if (tapCharge(p) >= 0.95 || (p.shot && tapCharge(p) > 0.4 && gap < 170)) {
       const u = toward(p, foe);
       if (u.x * p.ox + u.y * p.oy > 0.985) shots += 1;
     }
   }
-  if ((near || shots) && ready(1)) return { slot: 1, odds: 0.25, now: true };
   const stuck = foe.pins.length > 0 || foe.isStunned(now);
+  // Đợi đối thủ đứng dưới ít nhất hai viên (hay không chạy được) rồi mới thả
+  const crush = over >= 2 || (over && (stuck || foe.hp <= TUNE.rubble.damage));
+  if ((shots || over) && ready(1)) return { slot: 1, odds: shots || crush ? 0.25 : 0.03, now: true };
   const storm = foe.gunMode === 'fan'; // Ringo đang xả đạn: đấm liên hoàn chặn hết
-  if (ready(0) && ((gap < 135 && Math.abs(dy) < 80) || (storm && gap < 420))) return { slot: 0, odds: storm ? 0.5 : 0.06, now: storm };
-  if (ready(2) && gap > (stuck ? 220 : 380)) return { slot: 2, odds: stuck ? 0.3 : 0.03 };
-  if (ready(3) && gap < 170) return { slot: 3, odds: 0.03 };
+  if (ready(0) && ((gap < 135 && Math.abs(dy) < 80) || (storm && gap < 420))) return { slot: 0, odds: storm ? 0.5 : stuck ? 0.2 : 0.06, now: storm };
+  // Gõ đạn mất 3 giây: chỉ khi đối thủ không kịp chạy tới (kẻ bắn xa thì không chạy tới)
+  if (ready(2) && gap > (stuck || foe.reloadAt ? 220 : foe.char.gun ? 380 : 620)) return { slot: 2, odds: stuck ? 0.3 : 0.04, slow: true };
+  if (ready(3) && !rocks && gap < TUNE.rubble.range) return { slot: 3, odds: 0.035 };
+  if (ready(3) && !rocks && foe.char.gun && gap > 260) return { slot: 3, odds: 0.02, now: true }; // đá treo chặn đạn
   return null;
 }
 
@@ -1218,6 +1072,16 @@ export function saleAdvice(me, foe, now, scene) {
     kw.seen = foe.drawAt;
     if (Math.random() < 0.55) return { basic: true, aim: toFoe };
   }
+  // Vật đã đầy lực nằm ngay giữa mình và đối thủ mà lệch hướng: đấm vào cho nó quay về phía họ
+  if (ready && gap > 150) {
+    const off = scene.projectiles.find((p) => {
+      if (!mine(me)(p) || isRubble(p) || tapCharge(p) < 0.95) return false;
+      const u = toward(p, foe);
+      const v = unit(p.x - o.x, p.y - o.y + 28);
+      return u.x * p.ox + u.y * p.oy < 0.97 && Math.hypot(p.x - o.x, p.y - o.y) - p.r < 150 && v.x * toFoe.x + v.y * toFoe.y > 0.95;
+    });
+    if (off) return { basic: true, aim: toFoe };
+  }
   if (pinned && gap > 90) {
     // Đứng lại bên vật đang bị ghim cho Kraft Work gõ
     const dx = pinned.x - o.x;
@@ -1231,11 +1095,21 @@ export function saleAdvice(me, foe, now, scene) {
     const dx = Math.max(40, Math.min(gap, 135));
     if (!scene.terrain.isPit(me.x + s * dx)) return { basic: true, aim: unit(s * dx, me.floorY - o.y + 28) };
   }
+  // Đối thủ đang bị ghim mà đấm liên hoàn đã sẵn: lao vào
+  if (held > 300 && gap > 120 && me.specialReady(now, 0) >= 1) return { move: s, stay: true };
   // Đối thủ đang bị ghim: trong tầm thì đấm, chưa đấm được thì lùi ra khỏi tầm tay họ
   if (held && ready && gap < 170) return { basic: true, aim: toFoe };
   if (held && gap < 230 && me.specialReady(now, 0) < 1) return { move: -s, stay: true };
   // Chưa đấm được mà đối thủ áp sát, sắp ra đòn: có lúc lùi ra
   if (!ready && gap < 190 && foe.basicReadyAt - now < 150 && Math.random() < 0.1) return { move: -s, stay: true };
+  // Đá đang treo, Release đã sẵn: đứng dưới đá nhử đối thủ vào, đừng đuổi theo ra ngoài
+  if (!foe.char.gun && gap > 150 && gap < 420 && me.specialReady(now, 1) >= 1) {
+    const rocks = scene.projectiles.filter((p) => isRubble(p) && mine(me)(p));
+    if (rocks.length > 2) {
+      const dx = rocks.reduce((n, p) => n + p.x, 0) / rocks.length - me.x;
+      return { move: Math.abs(dx) > 70 ? Math.sign(dx) : 0, stay: true };
+    }
+  }
   return {};
 }
 
@@ -1271,7 +1145,7 @@ const sale = {
         return B.windup + B.ms + B.lag;
       },
       run(f, opp, now) {
-        startBarrage(f, now);
+        startFlurry(f, now, TUNE.barrage, FISTS);
       },
     }),
     tuned(TUNE.release, {

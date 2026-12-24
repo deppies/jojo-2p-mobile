@@ -1,5 +1,5 @@
 // DIO (Phần 3) + The World
-import { F, L, fold, dot, lerp, flat, P, heart } from './common.js';
+import { F, L, fold, dot, lerp, flat, P, heart, nP, nline, ring } from './common.js';
 
 const D = {
   coat: flat('#dc9a42'), coatB: flat('#a8702c'), coatBD: '#865520', coatD: flat('#b5752b'), coatH: '#f3c981', line: '#87541d', edge: flat('#f7dba0'), lin: flat('#7b4519'),
@@ -127,11 +127,12 @@ function spikes(H, list) {
 function bangs(H, list) {
   for (const [body, dark, hi] of list) { P(H, body, D.hair); F(H, dark, D.hairD); fold(H, hi, 0.9, D.hairH); }
 }
-function dio(R) {
+// around(fn): bọc quanh lúc vẽ chân (trận đấu phủ xanh chân dính bẫy Kinetic Punch)
+function dio(R, around = (fn) => fn()) {
   const { T, H } = R;
   dioArm(R.armB, true);
-  dioLeg(R.legB, true);
-  dioLeg(R.legF, false);
+  around(() => dioLeg(R.legB, true));
+  around(() => dioLeg(R.legF, false));
   // quai xanh thõng hai bên hông
   L(T, '9,7.4! 15.4,-5! 18.4,-2! 13.6,8.6!', 3, D.strB);
   // áo lót đen liền quần, cắt cao ở hông
@@ -390,8 +391,26 @@ function theWorld(R) {
   twArm(R.armF, false);
 }
 
+// ---------- Đồ vật ----------
+// Dao ném, mẫu tự thiết kế cho game: lưỡi cong một cạnh, sống thép xanh đen, chắn tay hình trăng khuyết vàng,
+// chuôi tím than thắt eo có ba vạch vàng, đuôi xẻ như đuôi én. Gốc ở giữa con dao, mũi bên phải
+const N = { st: flat('#e6ebf2'), stD: '#a9b4c4', stH: '#ffffff', back: flat('#34435f'), gold: flat('#efb93a'), goldD: '#b57f1c', grip: flat('#4b2f6b'), gripD: '#33204b' };
+function knife(m) {
+  // lưỡi: bụng cong phình phía mũi, sống gần thẳng
+  nP(m, '-3,2! 6,2.5 13,2.3 20,0.6! 15,-2.6 8,-3.7 2,-3 -3,-2.2!', N.st);
+  F(m, '-3,-0.6! 7,-1.5 14,-1 20,0.6! 15,-2.6 8,-3.7 2,-3 -3,-2.2!', N.stD);
+  nP(m, '-3,2! 6,2.5 13,2.3 20,0.6! 12,1 5,1 -3,0.8!', N.back);
+  nline(m, '0,-0.1! 7,-0.5 14,-0.1!', 0.6, N.stH);
+  // chuôi thắt eo, đuôi én
+  nP(m, '-4,1.7! -8,1.1 -12,1.6 -17.5,3.4! -15,0! -17.5,-3.4! -12,-1.6 -8,-1.1 -4,-1.7!', N.grip);
+  F(m, '-4,-0.2! -15,0! -17.5,-3.4! -12,-1.6 -8,-1.1 -4,-1.7!', N.gripD);
+  for (const x of [-7, -9.4, -11.8]) nline(m, `${x},1.2! ${x},-1.2!`, 0.7, N.goldD);
+  // chắn tay trăng khuyết, hai đầu hất về phía mũi
+  nP(m, '-1,4.4! -3.8,3 -5,0 -3.8,-3 -1,-4.4! -2.6,-2 -3,0 -2.6,2!', N.gold);
+}
+
 export default {
-  user: { id: 'dio', name: 'DIO', draw: dio, rig: { build: 0.88, chest: 1.04, shoulder: 10.4, headScale: 0.94 } },
+  user: { id: 'dio', name: 'DIO', draw: dio, legs: (R) => { dioLeg(R.legB, true); dioLeg(R.legF, false); }, rig: { build: 0.88, chest: 1.04, shoulder: 10.4, headScale: 0.94 } },
   stand: { id: 'tw', name: 'The World', draw: theWorld, rig: { build: 0.96, chest: 1.14, shoulder: 13, headScale: 0.9 } },
-  items: [], // chưa vẽ lại: dao, xe lu
+  items: [{ id: 'knife', name: 'Dao ném', draw: knife, big: 7 }], // chưa vẽ: xe lu
 };

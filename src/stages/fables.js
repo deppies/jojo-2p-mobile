@@ -73,6 +73,7 @@ function strikes(f, now) {
   if (a.rush) return row(f.x + a.vec.x * 14, f.x + a.vec.x * 56, y + a.vec.y * 14, y + a.vec.y * 56 + 14);
   if (a.melee) {
     const q = f.standFist(now);
+    if (a.finger) return q && q.ext > 0.4 ? [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ x: f.x + ((q.x - f.x) * i) / 8, y: q.from.y + ((q.y - q.from.y) * i) / 8 })) : []; // Star Finger dài: xét dày hơn
     return q && q.ext > 0.4 ? row(q.shoulder.x, q.x, q.shoulder.y, q.y) : [];
   }
   if (!a.arm) return [];
@@ -97,6 +98,7 @@ function struck(r, s, q, circles) {
   for (const [i, f] of r.fighters.entries()) {
     if (!strikes(f, scene.now).some((p) => circles.some((c) => Math.hypot(p.x - c.x, p.y - c.y) < c.r + 14))) continue;
     const a = f.attack;
+    if (a.finger) a.done = true; // Star Finger đâm một mục tiêu thôi
     if (a.kinetic) a.spent = true; // Kinetic Punch trúng nhân vật truyện thì thôi, không đặt bẫy phía sau
     if (fresh(`a${i}:${a.start}:${a.flurry ? a.beat : ''}`)) // đấm liên hoàn: mỗi cú tính một lần
        return blow(f.face, a.rush ? PLAIN : a.damage || PLAIN);

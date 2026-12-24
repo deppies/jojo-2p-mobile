@@ -82,3 +82,45 @@ Chọn màu theo **anime** (da tím, khăn đỏ cam, găng và bốt đen ánh 
 - Vóc: wiki tả cao, vạm vỡ, cơ bắp hơn cả Jotaro; Stand thiên về sức mạnh nên phải trông KHOẺ (người dùng nhắc 2026-12-22). Làm bằng thân chữ V: vai và ngực nở, bắp tay, đùi nở, eo và ống chân thon. KHÔNG tăng dày đều cả người: build 0.86 bị chê gầy, 1.08 bị chê đầy đặn quá.
 - Khác ảnh: găng, bốt sáng hơn đen một bậc để thấy nếp.
 - Người dùng chốt 2026-12-22: Jotaro phải trông khoẻ (vai và ngực rộng, bắp tay nở, eo gọn); mặt Star Platinum đầy, góc hàm vuông, không hóp.
+
+## Video tham khảo người dùng đưa (xem 2026-12-24)
+https://www.youtube.com/watch?v=iNxx7R3mnYM : MUGEN JUS Jotaro Part 3, hình pixel. Đã xem các khung rải khắp video; khung rõ nhất: 9 s (chỉ tay), 117, 120, 125 s (cận Jotaro), 133 s (đứng),
+58 và 123 s (Star Platinum đấm), 121 s (cận mặt Star Platinum), 115,5 s (tranh minh hoạ cả hai).
+- Jotaro: áo, quần, mũ nâu xám trung tính, bóng gần đen (tương phản mạnh hơn bản vẽ); áo trong xám xanh; giày ô liu sẫm, KHÔNG xanh dương.
+  Vạt áo luôn hất ra sau, lót kem lộ thành mảng lớn cả hai bên chân. Mảng vàng trên mũ to, nằm lệch hẳn về trước. Xích vàng dày, dồn trước ngực.
+  Thắt lưng trên xanh lá xen đỏ, dưới cam. Quần gần thẳng, ít loe. Đứng: hai tay để trước hông, vai hơi ngả sau.
+- Star Platinum: bóng gần đen chiếm nhiều, tím đậm và rực hơn, chỉ sáng ở ngực, bắp tay. Tóc đen ánh tím than, thổi ngang ra sau, không dựng cao.
+  Giáp vai to, tròn, vàng đậm, các vòng cung lồng nhau (bản vẽ: xoắn vuông theo anime). Băng trán vàng dày. Khăn cổ đỏ đậm, nhỏ. Khăn hông trắng tím, rộng, bay ra sau. Chân gần đen ánh tím.
+- Không theo video: viền đen, ô pixel, mắt mũi miệng (trái phong cách của game).
+- Người dùng nhắc 2026-12-24: đây là hình MUGEN pixel, ít ô và ít màu, nên có điểm khác chỉ vì pixel. Chỉ lấy DÁNG và cảm giác chung; chi tiết, màu từng món vẫn theo anime.
+  - Lấy: vạt áo hất ra sau lộ lót kem, tương phản sáng tối mạnh hơn, tóc Star Platinum thổi ra sau nhiều hơn, khăn hông rộng và bay, tím đậm hơn một chút.
+  - Do pixel, KHÔNG lấy: bóng đen kịt, xích dồn cục, mảng vàng trên mũ to, giày ô liu, giáp vai vòng cung, băng trán dày, chân và bốt đen ánh tím, khăn cổ nhỏ, ống quần thẳng.
+    Tranh minh hoạ trong chính video (115,5 s, không phải pixel) vẽ xích mắt rời treo dài và găng xanh lá sẫm, giống bản anime đang vẽ.
+
+## Vẽ sửa theo video (2026-12-24)
+- Jotaro: vạt áo gần hất ra sau (điểm tail), mép trước lật thấy lót kem, lót trong sáng hơn (linIn); áo, quần, mũ nâu xám, bóng sâu hơn.
+- Star Platinum: tóc hạ thấp, xô ra sau (hàm blow); khăn hông thêm vạt sau rộng hất ra sau, vạt trước rộng hơn; da tím đậm hơn.
+- Đã soát cạnh khung hình video và cạnh DIO, The World, Ringo, Sale (ba tư thế tĩnh). Chưa xem lúc đi, chạy, nhảy vì chưa nối vào trận.
+- Cùng ngày, người dùng chê HÌNH DÁNG ĐẦU Star Platinum: vẽ lại cả cụm đầu, đo theo hình nghiêng của SC-STD001-03 (bỏ cách dựng lọn tự động và hàm blow).
+  Tóc phồng ra trước trán rồi lượn sóng ra sau, ngọn hất lên; huy hiệu băng trán ở mép trước mặt, cánh băng vót về tai (góc nghiêng không thấy cánh bên kia);
+  tai đĩa tròn to nằm trên góc hàm; hàm vuông, viền hàm chéo thẳng ra cằm; mặt bên má tối hơn mặt trước; hốc mắt sẫm, không vẽ mắt. Tóc sau thu còn 74% để không che Jotaro.
+- Người dùng chốt 2026-12-24: đầu Star Platinum CÙNG HÌNH DÁNG với đầu Jotaro (dùng chung SKULL và JAW trong jotaro.js), thay cho hàm vuông ở dòng trên. Tóc, băng trán, tai, chụp cằm giữ theo bản thiết kế.
+- Người dùng bảo đầu Star Platinum to hơn: headScale 0.94 lên 1.1, nâng đầu 2.4 đơn vị; tóc thu lại nên cỡ khối tóc gần như cũ.
+- Người dùng bảo bỏ bóng ở mắt Star Platinum: không vẽ hốc mắt sẫm, cũng KHÔNG vẽ dải sẫm xuống sống mũi (khác bản thiết kế, người dùng chọn).
+
+## Tư liệu để làm bộ chiêu (xem 2026-12-24)
+Đã đọc: jojowiki.com/Star_Platinum (năng lực, kỹ thuật), /Jotaro_Kujo (năng lực, kỹ năng), /Jotaro_Kujo/History (Phần 3), danh sách ảnh /Star_Platinum/Gallery.
+Đã mở 6 ảnh cỡ nhỏ: Star Finger (manga, anime), gạt dao của DIO, chụp đạn, ném đá (anime), đánh gãy chân DIO.
+- Chỉ số: sức mạnh A, tốc độ A, tầm C, bền A, chính xác A. Tầm 2 m, ra ngoài thì yếu và chậm hẳn.
+- Ora Ora: loạt đấm rất nhanh và chính xác, đòn chính.
+- Star Finger: chụm ngón trỏ và ngón giữa, dài ra khoảng gấp đôi (anime dài hơn nhiều), đâm kẻ đứng hơi ngoài tầm. Manga chỉ dùng 2 lần: Dark Blue Moon, Forever. Anime thêm 1 lần với Polnareff cầm Anubis.
+- Chụp, gạt vật bay: kẹp viên đạn tự bắn vào đầu mình; chụp mảnh kính; đấm bật loạt dao của DIO (không hết, vẫn trúng nhiều); đỡ Emerald Splash.
+- Ném: hòn đá hạ Arabia Fats; ném Iggy về phía N'Doul; búng khuy áo hạ Forever.
+- Hít: hút sạch sương Justice, làm Enya ngạt.
+- Bật nhảy: Star Platinum đẩy cả hai lên không, đi xa (trận N'Doul, DIO).
+- Đấm cực nặng: vỡ răng High Priestess (cứng như kim cương), thủng ngực The World, nứt sọ DIO.
+- Giả chết: Star Platinum bóp tim cho ngừng đập, đợi DIO tới gần rồi đấm vỡ sọ.
+- Star Platinum: The World: dừng thời gian, lúc sung sức tối đa 5 giây, không dùng liên tiếp được. Wiki: Jotaro dùng dè sẻn, chủ yếu để thủ hay tránh đòn, thỉnh thoảng mới để đánh.
+  Lúc kẻ khác dừng thời gian thì Jotaro vẫn thấy và cử động được một lúc.
+- Đòn kết DIO: DIO đá, Jotaro đấm trả vào chân, vết nứt chạy khắp người DIO.
+- Tính cách khi đánh: lạnh, ít nói, đọc đối thủ, doạ và lừa (cố ý chọc Forever vào tầm, giấu việc cử động được trong thời gian ngừng).

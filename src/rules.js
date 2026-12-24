@@ -3,7 +3,7 @@
 export const TUNE = {
   // Máu và va đập
   life: {
-    hp: 150, // máu gốc, nhân với HP trong Settings (áp dụng từ trận mới)
+    hp: 200, // máu gốc, nhân với HP trong Settings (áp dụng từ trận mới)
     slamSpeed: 13, // bị đánh bay vào tường, đất nhanh hơn mức này thì tường nứt, mất thêm máu
     slamDamage: 5, // máu mất khi đập tường/đất
     fallDamage: 12, // máu mất khi rớt khỏi màn

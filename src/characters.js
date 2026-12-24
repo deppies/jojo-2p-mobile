@@ -5,6 +5,8 @@
 import westwood from './moves/westwood.js';
 import sale from './moves/sale.js';
 import ringo from './moves/ringo.js';
+import jotaro from './moves/jotaro.js';
+import dio from './moves/dio.js';
 
-export const CHARACTERS = [westwood, sale, ringo];
+export const CHARACTERS = [westwood, sale, ringo, jotaro, dio];
 export const getCharacter = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];

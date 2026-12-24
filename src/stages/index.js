@@ -209,6 +209,11 @@ export class StageRunner {
     return this.gimmick?.advise ? this.gimmick.advise(this, this.s, f) : null;
   }
 
+  // Cơ chế của map sắp cắt ngang mọi thứ (máy hỏi trước khi bắt đầu chiêu phải đứng yên lâu)
+  unsteady() {
+    return !!this.gimmick?.unsteady?.(this.s);
+  }
+
   save() {
     return { s: structuredClone(this.s), active: this.terrain.plats.map((p) => p.active) };
   }

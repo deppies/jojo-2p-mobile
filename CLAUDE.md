@@ -21,11 +21,11 @@ Mẫu chuẩn để vẽ theo: Jotaro + Star Platinum, DIO + The World.
 Thiết kế nhân vật mới (hay vẽ lại): TRƯỚC KHI vẽ phải xem hình các nhân vật hiện có (design/tat-ca.html) và mã của vài người gần kiểu nhất để tham khảo tỉ lệ, độ dày, cách tô bóng, nếp vải, mức chi tiết; vẽ xong đặt đứng cạnh họ để soát cho đồng bộ.
 Tổ chức file: MỖI NHÂN VẬT MỘT FILE trong src/figures/stick/ (jotaro.js, dio.js, johngalli.js...), gồm cả người, Stand và vũ khí, đồ vật của họ (export default { user, stand, items }; nhiều Stand thì stand là mảng). Đồ nghề dùng chung ở stick/common.js.
 Xem tất cả hình một lượt: design/tat-ca.html. Trang xem tự tìm file, không phải khai báo thêm: design/thu-phong-cach.html?who=<id người hoặc Stand>, design/thu-do-vat.html?who=<tên file>.
-Đã nối vào game: Sale, Westwood, Ringo (người, Stand, đồ vật); Pucci trăng non + C-MOON (stick/pucci.js, chỉ đi trên map Cape Canaveral; cùng file đã vẽ mới Pucci lúc đầu, Whitesnake, Made in Heaven, đĩa, thánh giá, xương, CHƯA dùng trong trận). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để bẫy Kinetic Punch phủ xanh hai chân).
+Đã nối vào game: Sale, Westwood, Ringo, Jotaro, DIO (người, Stand, đồ vật); Pucci trăng non + C-MOON (stick/pucci.js, chỉ đi trên map Cape Canaveral; cùng file đã vẽ mới Pucci lúc đầu, Whitesnake, Made in Heaven, đĩa, thánh giá, xương, CHƯA dùng trong trận). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để bẫy Kinetic Punch phủ xanh hai chân).
 Chariot Requiem (stick/requiem.js, chỉ đi trên map Colosseum, luôn cầm Mũi tên).
 Diavolo + King Crimson (stick/diavolo.js, nhân vật phụ trên map Colosseum, cảnh kết ở src/stages/timeerase.js).
 Van Gogh, Pinocchio, đàn dê và sói, dàn nhân vật truyện (stick/vangogh.js, pinocchio.js, beasts.js, fablecast.js; chỉ trên map Bohemian Rhapsody).
-Jotaro, DIO (kèm Stand), Jonathan, Dio Phần 1 (dio1.js), Johngalli A. + Manhattan Transfer đã vẽ, CHƯA nối. Hình cũ (part*.js, đồ vật trong props.js) đã xoá 2026-12-22, còn trong lịch sử git.
+Jonathan, Dio Phần 1 (dio1.js), Johngalli A. + Manhattan Transfer đã vẽ, CHƯA nối. Hình cũ (part*.js, đồ vật trong props.js) đã xoá 2026-12-22, còn trong lịch sử git.
 Nhiều session vẽ cùng lúc: mỗi session một nhân vật, chỉ sửa file của nhân vật đó, KHÔNG sửa stick/common.js, core.js hay trang xem; cần thêm đồ nghề thì viết ngay trong file của mình.
 Lúc vẽ: mở trang ảnh gốc và trang xem bản vẽ ở khung bên phải cho người dùng theo dõi; vẽ xong đặt cạnh ảnh gốc soát ít nhất một lần rồi mới gửi.
 Trên mặt vẫn phải vẽ đủ những nét riêng khác cho đúng nguyên tác: râu, sẹo, vết bớt, hình xăm, hoa văn, trang sức, mặt nạ, lông mày đặc trưng...
@@ -49,9 +49,11 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Viviano Westwood (Stone Ocean), Stand Planet Waves, không cận chiến, lính gác vật lộn: túm quăng, khoá, đá hất vào đường bay thiên thạch: design/chi-tiet/westwood.md
 - Sale (Vento Aureo), Stand Kraft Work, cận chiến, kẻ phản đòn: bắt vật bay, gõ nạp lực, búng tay thả đồng loạt, đặt bẫy: design/chi-tiet/sale.md
 - Ringo Roadagain (Steel Ball Run), Stand Mandom, tay súng Colt 6 viên, dám liều rồi tua lại 6 giây: design/chi-tiet/ringo.md
+- Jotaro Kujo (Phần 3), Stand Star Platinum, cận chiến, áp sát dồn đòn, dừng thời gian (src/timestop.js, dùng chung với DIO): design/chi-tiet/jotaro.md
+- DIO (Phần 3), Stand The World, cận chiến, dịch chuyển, ném dao, dừng thời gian: design/chi-tiet/dio.md
 - Thêm nhân vật mới thì tạo design/chi-tiet/<tên>.md và thêm một dòng ở đây, không viết chi tiết vào CLAUDE.md.
   Mã thì tạo src/moves/<tên>.js theo mẫu moves/ringo.js (TUNE, chiêu, khai báo có tune: TUNE, export default) rồi thêm một dòng vào src/characters.js.
-- Đã có hình (src/figures/stick/), CHƯA có chiêu nên chưa vào màn chọn: Jotaro + Star Platinum, DIO + The World, Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO), Jonathan (kiếm Luck & Pluck),
+- Đã có hình (src/figures/stick/), CHƯA có chiêu nên chưa vào màn chọn: Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO), Jonathan (kiếm Luck & Pluck),
   Dio Phần 1 (mặt nạ đá, mặt nạ bật gai, dao găm, đầu trong lọ), Johngalli A. + Manhattan Transfer (súng giấu trong gậy, súng lục giảm thanh, đầu đạn, vỏ đạn).
   Hình cũ đã xoá, phải vẽ mới từ đầu: Death 13 (lưỡi hái, Mannish Boy, bọ cạp), Weather Report + Stand (mây, sét, ếch độc, cầu vồng, ốc sên),
   DIO không áo, dao, xe lu. Chữ hay mắt răng chỉ giữ ở mặt nạ, mặt Stand không phải mặt người và mặt hề của Death 13.
@@ -95,7 +97,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
     Ngoại lệ (bản chất chiêu): thiên thạch chỉ chọn được hướng nó tới, luôn bay về Westwood; phát bắn trả True Man's World của Ringo tự nhắm; Tap Shot của Sale tự nhắm; nội tại của Sale tự gõ vật bị ghim về hướng đối thủ.
   - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Đổi được cả lúc đang choáng, khựng, bị đánh bay, bị khoá (người dùng chốt 2026-12-24). Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).
   - Ô chiêu 1 2 3... dưới tên (drawSlots trong GameScene.js): viền trắng là chiêu đang chọn, vàng là dùng được, tối là đang hồi. KHÔNG còn chữ "Special:" hay thanh tích tụ, KHÔNG bốc chiêu ngẫu nhiên.
-  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
+  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Jotaro 8, 8, 8, 45 giây; DIO 8, 12, 5, 30 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
   - Chiêu tối thượng (ultimate): chỉ dùng được khi đạt điều kiện đặc biệt. Điều kiện và cách hiện trong ô chiêu chưa chốt.
   - Không có nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Người chơi tự chỉnh được (SETTINGS → CONTROLS, lưu trong máy, src/settings.js): chỗ và cỡ joystick, nút (src/LayoutScene.js, bố cục riêng cho 1 người và 2 người), phím bàn phím (src/KeysScene.js). Thêm nút hay phím mới thì phải thêm vào TOUCH / ACTIONS trong settings.js và hai màn này; đừng viết cứng tên phím trong chữ hiển thị (dùng keyName).
@@ -105,7 +107,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   Mất điều khiển tối đa 0,5 giây, sau đó đang trên không vẫn lái, đánh, tung chiêu được. Đường bay như ngoài đời (người dùng chốt 2026-12-24): đòn chỉ cho tốc độ ban đầu (knock nhân hit.power), sau đó chỉ còn trọng lực, luôn thành vòng cung, KHÔNG bay thẳng rồi mới rơi. Đòn mạnh (knock từ hit.strong) đánh ngang thì văng chếch lên khoảng 35 độ (hit.rise); đòn yếu hơn bay vòng cung ngắn. Đòn nhẹ trúng người trên không không làm nảy lên.
   Đập đủ mạnh vào tường, mặt đất: dính lại một nhịp, vết nứt mờ dần, mất 5 máu. Vết nứt chỉ nằm trên đúng bề mặt bị đập, không lan ra không trung (người dùng chốt 2026-12-24). Dải máu từ bụng chỉ vài vệt, chỉ đòn vừa gây chảy máu vừa đủ lực (atk.blood).
   Kết liễu: đòn mạnh thì bay rồi dính tường mới gục, đòn yếu thì gục tại chỗ.
-- Đấm liên hoàn của mọi Stand dùng chung src/barrage.js, mẫu ở design/ghi-chu/dam-lien-hoan.md (người dùng chốt 2026-12-24): trúng thì đối thủ choáng tại chỗ, không kéo theo; cú cuối hất văng.
+- Đấm liên hoàn của mọi Stand dùng chung src/barrage.js (hình) và src/flurry.js (luật), mẫu ở design/ghi-chu/dam-lien-hoan.md (người dùng chốt 2026-12-24): trúng thì đối thủ choáng tại chỗ, không kéo theo; cú cuối hất văng. Đang đấm thì đẩy joystick để xoay hướng (người dùng yêu cầu 2026-12-24).
 - Trọng lực (move.gravity trong rules.js) tác động MỌI LÚC lên mọi người, kể cả đang bị đánh bay (người dùng chốt 2026-12-24): KHÔNG tắt trọng lực cho đòn nào, đòn đủ lực thì tự bay xa. Lên xuống phải nhanh, không lơ lửng. Đổi gravity thì chỉnh move.jump để nhảy vẫn cao khoảng 230 (đủ tới mọi bục).
 - Cúi: giữ joystick xuống khi đứng trên đất, người ngồi thấp và ngả hẳn tới trước (move.duckLow, duckLean), chỉ hạ vùng trúng đòn chứ không phải iframe, đi chậm được; thả ra vẫn đánh thường xuống đất.
   Đòn nhẹ làm khựng, đẩy lùi cũng không điều khiển được: đang khựng (staggerUntil) thì không đi, nhảy hay ra đòn được (người dùng chốt 2026-12-23). Chỉ lúc hết máu mới oặt người.

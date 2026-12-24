@@ -1,0 +1,45 @@
+# DIO (Phần 3), Stand The World
+
+Bộ chiêu đã chốt và viết mã 2026-12-24 (src/moves/dio.js), đã thử bằng máy trên cả 5 map cùng ngày; người dùng CHƯA chơi thử. Tư liệu wiki: design/ghi-chu/dio.md.
+
+Người dùng đã chốt (2026-12-24):
+- Lối chơi: cận chiến.
+- Điểm yếu: sợ kẻ đánh tầm xa.
+- The World chỉ hiện khi ra đòn rồi biến mất (như Star Platinum).
+- Chiêu thường: The World đấm một cú nặng "MUDA!".
+- 4 chiêu đặc biệt: đấm liên hoàn MUDA MUDA, ném dao, dừng thời gian, và dịch chuyển.
+- Dừng thời gian: cùng luật với Jotaro, khác số; hồi 30 giây.
+- Dừng thời gian: dừng 5 giây.
+- MUDA MUDA: giống hệt Ora Ora Rush của Jotaro, chỉ khác hình và tiếng hô.
+- Ném dao: bay xa và đau, nhưng không bay quá nhanh. Ném 2 lượt, mỗi lượt một chùm xoè quạt.
+- Ném dao lúc đang dừng thời gian: dao bay một đoạn rồi treo lại, hết giờ mới bay tiếp, ném lệch thì trượt.
+- Dịch chuyển (thay cho ý "thoắt ra sau lưng"): thoắt theo hướng joystick một quãng cố định, không tự nhắm đối thủ, dùng để né cũng được. Không gây sát thương. Phải đang rảnh tay mới dùng được. Hình: màn hình chớp màu dừng thời gian khoảng 0,2 giây rồi DIO đã ở chỗ mới.
+- Giữ điểm yếu sợ tầm xa bằng cách cho dịch chuyển và ném dao hồi lâu.
+- Ném dao, số liệu: 5 con mỗi chùm, 5 sát thương mỗi con (trúng trọn hai chùm là 50); tốc độ khoảng 20. Mỗi con chỉ làm Khựng, đẩy lùi nhẹ, chảy máu. Đổi hướng được cho lượt thứ hai; đứng yên lúc ném.
+- Trong lúc dừng thời gian, ném dao không phải chờ hồi: ném được nhiều loạt.
+- Dao ném lúc dừng thời gian: ném thoải mái nhưng chỉ còn 2 sát thương mỗi con.
+- Dịch chuyển: quãng khoảng 250, mọi hướng, dùng được trên không (cứu được khi rơi vực); xuyên qua người, bục, vách, miễn chỗ đến không nằm trong khối đặc. Hồi 5 giây.
+- Ném dao hồi 12 giây.
+- MUDA! (đấm thường): giống hệt ORA! của Jotaro (15 sát thương, hồi 2,5 giây, lấy đà 0,2 giây).
+- Tên: dịch chuyển là Blink, ném dao là Checkmate.
+
+Người dùng duyệt thêm (2026-12-24):
+- Tên đấm liên hoàn Muda Muda Rush, dừng thời gian The World. Thứ tự ô: 1 Muda Muda Rush, 2 Checkmate, 3 Blink, 4 The World.
+- Checkmate: The World hiện ra ném (theo ảnh WorldKnives). Lấy đà 0,25 giây, lượt hai cách lượt đầu 0,35 giây, thu tay 0,25 giây; quạt rộng khoảng 30 độ. Chỉ đòn mạnh cắt được. Dao gặp bục, vách thì cắm lại rồi mờ dần. Sale ghim được dao, cột Super Fly dội lại được.
+- Checkmate lúc dừng: đang hồi dở vẫn ném được; hết dừng thì hồi 12 giây tính từ lần ném cuối. Dao bay khoảng 150 rồi treo. Không trúng DIO.
+- Blink: lấy đà 0,2 giây; không đẩy joystick thì đi theo hướng mặt. Chỗ đến nằm trong khối đặc thì lùi về chỗ trống gần nhất trên đường đi. Tới nơi thì vận tốc về 0, rảnh tay ngay. KHÔNG dùng được lúc đang dừng thời gian (của ai cũng vậy).
+- The World: lấy đà 0,5 giây, sóng đảo màu 1 giây, không gì cắt được, đầu trận dùng được ngay, như Jotaro.
+
+Breaker (người dùng yêu cầu 2026-12-24): đấm thường lúc DIO đang dừng thời gian là cú đấm nặng, 50 sát thương, gồng hơi lâu. Động tác tự thiết kế (giơ nắm đấm quá đầu, mảnh sáng tụ vào tay, giáng thẳng), không diễn lại cảnh trong truyện. Claude tự chọn: gồng 0,9 giây, hồi 5 giây, tên Breaker.
+
+Chi tiết lúc viết mã (Claude tự chọn, đổi được):
+- Con dao là mẫu tự thiết kế, không theo dao trong truyện: lưỡi cong một cạnh, sống xanh đen, chắn tay trăng khuyết vàng, chuôi tím than đuôi én (vẽ lại 2026-12-24 theo yêu cầu người dùng). Tay cầm xoè đủ 5 con.
+- Dao không tính vào giới hạn "quá 2 đòn nhẹ thì hất văng", nên con nào cũng chỉ làm khựng.
+- Dao ném lúc dừng thời gian bay 112 đến 187 (quanh mức 150) để không chồng lên nhau; sát người hay sát mặt phẳng thì treo sớm.
+- Dao cắm trên bục trôi thì đi theo bục. Map xoay (Cape Canaveral) thì dao đã cắm biến mất.
+- Blink bị đánh trúng lúc lấy đà thì mất chiêu, vẫn mất hồi. Tới nơi thì 0,25 giây chưa va vào người đối thủ. Cả trận khựng 0,1 giây lúc màn hình đảo màu.
+- Đẩy joystick chéo xuống khi đang đứng trên đất thì Blink gần như đứng yên, vì đường đi vướng đất.
+- Máy: rơi vực thì Blink lên bờ; dừng thời gian thì đấm liên hoàn trước rồi ném dao liên tục.
+- Máy ném Checkmate khi đối thủ ở ngoài tầm đấm, kể cả đứng bục trên hay dưới sát bên.
+
+Máy đấu máy trên CLASSIC 2026-12-24 (thắng – thua – hoà, mỗi cặp 40 trận): DIO – Sale 31 – 9, DIO – Westwood 25 – 15, DIO – Ringo 25 – 14 – 1, DIO – Jotaro 24 – 15 – 1. Cặp Sale lệch quá mức 30 – 70. Chưa chỉnh số, chờ người dùng quyết.

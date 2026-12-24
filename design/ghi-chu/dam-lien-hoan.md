@@ -1,6 +1,6 @@
 # Ghi chú: đấm liên hoàn (mẫu: Star Platinum, bản Mugen JUS Jotaro Part 6)
 
-Người dùng chọn video này làm mẫu cho MỌI chiêu đấm liên hoàn (2026-12-24). Mã dùng chung: src/barrage.js.
+Người dùng chọn video này làm mẫu cho MỌI chiêu đấm liên hoàn (2026-12-24). Mã dùng chung: src/barrage.js (hình, nhịp), src/flurry.js (ra chiêu, xoay hướng, xét trúng).
 
 ## Đã xem
 - https://www.youtube.com/watch?v=wetNRlaf444, xem từng khung: giây 101,3–102,0 (đấm hụt), 109,2–110,1 (trúng), 112,7–113,6 (cú cuối, thu về), 292,4–292,7 (bản mạnh, "Strengthened OraOraOra").

@@ -623,11 +623,37 @@ export function drawSwing(g, f, now) {
 // ---------- Máy ----------
 // Đang chọn hướng: giữ joystick về phía đối thủ để thiên thạch bay xuyên qua họ rồi buông. false: không phải lúc đó
 export function westwoodSteer(me, foe, now, out) {
+  if (me.gripTarget && me.gripToss) {
+    // Guard Toss đang giữ: quăng vào đường thiên thạch sắp tới, không có thì quăng vào tường gần
+    const { due, side } = incoming(me, now);
+    const left = me.x < me.scene.worldW - me.x;
+    const near = Math.min(me.x, me.scene.worldW - me.x) < 520;
+    const s = due > 0 && due < 1700 && side ? side : near ? (left ? -1 : 1) : me.face;
+    out.aim = { x: s * 0.94, y: -0.34 };
+    out.dragging = true;
+    return true;
+  }
   if (!me.callAt) return false;
   const a = me.aimAt(foe);
   out.aim = me.gripTarget ? { x: me.face * 0.9, y: -0.44 } : a;
   out.dragging = now - me.callAt < 360;
   return true;
+}
+
+// Viên vừa gọi: còn bao lâu nữa tới (ms, âm hay 0: không có), tới từ bên nào
+function incoming(me, now) {
+  const due = me.callDone ? me.callDone + TUNE.call.arrive - now : 0;
+  return { due, side: Math.abs(me.callDir?.x ?? 0) > 0.2 ? Math.sign(me.callDir.x) : 0 };
+}
+
+// Thiên thạch sắp tới: đứng sao cho đối thủ ở đúng phía nó bay tới và không quá xa. null: đi lại bình thường
+export function guardStand(me, foe, now) {
+  const { due, side } = incoming(me, now);
+  if (!(due > 0 && due < 1500) || !side) return null;
+  const dx = foe.x - me.x;
+  const s = Math.sign(dx) || 1;
+  if (s !== side) return { move: s, jump: Math.abs(dx) < 140 }; // đang sai phía: vượt qua đối thủ
+  return { move: Math.abs(dx) > 240 ? s : 0 };
 }
 
 // Nên dùng chiêu nào lúc này: { slot, odds } (odds: tỉ lệ tung mỗi khung hình), null: chưa cần
@@ -639,12 +665,16 @@ export function westwoodPlan(me, foe, dist, now) {
     if (me.gripToss || me.clinchUntil - now < TUNE.call.arrive + 400) return null;
     return ok(TUNE.giant) ? go(TUNE.giant, 0.12) : ok(TUNE.meteor) ? go(TUNE.meteor, 0.12) : null;
   }
+  const { due } = incoming(me, now);
+  const falling = due > 250; // đã có viên đang trên đường tới: giữ đối thủ lại cho nó trúng
   const level = Math.abs(foe.torso.position.y - me.torso.position.y) < 70;
   // Khoá và đá phải đứng sát: quyết từ xa hơn tầm một quãng rồi ComAI đi tới (close: hụt tầm thì thôi, không tung bừa)
-  if (dist < TUNE.deadlock.range + 90 && level && ok(TUNE.deadlock)) return { ...go(TUNE.deadlock, 0.12), close: true };
-  if (dist < TUNE.kick.range + 50 && level && ok(TUNE.kick)) return { ...go(TUNE.kick, 0.08), close: true };
-  if (dist > 170 && dist < TUNE.giant.range && ok(TUNE.giant)) return go(TUNE.giant, 0.02);
-  if (dist > 170 && dist < TUNE.meteor.range && ok(TUNE.meteor)) return go(TUNE.meteor, 0.03);
+  if (dist < TUNE.deadlock.range + 90 && level && ok(TUNE.deadlock)) return { ...go(TUNE.deadlock, falling ? 0.25 : 0.12), close: true };
+  // Đang chờ thiên thạch thì để dành cú đá tới lúc nó sắp tới, hất người vào đường bay
+  if (falling && due < 750 && dist < TUNE.kick.range + 50 && level && ok(TUNE.kick)) return { ...go(TUNE.kick, 0.3), close: true };
+  if (dist < TUNE.kick.range + 50 && level && ok(TUNE.kick)) return { ...go(TUNE.kick, falling ? 0.04 : 0.08), close: true };
+  if (dist > 140 && dist < TUNE.giant.range && ok(TUNE.giant)) return go(TUNE.giant, 0.045);
+  if (dist > 140 && dist < TUNE.meteor.range && ok(TUNE.meteor)) return go(TUNE.meteor, 0.045);
   return null;
 }
 
@@ -652,7 +682,7 @@ export function westwoodPlan(me, foe, dist, now) {
 export function shakeFree(me, now, out) {
   if (!me.heldBy) return false;
   out.aim = { x: Math.floor(now / 190) % 2 ? 1 : -1, y: 0 };
-  out.dragging = Math.floor(now / 700) % 4 !== 0;
+  out.dragging = Math.floor(now / 700) % 7 !== 0;
   return true;
 }
 

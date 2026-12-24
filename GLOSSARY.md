@@ -33,3 +33,11 @@ _Tránh dùng_: đẩy lùi, hất văng
 **Tua**:
 Đưa cả **Trận** (hai người, đạn, cơ chế màn đấu) về đúng 6 giây trước. Người chơi vẫn nhớ chuyện vừa bị tua.
 _Tránh dùng_: quay lại, hồi máu
+
+**Dừng thời gian**:
+Cả **Trận** đứng yên, trừ người đã tung chiêu này. Người đang bị dừng mà có cùng chiêu thì tung được để cử động lại.
+_Tránh dùng_: đóng băng, ngưng đọng
+
+**Dịch chuyển**:
+Biến mất rồi hiện ra ngay ở chỗ khác. Với người chơi đó là một cú đổi chỗ tức thì, không phải **Dừng thời gian**: đối thủ không bị dừng.
+_Tránh dùng_: lướt, thoắt
