@@ -23,6 +23,13 @@ Chiêu chỉ dùng được khi đạt điều kiện riêng của từng nhân 
 **Hiệu ứng**:
 Mọi thứ người chơi thấy và cảm nhận khi một chiêu diễn ra: hình của chiêu, động tác của nhân vật và Stand, và cảm giác trúng đòn (khựng, rung, văng). Không gồm chữ hiện trong **Trận**, âm thanh hay ngoại hình nhân vật.
 
+**Khựng**:
+Trúng đòn nhẹ: lùi một đoạn ngắn, chân vẫn trên đất, mất điều khiển rất ngắn.
+
+**Đánh bay**:
+Trúng đòn mạnh hoặc bị ném: cả người rời đất và bay theo hướng lực.
+_Tránh dùng_: đẩy lùi, hất văng
+
 **Tua**:
 Đưa cả **Trận** (hai người, đạn, cơ chế màn đấu) về đúng 6 giây trước. Người chơi vẫn nhớ chuyện vừa bị tua.
 _Tránh dùng_: quay lại, hồi máu
