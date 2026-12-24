@@ -1,5 +1,5 @@
 // Máy đánh (COM) cho chế độ Player vs COM.
-// Trả về đúng dạng điều khiển như Controls.read(): { move, jump, drop, basic, special, cycle, aim }
+// Trả về đúng dạng điều khiển như Controls.read(): { move, jump, drop, basic, special, cycle, aim, dragging }
 // nên Fighter không cần biết người hay máy đang điều khiển.
 //
 // Lối đánh đơn giản, có độ trễ phản ứng để không quá khó:
@@ -9,16 +9,16 @@
 // - Thấy đối thủ ra đòn ở gần thì có lúc lùi ra hay nhảy né (không có đỡ đòn).
 // - Chiêu đang chọn còn hồi mà chiêu khác đã xong thì bấm đổi chiêu; chọn xong thì ngắm một nhịp rồi tung.
 
-import { dodgeGiant, meteorComing } from './moves/westwood.js';
+import { dodgeMeteor, shakeFree, westwoodPlan, westwoodSteer } from './moves/westwood.js';
 
-import { saleAdvice } from './moves/sale.js';
+import { saleAdvice, salePlan } from './moves/sale.js';
 
 import { deadeyeSoon, ringoMove, ringoPlan, ringoSteer } from './moves/ringo.js';
 
 const REACT_MS = 260; // mất bao lâu mới phản ứng với đòn của đối thủ
 const THINK_MS = 180; // bao lâu đổi ý một lần
 const ALERT = 0.8; // tỉ lệ máy để ý tới cơ chế của màn (mỗi lần xảy ra)
-const GIANT_ALERT = 0.65; // tỉ lệ máy kịp chạy khỏi Giant Meteor của đối thủ
+const METEOR_ALERT = 0.35; // tỉ lệ máy kịp chạy khỏi thiên thạch của đối thủ (chỉ thấy nó trong nửa giây)
 
 export default class ComAI {
   constructor() {
@@ -43,12 +43,16 @@ export default class ComAI {
   }
 
   think(me, foe, now, scene) {
-    const out = { move: 0, jump: false, drop: false, basic: false, special: false, cycle: false, aim: null };
+    const out = { move: 0, jump: false, drop: false, basic: false, special: false, cycle: false, aim: null, dragging: false };
     if (!me || !foe || me.hp <= 0) return out;
 
     const gun = !!me.char.gun; // máy cầm Ringo: giữ khoảng cách mà bắn
     if (gun && ringoSteer(me, foe, now, out)) return out; // đang gạt búa hay đang ngắm Deadeye
-    const plan = gun ? ringoPlan(me, foe, Math.abs(foe.x - me.x), scene) : null;
+    if (shakeFree(me, now, out) || westwoodSteer(me, foe, now, out)) return out; // bị khoá thì lắc; đang chọn hướng gọi thiên thạch
+    const guard = me.char.id === 'westwood';
+    const planned = gun || guard || !!me.kw; // nhân vật có hàm tự chọn chiêu
+    const gap = Math.abs(foe.x - me.x);
+    const plan = gun ? ringoPlan(me, foe, gap, scene) : guard ? westwoodPlan(me, foe, gap, now) : me.kw ? salePlan(me, foe, gap, now, scene) : null;
     if (plan && plan.slot !== me.slot && now >= this.nextCycle) {
       out.cycle = true;
       this.chargeStart = -1;
@@ -56,7 +60,7 @@ export default class ComAI {
     }
     // Chiêu đang chọn còn hồi mà có chiêu khác đã xong: bấm đổi chiêu (mỗi lần bấm sang một ô, như người chơi)
     const n = me.char.specials.length;
-    if (!gun && n > 1 && this.chargeStart < 0 && now >= this.nextCycle && me.specialReady(now) < 1) {
+    if (!planned && n > 1 && this.chargeStart < 0 && now >= this.nextCycle && me.specialReady(now) < 1) {
       for (let k = 0; k < n; k++) {
         if (k !== me.slot && me.specialReady(now, k) >= 1) {
           out.cycle = true;
@@ -71,7 +75,7 @@ export default class ComAI {
     const dy = foe.torso.position.y - me.torso.position.y; // âm: đối thủ ở trên
     const toward = Math.sign(dx) || 1;
     const kind = me.char.basic.kind;
-    const reach = kind === 'shot' ? 460 : kind === 'baton' ? 140 : me.char.standMelee ? 190 : 125; // tay súng (Ringo) đứng xa mà bắn
+    const reach = kind === 'shot' ? 460 : kind === 'toss' ? 95 : me.char.standMelee ? 190 : 125; // tay súng (Ringo) đứng xa mà bắn
     const ready1 = me.basicReady(now) >= 1;
 
     // Cơ chế của màn đang đe dọa: tránh trước đã
@@ -96,20 +100,23 @@ export default class ComAI {
       return out;
     }
 
-    // Giant Meteor của đối thủ sắp quét qua chỗ mình: chạy khỏi đường bay (có lúc lơ đễnh không thấy)
-    const giant = dodgeGiant(scene, me);
-    if (giant && giant.id !== this.seenGiant) {
-      this.seenGiant = giant.id;
-      this.sawGiant = Math.random() < GIANT_ALERT;
+    // Thiên thạch của đối thủ đang vụt qua chỗ mình: chạy khỏi đường bay (thường không kịp thấy)
+    const rock = dodgeMeteor(scene, me);
+    if (rock && rock.id !== this.seenRock) {
+      this.seenRock = rock.id;
+      this.sawRock = Math.random() < METEOR_ALERT;
     }
-    if (giant && this.sawGiant) {
+    if (rock && this.sawRock) {
       this.chargeStart = -1;
-      out.move = giant.dir;
+      out.move = rock.dir;
       this.travel(out, me, now, scene);
       return out;
     }
-    // Thiên thạch của mình sắp bay qua chỗ đối thủ: tranh thủ đẩy vào (Baton Strike) hoặc giữ lại (Cell Lock, xem lockNow bên dưới)
-    const coming = me.char.id === 'westwood' && meteorComing(scene, me, foe, true);
+    // Đang bị đánh mà đã có sẵn vật để thả: máy cầm Sale bấm Release luôn
+    if (me.kw && plan?.now && plan.slot === 1 && me.slot === 1 && (me.isStunned(now) || now < me.staggerUntil) && Math.random() < 0.05) {
+      out.special = true;
+      return out;
+    }
     // Sale: ghim đạn đang lao tới, đặt bẫy, đứng lại bên vật đang bị ghim cho Kraft Work gõ
     const sale = saleAdvice(me, foe, now, scene);
     if (sale && sale.basic && this.chargeStart < 0) {
@@ -140,14 +147,14 @@ export default class ComAI {
     if (this.chargeStart >= 0) {
       const t = (now - this.chargeStart) / 1000;
       const range = (me.special && me.special.range) || 520;
-      if (gun && (!plan || plan.slot !== me.slot)) {
+      if (planned && (!plan || plan.slot !== me.slot)) {
         this.chargeStart = -1;
         return out;
       }
       out.move = dist > range * 0.85 ? toward : 0;
       this.travel(out, me, now, scene);
       // Chiêu tầm gần thì áp sát rồi mới tung (chờ lâu quá thì tung luôn)
-      if (t >= (gun ? 0.05 : 0.3) && ((dist < range && Math.abs(dy) < 110) || t > 2.1)) {
+      if (t >= (planned ? 0.05 : 0.3) && (plan?.now || (dist < range && Math.abs(dy) < 110) || (t > 2.1 && !plan?.close))) {
         out.special = true;
         this.chargeStart = -1;
         this.nextAttack = now + 500;
@@ -182,17 +189,12 @@ export default class ComAI {
     if (foe.mods.shield) return out;
 
     const ready = me.special && me.specialReady(now) >= 1;
-    if (ready && me.gripTarget && me.clinchUntil - now > 380 && Math.random() < 0.15) {
-      this.chargeStart = now; // đang khóa được đối thủ: gọi chiêu đặc biệt luôn
-      return out;
-    }
-    const lockNow = me.special && me.special.name === 'Cell Lock' && dist < 200 && meteorComing(scene, me, foe, false); // giữ đối thủ lại cho thiên thạch đang tới
-    const odds = gun ? (plan && plan.slot === me.slot ? plan.odds : 0) : lockNow ? 0.5 : sale?.hold ? 0.3 : sale?.wait ? 0.003 : 0.02;
-    if (ready && now >= this.nextAttack && Math.random() < odds) {
+    const odds = planned ? (plan && plan.slot === me.slot ? plan.odds : 0) : 0.02;
+    if (ready && (now >= this.nextAttack || me.gripTarget) && Math.random() < odds) {
       this.chargeStart = now;
       return out;
     }
-    if (dist < reach && (now >= this.nextAttack || coming)) this.attack(out, me, foe, now, dy, false);
+    if (dist < reach && now >= this.nextAttack && (!plan?.close || Math.random() < 0.02)) this.attack(out, me, foe, now, dy, false);
     return out;
   }
 

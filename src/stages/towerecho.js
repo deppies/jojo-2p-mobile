@@ -1,8 +1,8 @@
 // Super Fly dội đòn (map SUPER FLY): hai chân cột và ba mặt sàn trong cột là vật cản. ECHO_MS sau khi bị đánh, cột tạo bản sao của đòn đó rồi phóng ngược
 // theo đúng đường đòn đã tới, không nhắm vào ai: ai đứng trên đường đó, kể cả chính người đánh, đều trúng. KHÔNG hiện dấu báo trước (người dùng chọn).
 // - Vật bay (đạn, thiên thạch) chạm vào thì vỡ, biến mất; bản sao cùng cỡ, cùng sát thương từ chỗ đó bay ra. Bản sao chạm cột nữa thì lại dội, tối đa BOUNCES lần.
-// - Đòn tay không trúng đối thủ mà đánh vào cột: cánh tay bằng thép (cầm dùi cui nếu là Baton Strike) thò ra từ chỗ đó, đánh lại đúng đòn đó.
-// - CHƯA LÀM: Stand đấm liên hoàn (chưa nhân vật nào có) thì 2 giây sau hiện loạt cánh tay đấm liên hoàn theo hướng ngược lại. Thêm một kiểu vào ARM và drawArm.
+// - Đòn tay không trúng đối thủ mà đánh vào cột: cánh tay bằng thép (cẳng chân đi bốt nếu là Boot Kick) thò ra từ chỗ đó, đánh lại đúng đòn đó.
+// - Stand đấm liên hoàn (Kinetic Barrage của Sale): 2 giây sau hiện loạt cánh tay thép đấm liên hoàn theo hướng ngược lại, đủ số cú, cú cuối hất văng.
 // Mọi thứ trong s là dữ liệu thuần để Mandom tua được. Số liệu TẠM, người dùng chơi thử rồi chỉnh.
 import { CX, DECKS, FLOOR, half } from './towerman.js';
 import { begin } from '../figures/core.js';
@@ -20,7 +20,10 @@ const RISE = 140;
 const HIT = 90;
 const KEEP = 170;
 const BACK = 240;
-const ARM = { punch: { reach: 74 }, rush: { reach: 82 }, baton: { reach: 112 } }; // với xa bao nhiêu tính từ chân cột
+const ARM = { punch: { reach: 74 }, rush: { reach: 82 }, kick: { reach: 92 }, barrage: { reach: 96 } }; // với xa bao nhiêu tính từ chân cột
+
+const FLURRY = 2000; // cánh tay thép đấm liên hoàn bấy lâu
+const keep = (v) => (v.move === 'barrage' ? FLURRY : KEEP); // giữ đòn bấy lâu rồi mới rút về
 
 const out = (x, y) => Math.abs(x - CX) - half(Math.min(y, FLOOR)); // dương: ngoài cột
 // Đoạn a → b chạm chân cột hay mặt sàn ở đâu trước (null: không chạm)
@@ -47,7 +50,7 @@ function crossLeg(ax, ay, bx, by) {
 }
 
 // Thứ cần nhớ để tạo lại bản sao của vật bay
-const COPY = ['kind', 'giant', 'pull', 'damage', 'knock', 'special', 'light', 'chain', 'seed'];
+const COPY = ['kind', 'damage', 'knock', 'special', 'light', 'chain', 'seed'];
 
 function catchShots(r, s, dt) {
   const { scene } = r;
@@ -63,7 +66,7 @@ function catchShots(r, s, dt) {
     const [ax, ay] = [p.lastX ?? p.x - p.vx, p.lastY ?? p.y - p.vy];
     p.lastX = p.x;
     p.lastY = p.y;
-    if (p.harmless || p.pinned || p.holdUntil || p.falling) continue;
+    if (p.harmless || p.pinned || p.falling) continue;
     // Xét mép trước của vật, để viên to vỡ ngay lúc chạm
     const v = Math.hypot(p.vx, p.vy) || 1;
     const [ux, uy] = [(p.vx / v) * p.r * 0.8, (p.vy / v) * p.r * 0.8];
@@ -97,8 +100,8 @@ function tipOf(f, now) {
   const a = f.attack;
   if (!a || !a.damage || now < a.start || now >= a.until) return null;
   const y = f.torso.position.y - 20;
-  if (a.baton) return { x: f.x + f.face * 105, y };
-  if (a.rush) return { x: f.x + f.face * 52, y };
+  if (a.kick) return { x: f.x + f.face * 84, y: y + 12 };
+  if (a.rush) return { x: f.x + a.vec.x * 56, y: y + a.vec.y * 56 };
   if (a.melee) {
     const q = f.standFist(now);
     if (!q || q.ext <= 0.5) return null;
@@ -115,7 +118,7 @@ function catchBlows(r, s, dt) {
     const w = s.swing[i];
     if (w && !(a && a.no === w.no && scene.now < a.until)) {
       // Hết cú đánh: không trúng đối thủ thì là trúng cột
-      if (foe.hp >= w.foeHp) s.echo.push({ x: w.x, y: w.y, ux: w.ux, uy: w.uy, ms: ECHO_MS, damage: w.damage, move: w.move });
+      if (foe.hp >= w.foeHp) s.echo.push({ x: w.x, y: w.y, ux: w.ux, uy: w.uy, ms: ECHO_MS, damage: w.damage, move: w.move, hits: w.hits });
       s.swing[i] = null;
     }
     const tip = !s.swing[i] && tipOf(f, scene.now);
@@ -124,22 +127,25 @@ function catchBlows(r, s, dt) {
     s.lastNo[i] = a.no;
     const [dx, dy] = [f.x - tip.x, f.torso.position.y - 20 - tip.y]; // ngược hướng đánh
     const n = Math.hypot(dx, dy) || 1;
-    s.swing[i] = { no: a.no, ...at, move: a.baton ? 'baton' : a.rush ? 'rush' : 'punch', ux: dx / n, uy: dy / n, damage: Math.max(BLOW_MIN, a.damage), foeHp: foe.hp };
+    s.swing[i] = { no: a.no, ...at, move: a.flurry ? 'barrage' : a.kick ? 'kick' : a.rush ? 'rush' : 'punch', ux: dx / n, uy: dy / n, damage: a.flurry ? a.damage : Math.max(BLOW_MIN, a.damage), hits: a.hits || 1, foeHp: foe.hp };
     scene.burst(at.x, at.y, 12, 0xffffff);
   });
   for (const v of s.arms) {
     v.t += dt;
-    if (v.t < RISE + HIT * 0.5 || v.t > RISE + HIT + KEEP * 0.5) continue;
+    if (v.t < RISE + HIT * 0.5 || v.t > RISE + HIT + (v.move === 'barrage' ? FLURRY : KEEP * 0.5)) continue;
+    const beat = v.move === 'barrage' ? Math.min(v.hits - 1, Math.floor(((v.t - RISE - HIT * 0.5) / FLURRY) * v.hits)) : 0;
     r.fighters.forEach((f, i) => {
       const [dx, dy] = [f.x - v.x, f.torso.position.y - v.y];
       const d = dx * v.ux + dy * v.uy;
       const off = Math.abs(dy * v.ux - dx * v.uy); // lệch khỏi đường đánh
-      if (v.hit[i] || d < -20 || d > ARM[v.move].reach + 18 + 50 * Math.abs(v.uy) || off > 85 - 45 * Math.abs(v.uy)) return;
+      if (v.hit[i] > beat || d < -20 || d > ARM[v.move].reach + 18 + 50 * Math.abs(v.uy) || off > 85 - 45 * Math.abs(v.uy)) return;
       const dir = Math.sign(v.ux) || 1;
-      v.hit[i] = scene.hazard(f, { damage: v.damage, vx: v.ux * 9, vy: v.uy * 9 - 4, dir, text: 'REFLECTED!', color: '#e3b8ff' });
+      const last = beat === v.hits - 1;
+      const k = last ? 9 : 0.8; // đấm liên hoàn: các cú đầu chỉ giữ chân, cú cuối mới hất văng
+      if (scene.hazard(f, { damage: v.damage, vx: v.ux * k, vy: v.uy * k - (last ? 4 : 0.5), dir, text: last ? 'REFLECTED!' : '', color: '#e3b8ff' })) v.hit[i] = beat + 1;
     });
   }
-  s.arms = s.arms.filter((v) => v.t < RISE + HIT + KEEP + BACK);
+  s.arms = s.arms.filter((v) => v.t < RISE + HIT + keep(v) + BACK);
 }
 
 // Đủ giờ: cột phóng bản sao ra
@@ -147,7 +153,7 @@ function release(r, s, dt) {
   for (const e of s.echo) {
     if ((e.ms -= dt) > 0) continue;
     if (e.move) {
-      s.arms.push({ move: e.move, x: e.x, y: e.y, ux: e.ux, uy: e.uy, damage: e.damage, t: 0, hit: [false, false] });
+      s.arms.push({ move: e.move, x: e.x, y: e.y, ux: e.ux, uy: e.uy, damage: e.damage, hits: e.hits || 1, t: 0, hit: [0, 0] });
       continue;
     }
     const { scene } = r;
@@ -155,7 +161,7 @@ function release(r, s, dt) {
     const [x, y] = [e.x + (e.vx / v) * 3, e.y + (e.vy / v) * 3]; // nhích khỏi mặt vừa chạm một chút để không tính là chạm lại
     scene.spawnProjectile({
       ...e.copy, x, y, lastX: x, lastY: y, vx: e.vx, vy: e.vy, r: e.copy.rFull * 0.25, dir: Math.sign(e.vx) || 1,
-      owner: r.fighters[e.who], echoed: true, returned: true, energy: e.copy.kind === 'meteor' ? 1 : 0, // energy: bay thẳng, không hút về Westwood
+      owner: r.fighters[e.who], echoed: true, returned: true, energy: e.copy.kind === 'meteor' ? 1 : 0, // energy: bay thẳng, không theo đường bay riêng của Westwood
     });
     scene.burst(e.x, e.y, 14, 0xffffff);
   }
@@ -196,22 +202,33 @@ function elbow(a, c, len) {
 function drawArm(g, v) {
   const rise = ease(clamp01(v.t / RISE));
   const hit = 1 - (1 - clamp01((v.t - RISE) / HIT)) ** 2;
-  const back = ease(clamp01((v.t - RISE - HIT - KEEP) / BACK));
+  const back = ease(clamp01((v.t - RISE - HIT - keep(v)) / BACK));
   const side = v.ux >= 0 ? 1 : -1;
   const at = (x, y) => ({ x: v.x + v.ux * x - v.uy * y * side, y: v.y + v.uy * x + v.ux * y * side }); // x: dọc hướng đánh, y: ngang (dương là phía dưới)
-  if (v.move === 'baton') {
-    // Vung dùi cui từ trên cao bổ xuống ngang ngực
-    const ang = 2 - 2.05 * hit;
-    const ext = (22 * rise + 40 * hit) * (1 - back) + 2;
-    const hand = at(Math.max(0, Math.cos(ang)) * ext + 6 * rise, -Math.sin(ang) * ext);
+  if (v.move === 'kick') {
+    // Cẳng chân thép đạp thẳng ra, đi bốt
+    const x = (20 * rise + (ARM.kick.reach - 32) * hit) * (1 - back);
+    const foot = at(x, 0);
+    limb(g, at(-4, 0), elbow(at(-4, 0), foot, 40), foot);
     if (back < 0.9) {
-      begin(g, hand.x, side);
-      tinted(g, STEEL, () => ITEMS.westwood.baton(px(hand, ang, 1.5 * rise * (1 - back) + 0.01)));
+      begin(g, foot.x, side);
+      tinted(g, STEEL, () => ITEMS.westwood.boot(px(foot, Math.PI / 2, 0.9 * rise * (1 - back) + 0.01)));
     }
-    limb(g, at(-4, 0), elbow(at(-4, 0), hand, 32), hand);
     return;
   }
-  // Đấm một tay, hoặc hai tay vồ tới (Cell Lock)
+  if (v.move === 'barrage') {
+    // Đấm liên hoàn: năm cánh tay thép thò ra rút vào lệch nhịp nhau
+    for (let i = 0; i < 5; i++) {
+      const q = v.t / 150 + i * 0.4;
+      const ext = Math.sin((q - Math.floor(q)) * Math.PI);
+      const y = [-30, 16, -8, 34, 4][i] + 8 * Math.sin(Math.floor(q) * 2.3 + i);
+      const root = at(-4, y * 0.6);
+      const hand = at((16 * rise + (ARM.barrage.reach - 16) * ext * hit) * (1 - back), y);
+      limb(g, root, elbow(root, hand, ARM.barrage.reach / 2 + 3), hand);
+    }
+    return;
+  }
+  // Đấm một tay, hoặc hai tay chộp tới (Guard Toss, Deadlock)
   const reach = ARM[v.move].reach;
   for (const y of v.move === 'rush' ? [-13, 13] : [0]) {
     const x = (20 * rise + (reach - 20) * hit) * (1 - back);

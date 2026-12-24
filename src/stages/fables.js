@@ -6,6 +6,7 @@
 // - ĐÀN DÊ: ai tới gần trước thì hoá thành con sói (chỉ di chuyển và cắn), bị Dê mẹ cầm kéo và bảy dê con đuổi đánh. Mỗi lượt chỉ một người thành sói.
 // Mỗi nhân vật có 50 máu; đánh hết máu thì nó chết và hiệu ứng của nó mất ngay (đàn dê: phải hạ Dê mẹ; dê con chết riêng từng con).
 // Mọi thứ trong s là dữ liệu thuần, đếm giờ bằng dt để Mandom tua được.
+import { bleed } from '../blood.js';
 import { tinted } from '../draw.js';
 import { drawStickNodes } from '../sticknodes.js';
 import { begin } from '../figures/core.js';
@@ -23,7 +24,7 @@ const CLOSE = 800;
 const STAY = [20000, 18000, 18000]; // Van Gogh, Pinocchio, đàn dê ở lại bao lâu
 const SPEED = [45, 60, 35]; // px mỗi giây lúc đi dạo
 const HP = 50; // máu mỗi nhân vật truyện, kể cả từng dê con
-const PLAIN = 10; // đòn không có sát thương riêng hay chỉ túm (Cell Lock) thì tính bấy nhiêu
+const PLAIN = 10; // đòn không có sát thương riêng hay chỉ túm (Guard Toss, Deadlock) thì tính bấy nhiêu
 const DAZE = 320; // trúng đòn thì khựng lại
 const TOUCH = 38; // chạm: cách tâm người chưa tới bấy nhiêu (nhỏ hơn tầm mọi đòn đánh)
 const STAB = 16; // mũi Pinocchio
@@ -65,11 +66,11 @@ const feetOf = (f) => f.torso.position.y + 105;
 // Các điểm trên cánh tay, nắm đấm Stand, dùi cui... đang ra đòn (gồm cả Kinetic Punch của Sale)
 function strikes(f, now) {
   const a = f.attack;
-  if (!a || a.call || now < a.start || now >= a.until) return [];
+  if (!a || now < a.start || now >= a.until) return [];
   const y = f.torso.position.y - 20;
   const row = (x0, x1, y0, y1) => [0, 0.34, 0.67, 1].map((t) => ({ x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t }));
-  if (a.baton) return row(f.x + f.face * 24, f.x + f.face * 105, y, y);
-  if (a.rush) return row(f.x + f.face * 14, f.x + f.face * 56, y, y + 20);
+  if (a.kick) return row(f.x + f.face * 24, f.x + f.face * 84, y + 40, y);
+  if (a.rush) return row(f.x + a.vec.x * 14, f.x + a.vec.x * 56, y + a.vec.y * 14, y + a.vec.y * 56 + 14);
   if (a.melee) {
     const q = f.standFist(now);
     return q && q.ext > 0.4 ? row(q.shoulder.x, q.x, q.shoulder.y, q.y) : [];
@@ -97,17 +98,18 @@ function struck(r, s, q, circles) {
     if (!strikes(f, scene.now).some((p) => circles.some((c) => Math.hypot(p.x - c.x, p.y - c.y) < c.r + 14))) continue;
     const a = f.attack;
     if (a.kinetic) a.spent = true; // Kinetic Punch trúng nhân vật truyện thì thôi, không đặt bẫy phía sau
-    if (fresh(`a${i}:${a.start}`)) return blow(f.face, a.rush ? PLAIN : a.damage || PLAIN);
+    if (fresh(`a${i}:${a.start}:${a.flurry ? a.beat : ''}`)) // đấm liên hoàn: mỗi cú tính một lần
+       return blow(f.face, a.rush ? PLAIN : a.damage || PLAIN);
   }
   for (const p of scene.projectiles) {
-    if (p.dead || p.pinned || p.harmless || p.holdUntil) continue;
+    if (p.dead || p.pinned || p.harmless) continue;
     // Bắn sát người: đạn sinh ra ở đầu nòng, đã qua khỏi thân, nên xét cả đoạn từ người bắn tới viên đạn
     const o = p.owner;
     const near = o && Math.hypot(p.x - o.x, p.y - o.torso.position.y) < 110 && (p.x - o.x) * p.vx > 0;
     const path = near ? [0, 0.35, 0.7].map((k) => ({ x: o.x + (p.x - o.x) * k, y: o.torso.position.y - 20 + (p.y - o.torso.position.y + 20) * k })) : [];
     if (![p, ...path].some((q) => circles.some((c) => Math.hypot(q.x - c.x, q.y - c.y) < c.r + p.r))) continue;
     if (!fresh('p' + p.id)) continue;
-    if (!p.giant) p.dead = true;
+    p.dead = true;
     return blow(sign(p.vx), p.damage || 5);
   }
   const w = s.wolf;
@@ -260,6 +262,7 @@ function victimStep(r, s, i, dt) {
     // phát đầu mất nửa số máu, phát hai chết hẳn (chia hệ số sát thương ra vì hazard nhân vào)
     const damage = (n === 1 ? Math.floor(f.hp / 2) : f.maxHp + 1) / scene.settings.dmgMul;
     scene.hazard(f, { damage, vx: -d * (n === 1 ? 2.5 : 9), vy: n === 1 ? -2 : -8, stun: n === 1 ? 260 : 520, force: true, big: n === 2, text: 'BANG!', color: '#ffb35a' });
+    bleed(scene, h.x, h.y, -d, -0.15, n === 1 ? 16 : 40);
     if (scene.over) return;
   }
   if (v.t >= V.end) {
@@ -588,7 +591,7 @@ function drawGoats(g, r, s, now) {
 // Đánh trúng được mục tiêu ở (x, y) từ chỗ đang đứng không: trả về hướng nhắm
 function aimHit(f, x, y, now) {
   const { kind } = f.char.basic;
-  const reach = kind === 'shot' ? 430 : kind === 'baton' ? 125 : f.char.standMelee ? 135 : 95;
+  const reach = kind === 'shot' ? 430 : kind === 'toss' ? 85 : f.char.standMelee ? 135 : 95;
   const [dx, dy] = [x - f.x, y - (f.torso.position.y - 20)];
   const d = Math.hypot(dx, dy) || 1;
   return d < reach && (f.basicReady(now) >= 1 || f.drawAt) ? { x: dx / d, y: dy / d } : null;

@@ -36,7 +36,7 @@ Trong trận, hình được chia tam giác sẵn và đẩy thẳng vào card �
 Stand vẽ cùng phong cách, cỡ ngang người dùng (không to hơn nhiều). Dấu tam giác màu trên đầu cho biết người chơi XANH/ĐỎ.
 
 Quy tắc Stand:
-- Stand cận chiến (ví dụ Kraft Work, Star Platinum): Stand đứng chắn trước mặt và ra đánh thay người dùng.
+- Stand cận chiến (ví dụ Kraft Work, Star Platinum): Stand đứng chắn trước mặt và ra đánh thay người dùng. Ngoại lệ: Release của Sale thì Kraft Work đứng sau lưng búng tay.
 - Stand tầm xa/đặc biệt (ví dụ Planet Waves): người dùng tự đánh; Stand chỉ hiện sau lưng khi tung chiêu đặc biệt.
 - Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh.
 - Đánh trúng Stand đang hiện ra thì người dùng mất máu như trúng người (Mandom, Oasis không có thân riêng).
@@ -46,8 +46,8 @@ Quy tắc Stand:
 - Máy: thấy đối thủ ra đòn ở gần thì có lúc lùi ra hay nhảy né.
 
 Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, điều người dùng đã chọn) nằm ở file riêng. BẮT BUỘC đọc file đó TRƯỚC khi vẽ, sửa chiêu, sửa máy (ComAI) hay cân bằng có dính tới nhân vật:
-- Viviano Westwood (Stone Ocean), Stand Planet Waves, không cận chiến, gọi thiên thạch: design/chi-tiet/westwood.md
-- Sale (Vento Aureo), Stand Kraft Work, cận chiến, ghim vật bay và đặt bẫy: design/chi-tiet/sale.md
+- Viviano Westwood (Stone Ocean), Stand Planet Waves, không cận chiến, lính gác vật lộn: túm quăng, khoá, đá hất vào đường bay thiên thạch: design/chi-tiet/westwood.md
+- Sale (Vento Aureo), Stand Kraft Work, cận chiến, kẻ phản đòn: bắt vật bay, gõ nạp lực, búng tay thả đồng loạt, đặt bẫy: design/chi-tiet/sale.md
 - Ringo Roadagain (Steel Ball Run), Stand Mandom, tay súng Colt 6 viên, dám liều rồi tua lại 6 giây: design/chi-tiet/ringo.md
 - Thêm nhân vật mới thì tạo design/chi-tiet/<tên>.md và thêm một dòng ở đây, không viết chi tiết vào CLAUDE.md.
   Mã thì tạo src/moves/<tên>.js theo mẫu moves/ringo.js (TUNE, chiêu, khai báo có tune: TUNE, export default) rồi thêm một dòng vào src/characters.js.
@@ -92,10 +92,10 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   - Đánh thường (basic): KÉO JOYSTICK RỒI THẢ, đánh về hướng vừa kéo (người dùng chọn, chấp nhận thôi đi cũng ra đòn). Kéo về giữa rồi thả: huỷ. Gạt xuống rồi thả ngay (dưới 0,2 giây) là tụt bục, không đánh.
     Hướng vừa thả giữ cho đòn đó input.aimKeep ms (src/rules.js). Mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js); vòng vàng quanh joystick là đang hồi. Không có chuỗi đòn.
   - Nút chiêu (nút ✊, KHÔNG hiện số chiêu; chiêu đang chọn xem ở ô dưới tên): bấm là tung chiêu đặc biệt đang chọn, theo hướng đang đẩy joystick; không đẩy thì ra thẳng theo hướng mặt. KHÔNG có tự nhắm (aim assist, người dùng bỏ 2026-12-22) cho đánh thường lẫn chiêu đặc biệt: đang ngắm súng không tự xoay theo đối thủ; máy tự đưa hướng joystick như người chơi (ComAI.read). Đang bận thì nhớ 0,18 giây (input.buffer).
-    Ngoại lệ (bản chất chiêu): thiên thạch không ngắm được, luôn bay về Westwood; phát bắn trả True Man's World của Ringo tự nhắm; nội tại của Sale tự gõ vật bị ghim vào đối thủ.
+    Ngoại lệ (bản chất chiêu): thiên thạch chỉ chọn được hướng nó tới, luôn bay về Westwood; phát bắn trả True Man's World của Ringo tự nhắm; Tap Shot của Sale tự nhắm; nội tại của Sale tự gõ vật bị ghim về hướng đối thủ.
   - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).
   - Ô chiêu 1 2 3... dưới tên (drawSlots trong GameScene.js): viền trắng là chiêu đang chọn, vàng là dùng được, tối là đang hồi. KHÔNG còn chữ "Special:" hay thanh tích tụ, KHÔNG bốc chiêu ngẫu nhiên.
-  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây, Cell Lock 6 giây, Deadeye 10 giây), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
+  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
   - Chiêu tối thượng (ultimate): chỉ dùng được khi đạt điều kiện đặc biệt. Điều kiện và cách hiện trong ô chiêu chưa chốt.
   - Không có nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Máy tính (bàn phím): phím hướng là joystick (người 1 WASD, người 2 bốn mũi tên): nhả hết phím hướng là đánh thường về hướng vừa giữ, KHÔNG có phím đánh thường riêng (người dùng chốt). F / L tung chiêu, R / O đổi chiêu.
@@ -104,7 +104,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   Đòn mạnh thì phải ra lực (người dùng chốt 2026-12-23): cả trận khựng một nhịp, rồi người bay theo hướng đòn (có thể bay cao trên trời), ngực đi trước, đầu và tay chân kéo lại phía sau, vệt gió; rơi xuống thì khuỵu gối, còn đà thì trượt tung bụi (startFly, flyBack, flyShape trong src/Fighter.js; số ở rules.js hit).
   Đòn nhẹ làm khựng, đẩy lùi cũng không điều khiển được: đang khựng (staggerUntil) thì không đi, nhảy hay ra đòn được (người dùng chốt 2026-12-23). Chỉ lúc hết máu mới lộn văng oặt người.
 - Tay: đứng yên thì buông thõng thả lỏng; đang đi thì hai tay vươn về phía đi; chỉ giơ lên khi đánh. Người tự đánh thì mỗi cú chỉ một tay (luân phiên), tay kia buông thả.
-- Hướng mặt: KHÔNG tự quay về đối thủ (người dùng chốt 2026-12-22). Đang đi thì quay theo hướng đi; dừng lại vẫn giữ hướng đó; lúc đánh hay tung chiêu thì quay theo hướng joystick (không đẩy thì giữ hướng cũ); đang ngắm súng thì theo hướng ngắm; đang khoá cổ (Cell Lock) thì nhìn người bị khoá; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Máy cũng theo quy tắc này.
+- Hướng mặt: KHÔNG tự quay về đối thủ (người dùng chốt 2026-12-22). Đang đi thì quay theo hướng đi; dừng lại vẫn giữ hướng đó; lúc đánh hay tung chiêu thì quay theo hướng joystick (không đẩy thì giữ hướng cũ); đang ngắm súng thì theo hướng ngắm; đang khoá cổ (Deadlock) thì nhìn người bị khoá; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Máy cũng theo quy tắc này.
 - Chạy mượt 60fps trên điện thoại tầm trung.
 - Màn hình ngang, luôn phủ kín: khung game cao 720, rộng 1280–2000 theo tỉ lệ máy (src/screen.js). Không viết cứng 1280: trong trận dùng this.scale.width và pin() (GameScene.js) cho vật bám mép;
   màn menu xếp trong khung 1280x720 nằm giữa (menuLayout). Tai thỏ: safePad.

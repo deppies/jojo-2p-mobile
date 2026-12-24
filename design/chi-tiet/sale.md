@@ -5,22 +5,20 @@ Tách từ CLAUDE.md. Đổi chiêu, số liệu hay ngoại hình thì sửa �
 - Sale (Vento Aureo) — Stand Kraft Work (cận chiến): điều khiển động năng, ghim vật/người đứng yên giữa không trung và tích năng lượng.
   Ngoại hình: gầy, tóc cam dựng nhọn hai bên, KHÔNG vẽ vết đạn (người dùng chọn), áo trắng dài không tay cổ chữ V sâu, hai bên eo khoét, vạt trơn không sao, băng tay và quần xanh lá đậm có sao vàng, giày nâu.
   Kraft Work: màu xanh lá như anime (người dùng chọn), giáp chia đốt bằng vạch sẫm, mào sọc trên đầu, gai ở đầu, vai, lưng, mặt nạ xanh xám, miệng nhe răng, mắt đỏ hồng như anime.
-  Lối chơi: ghim vật bay giữa trời rồi gõ cho nó bay vào đối thủ. Code riêng ở src/moves/sale.js, Fighter.js và GameScene.js chỉ móc vào.
-  Nội tại (Sale gõ nhẹ nhiều lần vào viên đạn bị ghim để nạp lực): đứng cách vật đang bị ghim dưới 180 thì Kraft Work tự bay tới gõ chậm 4 cú trong 1 giây rồi bắn nó vào đối thủ
-  (+14 sát thương, tối đa 40); bỏ dở thì lần sau gõ tiếp. Không gõ sỏi Pebble Throw.
-  Chiêu thường Kinetic Punch (hồi 2,4 giây; người dùng đổi từ Kinetic Touch 2026-12-23): Kraft Work vặn mình ngả ra sau lấy đà 0,17 giây (quầng xanh co vào nắm đấm), bung đấm cả thân lao theo, có vệt đấm và sóng xung kích (posePunch, drawPunchTrail, GameScene.shock), rồi thu về; đấm theo hướng ngắm; không đẩy joystick thì đấm thẳng về phía mặt.
-  KHÔNG tự với tới vật bay, KHÔNG tự đặt bẫy dưới chân. Cú đấm chạm gì trước thì tính cái đó, một cú một tác dụng (atk.spent).
-  Trúng người hay Stand của họ: 10 sát thương, đánh bay theo hướng đấm (đòn mạnh: ngang thì bay xa, chếch lên thì bay cao), không làm gì được cho tới khi rơi xuống. Tầm khoảng 180.
-  Trúng đạn/thiên thạch thì ghim nó 10 giây (LOCK!); trúng vật đang bị ghim thì bắn đi ngay (mỗi cú một viên). Xét cả cánh tay và cả đoạn vật vừa bay, nên đạn nhanh không lọt qua.
-  Đấm vào mặt đất, tường hay bục (tầm 200) thì đặt bẫy ở đó 4 giây, tối đa 1 bẫy (TUNE.trap.max; đặt mới thì bẫy cũ mất), KHÔNG có dấu hiệu gì. Đối thủ chạm phần nào vào bẫy (một bàn chân, một bàn tay hoặc đầu) thì chỉ đúng phần đó bị ghim cứng tại điểm chạm 2 giây (LOCKED!), không khóa cả chân, cả tay hay cả người;
-  cẳng chân (cẳng tay) đó kẹt cứng; đẩy joystick thì cả người còn lại vẫn cố đi, giằng và lắc lắc quanh chỗ kẹt, chân kia vẫn bước; không nhảy, không quay người được; vẫn đánh được; bị đánh văng cũng không rời ra; như bàn tay Mista dính vào tay nắm xe tải mà cả người vẫn vùng vẫy. Mỗi bẫy chỉ bắt một phần rồi hết; đang dính một chỗ thì không dính thêm chỗ khác. Đấm ngang mà có vách thấp bên cạnh thì bẫy nằm trên vách, trừ khi đối thủ đang ở ngay phía đó.
-  Chiêu đặc biệt:
-  Pebble Throw (vung tay ném thấp 4 viên sỏi dẹt, khựng giữa trời 20 giây, xếp thành hàng thẳng chéo lên làm bậc thang; như cảnh ghim sỏi để leo lại lên xe.
-  Sale bước lên được, nhảy từ dưới thì xuyên qua; đối thủ va vào như vật rắn; chạm vào không mất máu; không gõ bắn đi được),
-  Tap Shot (Kraft Work đưa viên đạn lên ghim trước mặt, gõ 4 cú thấy rõ, mỗi cú toé vàng như anime, rồi bắn, 18; như cảnh bắn trúng bụng Mista;
-  Sale bị đánh lúc đang gõ thì đạn VẪN bị ghim giữa trời, đứng gần thì nội tại gõ tiếp),
-  Kinetic Field (tự sáng tạo, dựa trên việc Kraft Work ghim nhiều viên đạn lơ lửng quanh Sale: bắt chéo tay rồi bung ra, 1 giây các vòng sóng xanh lan to dần quanh Sale, bán kính 240; đạn/thiên thạch của đối thủ chạm sóng thì bị ghim 10 giây, thành của Sale).
-  Hiệu ứng khóa của Sale: thứ gì bị khóa thì CHÍNH NÓ chuyển màu xanh lá và có viền xanh ôm sát hình, không vẽ vòng tròn hay khung quanh. Dính bẫy thì chỉ xanh đúng bàn tay, bàn chân hay đầu bị ghim;
-  đạn, sỏi, thiên thạch bị ghim cũng xanh cả vật (tinted trong draw.js).
-  Mọi vật bị ghim hết thời gian thì mất hết động năng, rơi xuống (rơi trúng người: sát thương nhỏ).
-  Thiên thạch đã nạp lực gây sát thương được cho cả Westwood gọi ra nó (ngoại lệ của miễn nhiễm). Số liệu: khối TUNE đầu src/moves/sale.js (TUNE.pin là vật bị ghim).
+  Lối chơi (người dùng chốt 2026-12-23, làm lại từ đầu qua phỏng vấn): kẻ phản đòn, áp sát. Sát thương chính từ vật bắt được rồi trả lại, đấm để giữ khoảng cách. Sợ kẻ cận chiến mạnh và bị dồn nhiều đòn (Stand này không thắng bằng sức mạnh, người dùng chọn dù wiki ghi Power A).
+  Gặp nhân vật không có vật bay thì yếu đi, người dùng chấp nhận. Hiệu ứng: lúc ghim, lúc gõ im lìm; lúc thả, lúc trúng mới bùng nổ, nặng và gọn. Code: src/moves/sale.js, Fighter.js và GameScene.js chỉ móc vào.
+  Luật ghim: vật bị ghim đứng giữa trời 10 giây rồi rơi. Đối thủ chỉ thấy nó xanh lên, KHÔNG thấy lực đã tích hay hướng sẽ bay. CHỈ Release mới làm vật bay đi (đấm vào không bay).
+  Gõ đầy thì trả đúng sát thương gốc, không bao giờ hơn; gõ dở thì yếu hơn theo tỉ lệ; chưa gõ thì rơi. Bay theo hướng tới đối thủ ở cú gõ cuối; đã đấm chỉnh hướng thì giữ hướng đấm.
+  Nội tại 1, tự gõ: đứng cách vật dưới 180 thì Kraft Work gõ nhẹ, 1 giây là đầy, đầy vật này mới sang vật kia. Không tự bắn. Sale bị đánh thì vật vẫn giữ lực, quay lại gõ tiếp.
+  Nội tại 2, thân chặn đạn (cảnh viên đạn dừng ở hộp sọ): vật bay trúng người Sale thì bớt 30% sát thương và bị ghim ngay đó, Sale vẫn bị đẩy lùi, hất văng. Luôn có tác dụng (người dùng chấp nhận Ringo bị khắc).
+  Chiêu thường Kinetic Punch (10, hồi 2,4 giây): đấm thẳng, gọn, gần như không lấy đà, khựng cứng ở điểm chạm (người dùng chọn 2026-12-23, thay bản vặn mình lấy đà). Đấm theo hướng ngắm, không tự nhắm, một cú một tác dụng (atk.spent), tầm khoảng 180.
+  Trúng người: hất văng. Trúng vật bay (cả thiên thạch khổng lồ, nếu canh đúng lúc): ghim. Trúng vật đang ghim: tính một cú gõ và đổi hướng bay. Trúng đất, tường, bục (tầm 200): đặt bẫy vô hình 4 giây, tối đa 1 bẫy.
+  Bẫy: đối thủ chạm phần nào (một bàn chân, một bàn tay hoặc đầu) thì chỉ đúng phần đó bị ghim cứng 2 giây (LOCKED!), như bàn tay Mista dính vào tay nắm xe tải mà cả người vẫn vùng vẫy: vẫn đánh được, không nhảy, không quay người; bị đánh văng cũng không rời ra. Mỗi bẫy bắt một phần rồi hết.
+  Đấm ngang mà có vách thấp bên cạnh thì bẫy nằm trên vách, trừ khi đối thủ đang ở ngay phía đó.
+  Ô 1 Kinetic Barrage (30 trong 2 giây, hồi 8 giây; tự thêm): đấm liên hoàn kiểu barrage trong anime. Trúng rồi thì đối thủ không thoát ra được, cú cuối hất văng. Sale đi chậm. Chặn mọi vật bay trong tầm, gõ nhanh vật đang ghim (không làm nó bay). Chỉ đòn mạnh cắt được, đòn nhẹ chỉ mất máu.
+  Ô 2 Release (hồi 1 giây; tự thêm phần thả cả map): Kraft Work hiện SAU LƯNG Sale, giơ tay búng một cái, mọi vật đang ghim trên cả map cùng bay. Đang khựng, bị đánh bay hay bị khoá vẫn dùng được (phải chọn sẵn ô này). Không có gì để thả: NOTHING LOCKED, không mất hồi chiêu.
+  Ô 3 Tap Shot (50, hồi 15 giây; cảnh gõ rồi bắn trúng bụng Mista): đứng yên gõ nhẹ 3 giây KHÔNG hiệu ứng gì, rồi đạn nổ và bay rất nhanh. Tự nhắm, chốt hướng đúng lúc bắn (ngoại lệ của luật không tự nhắm, người dùng chọn). Bị đánh giữa chừng thì viên đạn vẫn đứng đó giữ lực, Release thả được.
+  Ô 4 Rubble Lock (12 mỗi viên, hồi 8 giây; từ cảnh ghim sỏi, phần đấm đất là tự thêm): đấm đất, 5 viên đá bật lên, khựng thành vòm trên đầu Sale. Đá rắn, cản đối thủ và vật bay của họ (thiên thạch khổng lồ thì đập vỡ đá, đi tiếp). Không gõ được; Release hay hết 10 giây thì rơi, không bao giờ trúng Sale. Sale và đạn của Sale đi xuyên qua.
+  Đã bỏ: Pebble Throw (bậc thang sỏi), Kinetic Field, nội tại tự bắn, đấm vào vật ghim là bắn. Người dùng không thích các ý: khoá cả người đứng yên, khoá hẹn giờ, tự khoá mình giữa trời.
+  Màu khoá: thứ gì bị khoá thì CHÍNH NÓ chuyển xanh lá và có viền xanh ôm sát, không vẽ vòng tròn hay khung quanh. Dính bẫy thì chỉ xanh đúng bàn tay, bàn chân hay đầu bị ghim (tinted trong draw.js).
+  Thiên thạch bị thả trả gây sát thương được cho cả Westwood gọi ra nó. Số liệu: khối TUNE đầu src/moves/sale.js.

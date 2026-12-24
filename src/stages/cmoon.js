@@ -62,7 +62,7 @@ export function setFrame(r, o) {
     p.y0 = p.y;
   }
   scene.matter.world.setBounds(0, FLOOR - f.h, f.w, f.h + PIT + 300 - FLOOR, 100);
-  for (const b of scene.steps.values()) scene.matter.world.remove(b); // bậc sỏi: GameScene.syncSteps dựng lại đúng chỗ mới
+  for (const b of scene.steps.values()) scene.matter.world.remove(b); // đá Rubble Lock: GameScene.syncSteps dựng lại đúng chỗ mới
   scene.steps.clear();
 }
 
@@ -114,10 +114,10 @@ function turnProjectile(p, T) {
   };
   put('x', 'y', T.p);
   put('x0', 'y0', T.p);
-  put('cx', 'cy', T.p);
-  put('ax', 'ay', T.p);
   put('vx', 'vy', T.v);
   put('ux', 'uy', T.v);
+  put('dx', 'dy', T.v); // hướng thiên thạch sắp tới (Westwood)
+  put('ox', 'oy', T.v); // hướng vật đang ghim sẽ bay (Sale)
   if (p.ang !== undefined) p.ang -= T.a;
   if (p.stopAt) p.stopAt = { ...p.stopAt, ...T.p(p.stopAt.x, p.stopAt.y) };
 }
@@ -129,6 +129,7 @@ function turnWorld(r, s, o) {
   for (const f of scene.fighters) turnFighter(f, T);
   for (const p of scene.projectiles) turnProjectile(p, T);
   scene.slamFx = null;
+  scene.blood = []; // vệt máu nằm trên sàn cũ
   setFrame(r, o);
   scene.turnCamera(T);
   // Nhích khỏi mặt vừa rời để không cọ vào nó suốt lúc rơi

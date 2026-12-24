@@ -17,16 +17,17 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/rules.js | TUNE luật chung: life, move, input (buffer, aimKeep, holdUp), special (cooldown), hit (stagger, lightMax) | – |
 | src/specials.js | `BASIC` (cú đấm chung, hiện không ai dùng), `tuned()` nối TUNE vào chiêu | – |
 | src/Controls.js | joystick, nút chiêu, nút đổi chiêu, bàn phím; thả joystick = đánh thường | `read`, `readTouch`, `layout`, vẽ: `drawState`, `showCycle` |
-| src/ComAI.js | máy: `read` (tự đưa hướng nhắm khi ra đòn) → `think` (quyết đi, nhảy, đánh); `attack` | gọi riêng từng nhân vật: `saleAdvice`, `ringoMove`/`ringoPlan`/`ringoSteer`, `meteorComing`/`dodgeGiant` |
+| src/ComAI.js | máy: `read` (tự đưa hướng nhắm khi ra đòn) → `think` (quyết đi, nhảy, đánh); `attack` | gọi riêng từng nhân vật: `salePlan`/`saleAdvice`, `ringoMove`/`ringoPlan`/`ringoSteer`, `westwoodPlan`/`westwoodSteer`/`shakeFree`/`dodgeMeteor` |
 | src/Fighter.js | thân ragdoll, di chuyển, ra đòn, trúng đòn, vẽ | `update`, `useBasic`, `rushLock`, `punch`, `useSpecial`, `cycleSpecial`, `takeHit`, bị đánh bay `startFly`/`flyBack`/`flyShape`, `holdShape`, `shoot`, `gunDir`/`gunHand`, `bodyTouch`, `standTouch`, `standPunch`, `snapshot`/`restore`, `pose`, `draw` |
-| src/GameScene.js | trận: camera, máu, ô chiêu, vật bay, va chạm, tua thời gian, kết trận | `update`, `applyHit`, `checkHit`, `checkStandHits`, `clash`, `spawnProjectile`, `updateProjectiles`, `pinProjectile`/`firePinned`, `drawSlots`, `drawHealth`, `endMatch` |
+| src/GameScene.js | trận: camera, máu, ô chiêu, vật bay, va chạm, tua thời gian, kết trận | `update`, `applyHit`, `checkHit`, `checkStandHits`, `clash`, `spawnProjectile`, `updateProjectiles`, `pinProjectile`/`dropProjectile`, `syncSteps` (đá rắn), `drawSlots`, `drawHealth`, `endMatch` |
+| src/blood.js | máu tóe khi trúng đạn (`scene.blood`, dữ liệu thuần nên tua được) | `bleed`, `bulletWound` (`updateProjectiles` gọi), `stepBlood`, `drawBlood` |
 | src/reach.js | `showReach`: vẽ hình đo tầm cho nút Tầm đánh | – |
 | src/characters.js | danh sách nhân vật ở màn chọn | – |
 | src/screen.js | khung 720 cao, rộng 1280–2000, safePad | – |
 | src/settings.js | cài đặt lưu máy (GIMMICKS, nhân máu...) | – |
 | design/chinh-so.html + .js, tools/tune-server.js | trang chỉnh số | xem mục Trang chỉnh số bên dưới |
 
-Cờ trong khai báo nhân vật mà Fighter/GameScene đọc: `standMelee` (Stand đứng trước đánh thay), `standCling` (Mandom bám vai), `standWorn` (Stand mặc trên người), `standMoves` (chiêu nào mới hiện Stand), `rewinds`, `gun` (có ổ đạn, dáng bắn của Ringo), `lean`, `look`/`standLook` (hình vẽ), `basic.kind` (`punch` | `baton` | `shot`).
+Cờ trong khai báo nhân vật mà Fighter/GameScene đọc: `standMelee` (Stand đứng trước đánh thay), `standCling` (Mandom bám vai), `standWorn` (Stand mặc trên người), `standMoves` (chiêu nào mới hiện Stand), `rewinds`, `gun` (có ổ đạn, dáng bắn của Ringo), `lean`, `look`/`standLook` (hình vẽ), `basic.kind` (`punch` | `toss` | `shot`).
 
 ## Nhân vật
 Mỗi file src/moves/<tên>.js: `TUNE` ở đầu, mã chiêu ở giữa, khai báo nhân vật ở cuối (`specials: [tuned(TUNE.x, { name, run })]`).
@@ -35,30 +36,33 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 ### Westwood — src/moves/westwood.js
 | Chiêu | TUNE | Mã |
 |---|---|---|
-| Cell Lock | `cellLock` | run trong khai báo → `Fighter.rushLock`, `driveRush`, `clinch`, `clinchThrow`, `specialInClinch` (tung chiêu lúc đang khóa) |
-| Meteor Shower | `meteorShower` | `callMeteors` (Planet Waves gọi), run trong khai báo; bay: `GameScene.pullMeteor`/`stepPull` |
-| Giant Meteor | `giantMeteor` | `giantMeteor`, `stepGiant`, `pathClear`; vỡ tung: `untilBreak`, `shatterGiant`, tan gần Westwood (mọi thiên thạch): `meltNear`, `willHit`; vết nứt `giantCracks` + `GameScene.drawCracks` |
-| Baton Strike (thường, `kind: 'baton'`) | `basic` | `batonStrike`, `hitBaton` (GameScene gọi), dáng `batonPose`, `batonStance`, vẽ `drawBaton`, `batonLine` |
-| Dáng | – | `actingHand`, `actingLean`, `standLift` |
-| Máy | – | `meteorComing`, `dodgeGiant`, `meteorsOf` |
+| Guard Toss (thường, `kind: 'toss'`) | `basic` | `guardToss` → `reachOut`, `hitGrab` (GameScene gọi), `Fighter.driveRush`, `clinch`, `clinchThrow` (`throwBlow`), chỗ người bị giữ `gripSpot`, nhịp quăng `tossBeat`, lúc buông `tossOut`; `f.gripToss` là hướng sắp quăng |
+| Deadlock | `deadlock` | như trên (`gripToss` = null); lắc thoát `struggle` (Fighter gọi); `inClinch: true` trong khai báo: chiêu tung được lúc đang khoá |
+| Boot Kick | `kick` | `bootKick`, `hitKick` (GameScene gọi), dáng `bodyStance`, `actingHand`, vệt quét `drawSwing` (cả cú quăng) |
+| Meteor Call, Giant Meteor | `call` (chung), `meteor`, `giant` | chọn hướng: `startCall`, `westwoodTick` (đầu Fighter.update), `release` → `spawnMeteor`; bay: `stepMeteor`, `follow`, `blocked`, `isCalled`; trúng: `meteorBlow`, `meteorHit`; hết đường: `endMeteor`; vẽ `drawCalled`. Bị Sale ghim hay cột Super Fly dội thì thành vật bay thường, vẽ bằng `GameScene.drawMeteor` |
+| Trạng thái | – | `WESTWOOD_STATE`, `WESTWOOD_TIMERS`, `newGuard` (Mandom tua lại được) |
+| Stand | – | `standLift` (tay Planet Waves) |
+| Máy | – | `westwoodPlan`, `westwoodSteer`, `shakeFree`, `dodgeMeteor` |
 
 ### Sale — src/moves/sale.js
 | Chiêu | TUNE | Mã |
 |---|---|---|
-| Kinetic Punch (thường, `kinetic: true`) | `basic`, `trap` | qua `Fighter.punch`, đường đấm `Fighter.standPunch`; xét chạm: `GameScene.checkStandHits` (vật bay `punchShots` → người → bẫy `placeTrap`; `atk.spent`: cú này đã dùng); dáng và vệt đấm `posePunch`, `drawPunchTrail`, sóng xung kích `GameScene.shock`; mặt bị đấm: `punchSpot`, `findSurface`, `castRay`; bẫy: `stepTraps`, `pin`, `releasePins`, `freeLimb` |
-| Nội tại gõ vật bị ghim | `pin`, `tap` | `stepTap`, `hitTap`, `tapBase`; GameScene `pinProjectile`, `firePinned`, `punchShots` |
-| Pebble Throw | `pebble` | `startThrow`, run trong khai báo |
-| Tap Shot | `tapShot` | `startTapShot`, `stepShot`; viên đạn bay khi hết `holdUntil` trong `GameScene.updateProjectiles` |
-| Kinetic Field | `field` | `startField`, `stepField`, vẽ `drawField` |
-| Chung | – | `newKW` (trạng thái `f.kw`), `stepSale` (GameScene gọi mỗi khung), `interruptSale`, `saveSale`/`loadSale` (tua thời gian) |
-| Máy | – | `saleAdvice` (gần cuối file) |
+| Kinetic Punch (thường, `kinetic: true`) | `basic`, `trap` | qua `Fighter.punch`, đường đấm `Fighter.standPunch` + `punchReach`; xét chạm: `GameScene.checkStandHits` (vật bay `punchShots` → người → bẫy `placeTrap`; `atk.spent`: cú này đã dùng); dáng `posePunch`, vệt `drawPunchTrail`, chỗ chạm `punchImpact`; mặt bị đấm: `punchSpot`, `findSurface`, `castRay`; bẫy: `stepTraps`, `pin`, `releasePins`, `freeLimb` |
+| Ghim, gõ, thả | `pin`, `tap` | `claim` (vừa bị ghim), `tapOn` (một cú gõ, hướng `p.ox`/`p.oy`), `punchPinned`, `stepTap` (tự gõ), `tapCharge`, `launch`, vẽ `blast`, `drawLaunched`; GameScene `pinProjectile`, `dropProjectile` |
+| Nội tại thân chặn đạn | `body` | trong `GameScene.updateProjectiles` (`target.kw`), `catchOnBody` |
+| Kinetic Barrage | `barrage` | `startBarrage` (`attack.flurry`), `stepBarrage` (checkStandHits gọi), `inBarrage`, `saleWalk`; nắm đấm `barrageFist`/`rushFist`, dáng `poseBarrage`, vẽ `drawFlurry` |
+| Release | `release` | `startRelease`, `releaseAll`; bấm lúc đang bị đánh: `saleTick` (`anytime` trong khai báo); `can`/`dry`: không có gì để thả; ngón tay búng `drawSnap`; đứng sau lưng `saleBehind` |
+| Tap Shot | `tapShot` | `startTapShot`, `stepShot`; viên đạn là vật bị ghim có `p.shot` |
+| Rubble Lock | `rubble` | `startRubble`, `raiseRubble`; chặn vật bay `hitRubble`, vỡ `crumble`; thân rắn `GameScene.syncSteps`, `stepTopUnder` |
+| Chung | – | `newKW` (trạng thái `f.kw`), `stepSale` (GameScene gọi mỗi khung), `interruptSale`, `saveSale`/`loadSale` (tua thời gian), chỗ Stand đứng `tapBase`, khi nào Stand hiện `saleOut`, dáng `poseSale` |
+| Máy | – | `salePlan` (chọn chiêu), `saleAdvice` (đấm chặn đạn, đặt bẫy, đứng gõ) |
 
 ### Ringo — src/moves/ringo.js
 Trạng thái chính là `f.gunMode` (quick, fan, duel, whiff, answer, eye), `f.ammo`, `f.reloadAt`.
 | Chiêu | TUNE | Mã |
 |---|---|---|
 | Quick Draw (thường, `kind: 'shot'`) | `basic` | `quickDraw`, `tickDraw` |
-| Fan the Hammer | `fan` | `startFan`, `tickFan` (độ nảy `fanClimb`, đẩy lùi) |
+| Fan the Hammer | `fan` | `startFan`, `tickFan` (hướng ghì `fanBase`, độ nảy `fanClimb`), đẩy lùi `recoil` (chung với Quick Draw) |
 | True Man's World | `duel` | `startDuel`; `Fighter.takeHit` hỏi `standsFirm` rồi gọi `answerHit`; `applyHit` bỏ qua `onHit` khi `res.firm` |
 | Deadeye | `deadeye` | `startEye`, bấm lần nữa trong `ringoTick`, `fireEye` |
 | Six Second Rewind | `rewind` | run trong khai báo → `Fighter.windWatch`, `GameScene.startRewind`, `playRewind`, cảnh `drawRewind` |

@@ -26,10 +26,10 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 - Hoá thép: từ lúc hắn ra được tới lúc hắn về, ai rời cột SAU CÙNG thì hoá thép từng bộ phận từ chân lên đầu trong 5 giây, chậm dần, kín cả người thì chết.
   Có người vào cột (đối thủ vào thay, hoặc chính người đó quay lại) thì thép tan. KHÔNG có thanh thép mọc ra níu người. Toyohiro đang về mà có người hoá thép thì đứng lại xem, không cứu.
 - Dội đòn: đánh vào hai chân cột hay ba mặt sàn trong cột (cả từ trên xuống lẫn từ dưới lên) thì như đánh vào vật cản; 2 giây sau cột tạo bản sao của đòn rồi phóng ngược theo đúng đường đòn đã tới, KHÔNG nhắm người đánh; ai đứng trên đường đó đều trúng. KHÔNG hiện dấu báo trước (người dùng chọn).
-  Đạn, thiên thạch chạm cột thì vỡ, biến mất; bản sao cùng cỡ, cùng sát thương bay ra. Bản sao chạm cột nữa thì lại dội, tối đa 3 lần. Đòn tay đánh hụt đối thủ mà trúng chân cột: cánh tay thép thò ra đánh lại (Baton Strike thì cầm dùi cui, Cell Lock thì hai tay), ít nhất 6 sát thương.
+  Đạn, thiên thạch chạm cột thì vỡ, biến mất; bản sao cùng cỡ, cùng sát thương bay ra. Bản sao chạm cột nữa thì lại dội, tối đa 3 lần. Đòn tay đánh hụt đối thủ mà trúng chân cột: cánh tay thép thò ra đánh lại (Boot Kick thì là cẳng chân đi bốt, Guard Toss và Deadlock thì hai tay), ít nhất 6 sát thương.
   CHƯA LÀM (chưa nhân vật nào có): Stand đấm liên hoàn vào cột thì 2 giây sau hiện loạt cánh tay đấm liên hoàn theo hướng ngược lại. Làm nhân vật có đòn này thì phải làm luôn.
-  Không dội: sỏi Pebble Throw, vật đang bị ghim hay đang rơi, cú túm của Ringo.
-  Kinetic Punch của Sale dội như đòn tay (cánh tay thép đấm lại 10); đấm xuống mặt sàn trong cột thì vừa đặt bẫy vừa bị dội.
+  Không dội: đá Rubble Lock, vật đang bị ghim hay đang rơi, cú túm của Ringo.
+  Kinetic Punch của Sale dội như đòn tay (cánh tay thép đấm lại 10); đấm xuống mặt sàn trong cột thì vừa đặt bẫy vừa bị dội. Kinetic Barrage đánh vào cột: 2 giây sau năm cánh tay thép đấm liên hoàn lại 2 giây, cú cuối hất văng (kiểu barrage trong ARM).
 - Thêm hay sửa chiêu thì phải soát phần dội đòn (người dùng yêu cầu), trong src/stages/towerecho.js:
   - Vật bay tạo bằng spawnProjectile thì tự dội. Vật có thuộc tính riêng cần giữ (loại mới, cỡ, hiệu ứng) thì thêm tên vào COPY; chỉ thêm dữ liệu thuần, không thêm hàm hay nhân vật.
   - Đòn tay hay đòn của Stand: tipOf phải trả về đúng đầu mút của đòn; thêm kiểu vào ARM, chọn kiểu trong catchBlows, vẽ bản sao bằng thép trong drawArm (đủ lấy đà, đánh, thu về). Đòn không đặt f.attack (như cú túm của Ringo) thì catchBlows không thấy, phải nối riêng.
@@ -56,7 +56,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
     Bùa chạy chậm: phát đầu ở giây 5, phát hai ở giây 9,5. Trong lúc đó VẪN đi, nhảy, ra chiêu bình thường (người dùng chọn): chỉ một tay bị giữ để cầm súng, tay kia đánh; hạ Van Gogh kịp thì thoát.
   - Chạm Pinocchio thì mũi bắn dài ra đâm (16), đẩy lùi, KHÔNG đỡ được.
   - Tới gần Dê mẹ (210 px) thì hoá cả con sói, chỉ di chuyển (vẫn nhảy được) và cắn (9). Dê mẹ đuổi cắt kéo (14), dê con húc (4).
-  - Mỗi nhân vật có 50 máu (kể cả từng dê con), thanh máu nhỏ trên đầu; đánh HẾT MÁU thì nó chết và bùa tan ngay. Một đòn trừ máu một lần, theo sát thương của đòn (Cell Lock tính 10); trúng đòn thì khựng 0,32 giây, đang lấy đà thì hỏng đòn.
+  - Mỗi nhân vật có 50 máu (kể cả từng dê con), thanh máu nhỏ trên đầu; đánh HẾT MÁU thì nó chết và bùa tan ngay. Một đòn trừ máu một lần, theo sát thương của đòn (đòn không có sát thương tính 10); trúng đòn thì khựng 0,32 giây, đang lấy đà thì hỏng đòn.
   - Đi chậm (người dùng chê bản đầu quá nhanh): Van Gogh 45, Pinocchio 60, đàn dê 35 px/giây; đuổi sói 190 và 225. Nhịp chân phải khớp quãng đường.
   - Các nhân vật khác chỉ đi ở nền, không tác dụng: src/stages/parade.js, vẫn đi cả khi tắt cơ chế.
 - Tự đặt, chờ người dùng xem: sách mở, dấu ! đỏ trên đầu; mỗi lượt chỉ một người hoá sói (ai tới gần trước); phải hạ Dê mẹ thì sói mới trở lại thành người, dê con chết riêng từng con; người dính bùa vẫn bị đối thủ đánh; Van Gogh đứng co rúm tại chỗ lúc có người dính.

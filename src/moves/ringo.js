@@ -25,8 +25,10 @@ export const TUNE = {
     damage: 16, // sát thương một phát
     knock: 9, // lực đẩy lùi
     speed: 34, // tốc độ đạn
+    push: 6, // súng giật, đẩy Ringo lùi lại
+    kick: 1.5, // súng và cánh tay giật mạnh cỡ nào (1 là vừa)
   },
-  // Fan the Hammer: gạt búa bắn hết đạn còn trong ổ, viên nào cũng hất văng. Nòng nảy lên dần, người bị đẩy lùi
+  // Fan the Hammer: gạt búa bắn hết đạn còn trong ổ, viên nào cũng hất văng. Đang đẩy joystick về hướng nào thì bắn đúng hướng đó; không đẩy thì nòng nảy nhẹ lên dần
   fan: {
     cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     duration: 300, // bận ít nhất bấy lâu (ms), bắn hết đạn mới xong
@@ -36,9 +38,9 @@ export const TUNE = {
     damage: 7, // sát thương mỗi viên
     knock: 9, // lực hất văng mỗi viên
     speed: 32, // tốc độ đạn
-    climb: 13, // mỗi viên nòng nảy lên thêm bấy nhiêu độ
-    climbMax: 70, // nòng nảy lên tối đa (độ)
-    push: 8, // mỗi viên đẩy Ringo lùi lại
+    climb: 4, // không đẩy joystick: mỗi viên nòng nảy lên thêm bấy nhiêu độ
+    climbMax: 16, // nòng nảy lên tối đa (độ)
+    push: 3, // mỗi viên đẩy Ringo lùi lại
   },
   // True Man's World: đứng chờ, bị đối thủ gây sát thương thì mất đủ máu nhưng đứng vững và bắn trả một phát tự nhắm. Bẫy map không tính
   duel: {
@@ -65,9 +67,9 @@ export const TUNE = {
     speed: 46, // tốc độ đạn
     miss: 1000, // bắn trượt: đứng hở bấy lâu (ms)
   },
-  // Six Second Rewind: vặn đồng hồ rồi cả trận quay về 6 giây trước (6 giây là theo truyện, nằm ở GameScene). Chỉ chết mới cản được
+  // Six Second Rewind: vặn đồng hồ rồi cả trận quay về 6 giây trước (6 giây là theo truyện, nằm ở GameScene). Dùng bao nhiêu lần cũng được, nhưng không bao giờ lùi quá mốc vừa tua về. Chỉ chết mới cản được
   rewind: {
-    cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms). Từ 6 giây trở xuống thì trận không tiến lên được
+    cooldown: 6000, // hồi chiêu, tính từ lúc tua xong (ms). 6 giây là vừa đủ để lần sau vẫn tua trọn 6 giây; ít hơn thì lần sau tua ngắn lại
     duration: 400, // vặn đồng hồ bấy lâu (ms)
   },
 };
@@ -217,7 +219,9 @@ function tickDraw(f, now) {
   f.drawFired = true;
   if (f.gunMode === 'quick') {
     const b = TUNE.basic;
-    fireShot(f, now, b, b.damage, { light: true, basic: true, kick: 1 });
+    fireShot(f, now, b, b.damage, { light: true, basic: true, kick: b.kick });
+    recoil(f, b.push);
+    f.scene.cameras.main.shake(60, 0.003);
   } else if (f.gunMode === 'answer') {
     fireShot(f, now, TUNE.duel, TUNE.duel.damage, { kick: 1.5, onHit: (q) => heavyHit(f, q) });
     f.scene.cameras.main.shake(120, 0.006);
@@ -246,11 +250,11 @@ function fireEye(f, aimed, now) {
 function tickFan(f, t, now) {
   const k = TUNE.fan;
   const most = (k.climbMax * Math.PI) / 180;
-  // Tay ghì theo joystick, nòng vẫn nảy lên dần: muốn bắn thẳng thì phải kéo joystick xuống
-  const want = forward(f);
-  const b = mix(f.fanBase, want, 0.3);
-  const len = Math.hypot(b.x, b.y);
-  f.fanBase = len > 0.05 ? { x: b.x / len, y: b.y / len } : want;
+  // Đang đẩy joystick: ghì chắc, viên nào cũng đi đúng hướng đó. Thả ra thì giữ hướng vừa chỉ, nòng nảy nhẹ lên dần
+  if (f.aimInput) {
+    f.fanBase = f.aimInput;
+    f.fanClimb = 0;
+  }
   if (Math.abs(f.fanBase.x) > 0.2) f.face = Math.sign(f.fanBase.x);
   f.fanClimb *= 0.985;
   f.aimDir = rotate(f.fanBase, -f.face * f.fanClimb);
@@ -259,9 +263,14 @@ function tickFan(f, t, now) {
   f.drawFired = true;
   fireShot(f, now, k, k.damage, { kick: 0.55, low: 14 });
   f.fanClimb = Math.min(most, f.fanClimb + (k.climb * Math.PI) / 180);
-  for (const p of [f.torso, f.head, f.uLegL, f.uLegR]) M.Body.setVelocity(p, { x: p.velocity.x - f.aimDir.x * k.push, y: p.velocity.y - f.aimDir.y * k.push * 0.4 });
+  recoil(f, k.push);
   f.scene.puff(f.x + f.face * 10, f.floorY);
   f.scene.cameras.main.shake(70, 0.004);
+}
+
+// Súng giật đẩy cả người lùi ngược hướng bắn
+function recoil(f, push) {
+  for (const p of [f.torso, f.head, f.uLegL, f.uLegR]) M.Body.setVelocity(p, { x: p.velocity.x - f.aimDir.x * push, y: p.velocity.y - f.aimDir.y * push * 0.4 });
 }
 
 // Bắn một viên theo hướng đang ngắm
@@ -506,7 +515,7 @@ export function ringoPlan(me, foe, dist, scene) {
 // Đang gạt búa hay đang ngắm Deadeye thì máy lái súng thế nào. null: không phải lúc đó
 export function ringoSteer(me, foe, now, out) {
   if (me.gunMode === 'fan') {
-    out.aim = rotate(me.aimAt(foe), me.face * me.fanClimb * 0.7); // ghì nòng xuống, không khéo bằng người giỏi
+    out.aim = rotate(me.aimAt(foe), Math.sin(now / 90) * 0.12); // tay hơi run, không khéo bằng người giỏi
     return out;
   }
   if (me.gunMode !== 'eye' || me.drawFired) return null;
@@ -550,6 +559,7 @@ const ringo = {
     tuned(TUNE.deadeye, { name: 'Deadeye', can, run: (f, opp, now) => startEye(f, now) }),
     tuned(TUNE.rewind, {
       name: 'Six Second Rewind',
+      steadyCooldown: true, // MENACING không rút hồi: luôn đủ 6 giây giữa hai lần tua
       run(f, opp, now, scene) {
         // Vặn đồng hồ, rồi cả trận (máu, vị trí, đạn của hai bên) quay về 6 giây trước. Bị đánh giữa chừng vẫn tua
         const ms = TUNE.rewind.duration;

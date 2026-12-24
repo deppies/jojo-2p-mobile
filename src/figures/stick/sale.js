@@ -327,6 +327,16 @@ function pebble(m) {
   nline(m, '-9,3.8! -5,3.2! -3.6,3.8!', 0.3, O.stD);
   for (const [x, y] of [[0.8, 3.6], [-6.4, -1.8], [2, -2.6]]) ring(m, x, y, 0.35, O.crack);
 }
+// Viên đá bật lên từ mặt đất (Rubble Lock), bán kính khoảng 16, gốc ở tâm
+function rubble(m) {
+  nP(m, '-15,3! -9,12.6! 1,15.4! 10.6,11.4! 15.6,2! 12.6,-9! 4,-15! -7,-13.4! -14,-6.4!', O.st);
+  F(m, '-15,3! -9,12.6! 1,15.4! 10.6,11.4! 3,6.4! -6,5!', O.stH);
+  F(m, '3,6.4! 10.6,11.4! 15.6,2! 12.6,-9! 5.4,-3.6!', O.stD);
+  F(m, '-14,-6.4! -5,-5.4! 5.4,-3.6! 12.6,-9! 4,-15! -7,-13.4!', O.stK);
+  nline(m, '-6,5! -5,-5.4! -8.6,-9!', 0.5, O.crack);
+  nline(m, '3,6.4! 5.4,-3.6! 3,-9.6!', 0.45, O.crack);
+  nline(m, '-1.4,1.6! 1.2,-0.4! 0.4,-2.8!', 0.4, O.stD);
+}
 function bullet(m) {
   nP(m, '-5,2.2! 0.6,2.2! 3.6,1.7 5.6,0.8 6.4,0 5.6,-0.8 3.6,-1.7 0.6,-2.2! -5,-2.2!', O.br);
   F(m, '-5,-0.5! 6.3,-0.3! 5.6,-0.8 3.6,-1.7 0.6,-2.2! -5,-2.2!', O.brD);
@@ -366,7 +376,8 @@ export default {
   user: { id: 'sale', name: 'Sale', draw: sale, legs: (R) => { leg(R.legB, true); leg(R.legF, false); }, rig: { build: 0.76, chest: 0.88, shoulder: 8.6, headScale: 0.94 } },
   stand: { id: 'kraftWork', name: 'Kraft Work', draw: kraftWork, rig: { build: 0.86, chest: 1, shoulder: 10, headScale: 0.94 } },
   items: [
-    { id: 'pebble', name: 'Viên sỏi dẹt (Pebble Throw)', draw: pebble, big: 9 },
+    { id: 'pebble', name: 'Viên sỏi dẹt để bước lên (cảnh leo lại xe)', draw: pebble, big: 9 },
+    { id: 'rubble', name: 'Viên đá (Rubble Lock)', draw: rubble, big: 7 },
     { id: 'bullet', name: 'Viên đạn (Tap Shot)', draw: bullet, big: 18 },
     { id: 'bulletCharged', name: 'Viên đạn đang tích lực', draw: charged, big: 9.5 },
     { id: 'bulletHalf', name: 'Nửa viên đạn vỡ', draw: half, big: 18 },
