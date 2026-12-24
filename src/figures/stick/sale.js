@@ -327,15 +327,27 @@ function pebble(m) {
   nline(m, '-9,3.8! -5,3.2! -3.6,3.8!', 0.3, O.stD);
   for (const [x, y] of [[0.8, 3.6], [-6.4, -1.8], [2, -2.6]]) ring(m, x, y, 0.35, O.crack);
 }
-// Viên đá bật lên từ mặt đất (Rubble Lock), bán kính khoảng 16, gốc ở tâm
-function rubble(m) {
-  nP(m, '-15,3! -9,12.6! 1,15.4! 10.6,11.4! 15.6,2! 12.6,-9! 4,-15! -7,-13.4! -14,-6.4!', O.st);
-  F(m, '-15,3! -9,12.6! 1,15.4! 10.6,11.4! 3,6.4! -6,5!', O.stH);
-  F(m, '3,6.4! 10.6,11.4! 15.6,2! 12.6,-9! 5.4,-3.6!', O.stD);
-  F(m, '-14,-6.4! -5,-5.4! 5.4,-3.6! 12.6,-9! 4,-15! -7,-13.4!', O.stK);
-  nline(m, '-6,5! -5,-5.4! -8.6,-9!', 0.5, O.crack);
-  nline(m, '3,6.4! 5.4,-3.6! 3,-9.6!', 0.45, O.crack);
-  nline(m, '-1.4,1.6! 1.2,-0.4! 0.4,-2.8!', 0.4, O.stD);
+// Mảnh vỡ bật lên từ mặt đất (Rubble Lock), bán kính khoảng 16, gốc ở tâm: dẹt, góc nhọn, cạnh gãy, không tròn.
+// Mỗi mảnh: [khối, mặt trên sáng, mặt gãy tối, góc tối nhất, các vết nứt]
+const SHARDS = [
+  // phiến vát, một đầu nhọn
+  ['-20,-2! -13,9! -2,8! 3,12.6! 14,9! 19,-1! 11,-5! 7,-12! -6,-9! -10,-5!', '-20,-2! -13,9! -2,8! 3,12.6! 14,9! 5,3! -8,2!', '5,3! 14,9! 19,-1! 11,-5! 7,-12! 2,-4!', '-20,-2! -8,2! 2,-4! 7,-12! -6,-9! -10,-5!', ['-2,8! -3.4,2.6! 0.6,-1.6!', '9,5.6! 9.6,0! 6.8,-3!']],
+  // cục gãy đôi, mẻ một góc
+  ['-15,-10! -17,4! -9,13! 1,10! 4,14! 16,10! 13,1! 18,-6! 6,-13! -3,-9!', '-17,4! -9,13! 1,10! 4,14! 16,10! 6,4! -7,5!', '6,4! 16,10! 13,1! 18,-6! 6,-13! 3,-4!', '-15,-10! -17,4! -7,5! 3,-4! 6,-13! -3,-9!', ['1,10! -0.6,4.6! 3,0!', '-12,3! -10,-2.4! -12,-6!']],
+  // nêm nhọn
+  ['-19,-8! -10,2! -11,8! 2,13! 8,7! 20,4! 15,-5! 4,-7! -3,-12!', '-11,8! 2,13! 8,7! 20,4! 4,2! -10,2!', '4,2! 20,4! 15,-5! 4,-7! 0,-3!', '-19,-8! -10,2! 4,2! 0,-3! 4,-7! -3,-12!', ['2,13! 0,6! 2.6,2!', '-6,-1! -4,-5! -7,-8!']],
+  // tấm lát vỡ, còn một cạnh thẳng
+  ['-18,-6! -16,10! 6,12! 9,5! 17,7! 19,-4! 9,-6! 5,-11! -5,-7! -9,-11!', '-17,3! -16,10! 6,12! 9,5! 17,7! 18,1.4! 2,2!', '2,2! 18,1.4! 19,-4! 9,-6! 5,-11! 0,-3!', '-18,-6! -17,3! 2,2! 0,-3! 5,-11! -5,-7! -9,-11!', ['-6,11! -4.6,5! -8,1!', '6,1.8! 7,-2.4!']],
+];
+// kind 0–3: mảnh nào; 4–7: mảnh đó lật ngược trái phải
+function rubble(m0, kind = 0) {
+  const m = kind >= 4 ? (x, y) => m0(-x, y) : m0;
+  const [body, top, side, low, cracks] = SHARDS[kind % 4];
+  nP(m, body, O.st);
+  F(m, top, O.stH);
+  F(m, side, O.stD);
+  F(m, low, O.stK);
+  for (const c of cracks) nline(m, c, 0.5, O.crack);
 }
 function bullet(m) {
   nP(m, '-5,2.2! 0.6,2.2! 3.6,1.7 5.6,0.8 6.4,0 5.6,-0.8 3.6,-1.7 0.6,-2.2! -5,-2.2!', O.br);
@@ -377,7 +389,10 @@ export default {
   stand: { id: 'kraftWork', name: 'Kraft Work', draw: kraftWork, rig: { build: 0.86, chest: 1, shoulder: 10, headScale: 0.94 } },
   items: [
     { id: 'pebble', name: 'Viên sỏi dẹt để bước lên (cảnh leo lại xe)', draw: pebble, big: 9 },
-    { id: 'rubble', name: 'Viên đá (Rubble Lock)', draw: rubble, big: 7 },
+    { id: 'rubble', name: 'Mảnh đá 1 (Rubble Lock)', draw: rubble, big: 7 },
+    { id: 'rubble2', name: 'Mảnh đá 2', draw: (m) => rubble(m, 1), big: 7 },
+    { id: 'rubble3', name: 'Mảnh đá 3', draw: (m) => rubble(m, 2), big: 7 },
+    { id: 'rubble4', name: 'Mảnh đá 4', draw: (m) => rubble(m, 3), big: 7 },
     { id: 'bullet', name: 'Viên đạn (Tap Shot)', draw: bullet, big: 18 },
     { id: 'bulletCharged', name: 'Viên đạn đang tích lực', draw: charged, big: 9.5 },
     { id: 'bulletHalf', name: 'Nửa viên đạn vỡ', draw: half, big: 18 },

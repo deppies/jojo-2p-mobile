@@ -19,3 +19,13 @@ Người dùng chọn cảnh này làm mẫu cho hiệu ứng bị đánh bay (2
 
 ## Lúc đâm vào tháp nước (42,2–42,7)
 - Chớp trắng hình chữ thập lệch ở chỗ va, rồi người dính vào thành bồn đã móp, ngồi gục, đầu cúi, hai tay buông.
+
+# Đường bay: trọng lực như ngoài đời (người dùng chốt 2026-12-24)
+
+Mẫu: https://www.youtube.com/watch?v=jU_VX-9Ev50 (ragdoll vật lý), xem từng khung giây 0,7–8 (đấm móc, húc văng xa, đập vách đá), 257,8–260,5, 340–344. Thay cho dòng "đường bay gần như thẳng" của cảnh Kakyoin ở trên; dáng người vẫn theo cảnh Kakyoin.
+- Trúng đòn mạnh: văng chếch lên, lên tới đỉnh rồi rơi, thành một vòng cung đều. Đà ngang gần như không giảm khi còn trên không.
+- Đòn càng mạnh thì vòng cung vừa cao vừa xa, chứ không phải bay thẳng lâu hơn.
+- Người ngả theo đường cong; tay chân lỏng, đung đưa.
+- Đập vào vách đá: khói bụi tung ra, rồi rơi thẳng xuống dọc theo vách.
+- Rơi xuống đất còn trượt hoặc lăn thêm một đoạn.
+- Chưa làm theo video: lộn vòng trên không (người dùng từng chốt không lộn vòng), nảy lên khi chạm đất.

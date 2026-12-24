@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BASE_W, BASE_H, MAX_W, menuLayout } from './screen.js';
+import { keyName, loadSettings } from './settings.js';
 
 const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
 const GOLD = 0xffd84a;
@@ -54,9 +55,11 @@ export default class PauseScene extends Phaser.Scene {
     });
     this.select(0);
 
+    const [k1, k2] = loadSettings().keys.map((m) => Object.fromEntries(Object.entries(m).map(([a, c]) => [a, keyName(c)])));
+    const line = (k) => `${k.up} ${k.left} ${k.down} ${k.right} · ${k.action} skill · ${k.cycle} switch`;
     const help = mode === 'cvc' ? '' : mode === 'com'
-      ? 'P1: A/D move · W jump · tap S: drop · release keys: attack · F skill · R switch skill'
-      : 'P1: WASD · F skill · R switch      P2: arrows · L skill · O switch\nRelease the stick / keys: attack that way   ·   Tap down: drop through   ·   ⇄: next skill';
+      ? `P1: ${k1.left} / ${k1.right} move · ${k1.up} jump · tap ${k1.down}: drop · release keys: attack · ${k1.action} skill · ${k1.cycle} switch skill`
+      : `P1: ${line(k1)}      P2: ${line(k2)}\nRelease the stick / keys: attack that way   ·   Tap down: drop through   ·   ⇄: next skill`;
     this.add.text(width / 2, height - 62, help, { ...bold(17, '#d9c8ff', 4), align: 'center', lineSpacing: 5 }).setOrigin(0.5);
 
     const kb = this.input.keyboard;

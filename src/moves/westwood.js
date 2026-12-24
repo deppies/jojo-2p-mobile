@@ -668,6 +668,12 @@ export function dodgeMeteor(scene, me) {
   return null;
 }
 
+// Dáng đi, chạy (src/gait.js): lính gác nặng, chắc, vai lắc nhẹ; chạy thì hơi khom, tay gập vung ít, dậm bước
+const GAIT = {
+  walk: { width: 84, duty: 0.46, glide: 1.2, lift: 11, low: 6, bob: 4, lean: 0.05, roll: 0.04, head: 0, main: [0, 0.22, 0.17, 0.1], off: [0, 0.22, 0.17, 0.1] },
+  run: { width: 90, duty: 0.38, glide: 1, lift: 24, low: 9, bob: 4, lean: 0.2, roll: 0.05, head: -0.03, main: [0, 0.85, 0.28, 0.16], off: [0, 0.85, 0.28, 0.16], dust: true },
+};
+
 // ===================== KHAI BÁO NHÂN VẬT =====================
 // Tên, Stand, hình vẽ, chiêu thường và bộ chiêu đặc biệt. characters.js chỉ gom danh sách các nhân vật.
 // ---------- Viviano Westwood — Planet Waves ----------
@@ -678,6 +684,7 @@ const westwood = {
   name: 'Viviano Westwood',
   stand: 'Planet Waves',
   standColor: 0x8fa2ff,
+  gait: GAIT,
   standMelee: false, // Planet Waves không đánh cận chiến: Westwood tự đánh
   look: { sn: 'westwood' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'planetWaves', aura: 0xff6a2a },

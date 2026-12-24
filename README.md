@@ -20,13 +20,14 @@ Trang chỉnh số: chạy `npm run dev`, mở http://localhost:5173/design/chin
 - **Lưu vào file**: hiện trước bảng mọi số đã đổi (file, tên số, số cũ → số mới), bấm Xác nhận mới ghi vào `src/moves/<tên>.js` (chú thích và phần còn lại giữ nguyên), Huỷ thì không ghi gì. **Về số trong file**: bỏ hết số chưa lưu.
 - Đang gõ số thì phím không điều khiển nhân vật. Gõ xong bấm Enter (hay Esc), hoặc bấm vào bất kỳ chỗ nào khác, là phím lại điều khiển nhân vật.
 - Ô chọn ở đầu mỗi bên: đổi nhân vật. Bên dưới, mỗi chiêu là một ô: bấm vào thì số của chiêu đó (có cả hồi chiêu `cooldown`) hiện ra ngay bên dưới, ô đang mở tự đóng. Ô có số đã đổi chưa lưu thì hiện số lượng màu cam.
-- Thanh dưới: chế độ (COM VS COM, người 1 đấu máy, 2 người bàn phím), map, Trận mới; Dừng / +1 khung (xem từng hình động tác), tốc độ ×1 ×0.5 ×0.25 ×0.1;
+- Thanh dưới: chế độ (COM VS COM, người 1 đấu máy, 2 người bàn phím), map, Trận mới; Dừng / +1 khung (xem từng hình động tác), tốc độ ×1 ×0.5 ×0.25 ×0.1, ô **Tốc độ ×** gõ số lần muốn tăng (2, 3, 5... tối đa 100) rồi Enter, máy không kịp thì hiện tốc độ thực tế;
   Hộp va chạm (khung vật lý), Tầm đánh, Đầy máu, Khoá máu (không ai chết), Hồi tất cả chiêu (đánh thường và mọi chiêu đặc biệt của hai bên). Phím Space: dừng / chạy.
 - **Tầm đánh**: vẽ đúng những gì game dùng để tính trúng hay trượt. Chấm xanh dương là điểm đo trên người (đầu, thân, bắp tay, đùi, cổ), vòng xanh dương là Stand.
   Vòng đỏ là đòn đang có hiệu lực: chấm xanh dương của đối thủ lọt vào là trúng (đấm, đá, túm, đạn, thiên thạch, vùng đấm Kinetic Barrage; cú tự đấm thì cẳng tay tô đỏ chạm thân đối thủ là trúng).
   Vòng hay khung cam là tầm chờ: tầm tự gõ của Sale. Dải hồng là bẫy Kinetic Punch.
 - Số liệu nằm ở khối `TUNE` đầu file nhân vật; mỗi nhân vật nằm trọn trong `src/moves/<tên>.js`, `src/characters.js` chỉ là danh sách.
 - **Luật chung** (thẻ ở đầu mỗi bên): máu, va đập, chạy nhảy, giữ joystick/nút bao lâu, hồi chiêu đặc biệt, trúng đòn. Áp dụng cho mọi nhân vật, lưu vào `src/rules.js`. Máu gốc (`life.hp`) đổi từ trận mới.
+- Đo tỉ lệ thắng máy đấu máy: mở Console của trang, gõ `await winRate('sale', 'ringo', { matches: 20, stage: 'classic' })`. Trận chạy nhanh hết mức, dùng số đang có trên trang, đổi bên sau mỗi trận.
 - Trang này chỉ có khi chạy `npm run dev`, bản chơi trên web và Android không có.
 
 ## Chơi trên mạng (GitHub Pages)
@@ -41,8 +42,11 @@ Lần đầu cần bật một lần: repo → **Settings → Pages** → *Sourc
 ## Cách chơi
 
 Mở game là vào **màn Start**:
-- **VERSUS**: **PLAYER VS PLAYER** (2 người một máy) **PLAYER VS COM** (đấu với máy; người 1 điều khiển, máy tự chọn nhân vật sau khi bạn chọn xong) hoặc **COM VS COM** (hai máy tự đấu, bạn chọn nhân vật cho cả hai rồi ngồi xem).
-- **SETTINGS**: **HEALTH** (hệ số máu tối đa) và **DAMAGE** (hệ số sát thương), mỗi cái chọn ×0.5, ×0.75, ×1, ×1.5, ×2, ×3. Cài đặt được lưu lại cho lần sau. **RESET** đưa về mặc định.
+- **VERSUS**: **PLAYER VS PLAYER** (2 người một máy) **PLAYER VS COM** (đấu với máy; người 1 điều khiển, bạn chọn nhân vật cho cả mình lẫn máy) hoặc **COM VS COM** (hai máy tự đấu, bạn chọn nhân vật cho cả hai rồi ngồi xem).
+- **SETTINGS**: **HEALTH** (hệ số máu tối đa) và **DAMAGE** (hệ số sát thương), mỗi cái chọn ×0.5, ×0.75, ×1, ×1.5, ×2, ×3. Cài đặt được lưu lại cho lần sau. **RESET** đưa về mặc định (không đụng tới CONTROLS).
+- **SETTINGS → CONTROLS**:
+  - **TOUCH LAYOUT** (điện thoại): kéo joystick, nút chiêu, nút đổi chiêu tới chỗ muốn; chạm để chọn rồi bấm − / + đổi cỡ (50% đến 160%). Có hai bố cục riêng: **1 PLAYER** (đấu với máy, đặt đâu trên màn cũng được) và **2 PLAYERS** (mỗi người trong nửa màn của mình, **COPY TO** chép sang bên kia). Tự lưu; **RESET** đưa bố cục đang xem về mặc định.
+  - **KEYBOARD** (máy tính): chạm vào ô rồi bấm phím mới. Phím đang dùng ở ô khác thì hai ô đổi cho nhau. Không đặt được Esc, P (tạm dừng), Ctrl, Alt, phím Windows, F1–F12. Phím ở các màn menu không đổi theo.
 - Điện thoại: chạm vào nút; ở dòng HEALTH/DAMAGE chạm mũi tên trái/phải để đổi. Bàn phím: W/S hoặc ↑/↓ chọn, Enter chọn, A/D hoặc ←/→ đổi giá trị, Esc quay lại.
 - Màn chọn nhân vật có nút **◀ BACK** (Esc) để về menu. Hết trận có nút chơi lại, đổi nhân vật (Esc), **Main menu** (M).
 - Chọn nhân vật xong thì vào trận luôn.
@@ -51,7 +55,7 @@ Mở game là vào **màn Start**:
 Máy (COM): đi tới dùng chiêu thường, thỉnh thoảng lùi, có lúc lùi ra hay nhảy né khi thấy bạn ra đòn, chiêu đang chọn còn hồi thì bấm đổi sang chiêu đã xong.
 
 Trước mỗi trận, mỗi người chọn một nhân vật (chạm vào thẻ, hoặc dùng phím: người 1 A/D đổi, F chọn; người 2 mũi tên đổi, L chọn).
-Hai người que ragdoll đánh nhau: bị đánh văng thì vẫn giữ dáng người, chỉ không điều khiển được; hết máu mới ngã oặt. Hết máu (150) là thua. Chữ trong game là tiếng Anh.
+Hai người que ragdoll đánh nhau: bị đánh bay thì lưng bụng bị kéo đi trước, tay chân duỗi lại phía sau; hết máu mới ngã oặt. Hết máu (150) là thua. Chữ trong game là tiếng Anh.
 
 ### Map
 
@@ -70,7 +74,7 @@ Chọn nhân vật xong thì chọn map. Ô **RANDOM** bốc một map bất k�
 | Nhân vật | Stand | Chiêu đặc biệt |
 |---|---|---|
 | Viviano Westwood (tóc húi cua, áo xanh nhạt tay ngắn, tự đánh) | Planet Waves (người cơ bắp đỏ cam, chỉ hiện khi gọi thiên thạch: một tay chỉ lên trời, ngửa đầu nhìn lên) | Lính gác vật lộn: túm, khoá, đá đối thủ vào đường bay của thiên thạch. Chiêu thường **Guard Toss** (4, hồi 2,5 giây): túm theo hướng joystick, giữ 1 giây rồi quăng, đang giữ thì đẩy joystick đổi được hướng ném. **Deadlock** (6, hồi 12 giây): đứng sát thì khoá 6 giây rồi quật, đối thủ lắc joystick thì còn 4 giây; đang khoá vẫn gọi được thiên thạch. **Boot Kick** (25, hồi 6 giây): đá hất chéo lên trời. **Meteor Call** (45, hồi 5 giây) và **Giant Meteor** (60, hồi 8 giây, xuyên bục và vách): giữ joystick chọn hướng thiên thạch tới, buông ra là gọi, 3 giây sau tới nơi. Thiên thạch tan sát người gọi; hai Westwood đấu nhau thì trúng thiên thạch của nhau. |
-| Sale (tóc cam dựng, áo trắng dài không tay) | Kraft Work (giáp xanh lá; Stand cận chiến: ra đánh thay Sale) | Lối chơi: phản đòn, áp sát. **Nội tại**: vật bay trúng người Sale thì bớt 30% sát thương và bị ghim lại; đứng gần vật đang ghim thì Kraft Work tự gõ nạp lực. Chiêu thường **Kinetic Punch** (10, hồi 2,4 giây): đấm người, ghim vật bay, chỉnh hướng vật đang ghim, đặt bẫy vô hình lên đất hay tường. Chiêu đặc biệt: **Kinetic Barrage** (30, đấm liên hoàn 2 giây, chặn hết vật bay trong tầm), **Release** (búng tay thả mọi vật đang ghim, dùng được cả lúc đang bị đánh, hồi 1 giây), **Tap Shot** (50, gõ 3 giây rồi bắn, tự nhắm, hồi 15 giây), **Rubble Lock** (đá ghim trên đầu, 12 mỗi viên khi rơi) |
+| Sale (tóc cam dựng, áo trắng dài không tay) | Kraft Work (giáp xanh lá; Stand cận chiến: ra đánh thay Sale) | Lối chơi: phản đòn, áp sát. **Nội tại**: vật bay trúng người Sale thì bớt 30% sát thương và bị ghim lại; đứng gần vật đang ghim thì Kraft Work tự gõ nạp lực. Chiêu thường **Kinetic Punch** (10, hồi 2,4 giây): đấm người, ghim vật bay, chỉnh hướng vật đang ghim, đặt bẫy vô hình lên đất hay tường. Chiêu đặc biệt: **Kinetic Barrage** (30, đấm liên hoàn 2 giây, đối thủ choáng tại chỗ, chặn hết vật bay trong tầm), **Release** (búng tay thả mọi vật đang ghim, dùng được cả lúc đang bị đánh, hồi 1 giây), **Tap Shot** (50, gõ 3 giây rồi bắn, tự nhắm, hồi 15 giây), **Rubble Lock** (mảnh đá ghim ngẫu nhiên quanh Sale, 12 mỗi viên khi rơi) |
 | Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo, chỉ hiện khi tua thời gian) | Khẩu Colt 6 viên, hết thì tự nạp 4 giây. Chiêu thường **Quick Draw** (16, hồi 2 giây). Fan the Hammer (bắn hết ổ, mỗi viên 7 và hất văng, bay đúng hướng đang đẩy joystick), True Man's World (đứng chờ 1,5 giây, bị đánh thì vẫn đứng vững và bắn trả 30), Deadeye (ngắm bằng joystick, bấm lần nữa để bắn, đủ 1,5 giây thì 45, trượt thì hở 1 giây), Six Second Rewind (cả trận quay về 6 giây trước, hồi 6 giây, không lùi quá mốc vừa tua về, chỉ chết mới cản được) |
 
 Nhân vật vẽ trên khung người que: khối màu hai tông sáng tối, mép mảnh cùng tông, nếp vải, tóc nhiều lớp; không vẽ mắt, mũi, miệng nhưng có đủ râu, sẹo, hình xăm, trang sức.
@@ -92,19 +96,22 @@ Game tự phủ kín màn hình ngang của điện thoại, không cần bật 
 Mỗi người có **1 joystick** (sát mép ngoài), **1 nút chiêu ✊** (phía trong; chiêu đang chọn xem ở ô dưới tên) và **1 nút đổi chiêu ⇄** (phía trên joystick), ở góc dưới bên mình.
 
 - Joystick: kéo trái/phải để đi; giữ lên khoảng 0,16 giây để nhảy (một lần). Không có đỡ đòn.
-- Chạy liền một hướng 0,4 giây thì tự tăng tốc. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục.
+- Chạy liền một hướng 0,4 giây thì tự tăng tốc. Rơi sát mép vực hay bục thì tự trèo lên. Gạt xuống rồi thả ngay: tụt khỏi bục. Giữ xuống khi đứng trên đất: cúi, đi chậm được.
 - Đánh thường: kéo joystick rồi thả, đánh về hướng vừa kéo (lên, xuống, chéo, ra sau; mũi tên quanh người chỉ hướng khi đánh thường đã hồi). Kéo về giữa rồi thả thì huỷ. Vừa gạt xuống tụt bục thì thả ra không đánh. Vòng vàng mảnh quanh joystick là đánh thường đang hồi. Đánh lên hất đối thủ cao hơn.
 - Nút chiêu: bấm là tung chiêu đang chọn, theo hướng đang đẩy joystick; không đẩy thì ra thẳng theo hướng mặt (game không tự nhắm hộ). Gọi thiên thạch: bấm nút rồi giữ joystick chọn hướng nó tới, buông ra là gọi (không đẩy thì từ trên đầu xuống), nó luôn bay về Westwood; phát bắn trả True Man's World tự nhắm. Bấm lúc đang bận thì chiêu ra ngay khi rảnh (trong 0,18 giây).
-- Nút đổi chiêu ⇄: bấm là đổi sang chiêu kế tiếp (1 → 2 → 3 → ... → 1), đổi được cả lúc chiêu đang hồi.
+- Nút đổi chiêu ⇄: bấm là đổi sang chiêu kế tiếp (1 → 2 → 3 → ... → 1), đổi được cả lúc chiêu đang hồi và lúc đang choáng, bị đánh bay.
 - Mỗi chiêu có số hồi riêng (đa số 8 giây; Westwood 12, 6, 5, 8 giây; Deadeye 10 giây), tính từ lúc tung, chỉ theo thời gian (vòng xanh xám quanh nút chiêu và ô chiêu dưới tên đầy dần).
 
 ### Trên máy tính
+
+Phím mặc định (đổi được ở SETTINGS → CONTROLS → KEYBOARD):
 
 | | Người 1 (XANH) | Người 2 (ĐỎ) |
 |---|---|---|
 | Đi trái / phải | A / D | Mũi tên trái / phải |
 | Nhảy | W | Mũi tên lên |
 | Chạm nhanh: tụt khỏi bục | S | Mũi tên xuống |
+| Giữ: cúi | S | Mũi tên xuống |
 | Đánh thường: nhả hết phím hướng, đánh về hướng vừa giữ | (như joystick) | (như joystick) |
 | Tung chiêu đang chọn | F | L |
 | Đổi chiêu | R | O |
@@ -117,7 +124,8 @@ Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand
 
 - Mỗi nhân vật có một **chiêu thường** riêng, hồi khoảng 2–3 giây (xem bảng nhân vật).
 - Hai người đấm cùng lúc vào nhau: **CLASH**, cả hai bật ra, không ai mất máu.
-- Bị đánh văng đập mạnh vào tường hay đất: **SLAM**, mất thêm 5. Càng ít máu càng bay xa.
+- Đòn mạnh đánh bay theo hướng lực, càng mạnh càng xa. Đập mạnh vào tường hay đất: **SLAM**, tường nứt, dính lại một nhịp, mất thêm 5. Càng ít máu càng bay xa.
+- Bị đánh bay chỉ mất điều khiển tối đa 0,5 giây, sau đó đang trên không vẫn lái và đánh được.
 - Máu dưới 25%: **MENACING**, hồi chiêu nhanh hơn 30%.
 - Chiêu đặc biệt: xem bảng nhân vật ở trên.
 - Không có đỡ đòn: muốn tránh thì lùi ra hay nhảy.

@@ -9,6 +9,7 @@ import { begin } from '../figures/core.js';
 import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { tinted } from '../draw.js';
+import { barrageArm, drawBarrageFront } from '../barrage.js';
 
 const ECHO_MS = 2000;
 const BOUNCES = 3;
@@ -177,6 +178,7 @@ export function echoUpdate(r, s, dt) {
 
 // ---------- Cánh tay thép ----------
 const STEEL = 0xaab4ca;
+const STEEL_FISTS = { fist: 0xaab4ca, dark: 0x6c7492, cuff: 0x4a5270, light: 0xe6ebf6, glow: 0xd9c8ff };
 const ease = (k) => k * k * (3 - 2 * k);
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
@@ -217,15 +219,16 @@ function drawArm(g, v) {
     return;
   }
   if (v.move === 'barrage') {
-    // Đấm liên hoàn: năm cánh tay thép thò ra rút vào lệch nhịp nhau
-    for (let i = 0; i < 5; i++) {
-      const q = v.t / 150 + i * 0.4;
-      const ext = Math.sin((q - Math.floor(q)) * Math.PI);
-      const y = [-30, 16, -8, 34, 4][i] + 8 * Math.sin(Math.floor(q) * 2.3 + i);
-      const root = at(-4, y * 0.6);
-      const hand = at((16 * rise + (ARM.barrage.reach - 16) * ext * hit) * (1 - back), y);
+    // Đấm liên hoàn: hai cánh tay thép thay nhau đấm, quanh đó là loạt nắm đấm nhoè và vệt chấn động (src/barrage.js)
+    const b = { x: v.x - v.ux * 4, y: v.y - 8, u: { x: v.ux, y: v.uy }, side, t: v.t - RISE - HIT * 0.5, ms: FLURRY, hits: v.hits, reach: ARM.barrage.reach - 16, colors: STEEL_FISTS };
+    const out = rise * (1 - back);
+    for (const i of [1, 0]) {
+      const root = at(-4, i ? 12 : -8);
+      const q = b.t < 0 || b.t >= FLURRY ? at(b.t < 0 ? 16 * rise : (i ? 20 : b.reach) * out, 0) : barrageArm(b, i);
+      const hand = (q.x - v.x) * v.ux + (q.y - v.y) * v.uy < 6 ? at(6 * out, i ? 12 : -8) : q; // tay co về thì thụt vào trong cột
       limb(g, root, elbow(root, hand, ARM.barrage.reach / 2 + 3), hand);
     }
+    if (b.t < FLURRY + 60) drawBarrageFront(g, b);
     return;
   }
   // Đấm một tay, hoặc hai tay chộp tới (Guard Toss, Deadlock)

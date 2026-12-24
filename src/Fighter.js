@@ -7,8 +7,10 @@ import { ITEMS } from './figures/stick/index.js';
 import { drawFur, drawWolf } from './figures/stick/beasts.js';
 import { tinted } from './draw.js';
 import { TUNE as R } from './rules.js';
+import { FLIGHT_STATE, FLIGHT_TIMERS, blowAway, glide, isFlying, newFlight, poseFlight, stepFlight } from './flight.js';
+import { GAIT_STATE, GAIT_TIMERS, gaitArm, gaitBody, gaitLegs, newGait, stepGait } from './gait.js';
 import { actingHand, bodyStance, drawSwing, gripSpot, guardToss, newGuard, standLift, struggle, throwBlow, tossOut, westwoodTick, WESTWOOD_STATE, WESTWOOD_TIMERS } from './moves/westwood.js';
-import { barrageFist, drawPinned, drawPunchTrail, drawSnap, freeLimb, inBarrage, interruptSale, loadSale, newKW, poseSale, punchReach, punchSpot, releasePins, saleBehind, saleOut, saleTick, saleWalk, saveSale, tapBase, touchPlan } from './moves/sale.js';
+import { barrageFist, drawPinned, drawPunchTrail, drawRush, drawSnap, freeLimb, inBarrage, interruptSale, loadSale, newKW, poseSale, punchReach, punchSpot, releasePins, saleBehind, saleHand, saleOut, saleStance, saleTick, saleWalk, saveSale, tapBase, touchPlan } from './moves/sale.js';
 import { RINGO_STATE, RINGO_TIMERS, answerHit, canShoot, cockTilt, drawTimes, dropGun, dryFire, gunWalk, loaded, newGun, quickDraw, reloadDir, ringoPose, ringoTick, standsFirm } from './moves/ringo.js';
 
 const M = Phaser.Physics.Matter.Matter;
@@ -27,14 +29,14 @@ const LOWER_LEG = 36;
 const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'lLegR'];
 
 // Trạng thái được lưu lại để Mandom tua ngược thời gian
-const STATE = ['hp', 'face', 'slot', 'nextArm', 'storedKnock', 'frozenColor', 'aimDir', 'gripTarget', 'heldBy', 'frozenHits', 'look', 'lightHits', 'runDir', 'climbTop', 'climbDir', 'flyDir', 'flyHold', ...RINGO_STATE, ...WESTWOOD_STATE];
-const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'windUntil', 'gunUntil', 'heldUntil', 'iframeUntil', 'staggerUntil', 'lightUntil', 'jumpAt', 'basicReadyAt', 'stuckUntil', 'runSince', 'climbUntil', 'clinchUntil', 'drawAt', 'recoilAt', 'throwUntil', 'looseUntil', 'slamFrom', 'slamUntil', 'flyFrom', 'landAt', ...RINGO_TIMERS, ...WESTWOOD_TIMERS];
+const STATE = ['hp', 'face', 'slot', 'nextArm', 'storedKnock', 'frozenColor', 'aimDir', 'gripTarget', 'heldBy', 'frozenHits', 'look', 'lightHits', 'runDir', 'climbTop', 'climbDir', 'duckK', ...GAIT_STATE, ...FLIGHT_STATE, ...RINGO_STATE, ...WESTWOOD_STATE];
+const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'windUntil', 'gunUntil', 'heldUntil', 'iframeUntil', 'staggerUntil', 'lightUntil', 'jumpAt', 'basicReadyAt', 'stuckUntil', 'runSince', 'climbUntil', 'clinchUntil', 'drawAt', 'recoilAt', 'throwUntil', 'looseUntil', 'slamFrom', 'slamUntil', ...GAIT_TIMERS, ...FLIGHT_TIMERS, ...RINGO_TIMERS, ...WESTWOOD_TIMERS];
 
 // Luật chung (máu, chạy nhảy, trúng đòn...) nằm ở src/rules.js (R). Dưới đây chỉ là số để vẽ và đặt chỗ.
 const RECOIL_MS = 150; // súng giật lên sau mỗi phát
 const SLIDE = 0.93; // bị đánh văng mà chân chạm đất thì trượt chậm dần (mỗi khung)
+const CARRY = 0.9; // đang đứng: hai chân đỡ bấy nhiêu phần trọng lực của thân
 const STAND_GAP = 44; // Stand cận chiến đứng cách người dùng bao xa lúc ra đánh
-export const STEP_CAT = 0x0010; // nhóm va chạm của viên đá Rubble Lock
 const FROZEN_HITS = 2; // người bị Kraft Work ghim: trúng đủ bấy nhiêu phát thì văng theo hướng phát cuối
 const STAND_ARM = 52; // tay Stand duỗi thẳng dài bấy nhiêu; đấm xa hơn thì cả thân Stand lao tới
 
@@ -135,10 +137,9 @@ export default class Fighter {
     this.clinchUntil = 0; // tới lúc này thì quật, quăng đối thủ ra
     this.heldBy = null; // người đang khóa cổ mình
     this.heldUntil = 0;
-    this.flyFrom = 0; // bị đánh bay từ lúc này (0: không), xem flyBack
-    this.flyDir = 1;
-    this.flyHold = false; // còn trên không thì chưa hết choáng
-    this.landAt = 0; // chân chạm đất lúc này
+    this.duckK = 0; // đang cúi bao nhiêu (0 đứng, 1 ngồi xổm)
+    newGait(this); // bước chân (src/gait.js)
+    newFlight(this); // bị đánh bay, dính tường (src/flight.js)
     this.parts = [];
 
     // Mỗi người một nhóm va chạm riêng, để đá Rubble Lock của Sale chặn được đối thủ mà không chặn Sale
@@ -209,11 +210,9 @@ export default class Fighter {
     return this.scene.terrain.topUnder(this, p.x, p.y + (this.wolf?.form === 'wolf' ? 32 : 0));
   }
 
-  // Mặt đất dưới bàn chân: đất, bục một chiều, hoặc mặt trên viên đá Rubble Lock của đối thủ
+  // Mặt đất dưới bàn chân: đất hoặc bục một chiều
   groundAt(foot, vy = 0) {
-    const step = this.scene.stepTopUnder(this, foot.x, foot.y);
-    const top = this.scene.terrain.topUnder(this, foot.x, foot.y, vy);
-    return step === null ? top : Math.min(step, top);
+    return this.scene.terrain.topUnder(this, foot.x, foot.y, vy);
   }
 
   isGrounded() {
@@ -308,9 +307,10 @@ export default class Fighter {
   update(input, opponent, now) {
     this.opponent = opponent;
     if (this.mods.wolf && input) input = { ...input, basic: false, special: false, aim: null }; // sói chỉ di chuyển, cú cắn do stages/fables.js lo
-    // Đang khựng, bị đẩy lùi: không đi, nhảy, tụt bục, đổi chiêu được (ra đòn đã bị chặn bằng busy bên dưới)
+    this.switchInput(input);
+    // Đang khựng, bị đẩy lùi: không đi, nhảy, tụt bục được (ra đòn đã bị chặn bằng busy bên dưới)
     const reeling = now < this.staggerUntil;
-    if (reeling && input) input = { ...input, move: 0, jump: false, drop: false, cycle: false };
+    if (reeling && input) input = { ...input, move: 0, jump: false, drop: false };
     this.aimInput = (input && input.aim) || null;
     this.passThrough(now);
     input = ringoTick(this, input, now); // súng của Ringo: bắn, chờ, nạp đạn
@@ -358,13 +358,20 @@ export default class Fighter {
       this.unfreeze(now);
     }
 
-    if (this.flyFrom) this.flyBack(now);
+    if (this.flyFrom) stepFlight(this, now);
+    if (this.flyArc && !this.flyFrom) glide(this, input?.move);
     const stunned = this.isStunned(now);
-    const limp = this.hp <= 0 || this.mods.sleep === 'limp'; // hết máu, hay đang ngủ gục
-    this.standOnTerrain(now, stunned && limp);
+    const limp = (this.hp <= 0 && !this.flyKo) || this.mods.sleep === 'limp'; // hết máu, hay đang ngủ gục
+    if (isFlying(this)) this.ride = null;
+    else this.standOnTerrain(now, stunned && limp);
     const grounded = this.isGrounded();
     const f = this.face;
     const busy = now < this.busyUntil || now < this.staggerUntil;
+    // Giữ joystick xuống khi đứng trên đất: cúi. Chỉ hạ người xuống (vùng trúng đòn hạ theo), không né hẳn được đòn nào
+    const striking = this.attack && now < Math.max(this.attack.until || 0, this.attack.end || 0); // đấm xong thì attack vẫn còn đó, phải xét giờ
+    const duck = !!input && input.duck && grounded && !stunned && !busy && !striking && !this.gripTarget && !this.callAt && !this.gunMode && !this.mods.wolf && now >= this.rootUntil;
+    this.duckK += ((duck ? 1 : 0) - this.duckK) * 0.3;
+    if (this.duckK < 0.02) this.duckK = 0;
 
     // Di chuyển
     if (!stunned && input) {
@@ -376,8 +383,8 @@ export default class Fighter {
         this.runDir = dir;
         this.runSince = now;
       }
-      const fast = dir && !busy && now - this.runSince >= R.move.sprintAfter;
-      const want = dir * (fast ? R.move.sprint : R.move.run) * this.mods.speed * gunWalk(this, now) * saleWalk(this, now);
+      const fast = dir && !busy && !duck && now - this.runSince >= R.move.sprintAfter;
+      const want = dir * (fast ? R.move.sprint * (grounded ? R.move.sprintGround : 1) : R.move.run) * this.mods.speed * (duck ? R.move.duckWalk : 1) * gunWalk(this, now) * saleWalk(this, now);
       const rush = this.attack && this.attack.rush && now < this.attack.until;
       const blend = grounded ? 0.25 : 0.11;
       if (rush) this.driveRush(now, grounded, stuck);
@@ -403,7 +410,6 @@ export default class Fighter {
         this.dropPlat = this.ride;
         this.dropUntil = now + 320;
       }
-      if (input.cycle) this.cycleSpecial();
       if (opponent && !busy) {
         // Đang khóa cổ thì không đánh thường: thả joystick lúc đó không làm tuột tay
         if (now < this.specialBuf && now >= this.specialReadyAt) {
@@ -417,8 +423,9 @@ export default class Fighter {
     }
 
     if (stunned) {
+      this.gaitK = this.gaitRun = this.gaitStop = 0;
       if (this.mods.sleep === 'wake' && this.hp > 0) this.getUp(this.mods.wake);
-      else if (!limp && this.flyFrom) this.flyShape(now, grounded);
+      else if (!limp && this.flyFrom) poseFlight(this, now, grounded);
       else if (!limp) this.holdShape(grounded);
       return; // hết máu: ngã oặt hoàn toàn
     }
@@ -435,38 +442,46 @@ export default class Fighter {
     else if (this.attack && this.attack.rush) this.spring(this.torso, f * 0.5, 0.3, 0.6); // chúi người lao tới
     else if (this.gripTarget && !this.gripToss) this.spring(this.torso, f * 0.32, 0.3, 0.6); // cúi người ghì xuống (lúc quăng: bodyStance)
     else if (now < this.throwUntil) this.spring(this.torso, f * 0.55, 0.35, 0.6); // gập người quật ra
-    const stance = this.mods.lean === undefined && bodyStance(this, now); // thế thân lúc đá, lúc quăng (Boot Kick, Guard Toss)
+    const stance = this.mods.lean === undefined && (bodyStance(this, now) || (grounded && saleStance(this, now, !!input?.move))); // thế thân lúc đá, lúc quăng (Boot Kick, Guard Toss), lúc Kinetic Barrage
     const lean = this.mods.lean ?? (stance ? stance.lean : 0); // mods.lean, low, hand { x, y, arm }: map điều khiển người (Bohemian Rhapsody)
     if (lean) this.spring(this.torso, f * lean, stance ? 0.4 : 0.25, stance ? 0.5 : 0.65);
 
     // Đỡ thân ở độ cao đứng khi chân chạm đất, để không bị khuỵu
-    if (grounded) this.holdUp(this.mods.low ?? (stance ? stance.low : 0));
+    const low = this.mods.low || this.duckK * R.move.duckLow; // hạ thấp người: map bắt cúi, hay tự cúi
+    if (this.duckK && !this.mods.low) {
+      this.spring(this.torso, f * R.move.duckLean * this.duckK, 0.35, 0.6);
+      this.spring(this.head, f * 0.55 * this.duckK, 0.25, 0.65);
+    }
+    // Bước chân riêng của từng người (src/gait.js); sói, đang bị ghim chân hay đang trèo thì thôi
+    const moving = !!input && input.move !== 0 && grounded && now >= this.rootUntil && now >= this.climbUntil && !this.pins.length && now >= this.stuckUntil && !reeling;
+    const gait = this.mods.wolf ? null : stepGait(this, now, { moving, grounded, fast: !duck && now - this.runSince >= R.move.sprintAfter && now >= this.busyUntil });
+    if (grounded) this.holdUp(low || (stance ? stance.low : gait ? gait.low * this.gaitK : 0), gait && !low && !stance ? 0.06 + 0.2 * this.gaitK : 0.06);
+    if (gait && grounded && !low && !stance && !lean && !this.gripTarget && !(this.attack && this.attack.rush)) gaitBody(this, gait);
 
-    const t = now / 110;
-    const moving = input && input.move !== 0 && grounded && now >= this.rootUntil;
-    const swing = moving ? Math.sin(t) * 0.75 : 0.16;
-    const knee = moving ? input.move * 0.3 : 0; // chạy thì cẳng chân kéo lê phía sau
+    const swing = 0.16;
     this.spring(this.uLegL, swing, 0.13 * tone, 0.88);
     this.spring(this.uLegR, -swing, 0.13 * tone, 0.88);
-    this.spring(this.lLegL, swing * 0.4 + knee, 0.09 * tone, 0.9);
-    this.spring(this.lLegR, -swing * 0.4 + knee, 0.09 * tone, 0.9);
-    if (stance && !this.mods.low) {
+    this.spring(this.lLegL, swing * 0.4, 0.09 * tone, 0.9);
+    this.spring(this.lLegR, -swing * 0.4, 0.09 * tone, 0.9);
+    if (gait && grounded && !stance && !low) gaitLegs(this, gait);
+    if (stance && !low) {
       const front = f > 0 ? 'R' : 'L';
       const back = front === 'R' ? 'L' : 'R';
       ['uLeg' + front, 'lLeg' + front, 'uLeg' + back, 'lLeg' + back].forEach((k, i) => this.spring(this[k], f * stance.legs[i], stance.k, 0.55));
     }
-    if (this.mods.low) {
-      // Hạ thấp người: gập gối cho vừa
-      const q = Math.acos(Phaser.Math.Clamp(1 - this.mods.low / (UPPER_LEG + LOWER_LEG), 0.3, 1));
+    if (low) {
+      // Hạ thấp người: gập gối cho vừa. Ngả người thì hông đã thấp sẵn một phần (bow)
+      const bow = this.mods.low ? 0 : (TORSO_H / 2) * (1 - Math.cos(R.move.duckLean * this.duckK));
+      const q = Math.acos(Phaser.Math.Clamp(1 - (low - bow) / (UPPER_LEG + LOWER_LEG), 0.3, 1));
       for (const s of ['L', 'R']) {
         const o = this.mods.wolf ? (s === 'L' ? 1 : -1) : f; // sói: hai gối choãi hai bên, quay đầu không bị bật chân lên
-        this.spring(this['uLeg' + s], -o * q, 0.3, 0.6);
-        this.spring(this['lLeg' + s], o * q, 0.3, 0.6);
+        const step = this.mods.wolf ? 0 : (s === 'L' ? 1 : -1) * (moving ? Math.sin(this.gaitP * Math.PI * 2) * 0.35 : 0.14); // đi lom khom
+        this.spring(this['uLeg' + s], -o * q + step, 0.3, 0.6);
+        this.spring(this['lLeg' + s], o * q + step * 0.5, 0.3, 0.6);
       }
     }
 
-    // Tay: đang đấm thì duỗi về phía đối thủ; tự đỡ đòn thì hai tay che trước mặt (có Stand cận chiến đỡ thay thì thôi); đang đi thì vươn về phía đi; đứng yên thì buông thõng
-    const heading = input && now >= this.rootUntil ? input.move : 0;
+    // Tay: đang đấm thì duỗi về phía đối thủ; tự đỡ đòn thì hai tay che trước mặt (có Stand cận chiến đỡ thay thì thôi); đang đi thì theo dáng riêng từng người; đứng yên thì buông thõng
     const atk = this.attack;
     const punching = atk && !atk.melee && !atk.rush && opponent && now < atk.end;
     for (const s of ['L', 'R']) {
@@ -476,7 +491,7 @@ export default class Fighter {
         this.driveArmTo(up, low, this.actHand(s, now, winding));
         continue;
       }
-      const act = this.mods.hand?.arm === s ? this.mods.hand : actingHand(this, s, now);
+      const act = this.mods.hand?.arm === s ? this.mods.hand : actingHand(this, s, now) || saleHand(this, s, now);
       if (act) {
         this.driveArmTo(up, low, act);
         continue;
@@ -501,11 +516,12 @@ export default class Fighter {
       } else if (now < this.gunUntil && s === this.gunArm) {
         // Rút súng thì tay đi theo động tác
         if (this.drawAt) this.driveArmTo(up, low, this.gunHand(now));
-      } else if (heading) {
-        // Đang đi: hai tay vươn về phía đang đi, đánh nhẹ so le theo bước chân
-        const step = Math.sin(t) * 0.18 * (s === 'L' ? 1 : -1);
-        this.spring(up, -heading * 0.85 + step, 0.045 * tone, 0.9);
-        this.spring(low, -heading * 1.25 + step, 0.035 * tone, 0.9);
+      } else if (this.duckK > 0.3) {
+        // Đang cúi: hai tay co gọn trước gối
+        this.spring(up, -f * 0.75, 0.2, 0.7);
+        this.spring(low, -f * (s === 'L' ? 1.55 : 1.75), 0.2, 0.7);
+      } else if (gait && moving) {
+        gaitArm(this, gait, s); // đang đi: mỗi nhân vật một dáng tay
       } else {
         // Không làm gì: buông thõng hai tay, hơi chùng khuỷu, đung đưa theo nhịp thở
         const sway = Math.sin(now / 420 + (s === 'L' ? 0 : 1.3)) * 0.06;
@@ -517,10 +533,11 @@ export default class Fighter {
   }
 
   // Đỡ thân ở độ cao đứng (thấp hơn low)
-  holdUp(low = 0) {
+  // k: đỡ gắt cỡ nào. Đang bước thì một chân đỡ cả người nên phải gắt hơn, không thì khuỵu gối
+  holdUp(low = 0, k = 0.06) {
     const standY = this.groundY() - UPPER_LEG - LOWER_LEG - TORSO_H / 2 - 2 + low;
     const v = this.torso.velocity;
-    const push = Phaser.Math.Clamp((standY - this.torso.position.y) * 0.06, -1.5, 1.5);
+    const push = Phaser.Math.Clamp((standY - this.torso.position.y) * k, -1.5, 1.5) - R.move.gravity * CARRY; // chân đỡ sức nặng của người
     if (this.torso.position.y > standY - 4) M.Body.setVelocity(this.torso, { x: v.x, y: v.y * 0.8 + push });
   }
 
@@ -564,73 +581,6 @@ export default class Fighter {
     if (grounded && v.y > -2) {
       this.holdUp();
       for (const p of this.parts) M.Body.setVelocity(p, { x: p.velocity.x * SLIDE, y: p.velocity.y });
-    }
-  }
-
-  // Bị đánh bay. hold: choáng tới khi rơi xuống (không thì theo đúng thời gian choáng của đòn)
-  startFly(dir, now, hold) {
-    this.flyFrom = now;
-    this.flyDir = dir;
-    this.flyHold = hold;
-    this.landAt = 0;
-  }
-
-  // Mỗi khung lúc bị đánh bay: gió cản, vệt gió, chạm đất thì tung bụi, còn đà thì trượt đi
-  flyBack(now) {
-    if (this.hp <= 0 || this.heldBy || this.mods.sleep || !this.isStunned(now)) {
-      this.flyFrom = 0;
-      return;
-    }
-    const v = this.torso.velocity;
-    const tick = (ms) => Math.floor(now / ms) !== Math.floor((now - 17) / ms);
-    const down = this.isGrounded() && now > this.flyFrom + 70 && v.y > -2;
-    if (!down) {
-      for (const p of this.parts) M.Body.setVelocity(p, { x: p.velocity.x * R.hit.air, y: p.velocity.y });
-      if (this.flyHold && !this.landAt && now < this.flyFrom + R.hit.flyMax) this.stunUntil = Math.max(this.stunUntil, now + R.hit.land);
-      if (tick(35) && Math.hypot(v.x, v.y) > 6) this.scene.streak(this.x, this.torso.position.y, v);
-      return;
-    }
-    if (!this.landAt) {
-      this.landAt = now;
-      this.scene.puff(this.x, this.floorY - 2);
-    } else if (tick(50) && Math.abs(v.x) > 2.5) this.scene.puff(this.x + this.flyDir * 14, this.floorY - 2);
-  }
-
-  // Dáng lúc bị đánh bay: ngực bị đẩy đi trước, đầu và tay chân kéo lại phía sau theo đà; gần rơi xuống thì thu chân về.
-  // Chạm đất: khuỵu gối, chúi người ghì lại
-  flyShape(now, grounded) {
-    const d = this.flyDir;
-    const v = this.torso.velocity;
-    if (this.landAt && grounded) {
-      const k = Phaser.Math.Clamp(1 - (now - this.landAt) / Math.max(1, R.hit.land + 60), 0, 1);
-      const q = 0.75 * k;
-      this.spring(this.torso, -d * 0.4 * k, 0.25, 0.6);
-      this.spring(this.head, -d * 0.25 * k, 0.25, 0.6);
-      for (const s of ['L', 'R']) {
-        const o = s === 'L' ? 0.2 : -0.2;
-        this.spring(this['uLeg' + s], -this.face * q + o, 0.3, 0.6);
-        this.spring(this['lLeg' + s], this.face * q + o * 0.5, 0.3, 0.6);
-        this.spring(this['uArm' + s], d * 0.7 * k + o, 0.2, 0.65);
-        this.spring(this['lArm' + s], d * 0.9 * k + o, 0.2, 0.65);
-      }
-      this.holdUp(16 * k);
-      for (const p of this.parts) M.Body.setVelocity(p, { x: p.velocity.x * SLIDE, y: p.velocity.y });
-      return;
-    }
-    const len = Math.hypot(v.x, v.y) || 1;
-    const drag = Fighter.pointAngle((-v.x / len) || 0, Math.max(-v.y / len, 0.35)); // tay chân bị kéo ngược chiều bay
-    const high = this.floorY - this.torso.position.y - 105; // còn cách đất bao xa
-    const k = Phaser.Math.Clamp(len / 9, 0.6, 1) * (v.y > 0 ? Phaser.Math.Clamp(high / 90, 0.15, 1) : 1);
-    const side = Math.min(1, Math.abs(v.x) / len + 0.25);
-    const sway = Math.sin((now - this.flyFrom) / 90) * 0.12;
-    this.spring(this.torso, d * 0.6 * k * side, 0.22, 0.65);
-    this.spring(this.head, -d * 0.3 * k, 0.16, 0.7);
-    for (const s of ['L', 'R']) {
-      const o = (s === 'L' ? 0.22 : -0.22) + sway;
-      this.spring(this['uLeg' + s], drag * 0.75 * k + o, 0.2, 0.65);
-      this.spring(this['lLeg' + s], drag * 0.5 * k + o * 0.5, 0.16, 0.7);
-      this.spring(this['uArm' + s], drag * k + o * 1.4, 0.2, 0.7);
-      this.spring(this['lArm' + s], drag * 1.15 * k + o, 0.14, 0.75);
     }
   }
 
@@ -776,7 +726,7 @@ export default class Fighter {
     const turn = aim && Math.abs(aim.x) > 0.3 ? aim.x : aim ? 0 : this.face;
     if (Math.abs(turn) > 0.01) this.face = Math.sign(turn);
     const side = aim ? aim.x : this.face; // lao người theo hướng đánh
-    const base = { aim, dir: aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : this.pins.length ? Math.sign(turn) || undefined : undefined, no: ++this.punchNo, arm, start, until: start + opts.active, damage: this.boost(opts.damage, now), knock: opts.knock, special: !!opts.special, onHit: opts.onHit, light: !!opts.light, launch: opts.launch, basic: !opts.special, kinetic: !!opts.kinetic, windup: opts.windup || 0 };
+    const base = { aim, dir: aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : this.pins.length ? Math.sign(turn) || undefined : undefined, no: ++this.punchNo, arm, start, until: start + opts.active, damage: this.boost(opts.damage, now), knock: opts.knock, special: !!opts.special, onHit: opts.onHit, light: !!opts.light, basic: !opts.special, kinetic: !!opts.kinetic, windup: opts.windup || 0 };
 
     if (this.char.standMelee) {
       // Stand cận chiến ra đấm thay người dùng (vị trí nắm đấm tính trong standFist)
@@ -867,6 +817,12 @@ export default class Fighter {
   cycleSpecial() {
     const n = this.char.specials.length;
     if (n > 1) this.slot = (this.slot + 1) % n;
+  }
+
+  // Đổi chiêu được mọi lúc, kể cả đang choáng, khựng, bị đánh bay, bị khoá, bị ghim và lúc cả trận khựng (GameScene.update).
+  // Trừ lúc hết máu, ngủ gục, hay Westwood đang chọn hướng gọi thiên thạch
+  switchInput(input) {
+    if (input?.cycle && this.hp > 0 && !this.mods.sleep && !this.callAt) this.cycleSpecial();
   }
 
   // Tung chiêu đang chọn
@@ -1140,41 +1096,42 @@ export default class Fighter {
       this.staggerUntil = now + R.hit.stagger;
       this.attack = null;
       this.climbUntil = 0; // đang rút súng hay đang ngắm thì đòn nhẹ không cắt được
-      const up = this.isGrounded() ? 0 : -3.5;
-      for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: dir * atk.knock, y: up });
+      this.flyArc = false;
+      // Đang trên không thì vẫn rơi như thường, không nảy lên theo từng cú
+      const air = !this.isGrounded();
+      for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: dir * atk.knock, y: air ? p.velocity.y : 0 });
       M.Body.setAngularVelocity(this.torso, dir * 0.05);
       M.Body.setAngularVelocity(this.head, dir * 0.12);
     } else {
-      if (atk.launch) {
-        // Hất bay thẳng lên trời; hết máu thì cả người lộn theo
-        const limp = this.hp <= 0;
-        for (const p of this.parts) {
-          const r = p === this.torso || p === this.head ? 1 : limp ? 0.7 + Math.random() * 0.4 : 0.9;
-          M.Body.setVelocity(p, { x: dir * atk.launch.x * r, y: atk.launch.y * r });
-          if (p !== this.torso) M.Body.setAngularVelocity(p, limp ? (Math.random() - 0.5) * 0.4 : 0);
-        }
-        M.Body.setAngularVelocity(this.torso, limp ? dir * 0.12 : 0);
-        this.stunUntil = now + 1000;
-        this.startFly(dir, now, false);
+      this.armSlam(now);
+      const strong = atk.knock >= R.hit.strong;
+      const side = atk.aim ? Math.abs(atk.aim.x) : 1;
+      if (strong) {
+        // Cả lực thành tốc độ ban đầu theo hướng đòn, trọng lực lo phần còn lại. Đang đứng mà bị đánh ngang thì văng chếch lên thành vòng cung
+        let y = atk.aim ? atk.aim.y : 0;
+        if (this.isGrounded() && y > -R.hit.rise && y < 0.35) y = -R.hit.rise;
+        const v = (k * R.hit.power * (this.hp > 0 ? 1 : R.hit.koPower)) / (Math.hypot(side, y) || 1);
+        if (this.hp <= 0) this.slamUntil = now + 4000; // cú kết liễu chiếu chậm nên lâu tới tường hơn
+        blowAway(this, dir * side * v, y * v, now, { strong, blood: atk.blood });
+      } else if (this.hp <= 0) {
+        // Đòn yếu kết liễu: gục xuống tại chỗ
+        this.launch(dir * Math.min(5, k), -1);
+        this.flail(dir * Math.min(5, k), -1);
+        this.slamUntil = 0;
       } else {
+        // Vòng cung ngắn: đánh ngang thì hất lên một chút, đập xuống thì nảy nhẹ
         const kk = Math.max(k, 9);
-        // Bay theo đúng hướng lực: đấm ngang thì bay xa, chếch lên thì bay cao, đập xuống thì cắm xuống (đang đứng thì nảy lên một chút)
-        const side = atk.aim ? Math.abs(atk.aim.x) : 1;
-        const vx = dir * kk * Math.max(0.2, side);
         let vy = kk * ((atk.aim ? atk.aim.y : 0) - R.hit.lift * side);
         if (this.isGrounded()) vy = Math.min(vy, -kk * 0.35);
-        for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: vx, y: vy });
-        this.flail(vx, vy);
-        this.startFly(dir, now, true);
-        this.stunUntil = now + (atk.special ? 650 : 450);
+        blowAway(this, dir * kk * Math.max(0.2, side), vy, now);
+        this.slamUntil = 0;
       }
-      this.armSlam(now);
     }
     if (this.hp <= 0) this.stunUntil = Infinity;
     return { damage };
   }
 
-  // Đang bay văng: trong một lúc, đập mạnh vào tường hay mặt đất thì mất thêm máu (GameScene.checkSlam)
+  // Bị đánh bay: bỏ dở mọi việc đang làm. Trong một lúc, đòn mạnh mà đập vào tường hay mặt đất thì tường nứt, mất thêm máu (GameScene.checkSlam)
   armSlam(now) {
     if (this.heldBy) this.heldBy.releaseGrip(); // trúng đòn hất văng thì tuột khỏi tay người khóa
     this.attack = null;
@@ -1184,7 +1141,7 @@ export default class Fighter {
     this.staggerUntil = 0;
     this.stuckUntil = 0;
     this.climbUntil = 0;
-    this.slamFrom = now + 60;
+    this.slamFrom = now;
     this.slamUntil = now + 1200;
   }
 
@@ -1201,12 +1158,13 @@ export default class Fighter {
     this.attack = null;
     this.rootUntil = 0;
     if (!this.isFrozen(now)) {
-      this.launch(vx, vy);
-      this.flail(vx, vy);
-      this.startFly(Math.sign(vx) || this.face, now, false);
-      for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: vx, y: vy });
-      this.stunUntil = now + (o.stun || 520);
       this.armSlam(now);
+      this.slamUntil = 0;
+      if (this.hp > 0) blowAway(this, vx, vy, now, { stun: o.stun });
+      else {
+        this.launch(vx, vy);
+        this.flail(vx, vy);
+      }
     }
     if (this.hp <= 0) this.stunUntil = Infinity;
     return true;
@@ -1254,10 +1212,8 @@ export default class Fighter {
     this.frozenHits = 0;
     if (dir) {
       const v = Phaser.Math.Clamp(k * 0.85, 14, 30);
-      for (const p of [this.torso, this.head]) M.Body.setVelocity(p, { x: dir * v, y: -v * 0.45 });
-      this.flail(dir * v, -v * 0.65);
-      this.stunUntil = Math.max(this.stunUntil, now + 900);
       this.armSlam(now);
+      blowAway(this, dir * v, -v * R.hit.rise, now, { strong: true });
       this.scene.burst(this.torso.position.x, this.torso.position.y, 26, 0xffd84a);
     }
   }
@@ -1439,6 +1395,7 @@ export default class Fighter {
     drawPunchTrail(g, this, now);
     const pose = this.standPose(now);
     drawStandFigure(g, pose, look, this.standAlpha * 0.88);
+    drawRush(g, this, now);
     drawSnap(g, this, pose, now);
   }
 

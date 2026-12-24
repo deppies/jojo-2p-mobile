@@ -16,8 +16,12 @@ Chiêu tối thượng: chưa nhân vật nào có.
 - **Chiêu đặc biệt:** bấm nút chiêu là tung chiêu đang chọn (ô 1 2 3 dưới tên). Nút ⇄ trên joystick đổi sang chiêu kế tiếp 1 → 2 → 3 → 1.
 - **Không tự nhắm:** không đẩy joystick thì đòn ra thẳng theo hướng mặt; đang ngắm súng cũng không tự xoay theo đối thủ. Thiên thạch luôn bay về Westwood (người chơi chọn hướng nó tới). Chỉ phát bắn trả True Man's World của Ringo, Tap Shot và nội tại gõ của Sale tự nhắm.
 - **Không có đỡ đòn, không có miễn đòn (iframe):** đang bị đánh văng hay choáng vẫn trúng đòn tiếp.
-- **Bị đánh bay (đòn mạnh):** văng theo hướng lực: đánh ngang thì bay xa, chếch lên thì bay cao trên trời, đập xuống thì bay thấp; càng ít máu càng bay xa. Không điều khiển được cho tới khi rơi xuống đất 0,18 giây (tối đa khoảng 1,5 giây). Rơi xuống còn đà thì trượt đi. Áp dụng cho mọi đòn không ghi là đòn nhẹ.
-- **Bị đẩy lùi, khựng (đòn nhẹ):** không đi, nhảy, đổi chiêu hay ra đòn được cho tới khi hết khựng (đòn nhẹ 0,29 giây).
+- **Bị đánh bay:** mất điều khiển tối đa 0,5 giây; sau đó đang trên không vẫn lái, đánh, tung chiêu được. Càng ít máu càng bay xa. Áp dụng cho mọi đòn không ghi là đòn nhẹ.
+  - Đòn mạnh (lực từ 15): văng thành vòng cung như ngoài đời (đánh ngang thì chếch lên khoảng 35 độ), càng mạnh thì vòng cung càng cao và xa. Đập vào tường hay bị nện xuống đất đủ nhanh thì dính lại một nhịp, chỗ đó nứt ra (mờ dần), mất thêm 5 máu. Đạn và thiên thạch đủ mạnh thì kéo theo vài dải máu.
+  - Đòn yếu hơn: bay vòng cung ngắn.
+  - Kết liễu: đòn mạnh thì bay tới khi dính tường rồi mới gục; đòn yếu thì gục tại chỗ.
+- **Cúi:** giữ joystick xuống khi đứng trên đất. Người ngồi thấp, ngả hẳn tới trước, chỉ còn cao khoảng một nửa lúc đứng, nên đòn ngang tầm ngực, đầu bay qua, không phải miễn đòn; vẫn đi chậm được. Thả ra vẫn đánh thường xuống đất; bấm chiêu thì đứng dậy tung chiêu.
+- **Bị đẩy lùi, khựng (đòn nhẹ):** không đi, nhảy hay ra đòn được (vẫn đổi chiêu được) cho tới khi hết khựng (đòn nhẹ 0,29 giây).
 - **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung, chỉ theo thời gian.
 
 ## Viviano Westwood (Planet Waves)
@@ -45,20 +49,20 @@ Stand cận chiến: Kraft Work đứng trước đánh thay Sale. Kẻ phản �
 | Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
 |---|---|---|---|---|
 | – | **Kinetic Punch** (thường) | 10 | 2,4 giây | Đấm thẳng, gọn, tầm khoảng 180, một cú một tác dụng. Trúng người: hất văng. Trúng vật bay: ghim lại, kể cả thiên thạch khổng lồ. Trúng vật đang ghim: tính một cú gõ và đổi hướng bay theo hướng đấm. Trúng đất, tường, bục: đặt bẫy vô hình 4 giây, tối đa 1 bẫy. |
-| 1 | **Kinetic Barrage** | 30 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 2), đi chậm. Trúng rồi thì đối thủ không thoát ra được, cú cuối hất văng. Chặn mọi vật bay trong tầm và gõ nhanh vật đang ghim. Chỉ đòn mạnh cắt được. |
-| 2 | **Release** | theo vật | 1 giây | Kraft Work đứng sau lưng búng tay: mọi vật đang ghim trên cả map cùng bay đi, chưa gõ thì rơi xuống. Đang bị đánh hay bị khoá vẫn dùng được, miễn là đã chọn sẵn ô này. Không có gì để thả thì không mất hồi chiêu. |
+| 1 | **Kinetic Barrage** | 30 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 2), đi chậm. Trúng thì đối thủ choáng tại chỗ (không bị kéo theo), cú cuối hất văng. Chặn mọi vật bay trong tầm và gõ nhanh vật đang ghim. Chỉ đòn mạnh cắt được. |
+| 2 | **Release** | theo vật | 1 giây | Kraft Work đứng sau lưng búng tay: mọi vật đang ghim trên cả map cùng bay đi, chưa gõ thì rơi xuống. Đang bị đánh hay bị khoá vẫn dùng được, lúc đó vẫn đổi sang ô này được. Không có gì để thả thì không mất hồi chiêu. |
 | 3 | **Tap Shot** | 50 | 15 giây | Đứng yên gõ nhẹ 3 giây, rồi đạn nổ và bay rất nhanh. Tự nhắm, chốt hướng đúng lúc bắn. Bị đánh giữa chừng thì viên đạn vẫn đứng đó, giữ lực đã gõ. |
-| 4 | **Rubble Lock** | 12 mỗi viên | 8 giây | Đấm đất, 5 viên đá bật lên, đứng thành vòm trên đầu Sale 10 giây. Đá rắn, cản đối thủ và vật bay của họ. Release hay hết giờ thì rơi xuống. Không trúng Sale. |
+| 4 | **Rubble Lock** | 12 mỗi viên | 8 giây | Đấm đất, 8 mảnh đá to nhỏ khác nhau bật lên, đứng ở chỗ và độ cao ngẫu nhiên quanh Sale 20 giây. Ai cũng đi xuyên qua đá, đá chỉ cản vật bay của đối thủ. Release hay hết giờ thì rơi xuống, chạm vào đâu trên người đối thủ cũng gây sát thương. Không trúng Sale. |
 
 Nội tại:
-- **Tự gõ:** đứng cách vật đang ghim dưới 180 thì Kraft Work gõ, 1 giây là đầy, đầy vật này mới sang vật kia.
+- **Tự gõ:** đứng cách vật đang ghim dưới 180 thì Kraft Work gõ, 1 giây là đầy, đầy vật này mới sang vật kia; bị ngắt thì quay lại gõ tiếp đúng vật đang dở.
 - **Thân chặn đạn:** vật bay trúng người Sale thì bớt 30% sát thương và bị ghim ngay tại đó. Sale vẫn bị đẩy lùi.
 
 Luật ghim:
-- Chỉ Release mới làm vật bay đi. Gõ đầy thì trả đúng sát thương gốc, gõ dở thì yếu hơn theo tỉ lệ.
+- Chỉ Release mới làm vật bay đi. Gõ đầy thì trả đúng sát thương gốc, gõ dở thì yếu hơn theo tỉ lệ, tay chưa chạm vào lần nào thì rơi xuống.
 - Bay về phía đối thủ đứng lúc gõ cú cuối, nên đối thủ chạy đi thì có thể trượt. Đã đấm chỉnh hướng thì giữ hướng đấm.
 - Đối thủ chỉ thấy vật xanh lên, không thấy lực hay hướng.
-- Hết 10 giây thì rơi; rơi trúng người đau nhẹ (đá thì đủ 12).
+- Hết 10 giây thì rơi (đá Rubble Lock 20 giây); rơi trúng người đau nhẹ (đá thì đủ 12).
 - Thiên thạch bị trả gây sát thương được cho cả Westwood.
 - Thiên thạch khổng lồ đập vỡ đá Rubble Lock mà đi tiếp.
 

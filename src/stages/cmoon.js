@@ -18,7 +18,7 @@ const REVERSE = 0.3; // dừng xong thì quay đầu với khả năng này
 const WARN = 260; // còn cách góc bấy nhiêu px thì C-MOON giơ tay (không hiện chữ hay mũi tên báo trước: người dùng chọn)
 const CORNER = 34; // đứng cách góc bấy nhiêu thì bước lên mặt kế
 const STEP_MS = 520; // bước từ mặt này lên mặt kia
-const PULL = 0.6; // map vừa xoay: kéo thêm mỗi khung hình tới lúc chạm sàn mới, để cú rơi dài không lê thê
+const PULL = 0.2; // map vừa xoay: kéo thêm mỗi khung hình tới lúc chạm sàn mới, để cú rơi dài không lê thê
 const FALL_MAX = 30;
 const DEPTH = 1.06; // đi ở phía sau hai người chơi một chút
 
@@ -62,8 +62,6 @@ export function setFrame(r, o) {
     p.y0 = p.y;
   }
   scene.matter.world.setBounds(0, FLOOR - f.h, f.w, f.h + PIT + 300 - FLOOR, 100);
-  for (const b of scene.steps.values()) scene.matter.world.remove(b); // đá Rubble Lock: GameScene.syncSteps dựng lại đúng chỗ mới
-  scene.steps.clear();
 }
 
 // ---------- Xoay mọi thứ đang có trong trận ----------
@@ -102,6 +100,10 @@ function turnFighter(f, T) {
     f.attack = { ...f.attack, spot: { ...at({ ...spot }), nx: n.x, ny: n.y } };
   }
   f.climbUntil = 0;
+  if (f.flyFrom) {
+    const u = T.v(f.flyX, f.flyY);
+    Object.assign(f, { flyX: u.x, flyY: u.y, flyDir: Math.sign(u.x) || f.flyDir, stickFrom: 0 });
+  }
   f.slamUntil = 0; // rơi vì trọng lực đổi chiều thì không mất máu
 }
 
@@ -130,6 +132,10 @@ function turnWorld(r, s, o) {
   for (const p of scene.projectiles) turnProjectile(p, T);
   scene.slamFx = null;
   scene.blood = []; // vệt máu nằm trên sàn cũ
+  for (const c of scene.cracks) {
+    const n = T.v(c.nx, c.ny);
+    Object.assign(c, T.p(c.x, c.y), { nx: n.x, ny: n.y });
+  }
   setFrame(r, o);
   scene.turnCamera(T);
   // Nhích khỏi mặt vừa rời để không cọ vào nó suốt lúc rơi

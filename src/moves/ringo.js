@@ -539,12 +539,19 @@ export const deadeyeSoon = (foe, now) => foe.gunMode === 'eye' && !foe.drawFired
 // ---------- Ringo Roadagain — Mandom ----------
 // Mandom quay ngược thời gian đúng 6 giây. Ringo là tay súng đấu tay đôi, dám liều vì sai thì tua lại.
 const can = canShoot; // chiêu súng: hết đạn hay đang nạp thì không ra chiêu, không mất hồi chiêu (Fighter.useSpecial)
+// Dáng đi, chạy (src/gait.js): cao bồi chậm rãi, lưng thẳng, mặt hơi ngẩng, tay súng vung rất ít để luôn gần bao; chạy thì thân trên yên
+const GAIT = {
+  walk: { width: 88, duty: 0.47, glide: 1.3, lift: 8, low: 6, bob: 3, lean: 0, roll: 0.01, head: -0.07, main: [-0.05, 0.12, 0.05, 0.03], off: [0, 0.16, 0.14, 0.08] },
+  run: { width: 94, duty: 0.38, glide: 1, lift: 18, low: 10, bob: 3, lean: 0.17, roll: 0.01, head: -0.06, main: [-0.12, 0.3, 0.08, 0.05], off: [0, 0.55, 0.24, 0.14] },
+};
+
 const ringo = {
   id: 'ringo',
   tune: TUNE, // số liệu ở đầu file; trang design/chinh-so.html đọc và ghi khối này
   name: 'Ringo Roadagain',
   stand: 'Mandom',
   standColor: 0xe07a9a,
+  gait: GAIT,
   standMelee: false,
   gun: true, // có khẩu Colt: ổ đạn, nạp đạn, dáng bắn
   rewinds: true, // trận có Ringo thì lưu lại những giây gần nhất

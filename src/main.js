@@ -5,6 +5,8 @@ import SelectScene from './SelectScene.js';
 import StageScene from './StageScene.js';
 import GameScene from './GameScene.js';
 import PauseScene from './PauseScene.js';
+import LayoutScene from './LayoutScene.js';
+import KeysScene from './KeysScene.js';
 import { BASE_H, gameWidth, watchScreenSize } from './screen.js';
 import { TUNE as RULES } from './rules.js';
 import { CHARACTERS } from './characters.js';
@@ -34,7 +36,7 @@ const config = {
       debug: false,
     },
   },
-  scene: [MenuScene, SelectScene, StageScene, GameScene, PauseScene],
+  scene: [MenuScene, SelectScene, StageScene, GameScene, PauseScene, LayoutScene, KeysScene],
 };
 
 const game = new Phaser.Game(config);

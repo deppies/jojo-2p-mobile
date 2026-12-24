@@ -34,14 +34,14 @@ const PREV_OY = 170;
 // Màn chọn nhân vật: nửa trái cho người 1, nửa phải cho người 2.
 // Mỗi bên là một vòng cuộn, chỉ hiện 3 nhân vật một lúc: thẻ giữa là nhân vật đang chọn, hai bên là nhân vật kế trước/kế sau.
 // Điện thoại: vuốt trái/phải hoặc chạm thẻ bên cạnh (hay mũi tên) để cuộn, chạm thẻ giữa để chọn.
-// Bàn phím: người 1 A/D cuộn, F chọn; người 2 mũi tên trái/phải cuộn, L chọn.
+// Bàn phím: người 1 A/D cuộn, F chọn; người 2 (hay máy) mũi tên trái/phải cuộn, L chọn.
 export default class SelectScene extends Phaser.Scene {
   constructor() {
     super('SelectScene');
   }
 
   init(data) {
-    this.mode = (data && data.mode) || 'pvp'; // 'pvp', 'com' (người 2 là máy) hoặc 'cvc' (hai máy tự đấu: bạn chọn nhân vật cho cả hai)
+    this.mode = (data && data.mode) || 'pvp'; // 'pvp', 'com' (người 2 là máy) hoặc 'cvc' (hai máy tự đấu). Có máy thì người chơi chọn nhân vật cho cả hai bên
     this.com = this.mode === 'com';
   }
 
@@ -88,7 +88,7 @@ export default class SelectScene extends Phaser.Scene {
       }
 
       this.add
-        .text(cx, height - 52, p === 0 ? 'A / D roll · F select · swipe or tap' : this.com ? 'COM picks after you' : '← / → roll · L select · swipe or tap', {
+        .text(cx, height - 52, p === 0 ? 'A / D roll · F select · swipe or tap' : this.com ? 'Pick the COM · A / D, F after you · swipe or tap' : '← / → roll · L select · swipe or tap', {
           fontFamily: FONT,
           fontSize: '18px',
           color: '#d9c8ff',
@@ -119,9 +119,11 @@ export default class SelectScene extends Phaser.Scene {
     // Bỏ qua phím lặp khi giữ (ví dụ vẫn đang giữ F từ màn menu)
     const kb = this.input.keyboard;
     const on = (k, fn) => kb.on('keydown-' + k, (e) => !e.repeat && fn());
-    on('A', () => this.move(0, -1));
-    on('D', () => this.move(0, 1));
-    on('F', () => this.confirm(0));
+    // Một người chơi với máy: chọn xong cho mình thì A / D, F chuyển sang chọn cho máy (mũi tên, L vẫn dùng được)
+    const me = () => (this.com && this.ready[0] ? 1 : 0);
+    on('A', () => this.move(me(), -1));
+    on('D', () => this.move(me(), 1));
+    on('F', () => this.confirm(me()));
     on('LEFT', () => this.move(1, -1));
     on('RIGHT', () => this.move(1, 1));
     on('L', () => this.confirm(1));
@@ -339,25 +341,17 @@ export default class SelectScene extends Phaser.Scene {
     this.scene.start('MenuScene', { page: 'versus' });
   }
 
-  // Máy chọn nhân vật: cuộn ngẫu nhiên vài thẻ rồi chốt
-  comPick() {
-    const steps = 3 + Math.floor(Math.random() * (CHARACTERS.length * 2));
-    for (let i = 0; i < steps; i++) this.time.delayedCall(140 * i, () => this.move(1, 1, true));
-    this.time.delayedCall(140 * steps + 250, () => this.confirm(1, true));
-  }
-
-  move(p, d, byCom = false) {
-    if (this.ready[p] || (this.com && p === 1 && !byCom)) return;
+  move(p, d) {
+    if (this.ready[p]) return;
     const n = CHARACTERS.length;
     this.cursor[p] = (this.cursor[p] + d + n) % n;
     this.layout(true, d);
     this.refresh();
   }
 
-  confirm(p, byCom = false) {
-    if (this.ready[p] || (this.com && p === 1 && !byCom)) return;
+  confirm(p) {
+    if (this.ready[p]) return;
     this.ready[p] = true;
-    if (this.com && p === 0) this.comPick();
     this.refresh();
     // Chớp sáng màu người chơi và rung nhẹ khi chốt nhân vật
     const [r, gr, b] = [(P_COLORS[p] >> 16) & 255, (P_COLORS[p] >> 8) & 255, P_COLORS[p] & 255];

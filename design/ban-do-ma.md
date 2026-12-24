@@ -18,16 +18,22 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/specials.js | `BASIC` (cú đấm chung, hiện không ai dùng), `tuned()` nối TUNE vào chiêu | – |
 | src/Controls.js | joystick, nút chiêu, nút đổi chiêu, bàn phím; thả joystick = đánh thường | `read`, `readTouch`, `layout`, vẽ: `drawState`, `showCycle` |
 | src/ComAI.js | máy: `read` (tự đưa hướng nhắm khi ra đòn) → `think` (quyết đi, nhảy, đánh); `attack` | gọi riêng từng nhân vật: `salePlan`/`saleAdvice`, `ringoMove`/`ringoPlan`/`ringoSteer`, `westwoodPlan`/`westwoodSteer`/`shakeFree`/`dodgeMeteor` |
-| src/Fighter.js | thân ragdoll, di chuyển, ra đòn, trúng đòn, vẽ | `update`, `useBasic`, `rushLock`, `punch`, `useSpecial`, `cycleSpecial`, `takeHit`, bị đánh bay `startFly`/`flyBack`/`flyShape`, `holdShape`, `shoot`, `gunDir`/`gunHand`, `bodyTouch`, `standTouch`, `standPunch`, `snapshot`/`restore`, `pose`, `draw` |
-| src/GameScene.js | trận: camera, máu, ô chiêu, vật bay, va chạm, tua thời gian, kết trận | `update`, `applyHit`, `checkHit`, `checkStandHits`, `clash`, `spawnProjectile`, `updateProjectiles`, `pinProjectile`/`dropProjectile`, `syncSteps` (đá rắn), `drawSlots`, `drawHealth`, `endMatch` |
+| src/Fighter.js | thân ragdoll, di chuyển, ra đòn, trúng đòn, vẽ | `update`, `useBasic`, `rushLock`, `punch`, `useSpecial`, `switchInput` (nút đổi chiêu, bấm được mọi lúc), `takeHit`, cúi `duckK` (trong `update`), `holdShape`, `shoot`, `gunDir`/`gunHand`, `bodyTouch`, `standTouch`, `standPunch`, `snapshot`/`restore`, `pose`, `draw` |
+| src/GameScene.js | trận: camera, máu, ô chiêu, vật bay, va chạm, tua thời gian, kết trận | `update`, `applyHit`, `checkHit`, `checkStandHits`, `clash`, `spawnProjectile`, `updateProjectiles`, `pinProjectile`/`dropProjectile`, `drawSlots`, `drawHealth`, `endMatch` |
 | src/blood.js | máu tóe khi trúng đạn (`scene.blood`, dữ liệu thuần nên tua được) | `bleed`, `bulletWound` (`updateProjectiles` gọi), `stepBlood`, `drawBlood` |
+| src/flight.js | bị đánh bay, dính tường, vết nứt (`scene.cracks`), dải máu; số ở rules.js `hit`, `life.slamSpeed` | `blowAway` (bắt đầu bay), `stepFlight`, `coast` (sức cản không khí lúc bay), `glide` (hết choáng vẫn bay nốt vòng cung), `poseFlight` (dáng), `stickTo`, `drawRibbons`, `addCrack`/`drawCracks` (vết nứt chỉ nằm trong mặt bị đập, tìm mặt bằng `surfaceAt`); xét đập tường: `GameScene.checkSlam` → `smash` |
+| src/barrage.js | đấm liên hoàn dùng chung (Kraft Work, cánh tay thép Super Fly; Stand mới cũng dùng), chỉ có hình và nhịp, không có số cân bằng | `barrageArm` (hai tay), `poseBarrage` (dáng Stand), `drawBarrageBack`/`drawBarrageFront` (nắm đấm nhoè, vệt chấn động), `barrageHit` (chớp trúng đòn), `finishAt` (cú cuối), `flash`, `starShape`, `hash` |
+| src/gait.js | bước chân lúc đi, chạy, dừng; dáng từng người ở khối `GAIT` trong moves/<tên>.js | `stepGait` (nhịp bước), `gaitLegs`, `gaitBody`, `gaitArm`; gọi trong `Fighter.update` |
 | src/reach.js | `showReach`: vẽ hình đo tầm cho nút Tầm đánh | – |
 | src/characters.js | danh sách nhân vật ở màn chọn | – |
 | src/screen.js | khung 720 cao, rộng 1280–2000, safePad | – |
-| src/settings.js | cài đặt lưu máy (GIMMICKS, nhân máu...) | – |
+| src/settings.js | cài đặt lưu máy (GIMMICKS, nhân máu, `layout` chỗ và cỡ nút, `keys` phím) | `loadSettings` (lọc dữ liệu hỏng), `defaultLayout`, `defaultKeys`, `bindKey`, `keyName`, `canBind` |
+| src/LayoutScene.js | màn chỉnh chỗ, cỡ nút cảm ứng; vẽ bằng `placeTouch` của Controls.js nên khớp với trong trận | `put`, `resize`, `copySide`, `draw` |
+| src/KeysScene.js | màn đổi phím | `listen`, `take`, `navigate` |
+| src/menuui.js | nút nghiêng, kiểu chữ chung cho hai màn trên | `slantButton` |
 | design/chinh-so.html + .js, tools/tune-server.js | trang chỉnh số | xem mục Trang chỉnh số bên dưới |
 
-Cờ trong khai báo nhân vật mà Fighter/GameScene đọc: `standMelee` (Stand đứng trước đánh thay), `standCling` (Mandom bám vai), `standWorn` (Stand mặc trên người), `standMoves` (chiêu nào mới hiện Stand), `rewinds`, `gun` (có ổ đạn, dáng bắn của Ringo), `lean`, `look`/`standLook` (hình vẽ), `basic.kind` (`punch` | `toss` | `shot`).
+Cờ trong khai báo nhân vật mà Fighter/GameScene đọc: `standMelee` (Stand đứng trước đánh thay), `standCling` (Mandom bám vai), `standWorn` (Stand mặc trên người), `standMoves` (chiêu nào mới hiện Stand), `rewinds`, `gait` (dáng đi, chạy), `gun` (có ổ đạn, dáng bắn của Ringo), `lean`, `look`/`standLook` (hình vẽ), `basic.kind` (`punch` | `toss` | `shot`).
 
 ## Nhân vật
 Mỗi file src/moves/<tên>.js: `TUNE` ở đầu, mã chiêu ở giữa, khai báo nhân vật ở cuối (`specials: [tuned(TUNE.x, { name, run })]`).
@@ -50,10 +56,10 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 | Kinetic Punch (thường, `kinetic: true`) | `basic`, `trap` | qua `Fighter.punch`, đường đấm `Fighter.standPunch` + `punchReach`; xét chạm: `GameScene.checkStandHits` (vật bay `punchShots` → người → bẫy `placeTrap`; `atk.spent`: cú này đã dùng); dáng `posePunch`, vệt `drawPunchTrail`, chỗ chạm `punchImpact`; mặt bị đấm: `punchSpot`, `findSurface`, `castRay`; bẫy: `stepTraps`, `pin`, `releasePins`, `freeLimb` |
 | Ghim, gõ, thả | `pin`, `tap` | `claim` (vừa bị ghim), `tapOn` (một cú gõ, hướng `p.ox`/`p.oy`), `punchPinned`, `stepTap` (tự gõ), `tapCharge`, `launch`, vẽ `blast`, `drawLaunched`; GameScene `pinProjectile`, `dropProjectile` |
 | Nội tại thân chặn đạn | `body` | trong `GameScene.updateProjectiles` (`target.kw`), `catchOnBody` |
-| Kinetic Barrage | `barrage` | `startBarrage` (`attack.flurry`), `stepBarrage` (checkStandHits gọi), `inBarrage`, `saleWalk`; nắm đấm `barrageFist`/`rushFist`, dáng `poseBarrage`, vẽ `drawFlurry` |
+| Kinetic Barrage | `barrage` | `startBarrage` (`attack.flurry`), `stepBarrage` (checkStandHits gọi), `inBarrage`, `saleWalk`; người bị đánh giật `jolt`; Sale đứng tấn, chỉ tay `saleStance`/`saleHand`; hình ở src/barrage.js qua `rushOf`, `barrageFist`, `drawRush` |
 | Release | `release` | `startRelease`, `releaseAll`; bấm lúc đang bị đánh: `saleTick` (`anytime` trong khai báo); `can`/`dry`: không có gì để thả; ngón tay búng `drawSnap`; đứng sau lưng `saleBehind` |
 | Tap Shot | `tapShot` | `startTapShot`, `stepShot`; viên đạn là vật bị ghim có `p.shot` |
-| Rubble Lock | `rubble` | `startRubble`, `raiseRubble`; chặn vật bay `hitRubble`, vỡ `crumble`; thân rắn `GameScene.syncSteps`, `stepTopUnder` |
+| Rubble Lock | `rubble` | `startRubble`, `raiseRubble`, chỗ khựng ngẫu nhiên `rubbleSpot`; hình 4 mảnh `SHARDS` trong figures/stick/sale.js; chặn vật bay `hitRubble`, vỡ `crumble`; đá không có thân rắn, ai cũng đi xuyên qua |
 | Chung | – | `newKW` (trạng thái `f.kw`), `stepSale` (GameScene gọi mỗi khung), `interruptSale`, `saveSale`/`loadSale` (tua thời gian), chỗ Stand đứng `tapBase`, khi nào Stand hiện `saleOut`, dáng `poseSale` |
 | Máy | – | `salePlan` (chọn chiêu), `saleAdvice` (đấm chặn đạn, đặt bẫy, đứng gõ) |
 
@@ -104,7 +110,8 @@ Luồng số: `CHARACTERS[].tune` là chính object `TUNE` mà trận đang đ�
 | Chú thích của số | viết trong khối TUNE; không ghi thì lấy `COMMON`; đọc từ file bằng `loadInfo` ← `scanTune` (tune-server.js) |
 | Thêm nút, ô chọn chế độ, map | `bar` (`btn(khoá, chữ, mô tả, hàm)`), nút bật tắt thì thêm dòng trong `refreshButtons` |
 | Hồi tất cả chiêu, Đầy máu, Khoá máu | `bar`; khoá máu chạy trong `beforeStep` |
-| Dừng, +1 khung, tốc độ | `togglePause`, `setSpeed`, `hookLoop` (thay `game.loop.callback`), `beforeStep` (mỗi khung trước khi game chạy) |
+| Dừng, +1 khung, tốc độ | `togglePause`, `setSpeed`, `hookLoop` (thay `game.loop.callback`, tính số khung cần chạy), `tick` (chạy một khung theo đồng hồ riêng `clock`), `beforeStep` (mỗi khung trước khi game chạy) |
+| Đo tỉ lệ thắng | `winRate` (gọi từ Console hay script, chạy được cả khi khung trình duyệt ẩn) |
 | Hộp va chạm, Tầm đánh | `drawHitbox`, `drawReach`, `REACH_COLOR`; hình đo do `showReach` (src/reach.js) trong mã chiêu gửi ra |
 | Trận mới, đổi nhân vật hay map | `newMatch` (mở lại GameScene theo `state`) |
 | Lưu, bảng xác nhận, về số trong file | `saveAll`, `confirmSave`, `revertAll`; ghi file: `/__tune/save` trong tune-server.js (chỉ thay con số, `handleHotUpdate` chặn tải lại trang sau khi lưu) |
@@ -128,4 +135,5 @@ Nhân vật và chiêu mới tự hiện, không phải sửa trang.
 - Lấy trận: `game.scene.getScene('GameScene')`; tắt máy: `gs.ais = [null, null]`.
 - Chạy từng khung: `game.loop.callback(T += 1000 / 60, 1000 / 60)`.
 - Nếu PauseScene đang mở: `game.scene.stop('PauseScene'); gs.scene.resume()`.
+- Cân bằng: trên trang chỉnh số `await winRate('sale', 'ringo', { matches: 20, stage: 'classic' })` trả về số trận thắng mỗi bên, không cần tự viết vòng lặp.
 - Trang chỉnh số có "Khoá máu": đếm trúng bằng cách bọc `gs.applyHit`, đừng đọc `hp`.

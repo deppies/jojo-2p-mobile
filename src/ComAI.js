@@ -18,6 +18,7 @@ import { deadeyeSoon, ringoMove, ringoPlan, ringoSteer } from './moves/ringo.js'
 const REACT_MS = 260; // mất bao lâu mới phản ứng với đòn của đối thủ
 const THINK_MS = 180; // bao lâu đổi ý một lần
 const ALERT = 0.8; // tỉ lệ máy để ý tới cơ chế của màn (mỗi lần xảy ra)
+const DUCK_ALERT = 0.4; // tỉ lệ máy kịp cúi khi có viên đạn bay ngang tầm đầu, ngực
 const METEOR_ALERT = 0.35; // tỉ lệ máy kịp chạy khỏi thiên thạch của đối thủ (chỉ thấy nó trong nửa giây)
 
 export default class ComAI {
@@ -33,6 +34,7 @@ export default class ComAI {
     this.alert = true;
     this.nextJump = 0;
     this.nextCycle = 0;
+    this.duckUntil = 0; // đang cúi né đạn
   }
 
   // Game không tự nhắm hộ, nên máy ra đòn thì tự đưa hướng joystick về phía đối thủ như người chơi
@@ -110,6 +112,17 @@ export default class ComAI {
       this.chargeStart = -1;
       out.move = rock.dir;
       this.travel(out, me, now, scene);
+      return out;
+    }
+    // Đạn bay ngang tầm đầu, ngực: có lúc kịp cúi (mỗi viên chỉ nghĩ một lần)
+    const T = me.torso.position;
+    const shot = scene.projectiles.find((p) => p.owner !== me && !p.pinned && !p.falling && !p.harmless && p.kind !== 'meteor' && Math.sign(p.vx) === Math.sign(me.x - p.x) && Math.abs(p.vx) > 3 && Math.abs(me.x - p.x) < 420 && Math.abs(p.vy) < Math.abs(p.vx) * 0.3 && p.y < T.y - 5 && p.y > T.y - 80);
+    if (shot && shot.id !== this.seenShot) {
+      this.seenShot = shot.id;
+      if (Math.random() < DUCK_ALERT) this.duckUntil = now + 380;
+    }
+    if (now < this.duckUntil) {
+      out.duck = true;
       return out;
     }
     // Đang bị đánh mà đã có sẵn vật để thả: máy cầm Sale bấm Release luôn

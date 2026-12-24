@@ -69,7 +69,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 
 ## Chế độ chơi
 - 2 người cùng một điện thoại.
-- Đấu với máy.
+- Đấu với máy: người chơi chọn nhân vật cho cả mình lẫn máy.
 - COM VS COM: hai máy tự đấu, người chơi chọn nhân vật cho cả hai rồi xem.
 - Menu tạm dừng (src/PauseScene.js): nút ⏸, phím P / Esc.
 
@@ -93,23 +93,34 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
     Hướng vừa thả giữ cho đòn đó input.aimKeep ms (src/rules.js). Mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js); vòng vàng quanh joystick là đang hồi. Không có chuỗi đòn.
   - Nút chiêu (nút ✊, KHÔNG hiện số chiêu; chiêu đang chọn xem ở ô dưới tên): bấm là tung chiêu đặc biệt đang chọn, theo hướng đang đẩy joystick; không đẩy thì ra thẳng theo hướng mặt. KHÔNG có tự nhắm (aim assist, người dùng bỏ 2026-12-22) cho đánh thường lẫn chiêu đặc biệt: đang ngắm súng không tự xoay theo đối thủ; máy tự đưa hướng joystick như người chơi (ComAI.read). Đang bận thì nhớ 0,18 giây (input.buffer).
     Ngoại lệ (bản chất chiêu): thiên thạch chỉ chọn được hướng nó tới, luôn bay về Westwood; phát bắn trả True Man's World của Ringo tự nhắm; Tap Shot của Sale tự nhắm; nội tại của Sale tự gõ vật bị ghim về hướng đối thủ.
-  - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).
+  - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Đổi được cả lúc đang choáng, khựng, bị đánh bay, bị khoá (người dùng chốt 2026-12-24). Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).
   - Ô chiêu 1 2 3... dưới tên (drawSlots trong GameScene.js): viền trắng là chiêu đang chọn, vàng là dùng được, tối là đang hồi. KHÔNG còn chữ "Special:" hay thanh tích tụ, KHÔNG bốc chiêu ngẫu nhiên.
   - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
   - Chiêu tối thượng (ultimate): chỉ dùng được khi đạt điều kiện đặc biệt. Điều kiện và cách hiện trong ô chiêu chưa chốt.
   - Không có nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
+- Người chơi tự chỉnh được (SETTINGS → CONTROLS, lưu trong máy, src/settings.js): chỗ và cỡ joystick, nút (src/LayoutScene.js, bố cục riêng cho 1 người và 2 người), phím bàn phím (src/KeysScene.js). Thêm nút hay phím mới thì phải thêm vào TOUCH / ACTIONS trong settings.js và hai màn này; đừng viết cứng tên phím trong chữ hiển thị (dùng keyName).
 - Máy tính (bàn phím): phím hướng là joystick (người 1 WASD, người 2 bốn mũi tên): nhả hết phím hướng là đánh thường về hướng vừa giữ, KHÔNG có phím đánh thường riêng (người dùng chốt). F / L tung chiêu, R / O đổi chiêu.
-- Ragdoll mềm kiểu Supreme Duelist: lắc lư khi đi. Bị đánh văng hay choáng mà còn máu thì KHÔNG oặt người, chỉ không điều khiển hay ra đòn được,
-  vẫn bị đẩy lùi, hất lên, rơi xuống, đập tường như thường (holdShape trong src/Fighter.js); hết choáng là cử động được ngay. 
-  Đòn mạnh thì phải ra lực (người dùng chốt 2026-12-23): cả trận khựng một nhịp, rồi người bay theo hướng đòn (có thể bay cao trên trời), ngực đi trước, đầu và tay chân kéo lại phía sau, vệt gió; rơi xuống thì khuỵu gối, còn đà thì trượt tung bụi (startFly, flyBack, flyShape trong src/Fighter.js; số ở rules.js hit).
-  Đòn nhẹ làm khựng, đẩy lùi cũng không điều khiển được: đang khựng (staggerUntil) thì không đi, nhảy hay ra đòn được (người dùng chốt 2026-12-23). Chỉ lúc hết máu mới lộn văng oặt người.
-- Tay: đứng yên thì buông thõng thả lỏng; đang đi thì hai tay vươn về phía đi; chỉ giơ lên khi đánh. Người tự đánh thì mỗi cú chỉ một tay (luân phiên), tay kia buông thả.
+- Ragdoll mềm kiểu Supreme Duelist: lắc lư khi đi.
+  Bị đánh bay (người dùng chốt 2026-12-24, mẫu là cảnh Kakyoin bị The World đấm, design/ghi-chu/bi-danh-bay.md; mã ở src/flight.js, số ở rules.js hit): lưng và bụng bị kéo đi trước, đầu gục, tay chân duỗi lại về phía kẻ đánh, không lộn vòng; mọi đòn chung một dáng.
+  Mất điều khiển tối đa 0,5 giây, sau đó đang trên không vẫn lái, đánh, tung chiêu được. Đường bay như ngoài đời (người dùng chốt 2026-12-24): đòn chỉ cho tốc độ ban đầu (knock nhân hit.power), sau đó chỉ còn trọng lực, luôn thành vòng cung, KHÔNG bay thẳng rồi mới rơi. Đòn mạnh (knock từ hit.strong) đánh ngang thì văng chếch lên khoảng 35 độ (hit.rise); đòn yếu hơn bay vòng cung ngắn. Đòn nhẹ trúng người trên không không làm nảy lên.
+  Đập đủ mạnh vào tường, mặt đất: dính lại một nhịp, vết nứt mờ dần, mất 5 máu. Vết nứt chỉ nằm trên đúng bề mặt bị đập, không lan ra không trung (người dùng chốt 2026-12-24). Dải máu từ bụng chỉ vài vệt, chỉ đòn vừa gây chảy máu vừa đủ lực (atk.blood).
+  Kết liễu: đòn mạnh thì bay rồi dính tường mới gục, đòn yếu thì gục tại chỗ.
+- Đấm liên hoàn của mọi Stand dùng chung src/barrage.js, mẫu ở design/ghi-chu/dam-lien-hoan.md (người dùng chốt 2026-12-24): trúng thì đối thủ choáng tại chỗ, không kéo theo; cú cuối hất văng.
+- Trọng lực (move.gravity trong rules.js) tác động MỌI LÚC lên mọi người, kể cả đang bị đánh bay (người dùng chốt 2026-12-24): KHÔNG tắt trọng lực cho đòn nào, đòn đủ lực thì tự bay xa. Lên xuống phải nhanh, không lơ lửng. Đổi gravity thì chỉnh move.jump để nhảy vẫn cao khoảng 230 (đủ tới mọi bục).
+- Cúi: giữ joystick xuống khi đứng trên đất, người ngồi thấp và ngả hẳn tới trước (move.duckLow, duckLean), chỉ hạ vùng trúng đòn chứ không phải iframe, đi chậm được; thả ra vẫn đánh thường xuống đất.
+  Đòn nhẹ làm khựng, đẩy lùi cũng không điều khiển được: đang khựng (staggerUntil) thì không đi, nhảy hay ra đòn được (người dùng chốt 2026-12-23). Chỉ lúc hết máu mới oặt người.
+- Tay: đứng yên thì buông thõng thả lỏng; đang đi thì vung tự nhiên ngược với chân, mỗi nhân vật một dáng; chỉ giơ lên khi đánh. Người tự đánh thì mỗi cú chỉ một tay (luân phiên), tay kia buông thả.
+- Dáng đi, chạy (mã ở src/gait.js, số từng người ở khối GAIT trong src/moves/<tên>.js; nhân vật mới BẮT BUỘC có gait: GAIT): phải giống người thật, bước dài, nhịp chậm, chân gần duỗi thẳng lúc chạm đất và lúc đạp, tay vung ngược chân.
+  Khác nhau ở nhịp, độ ngả người, độ vung tay (vung ÍT, người dùng chốt); KHÔNG làm tư thế tay kiểu cách lúc đi, KHÔNG gập gối khuỵu xuống, KHÔNG quạt chân nhanh (người dùng chê 2026-12-24).
 - Hướng mặt: KHÔNG tự quay về đối thủ (người dùng chốt 2026-12-22). Đang đi thì quay theo hướng đi; dừng lại vẫn giữ hướng đó; lúc đánh hay tung chiêu thì quay theo hướng joystick (không đẩy thì giữ hướng cũ); đang ngắm súng thì theo hướng ngắm; đang khoá cổ (Deadlock) thì nhìn người bị khoá; đang nhảy hoặc bị đánh văng thì giữ hướng cũ. Máy cũng theo quy tắc này.
 - Chạy mượt 60fps trên điện thoại tầm trung.
 - Màn hình ngang, luôn phủ kín: khung game cao 720, rộng 1280–2000 theo tỉ lệ máy (src/screen.js). Không viết cứng 1280: trong trận dùng this.scale.width và pin() (GameScene.js) cho vật bám mép;
   màn menu xếp trong khung 1280x720 nằm giữa (menuLayout). Tai thỏ: safePad.
 
 ## Quy tắc làm việc
+- KHÔNG tự test sau mỗi lần người dùng giao việc (người dùng chốt 2026-12-24). Làm xong thì ghi những gì cần test vào design/can-test.md, rồi hỏi người dùng muốn test luôn hay giao việc khác.
+  Chỉ test khi người dùng bảo; đã bảo test thì test HẾT mọi mục trong design/can-test.md, không chỉ phần vừa làm (người dùng chốt 2026-12-24); trừ mục đánh dấu 📱 (cần điện thoại thật): bỏ qua, để người dùng tự thử. Ghi mục mới mà cần điện thoại thật thì đánh dấu 📱 luôn.
+  Test xong mục nào thì xoá mục đó khỏi file. Các dòng bên dưới bảo thử trong trận, chụp từng khung hình, thử trên trang chỉnh số... đều theo luật này: ghi vào danh sách, đợi người dùng bảo mới làm.
 - Sửa mã: đọc design/ban-do-ma.md trước (chiêu nào ở hàm nào, file nào, đổi chiêu phải sửa theo ở đâu), rồi chỉ mở đúng hàm cần sửa. Đổi cấu trúc mã thì cập nhật bản đồ trong cùng lần làm.
 - Làm bất cứ thứ gì lấy từ JoJo (nhân vật, Stand, chiêu, animation, map, cơ chế map, hiệu ứng) thì TRƯỚC KHI làm phải:
   1. đọc wiki (jojowiki.com, thêm Fandom nếu cần) về nhân vật, Stand, địa điểm hay cảnh liên quan. Đọc wiki là đọc CẢ CHỮ LẪN ẢNH trên trang: mở ảnh ra xem thật, không chỉ lấy phần chữ;

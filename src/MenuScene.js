@@ -12,7 +12,7 @@ const BTN_W = 460;
 const BTN_H = 76;
 const GAP = 98;
 
-// Màn Start: VERSUS (PvP / Player vs COM / COM vs COM) và SETTINGS (hệ số máu, hệ số sát thương).
+// Màn Start: VERSUS (PvP / Player vs COM / COM vs COM) và SETTINGS (hệ số máu, sát thương, cơ chế map, CONTROLS: LayoutScene và KeysScene).
 // Chạm vào nút; hoặc bàn phím: W/S hay mũi tên lên/xuống để chọn, Enter/F/L để bấm,
 // A/D hay mũi tên trái/phải để đổi giá trị, Esc để quay lại.
 export default class MenuScene extends Phaser.Scene {
@@ -83,11 +83,23 @@ export default class MenuScene extends Phaser.Scene {
         sub: 'SETTINGS',
         back: 'main',
         compact: true, // nhiều dòng: nút thấp hơn, xếp sát hơn
+        tight: true, // sáu dòng: sát thêm chút nữa
         items: [
           { label: 'HEALTH', key: 'hpMul', value: () => fmtMul(s.hpMul) },
           { label: 'DAMAGE', key: 'dmgMul', value: () => fmtMul(s.dmgMul) },
           { label: 'GIMMICKS', key: 'gimmicks', value: () => (s.gimmicks ? 'ON' : 'OFF'), step: (v) => !v },
+          { label: 'CONTROLS', go: () => this.showPage('controls') },
           { label: 'RESET', go: () => this.resetSettings(), small: true },
+          { label: 'BACK', go: () => this.back(), small: true },
+        ],
+      },
+      controls: {
+        sub: 'CONTROLS',
+        back: 'settings',
+        compact: true,
+        items: [
+          { label: 'TOUCH LAYOUT', go: () => this.open('LayoutScene') },
+          { label: 'KEYBOARD', go: () => this.open('KeysScene') },
           { label: 'BACK', go: () => this.back(), small: true },
         ],
       },
@@ -102,13 +114,13 @@ export default class MenuScene extends Phaser.Scene {
     for (const it of this.items) it.c.destroy();
     this.subtitle.setText(page.sub);
 
-    const top = name === 'main' ? 360 : name === 'versus' ? 318 : page.compact ? 292 : 330;
+    const top = name === 'main' ? 360 : name === 'versus' ? 318 : page.tight ? 276 : page.compact ? 292 : 330;
     let cy = top;
     this.items = page.items.map((def, i) => {
       let y = top + i * (def.small ? GAP * 0.9 : GAP);
       if (page.compact) {
         // cộng dồn: mỗi dòng cách dòng trước theo chiều cao của cả hai
-        const step = (d) => (d.small ? 0.84 : 1) * GAP * 0.82;
+        const step = (d) => (d.small ? 0.84 : 1) * GAP * (page.tight ? 0.75 : 0.82);
         if (i > 0) cy += (step(page.items[i - 1]) + step(def)) / 2;
         y = cy;
       }
@@ -203,7 +215,7 @@ export default class MenuScene extends Phaser.Scene {
   }
 
   resetSettings() {
-    this.settings = { ...DEFAULTS };
+    this.settings = { ...this.settings, ...DEFAULTS }; // chỗ đặt nút và phím có nút RESET riêng ở màn của chúng
     saveSettings(this.settings);
     const sel = this.sel;
     this.showPage('settings');
@@ -213,6 +225,10 @@ export default class MenuScene extends Phaser.Scene {
   back() {
     const to = this.pages()[this.page].back;
     if (to) this.showPage(to);
+  }
+
+  open(key) {
+    this.time.delayedCall(120, () => this.scene.start(key));
   }
 
   startSelect(mode) {

@@ -39,6 +39,7 @@ const state = {
   speed: 1,
   paused: false,
   step: 0,
+  testing: false, // winRate đang chạy
   hitbox: false,
   reach: false,
   lockHp: false,
@@ -255,6 +256,9 @@ function bar() {
     state.step++;
   });
   for (const s of [1, 0.5, 0.25, 0.1]) btn('speed' + s, '×' + s, 'Tốc độ trận', () => setSpeed(s));
+  const fast = el('input', { type: 'number', id: 'speed', min: 0.1, max: MAX_SPEED, step: 'any', value: state.speed, title: `Tốc độ trận gấp mấy lần: gõ 2, 3, 5... (tối đa ${MAX_SPEED}) rồi Enter` });
+  fast.onchange = () => setSpeed(Number(fast.value));
+  b.append(el('label', { className: 'speed' }, 'Tốc độ ×', fast), el('span', { id: 'realSpeed' }));
   sep();
   btn('hitbox', 'Hộp va chạm', 'Hiện khung vật lý của người và vật', toggleHitbox);
   btn('reach', 'Tầm đánh', 'Vẽ đúng các điểm và vòng mà game dùng để tính đòn trúng hay trượt', toggleReach);
@@ -281,6 +285,7 @@ function refreshButtons() {
   buttons.pause.textContent = state.paused ? '▶ Chạy' : '⏸ Dừng';
   buttons.pause.classList.toggle('on', state.paused);
   for (const s of [1, 0.5, 0.25, 0.1]) buttons['speed' + s].classList.toggle('on', state.speed === s);
+  $('#speed').value = state.speed;
   buttons.hitbox.classList.toggle('on', state.hitbox);
   buttons.reach.classList.toggle('on', state.reach);
   buttons.lock.classList.toggle('on', state.lockHp);
@@ -391,8 +396,10 @@ function togglePause() {
   refreshButtons();
 }
 
+const MAX_SPEED = 100;
 function setSpeed(s) {
-  state.speed = s;
+  if (s > 0) state.speed = Math.min(MAX_SPEED, Math.max(0.1, s)); // gõ sai thì giữ tốc độ cũ
+  $('#realSpeed').textContent = '';
   refreshButtons();
 }
 
@@ -492,27 +499,157 @@ function beforeStep() {
   if (state.lockHp) for (const f of g.fighters) if (f.hp > 0) f.hp = f.maxHp;
 }
 
-// Thay vòng lặp của game: chạy chậm thì bỏ bớt khung (mỗi khung vẫn đúng 1/60 giây nên vật lý không đổi), dừng thì đứng hình
+// ---------- Vòng lặp và tốc độ ----------
+// Trang này tự giữ đồng hồ của game: mỗi khung hình là đúng 1/60 giây, chạy nhanh thì tính nhiều khung cho một lần vẽ,
+// chạy chậm thì bỏ bớt lần chạy. Vật lý và hiệu ứng (tween) cũng theo đồng hồ này nên ở tốc độ nào trận cũng diễn ra như nhau.
+const FRAME = 1000 / 60;
+const BUDGET = 30; // mỗi lần vẽ chỉ tính tối đa bấy lâu (ms), máy không kịp thì chạy chậm hơn số đã nhập chứ không treo trang
+const clock = { t: 0, delta: 0, n: 0, run: null };
+
+// Chạy một khung. draw = false: tính đủ vật lý, đòn đánh, máy đấu nhưng không vẽ
+function tick(delta, draw) {
+  for (const s of game.scene.scenes) {
+    const tw = s.sys.tweens;
+    if (tw && !tw.tuneClock) {
+      tw.tuneClock = true;
+      tw.getDelta = () => clock.delta; // tween của Phaser vốn chạy theo giờ thật
+    }
+  }
+  clock.delta = delta;
+  const runner = scene()?.matter?.world?.runner;
+  if (runner) {
+    // Bộ chạy vật lý tự đo giờ và lấy trung bình các khung trước: đổi tốc độ hay vào trận mới thì nó còn nhớ nhịp cũ
+    runner.timeLastTick = clock.t;
+    if (delta === FRAME) runner.frameDeltaHistory.length = 0;
+  }
+  clock.t += delta;
+  game.loop.time = clock.t;
+  beforeStep();
+  if (draw) return clock.run(clock.t, delta);
+  const ev = game.events;
+  ev.emit('prestep', clock.t, delta);
+  ev.emit('step', clock.t, delta);
+  // Dựng hình tốn gấp mấy lần tính trận: khung không lên màn hình thì chỉ dựng 1 trong 6 khung
+  // (vẫn phải dựng, vì map Bohemian Rhapsody đặt f.wolf lúc vẽ; hụt vài khung không đổi kết quả)
+  const g = scene();
+  const skip = g && ++clock.n % 6 !== 0;
+  if (skip) g.drawAll = () => {};
+  try {
+    game.scene.update(clock.t, delta);
+  } finally {
+    if (skip) delete g.drawAll;
+  }
+  ev.emit('poststep', clock.t, delta);
+  game.scene.isProcessing = false; // bình thường bước vẽ làm việc này
+}
+
 function hookLoop() {
   const loop = game.loop;
-  const run = loop.callback;
+  clock.run = loop.callback;
+  clock.t = loop.time;
   let acc = 0;
-  loop.callback = (time, delta) => {
+  let from = performance.now(); // đo tốc độ thật, nửa giây một lần
+  let done = 0;
+  let last = from; // giờ thật của lần chạy trước (delta của Phaser đã bị làm mượt, máy yếu thì sai)
+  loop.callback = (_, delta) => {
+    const gone = Math.min(100, performance.now() - last);
+    last = performance.now();
+    if (state.testing) return; // winRate đang tự chạy trận
     if (state.paused) {
+      acc = done = 0;
+      from = performance.now();
       if (state.step > 0) {
         state.step--;
-        beforeStep();
-        run(time, 1000 / 60);
+        tick(FRAME, true);
       }
       return;
     }
-    acc += state.speed;
-    if (acc < 1) return;
-    acc -= 1;
-    beforeStep();
-    run(time, state.speed < 1 ? 1000 / 60 : delta);
+    if (state.speed === 1) {
+      acc = 0;
+      done += delta;
+      tick(delta, true);
+    } else {
+      acc += (gone * state.speed) / FRAME;
+      const stop = performance.now() + BUDGET;
+      while (acc >= 1) {
+        acc -= 1;
+        if (acc >= 1 && performance.now() > stop) acc = 0; // không kịp: bỏ phần còn lại
+        done += FRAME;
+        tick(FRAME, acc < 1);
+      }
+    }
+    const now = performance.now();
+    if (now - from > 500) {
+      showSpeed(done / (now - from));
+      from = now;
+      done = 0;
+    }
   };
 }
+
+// Tốc độ nhanh mà máy không theo kịp thì ghi tốc độ thật bên cạnh ô nhập
+function showSpeed(real) {
+  const late = state.speed > 1 && real < state.speed * 0.9;
+  $('#realSpeed').textContent = late ? `thực tế ×${real.toFixed(1)}` : '';
+}
+
+// Đo tỉ lệ thắng, gõ trong Console: await winRate('sale', 'ringo', { matches: 20, stage: 'classic' })
+// Máy đấu máy, chạy nhanh hết mức, không vẽ, dùng số đang có trên trang; đổi bên sau mỗi trận. limit: quá bấy nhiêu giây trong trận thì tính hoà.
+window.winRate = async (a, b, { matches = 20, stage = 'classic', limit = 180 } = {}) => {
+  for (const id of [a, b]) if (!charOf(id)) throw new Error('Không có nhân vật ' + id);
+  if (!STAGES.some((s) => s.id === stage)) throw new Error('Không có map ' + stage);
+  if (state.testing) throw new Error('Đang đo dở');
+  const old = { chars: state.chars, mode: state.mode, stage: state.stage, lockHp: state.lockHp };
+  const out = { a, b, stage, matches, winA: 0, winB: 0, draw: 0, seconds: 0 }; // seconds: một trận dài trung bình bấy nhiêu giây
+  const pipe = new MessageChannel(); // nhường trình duyệt giữa chừng; setTimeout bị kìm lại khi tab ẩn
+  const rest = () => new Promise((ok) => {
+    pipe.port1.onmessage = ok;
+    pipe.port2.postMessage(0);
+  });
+  state.testing = true;
+  Object.assign(state, { mode: 'cvc', stage, lockHp: false });
+  try {
+    for (let i = 0; i < matches; i++) {
+      const flip = i % 2 === 1;
+      state.chars = flip ? [b, a] : [a, b];
+      newMatch();
+      $('#status').textContent = `Đo ${i}/${matches}: ${a} ${out.winA} – ${out.winB} ${b}`;
+      const g = scene();
+      let won = -1;
+      g.endMatch = function (winner) {
+        if (!this.over && !this.rewind) won = this.fighters.indexOf(winner);
+        return Object.getPrototypeOf(this).endMatch.call(this, winner);
+      };
+      let t = 0;
+      let stop = performance.now() + 40;
+      while (won < 0 && t < limit * 1000) {
+        if (game.scene.isActive('PauseScene') || g.scene.isPaused()) {
+          game.scene.stop('PauseScene'); // chuyển sang tab khác thì trận tự tạm dừng
+          g.scene.resume();
+        }
+        tick(FRAME, false);
+        t += FRAME;
+        if (performance.now() > stop) {
+          await rest();
+          stop = performance.now() + 40;
+        }
+      }
+      delete g.endMatch;
+      out.seconds += t / 1000 / matches;
+      if (won < 0) out.draw++;
+      else if ((won === 0) !== flip) out.winA++;
+      else out.winB++;
+    }
+  } finally {
+    delete scene().endMatch;
+    pipe.port1.close();
+    state.testing = false;
+    Object.assign(state, old);
+    newMatch();
+  }
+  out.seconds = Math.round(out.seconds);
+  return out;
+};
 
 // Đang gõ số trong ô thì phím không tới game (mũi tên, A/D... không điều khiển nhân vật); Space để dừng/chạy khi không gõ
 // Gõ xong bấm Enter (hay Esc), chọn xong một ô chọn, bấm một nút, hay bấm vào bất kỳ chỗ nào khác (kể cả khung game):
