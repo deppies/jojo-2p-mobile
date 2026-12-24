@@ -40,3 +40,12 @@ Ghi từ các trang và ảnh đã mở xem ngày 2026-12-22. Hình vẽ: `src/f
 - DIO không vẽ mắt, mũi, miệng (luật chung). The World cũng bỏ mắt trên mặt nạ (người dùng chốt 2026-12-22) và miệng.
 - Tay chân mảnh hơn ảnh; ngón tay không vẽ. Trái tim gối phóng to một chút cho dễ thấy.
 - Tay và vai giáp The World: màu xám xanh và vàng theo ảnh anime, hình game có bản khác.
+- Người dùng bảo thu nhỏ tóc sau gáy DIO (2026-12-24): ba lọn gáy ngắn còn khoảng 60%, hai gai thấp nhất phía sau đầu ngắn bớt; tóc dựng phía trên và mái giữ nguyên.
+
+## Tóc DIO, vẽ lại (2026-12-24, người dùng yêu cầu xem lại wiki)
+Đo theo hình nghiêng trong bảng biểu cảm tô màu SC-MC002-02 (DIOFaceColor-MS.png), xem thêm chính diện và 3/4 cùng bảng.
+- Gai to, thân bầu, một mép cong lõm, ngọn cong hất ra sau; cao gần bằng khoảng từ băng trán tới cằm. Bản cũ dựng quá cao như ngọn lửa.
+- Mái: từng lọn mọc trên băng trán, vòng lên rồi móc xuống qua băng, ngọn cong; lọn dài nhất rủ trước trán, có lọn chìa ra trước mặt.
+- Gáy: chùm lọn thẳng mảnh từ sau tai chĩa ra sau và xuống; vẽ ngắn hơn bản gốc vì người dùng muốn nhỏ. Có tóc mai trước tai.
+- Băng trán hạ thấp, trái tim ở mép trước.
+- Người dùng bảo làm lại lần nữa (cùng ngày): bản đo sát hình nghiêng trông hẹp, nhiều gai mảnh, rối ở cỡ nhỏ. Bản hiện tại: 7 gai to và đầy, xoè từ sau ra trước; mỗi gai một mảng tối ở mép sau lõm, một mảng sáng ở mép trước bầu; gáy 3 lọn ngắn.

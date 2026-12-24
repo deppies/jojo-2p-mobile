@@ -1,25 +1,12 @@
 // DIO (Phần 3) + The World
 import { F, L, fold, dot, lerp, flat, P, heart } from './common.js';
 
-// Dựng lọn tóc vót nhọn quanh sống lọn [điểm, nửa bề rộng gốc]; lệch (dx, dy) để làm bóng
-function lock([q, w], dx = 0, dy = 0) {
-  const a = [], b = [], n = q.length - 1, r = (v) => Math.round(v * 100) / 100;
-  for (let k = 0; k < n; k++) {
-    const p = q[Math.max(0, k - 1)], t = q[k + 1], l = Math.hypot(t[0] - p[0], t[1] - p[1]);
-    const h = w * (1 - k / n) ** 0.7, nx = (-(t[1] - p[1]) / l) * h, ny = ((t[0] - p[0]) / l) * h;
-    a.push(`${r(q[k][0] + nx + dx)},${r(q[k][1] + ny + dy)}`);
-    b.unshift(`${r(q[k][0] - nx + dx)},${r(q[k][1] - ny + dy)}`);
-  }
-  return [...a, `${q[n][0]},${q[n][1]}!`, ...b].join(' ');
-}
-const tuft = (list) => list.map((l) => [lock(l), lock(l, -0.9, -0.9), l[0].slice(0, -1).map(([x, y]) => `${x + 0.7},${y + 0.5}`).join(' ')]);
-
 const D = {
   coat: flat('#dc9a42'), coatB: flat('#a8702c'), coatBD: '#865520', coatD: flat('#b5752b'), coatH: '#f3c981', line: '#87541d', edge: flat('#f7dba0'), lin: flat('#7b4519'),
   blk: flat('#23252f'), blkD: '#15161d', blkH: '#4d5367', skin: flat('#f6e2d6'), skinB: flat('#cdb1a6'), skinD: '#dcbfb4',
   grn: flat('#63bd74'), grnB: flat('#37764a'), grnD: '#3b8c50', grnH: '#c0efbd', band: flat('#2c8150'), bandD: '#1e5f3a', str: flat('#9cbb58'), strB: flat('#66803a'), strD: flat('#6d8a3b'), strH: '#c8dd8c',
   brz: flat('#a08a52'), brzB: flat('#6b5c35'), brzD: '#756338', brzH: '#cfbd84', brzL: '#4f4226',
-  hair: flat('#e6c553'), hairD: flat('#b08a30'), hairH: '#f8e698', met: flat('#8f9bb0'), metD: flat('#59647a'), metH: '#d5dde9', gold: flat('#ecb93c'),
+  hair: flat('#e2c257'), hairD: flat('#b3903a'), hairH: '#f3e09a', met: flat('#8f9bb0'), metD: flat('#59647a'), metH: '#d5dde9', gold: flat('#ecb93c'),
 };
 function dioArm({ U, L: B }, far) {
   const c = far ? D.coatB : D.coat;
@@ -99,23 +86,46 @@ function dioLeg({ U, L: B, F: Ft }, far) {
   if (!far) L(U, '-9.8,98.4! 0,102.4 9.4,97.4!', 0.8, D.bandD);
   heart(U, 3, 97, 7, -3, far ? D.grnB : D.grn, far ? '#285b38' : D.grnD, far ? 0 : D.grnH);
 }
-const H_NAPE = tuft([[[[-12, 4], [-17.6, -1], [-18.4, -8], [-23.6, -12.6]], 3.4], [[[-10.4, 0], [-14.6, -7], [-14.4, -14], [-18, -20.6]], 3.2], [[[-8, -2], [-10.6, -10], [-10, -16.6], [-12.6, -23]], 2.8]]);
-const H_CAP = '15,7.6! 18,13 16.6,20 11,25.6 1,27.6 -8,25 -15,18 -17,8 -13,-2! -9,3 -6,8.6! 6,9.6!';
-// gai tóc dựng ngược rồi hất ngọn, xếp từ gáy ra trước
-const H_UP = tuft([
-  [[[-9, 1], [-16.4, 1], [-22, -1.4], [-27.6, -0.4]], 5], [[[-9, 6], [-18, 7.6], [-24.4, 7.4], [-31, 11]], 6], [[[-7, 10], [-16.4, 15.4], [-22.6, 17.6], [-27.4, 24]], 6.6],
-  [[[11, 13], [16.4, 20], [17.4, 25], [22, 30]], 5.4], [[[-4, 13], [-10.4, 23], [-15.6, 27], [-17.6, 35]], 7], [[[7, 14], [11, 24.6], [10.6, 30.4], [14.6, 38]], 6.4], [[[2, 14], [0.6, 26], [-2.4, 32], [-1, 42]], 7.2],
-]);
-// mái cuộn phủ qua băng trán
-const H_BANG = tuft([
-  [[[-4, 17], [-11, 14], [-12.4, 9], [-10.4, 3.4]], 3.6], [[[2, 17.4], [-5, 14.4], [-6.4, 8], [-3.6, 1.6]], 4], [[[12, 16.6], [19, 15], [20.6, 8.6], [17.4, 2]], 3.8], [[[8, 17.4], [1.4, 15.4], [-0.4, 9], [3.4, 1.4]], 4.2],
-]);
-function hairs(H, list, w) {
-  for (const [body, shade, hi] of list) {
-    F(H, shade, D.hairD);
-    F(H, body, D.hair);
-    if (w) fold(H, hi, w, D.hairH);
-  }
+// Tóc theo bảng biểu cảm SC-MC002-02: ít gai nhưng to và đầy, mép sau lõm, mép trước bầu, ngọn hất ra sau; mái cuộn vòng qua băng trán rồi móc xuống.
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const pt = (p, sharp) => `${p[0].toFixed(2)},${p[1].toFixed(2)}${sharp ? '!' : ''}`;
+// gai: [gốc sau, giữa mép sau, ngọn, giữa mép trước, gốc trước] -> thân, mảng tối phía sau, mảng sáng phía trước
+const spike = ([a, b, tip, c, d]) => {
+  const m = mix(b, c, 0.36);
+  return [
+    [pt(a, 1), pt(b), pt(tip, 1), pt(c), pt(d, 1)].join(' '),
+    [pt(a, 1), pt(b), pt(tip, 1), pt(m), pt(mix(a, d, 0.3), 1)].join(' '),
+    [pt(mix(tip, mix(b, c, 0.78), 0.4), 1), pt(mix(b, c, 0.86)), pt(mix(mix(a, d, 0.8), c, 0.35), 1), pt(mix(b, c, 0.68))].join(' '),
+  ];
+};
+const H_UP = [
+  [[-11, 5], [-17, 8], [-23.4, 12.6], [-15.6, 15], [-7, 12]],
+  [[-5, 11], [-4.6, 21], [-4.4, 32.6], [4, 27], [8, 14]],
+  [[-12.4, 8], [-15.4, 14.6], [-19.6, 22.6], [-11, 20.6], [-3, 11]],
+  [[12, 7], [17, 8.4], [21.8, 13], [21.4, 5], [14, -0.6]],
+  [[7, 9], [12.6, 16.4], [13, 25], [18.8, 16.6], [14.6, 2.4]],
+  [[-9.6, 7], [-11.4, 18.6], [-13.2, 29], [-4, 24], [2.6, 8]],
+  [[-0.6, 7], [3.4, 18], [3, 30.4], [11.6, 22.6], [12.4, 5]],
+].map(spike);
+const H_NAPE = [
+  [[-8, -4], [-11.8, -6.8], [-14.8, -10.6], [-13.6, -5.4], [-10, 0]],
+  [[-9, -2], [-14, -3.8], [-18.4, -6.6], [-16, -1.4], [-11, 2]],
+  [[-10, 1], [-15.6, 0.4], [-20, -1], [-16.2, 3.8], [-11, 6]],
+].map(spike);
+const H_BACK = '-14.2,6! -8,7.4! 2.4,6.4! -1.4,3.6 -4.2,0 -5.6,-4! -6.4,1! -9.4,-2.6 -11.6,-4.4! -14.2,0'; // tóc sát đầu dưới băng trán, tóc mai trước tai
+const H_CAP = '-13.8,5! -14,10 -11,15 -5,17.6 4,17.6 11,14 15.6,8 15.6,3! 6,4.6! -4,6.6!';
+const H_BANG = [ // lọn mái: [hình, mảng tối mặt dưới, vệt sáng]
+  ['15.6,6.4! 18,2 17.6,-2.6 13.6,-7.4! 14,-3 12,0.6! 12,5!', '14.4,3.4! 15.6,-1 13.6,-7.4! 14,-3 12,0.6! 12,5!', '16,3.4 16.6,0 15.8,-3'],
+  ['-4,8.4! -6.4,12 -10.4,10.4 -12.4,6.4 -11.6,2.4! -9.6,6 -7.4,7.6 -5.4,6.8!', '-5.4,6.8! -7.4,9.2 -10.2,7.6 -11.6,2.4! -9.6,6 -7.4,7.6!', '-6.6,10.8 -9.2,9.6 -11,7'],
+  ['2,8.6! 0,12.2 -4,10.6 -6.4,6 -4.6,1.6! -3.4,5 -1.4,7 0.4,6.4!', '0.4,6.4! -1.6,8.6 -4.4,6.8 -4.6,1.6! -3.4,5 -1.4,7!', '-0.4,10.8 -3.2,9.4 -5,6.4'],
+  ['8,7.4! 5.8,11.4 1.4,10 -1.8,5.6 0.4,-0.6! 1.4,3.4 3.8,6 6.4,5.2!', '6.4,5.2! 4,7.6 0.6,5 0.4,-0.6! 1.4,3.4 3.8,6!', '5.2,10 2,8.6 -0.2,5.4'],
+  ['12.4,6.8! 11.4,10 7,9 4,4.6 5.8,0.6 4.4,-4.6! 8.8,-0.4 8.2,3.6 10.2,5.6!', '10.2,5.6! 7.8,6.4 6.4,3.6 7,0 4.4,-4.6! 8.8,-0.4 8.2,3.6!', '10.4,8.8 7.2,7.6 5.4,4.8'],
+];
+function spikes(H, list) {
+  for (const [body, dark, hi] of list) { F(H, body, D.hair); F(H, dark, D.hairD); F(H, hi, D.hairH); }
+}
+function bangs(H, list) {
+  for (const [body, dark, hi] of list) { P(H, body, D.hair); F(H, dark, D.hairD); fold(H, hi, 0.9, D.hairH); }
 }
 function dio(R) {
   const { T, H } = R;
@@ -170,11 +180,13 @@ function dio(R) {
   P(T, '-10.4,56! -4.4,63.6! -2.8,56 -4,49! -11,49!', D.coat); // ve áo dựng, đè lên vòng cổ
   F(T, '-10.4,56! -7,60.4! -7,49! -11,49!', D.coatD);
   L(T, '-10.2,56.2! -4.4,63.2! -2.8,56 -3.8,50!', 0.9, D.edge);
-  hairs(H, H_NAPE, 0);
+  spikes(H, H_NAPE);
   // mặt trống, hàm góc cạnh
   P(H, '0,15.4 10,11.6 14.8,2 14.4,-6 12.8,-12.4 10.4,-16.6! 5.4,-17! -3.6,-12.6! -10,-6 -14,3 -10,11.6', D.skin);
   F(H, '-10,-6 -3.6,-12.6! 5.4,-17! 6,-13.8! -1.6,-9.4! -5,-4!', D.skinD);
   F(H, '-4,5 6,5.4 15.2,4.6! 14.4,1.6 6,2.4 -2,1.6!', D.skinD); // bóng dưới mái tóc
+  P(H, H_BACK, D.hair);
+  for (const q of ['-9.6,5.6 -12,2 -13,-1.6', '-3,5 -4,2.4 -5,-1']) fold(H, q, 0.7, D.hairD);
   // tai, ba nốt ruồi, khuyên
   P(H, '-11,2 -7.4,3.6 -4.8,0.4 -5.6,-5.4 -8.8,-6.4', D.skinB);
   P(H, '-10,1.4 -7.2,2.8 -5.6,0.2 -6.4,-4.6 -8.6,-5.4', D.skin);
@@ -182,13 +194,14 @@ function dio(R) {
   for (const x of [-8.7, -7.7, -6.7]) dot(H(x, -4), 0.36, '#7a4a3a');
   dot(H(-7.8, -7.6), 1.9, D.hairD);
   dot(H(-8, -7.3), 1.3, D.gold);
-  // tóc: khối nền, băng trán, lọn dựng, mái
-  P(H, H_CAP, D.hairD);
-  P(H, '-14.8,6! -6,9 6,10 15,8.8! 15.4,4.8! 6,5.8 -5,4.6 -14.8,1.4!', D.band);
-  F(H, '-14.8,3.4! -6,6.6 6,7.6 15.2,6.4! 15.4,4.8! 6,5.8 -5,4.6 -14.8,1.4!', D.bandD);
-  hairs(H, H_UP, 0.8);
-  hairs(H, H_BANG, 0.6);
-  heart(H, 11, 8.2, 4.8, 1, D.grn, D.grnD, D.grnH);
+  // tóc: khối nền, gai, băng trán, mái cuộn, trái tim
+  P(H, H_CAP, D.hair);
+  spikes(H, H_UP);
+  P(H, '-14.2,6.6! -6,8.4 4,7.6 13,5! 13,1! 4,3.2 -6,4.2 -13.8,2.8!', D.band);
+  F(H, '-14,4.2! -6,5.8 4,4.8 13,2.4! 13,1! 4,3.2 -6,4.2 -13.8,2.8!', D.bandD);
+  bangs(H, H_BANG.slice(0, 1));
+  heart(H, 11.6, 4, 4.8, 1, D.grn, D.grnD, D.grnH);
+  bangs(H, H_BANG.slice(1));
   dioArm(R.armF, false);
 }
 
