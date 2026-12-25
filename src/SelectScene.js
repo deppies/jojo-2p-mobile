@@ -3,6 +3,7 @@ import { BASE_W, BASE_H, addFullscreenButton, menuLayout, paintPurple, wideBackg
 import { CHARACTERS } from './characters.js';
 import { standingPose } from './render.js';
 import { drawStickNodes } from './sticknodes.js';
+import { play } from './audio/engine.js';
 
 const P_COLORS = [0x4aa3ff, 0xff5a5a];
 const P_CSS = ['#4aa3ff', '#ff5a5a'];
@@ -338,6 +339,7 @@ export default class SelectScene extends Phaser.Scene {
 
   goBack() {
     if (this.starting) return;
+    play('ui_back');
     this.scene.start('MenuScene', { page: 'versus' });
   }
 
@@ -345,6 +347,7 @@ export default class SelectScene extends Phaser.Scene {
     if (this.ready[p]) return;
     const n = CHARACTERS.length;
     this.cursor[p] = (this.cursor[p] + d + n) % n;
+    play('ui_move', { pan: p ? 0.4 : -0.4 });
     this.layout(true, d);
     this.refresh();
   }
@@ -352,6 +355,7 @@ export default class SelectScene extends Phaser.Scene {
   confirm(p) {
     if (this.ready[p]) return;
     this.ready[p] = true;
+    play('ui_lock', { pan: p ? 0.4 : -0.4 });
     this.refresh();
     // Chớp sáng màu người chơi và rung nhẹ khi chốt nhân vật
     const [r, gr, b] = [(P_COLORS[p] >> 16) & 255, (P_COLORS[p] >> 8) & 255, P_COLORS[p] & 255];

@@ -4,6 +4,7 @@
 // Trạng thái nằm trong f.attack (flurry: true) nên Mandom tua được; f.acting: đang làm một chiêu kéo dài, bị cắt thì hết bận ngay (stepActing).
 import Phaser from 'phaser';
 import { showReach } from './reach.js';
+import { sfx } from './audio/sfx.js';
 import { barrageArm, barrageHit, drawBarrageBack, drawBarrageFront, flash, poseBarrage, stillWild } from './barrage.js';
 
 const M = Phaser.Physics.Matter.Matter;
@@ -98,8 +99,9 @@ export function flurryLine(f) {
   return [a, { x: a.x + aim.x * B.reach, y: a.y + aim.y * B.reach }];
 }
 
-// GameScene.checkStandHits gọi mỗi khung lúc đang đấm: đánh và làm choáng đối thủ. onBeat(a, b): mỗi cú làm thêm gì (Sale gõ vật đang ghim)
-export function stepFlurry(scene, f, now, onBeat) {
+// GameScene.checkStandHits gọi mỗi khung lúc đang đấm: đánh và làm choáng đối thủ. onBeat(a, b, hit): mỗi cú làm thêm gì (Sale gõ vật đang ghim, Josuke đấm tường)
+// onLast(): cú cuối trúng đối thủ, trả về true nếu đã lo thay phần đánh bay (Josuke nhốt họ vào tường)
+export function stepFlurry(scene, f, now, onBeat, onLast) {
   const atk = f.attack;
   const { B } = atk;
   const o = f.opponent;
@@ -116,19 +118,22 @@ export function stepFlurry(scene, f, now, onBeat) {
   const beat = Math.min(atk.hits - 1, Math.floor(((now - atk.start) / (atk.until - atk.start)) * atk.hits));
   if (beat > atk.beat) {
     atk.beat = beat;
-    onBeat?.(a, b);
+    onBeat?.(a, b, !!(atk.caught || onBody || touched));
     if ((atk.caught || onBody || touched) && o.hp > 0) {
       const last = beat === atk.hits - 1;
+      if (last) atk.sent = true; // trúng cú cuối (tiếng trúng riêng: src/audio/watch.js)
       if (!atk.caught && !o.duelAt && !o.halted) o.cancelDraw(); // đang rút súng hay đang ngắm thì bị đấm mất phát bắn (True Man's World vẫn bắn trả được)
       atk.caught = true;
       if (touched) scene.hitStand(o, touched, now);
       // Mỗi cú một chỗ: cao, thấp, giữa
       const high = [-44, 14, -14, -52, 26][beat % 5];
       const at = { x: o.x - atk.aim.x * 14 + (Math.random() - 0.5) * 22, y: o.torso.position.y - 8 + high + (Math.random() - 0.5) * 12 };
-      if (last) {
+      if (last && onLast?.()) atk.caught = false;
+      else if (last) {
         const u = unit(atk.aim.x, atk.aim.y - 0.25);
         at.y = o.torso.position.y - 18;
         punchImpact(scene, { ...at, from: a }, 1.7, atk.colors.glow);
+        sfx(scene, 'launch', at.x);
         barrageHit(scene, at, atk.aim, atk.colors, 1.6);
         scene.applyHit(f, o, { damage: atk.damage, knock: atk.knock, special: true, dir: atk.dir, aim: u }, now);
         scene.hitstop(140);

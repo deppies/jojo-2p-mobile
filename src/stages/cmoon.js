@@ -4,9 +4,11 @@
 // Vật lý luôn kéo xuống dưới. Muốn đổi trọng lực thì xoay MỌI THỨ trong trận 90 độ (người, đạn, bẫy, cảnh), rồi cho camera
 // xoay bù lại và trả về từ từ: người xem thấy cả map xoay, còn mã của các chiêu vẫn chạy như trên sàn phẳng bình thường.
 // s.o: mặt đang làm sàn (0 nền sân, 1 mặt nhà phải, 2 mái, 3 mặt nhà trái). Map xoay theo chiều kim đồng hồ o x 90 độ.
+import { clearJosuke } from '../moves/josuke.js';
 import Phaser from 'phaser';
 import { drawStickNodes } from '../sticknodes.js';
 import { PIT } from '../terrain.js';
+import { sfx } from '../audio/sfx.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const FLOOR = 640;
@@ -54,6 +56,7 @@ export function setFrame(r, o) {
   // Đồ vật trong sân: cạnh đang quay lên trên là chỗ đứng
   const T = turnOf(r.def.box, 0, o);
   for (const p of terrain.plats) {
+    if (!p.rect) continue; // đầu tường của Josuke
     const [x, y, w, h] = p.rect;
     const A = T.p(x, y);
     const B = T.p(x + w, y + h);
@@ -127,7 +130,9 @@ function turnProjectile(p, T) {
 function turnWorld(r, s, o) {
   const { scene } = r;
   const T = turnOf(r.def.box, s.o, o);
+  sfx(scene, 'gravity_turn');
   s.o = o;
+  for (const f of scene.fighters) clearJosuke(f, false); // tường của Josuke vỡ, xe máy đang lái thì khựng lại
   for (const f of scene.fighters) turnFighter(f, T);
   for (const p of scene.projectiles) turnProjectile(p, T);
   scene.slamFx = null;
@@ -290,7 +295,10 @@ export const cmoon = {
       return;
     }
     const left = toEdge(r, s);
-    if (left < WARN) s.warned = true;
+    if (left < WARN && !s.warned) {
+      s.warned = true;
+      sfx(scene, 'gravity_warn');
+    }
     if (left <= CORNER) {
       s.x = s.dir > 0 ? r.w - CORNER : CORNER;
       s.phase = 'step';

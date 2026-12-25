@@ -430,6 +430,157 @@ function bullet(m) {
   for (const x of [-4.8, -3.4]) nline(m, `${x},2.1! ${x},-2.1!`, 0.45, '#8d5a33');
 }
 
+// ---------- Đồ vật của bộ chiêu ----------
+// Xe máy của Rohan mà Josuke lái chạy Highway Star: bình xăng đỏ mận, đèn tròn, hai đồng hồ, hai gương tròn, máy và ống xả crôm.
+// Đầu xe về +x, gốc ở mặt đất giữa hai bánh. Yên ở (-12, 50), tay lái ở (21, 82), chỗ để chân ở (6, 16)
+const B = { tyre: flat('#2b2c33'), tyreH: '#484a55', rim: flat('#c4cad6'), rimD: '#7e8698', hole: '#3b3f4b', red: flat('#8e2338'), redD: '#5e1428', redH: '#c4566a', chrome: flat('#b9c0ce'), chromeD: '#79819a', chromeH: '#eef2f8', dark: flat('#3a3d49'), darkD: '#25262f', glass: '#dff1f7' };
+function wheel(m, a) {
+  ring(m, 0, 0, 24, B.tyre);
+  ring(m, 0, 0, 21, B.tyreH);
+  ring(m, 0, 0, 18.5, B.tyre);
+  ring(m, 0, 0, 15.5, B.rim);
+  ring(m, 0, 0, 13, B.hole);
+  for (let i = 0; i < 5; i++) {
+    const [c, s] = [Math.cos(a + i * 1.2566), Math.sin(a + i * 1.2566)];
+    const q = (u, v) => m(u * c - v * s, u * s + v * c);
+    F(q, '0,2.4! 14,1.5! 14,-1.5! 0,-2.4!', B.rim);
+    F(q, '0,-0.4! 14,-0.3! 14,-1.5! 0,-2.4!', B.rimD);
+  }
+  ring(m, 0, 0, 4.6, B.chrome);
+  ring(m, 0, 0, 2, B.dark);
+}
+function engine(m) {
+  nline(m, '-42,24! -8,30!', 5, B.dark); // càng sau
+  nline(m, '-24,48! 4,22! 26,30! 36,58!', 4.4, B.dark); // khung
+  nP(m, '-14,18! 20,18! 25,30! 20,48! -9,48! -17,32!', B.chrome);
+  F(m, '-14,18! 20,18! 25,30! -17,29!', B.chromeD);
+  for (const y of [34, 38, 42, 46]) nline(m, `-11,${y}! 20,${y}!`, 1.2, B.chromeD);
+  ring(m, 3, 25, 6.6, B.chromeH);
+  ring(m, 3, 25, 4.4, B.chromeD);
+  nline(m, '20,40! 28,30 18,14 -12,13! -60,17!', 5, B.chromeD); // ống xả
+  nline(m, '20,41! 28,31 18,15.4 -12,14.4! -60,18.6!', 2, B.chromeH);
+}
+function tank(m) {
+  nP(m, '-2,51! 4,62 20,68 34,63 37,55 30,50 10,48!', B.red);
+  F(m, '-2,51! 12,54 28,54 37,55 30,50 10,48!', B.redD);
+  F(m, '7,61 18,65.4 30,62 19,62.6', B.redH);
+  ring(m, 19, 67, 2.4, B.chrome);
+}
+function seat(m) {
+  nP(m, '-46,55! -36,55 -26,50 -12,49 1,52! 0,45! -30,44! -44,49!', B.dark);
+  F(m, '-44,49! -30,44! 0,45! 0.5,48! -28,47.4!', B.darkD);
+  nP(m, '-70,40! -62,49 -48,54 -34,48! -36,44! -50,47 -62,40!', B.red); // chắn bùn sau
+  F(m, '-70,40! -62,40! -50,47 -36,44! -35,46! -51,50 -64,43!', B.redD);
+  nP(m, '-71,45! -66,49! -63,45! -68,41!', flat('#e2503f'));
+}
+function fork(m) {
+  nline(m, '48,24! 33,74!', 5, B.chromeD);
+  nline(m, '46.6,24! 31.8,74!', 2.4, B.chromeH);
+  nP(m, '24,42! 34,50 50,51 66,43 73,30! 69,30! 61,41 49,46 36,46 26,38!', B.red); // chắn bùn trước
+  F(m, '26,38! 36,46 49,46 61,41 69,30! 71,30! 62,43.4 49,48.4 35,48!', B.redD);
+  nline(m, '33,74! 30,81! 16,83!', 3, B.chrome); // tay lái
+  nline(m, '24,82.2! 13,83.4!', 5, B.dark);
+  nline(m, '29,81! 24,96!', 1.6, B.chromeD);
+  ring(m, 23, 99, 5.8, B.chrome); // gương
+  ring(m, 22.4, 99.4, 4, B.glass);
+  ring(m, 35, 80, 4.4, B.chrome); // đồng hồ
+  ring(m, 34.4, 80.6, 2.6, B.dark);
+  ring(m, 43, 69, 9, B.chrome); // đèn
+  F(m, '45,60.4! 52,64 53,69 52,74 45,77.6!', B.glass);
+  F(m, '46,70! 51,72 48,76!', '#ffffff');
+}
+// [vẽ, tâm x, y, lúc vỡ văng tới x, y, xoay]
+const BIKE = [
+  [wheel, -42, 24, -34, -6, 0.9], [engine, 0, 30, -4, -26, -0.7], [wheel, 48, 24, 38, -2, -1.1], [seat, -30, 48, -30, 30, 0.8], [fork, 36, 70, 34, 26, -0.8], [tank, 18, 57, 8, 44, 0.6],
+];
+// Các mảng tròn phủ kín xe (để bọc lửa vàng lúc ghép lại), k như bike
+export const bikeDiscs = (k) => BIKE.map(([draw, cx, cy, dx, dy]) => ({ x: cx + dx * k, y: cy + dy * k, r: draw === wheel ? 25 : 15 }));
+// k: 0 nguyên, 1 vỡ tung; spin: bánh đã quay bao nhiêu (radian)
+function bike(m, k = 0, spin = 0) {
+  for (const [draw, cx, cy, dx, dy, r] of BIKE) {
+    const [c, s] = [Math.cos(r * k), Math.sin(r * k)];
+    const o = draw === wheel ? [0, 0] : [cx, cy]; // bánh vẽ quanh tâm, phần còn lại vẽ theo cả xe
+    draw((x, y) => m(cx + dx * k + (x - o[0]) * c - (y - o[1]) * s, cy + dy * k + (x - o[0]) * s + (y - o[1]) * c), -spin);
+  }
+}
+// Lưỡi máu: liềm đỏ sẫm viền hồng, bụng cong về +x, giọt máu kéo phía sau
+const BL = { a: flat('#8a1020'), d: '#560812', h: '#e8748c' };
+function cutter(m) {
+  nP(m, '-9,27! 7,17 14,0 7,-17 -9,-27! 1,-12 4,0 1,12', BL.h);
+  nP(m, '-7,24.5! 6,15 11.6,0 6,-15 -7,-24.5! 1.6,-11 4.4,0 1.6,11', BL.a);
+  F(m, '-7,-24.5! 6,-15 11.6,0 8,1 2,-13', BL.d);
+  F(m, '0,18.6 7,10 9.4,2 6,10', '#f7b4c2');
+  for (const [x, y, r] of [[-15, 21, 2.6], [-20, 7, 2], [-11, -4, 1.8], [-18, -17, 2.8], [-27, -8, 1.5]]) nP((u, v) => m(x + u * r, y + v * r), '1.4,0 0.2,0.9 -2.4,0! 0.2,-0.9', BL.a);
+}
+// Mảnh kính hình trái tim, mũi nhọn bay về +x, dính máu ở mép
+function glassHeart(m) {
+  const q = (u, v) => m(-v, u);
+  heart(q, 0, 0, 13, 1, flat('#5f9fb8'), '#467f9a');
+  heart(q, 0, 0.4, 10.8, 1, flat('#bfe7f0'), '#8cc6d8', '#ffffff');
+  nline(q, '-7,4! 0,-1! 2,6!', 0.8, '#ffffff');
+  nline(q, '0,-1! 1.4,-9!', 0.7, '#5f9fb8');
+  F(q, '-3.4,-9.4! 0,-13! 3.4,-9.4! 0,-7.6', BL.a);
+}
+function pebble(m) {
+  nP(m, '-5,2! -1,4.4 4,3! 5.4,-0.6 2,-4! -4,-3!', flat('#9c9a96'));
+  F(m, '-5,2! -4,-3! 2,-4! 5.4,-0.6 0,-1.4', '#716e6b');
+  F(m, '-3,2.4 0,3.4 2.6,2.4 0,1.8', '#d3d0ca');
+}
+// Tường bê tông Crazy Diamond ghép từ mặt đất vỡ. Gốc ở giữa chân tường, rộng 56, cao 158
+const CO = { a: flat('#a5a29b'), d: '#7f7c77', h: '#c9c5bc', ln: '#5d5a57' };
+const CRACKS = ['-8,158! -3,136! -11,120! -2,104!', '28,92! 12,84! 15,68! 2,58!', '-28,60! -14,52! -17,36! -5,24!', '10,158! 14,140! 6,126! 17,108! 9,96!', '-28,112! -13,106! -6,88! -15,74!', '28,34! 16,30! 8,14! 13,0!'];
+function wall(m, stage = 0) {
+  nP(m, '-29,0! -27,34! -29,66! -26,98! -28,130! -25,157! -9,155! 4,159! 26,156! 28,122! 26,90! 29,58! 27,26! 29,0!', CO.a);
+  F(m, '10,157! 26,156! 28,122! 26,90! 29,58! 27,26! 29,0! 13,0! 16,40! 11,78! 15,118!', CO.d);
+  F(m, '-25,157! -9,155! 4,159! 26,156! 25,151! 4,153! -9,149! -24,152!', CO.h);
+  F(m, '-24,144! -7,142! -10,116! -25,112!', CO.h);
+  F(m, '-26,62! -10,66! -6,44! -25,40!', CO.h);
+  F(m, '-4,92! 9,96! 10,76! -2,72!', CO.h);
+  for (const l of ['-28,108! -9,112! 14,104! 27,110!', '-28,68! -6,70! 12,64! 28,70!', '-28,34! 2,38! 28,32!', '-6,155! -8,112!', '12,104! 10,66!', '-8,68! -4,38!', '6,38! 9,0!']) nline(m, l, 1.3, CO.ln);
+  for (let i = 0; i < stage * 2; i++) nline(m, CRACKS[i], 2.6, '#3f3c3b');
+}
+// Phần tường đè trước người bị nhốt: ngập tới bụng, một mảng quấn qua vai
+function wallFront(m, stage = 0) {
+  nP(m, '-29,0! -27,34! -29,66! -26,84! -14,79! -3,87! 9,80! 18,88! 27,84! 29,58! 27,26! 29,0!', CO.a);
+  F(m, '18,88! 27,84! 29,58! 27,26! 29,0! 13,0! 16,40! 12,81!', CO.d);
+  F(m, '-26,84! -14,79! -3,87! 9,80! 18,88! 16,82! 9,75! -3,82! -14,74! -26,78!', CO.h);
+  nP(m, '-27,122! -16,126! -8,116! -15,104! -27,102!', CO.a);
+  nP(m, '27,124! 15,127! 9,117! 14,106! 27,103!', CO.d);
+  for (const l of ['-28,40! -6,46! 12,38! 28,44!', '-7,82! -4,46!', '8,40! 11,0!']) nline(m, l, 1.3, CO.ln);
+  for (let i = 0; i < stage; i++) nline(m, CRACKS[[2, 5, 1][i]], 2.6, '#3f3c3b');
+}
+// Vết ghép lại còn phát sáng
+function wallGlow(m) {
+  for (const l of ['-28,108! -9,112! 14,104! 27,110!', '-28,68! -6,70! 12,64! 28,70!', '-28,34! 2,38! 28,32!', '-6,155! -8,112!', '12,104! 10,66!', '-8,68! -4,38!', '6,38! 9,0!']) {
+    nline(m, l, 5, '#ffd65a');
+    nline(m, l, 2.2, '#fffbe0');
+  }
+}
+// Tường tách ra thành các mảnh theo đúng đường nối: [tâm x, tâm y, các góc]
+const slab = (pts) => {
+  const P = pts.split(' ').map((p) => p.split(',').map(Number));
+  const [cx, cy] = [0, 1].map((k) => (Math.min(...P.map((p) => p[k])) + Math.max(...P.map((p) => p[k]))) / 2);
+  const str = (kx, dx, dy) => P.map(([x, y]) => `${((x - cx) * kx + dx).toFixed(1)},${((y - cy) * kx + dy).toFixed(1)}!`).join(' ');
+  const [a, b, c] = [0, Math.floor(P.length / 3), Math.floor((2 * P.length) / 3)].map((i) => `${((P[i][0] - cx) * 0.95).toFixed(1)},${((P[i][1] - cy) * 0.95).toFixed(1)}!`);
+  return { x: cx, y: cy, face: str(1, 0, 0), side: str(1, 3.5, -4.5), top: str(0.6, -2.5, 3), facets: [`${a} ${b} 1,2!`, `${b} ${c} 1,2!`] };
+};
+export const PIECES = [
+  '-28,108 -28,130 -25,157 -7,155 -8,112', '-8,112 -7,155 4,159 26,156 28,122 27,110 14,104',
+  '-28,68 -26,98 -28,108 -8,112 12,104 11,64 -6,70', '12,104 27,110 26,90 28,70 11,64',
+  '-28,34 -28,68 -6,70 -4,38', '-4,38 -6,70 11,64 28,70 29,58 28,32 5,38',
+  '-29,0 -28,34 -4,38 6,38 9,0', '9,0 6,38 28,32 27,26 29,0',
+].map(slab);
+// Một mảnh tường, gốc ở tâm mảnh. gem 0..1: đang được hồi phục thì ánh lên các mặt pha lê
+function piece(m, i = 0, gem = 0) {
+  const p = PIECES[i % PIECES.length];
+  nP(m, p.side, flat('#5f5c59'));
+  nP(m, p.face, CO.a);
+  F(m, p.top, CO.h);
+  if (gem <= 0) return;
+  F(m, p.facets[0], '#e9e2ff', 0.75 * gem);
+  F(m, p.facets[1], '#ffffff', 0.6 * gem);
+}
+
 export default {
   user: { id: 'josuke', name: 'Josuke Higashikata', draw: josuke, legs: (R) => { leg(R.legB, true); leg(R.legF, false); }, rig: { build: 0.88, chest: 1.08, shoulder: 11.8, headScale: 0.93 } },
   stand: { id: 'cd', name: 'Crazy Diamond', draw: crazyDiamond, rig: { build: 0.96, chest: 1.14, shoulder: 13.4, headScale: 0.9 } },
@@ -439,5 +590,14 @@ export default {
     { id: 'crateFix', name: 'Thùng gỗ đang ghép lại', draw: crateFix, big: 3.4 },
     { id: 'shard', name: 'Mảnh vỡ bay về', draw: shard, big: 6 },
     { id: 'bullet', name: 'Đạn súng trường', draw: bullet, big: 9 },
+    { id: 'bike', name: 'Xe máy', draw: (m, k, spin) => bike(m, k, spin), big: 1.4 },
+    { id: 'bikeBroken', name: 'Xe máy bị đập vỡ', draw: (m) => bike(m, 1), big: 1 },
+    { id: 'cutter', name: 'Lưỡi máu', draw: cutter, big: 3 },
+    { id: 'glassHeart', name: 'Mảnh kính hình trái tim', draw: glassHeart, big: 5 },
+    { id: 'pebble', name: 'Viên sỏi', draw: pebble, big: 10 },
+    { id: 'wall', name: 'Tường bê tông', draw: (m, stage) => wall(m, stage), big: 1 },
+    { id: 'wallFront', name: 'Tường đè trước người bị nhốt', draw: (m, stage) => wallFront(m, stage), big: 1 },
+    { id: 'wallGlow', name: 'Vết ghép phát sáng', draw: wallGlow, big: 1 },
+    { id: 'piece', name: 'Mảnh tường vỡ', draw: (m, i, gem) => piece(m, i, gem), big: 2.4 },
   ],
 };

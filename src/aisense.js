@@ -1,6 +1,7 @@
 // Mắt của máy (ComAI.js và phần máy trong moves/*.js): đối thủ đang hở hay đang nguy hiểm.
 // Chỉ dùng thứ người chơi cũng thấy được trên màn hình (dáng, chiêu đang ra, ô chiêu đang hồi).
 
+import { TUNE as JOSUKE, jailLeft, riding } from './moves/josuke.js';
 import { tapShotIn } from './moves/sale.js';
 
 const inBarrage = (f, now) => !!f.attack?.flurry && now < f.attack.until;
@@ -8,6 +9,7 @@ const inBarrage = (f, now) => !!f.attack?.flurry && now < f.attack.until;
 // Đối thủ còn đứng hở bao lâu nữa (ms): thu tay sau đòn hụt, chờ hụt, bắn trượt, đang ngắm, đang choáng. 0: không hở
 export function openFor(foe, now) {
   if (foe.hp <= 0) return 0;
+  if (jailLeft(foe)) return jailLeft(foe); // đang bị nhốt trong tường
   if (foe.gunMode === 'duel' || foe.gunMode === 'answer' || foe.gunMode === 'fan' || foe.gripTarget || foe.castAt) return 0;
   if (foe.attack && now < foe.attack.until) return 0;
   const gun = foe.gunMode === 'eye' && foe.drawFired ? foe.gunUntil : 0;
@@ -22,6 +24,11 @@ export function dangerOf(foe, now) {
   // Tap Shot của Sale chốt hướng đúng lúc bắn: nhảy ngay trước đó thì viên đạn bay dưới chân
   const tap = tapShotIn(foe, now);
   if (tap !== null) return { key: `t${foe.kw.shot}`, leap: now + tap - 70, wide: true };
+  if (riding(foe) && Math.abs(foe.jo.bike.v) >= JOSUKE.bike.ram) {
+    // Xe máy đang lao tới: nhảy qua đầu
+    const gap = ((foe.opponent?.x ?? foe.x) - foe.x) * Math.sign(foe.jo.bike.v);
+    if (gap > 80 && gap < 285) return { key: `m${foe.jo.bike.no}`, leap: now };
+  }
   const atk = foe.attack;
   if (inBarrage(foe, now)) return { key: `f${atk.no}`, far: atk.B.reach + 60 };
   if (atk?.inhale && now < atk.until) return { key: `i${atk.no}`, far: 430 };

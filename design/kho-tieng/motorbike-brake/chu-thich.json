@@ -1,0 +1,11 @@
+{
+  "source": "tai-ve/motorbike brake.mp3",
+  "about": "Tiếng xe máy người dùng đưa, 2026-12-25, để làm xe của Josuke. Tả theo hình sóng và phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"mr-01.mp3","from":0.3,"to":0.62,"note":"máy chạy nhỏ ngay trước lúc phanh","used":""},
+    {"file":"mr-02.mp3","from":0.62,"to":1.95,"note":"phanh gấp, lốp rít hai nốt cao, hạ dần","used":"bike_brake"}
+  ],
+  "game": [
+    {"name":"bike_brake","from":0.635,"to":1.95,"level":-10,"in":0.002,"out":0.2}
+  ]
+}

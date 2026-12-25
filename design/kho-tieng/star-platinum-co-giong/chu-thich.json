@@ -1,0 +1,15 @@
+{
+  "source": "Star plat.mp3 (người dùng đã xoá, thay bằng Sp.mp3; bản ở đây là mono)",
+  "about": "Bản phối cũ có giọng hô, 2026-12-25. Bỏ hai đoạn đã có trong star-platinum (sp-02, sp-08).",
+  "clips": [
+    {"file": "ora-01.mp3", "from": 4.6, "to": 5.98, "note": "giọng hô (đoán là \"Star Platinum!\") trên tiếng Stand hiện ra", "used": ""},
+    {"file": "ora-02.mp3", "from": 8.8, "to": 9.87, "note": "giọng hô ORA! một tiếng, sạch", "used": "ora_punch (giọng hô ORA!)"},
+    {"file": "ora-03.mp3", "from": 10.74, "to": 12.24, "note": "giọng hô ORA! kèm tiếng nặng", "used": ""},
+    {"file": "ora-04.mp3", "from": 12.88, "to": 15.46, "note": "giọng hô ORA liên tục khoảng 2 giây, cú cuối kéo dài, sạch", "used": "ora_rush (giọng hô Ora Ora Rush)"},
+    {"file": "ora-05.mp3", "from": 16.42, "to": 19.56, "note": "như đoạn trên, kèm loạt đấm", "used": ""},
+    {"file": "ora-06.mp3", "from": 20.36, "to": 24.48, "note": "giọng hô ORA liên tục khoảng 3,5 giây, cú cuối kéo dài, sạch", "used": ""},
+    {"file": "ora-07.mp3", "from": 25.36, "to": 30.24, "note": "như đoạn trên, kèm loạt đấm", "used": ""},
+    {"file": "ora-08.mp3", "from": 31.2, "to": 32.4, "note": "tiếng trầm rất nhỏ, có tiếng ngân; chưa rõ là gì", "used": ""},
+    {"file": "ora-09.mp3", "from": 32.62, "to": 42.28, "note": "đoạn phối dài: hô gọi Stand, tràng ORA, thêm giọng nói và cú nổ cuối", "used": ""}
+  ]
+}

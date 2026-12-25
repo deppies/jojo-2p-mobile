@@ -5,6 +5,8 @@ export const INK = 0x14081f;
 export const PINK = 0xd0347f;
 export const bold = (size, color = '#ffd84a', stroke = 6) => ({ fontFamily: FONT, fontSize: size + 'px', color, stroke: '#14081f', strokeThickness: stroke });
 
+import { play } from './audio/engine.js';
+
 // Trả về { on(true/false): tô vàng, label(chữ), show(true/false) }
 export function slantButton(scene, x, y, w, h, label, size, fn) {
   const g = scene.add.graphics({ x, y }).setDepth(20);
@@ -12,6 +14,7 @@ export function slantButton(scene, x, y, w, h, label, size, fn) {
   const zone = scene.add.zone(x, y, w + 14, h + 8).setDepth(22).setInteractive({ useHandCursor: true });
   zone.on('pointerdown', (ptr, lx, ly, ev) => {
     ev.stopPropagation(); // không lọt xuống thứ nằm dưới
+    play('ui_ok');
     fn();
   });
   const box = (dx, dy, ww, hh, c) => {

@@ -30,7 +30,9 @@ Người dùng duyệt thêm (2026-12-24):
 - Blink: lấy đà 0,2 giây; không đẩy joystick thì đi theo hướng mặt. Chỗ đến nằm trong khối đặc thì lùi về chỗ trống gần nhất trên đường đi. Tới nơi thì vận tốc về 0, rảnh tay ngay. KHÔNG dùng được lúc đang dừng thời gian (của ai cũng vậy).
 - The World: lấy đà 0,5 giây, sóng đảo màu 1 giây, không gì cắt được, đầu trận dùng được ngay, như Jotaro.
 
-Breaker (người dùng yêu cầu 2026-12-24): đấm thường lúc DIO đang dừng thời gian là cú đấm nặng, 50 sát thương, gồng hơi lâu. Động tác tự thiết kế (giơ nắm đấm quá đầu, mảnh sáng tụ vào tay, giáng thẳng), không diễn lại cảnh trong truyện. Claude tự chọn: gồng 0,9 giây, hồi 5 giây, tên Breaker.
+Donut (người dùng yêu cầu 2026-12-25, thay Breaker): là chiêu 3 trong lúc DIO đang dừng thời gian (Blink vốn không dùng được lúc đó). Đối thủ trong tầm thì The World bay ra sau lưng họ, đấm thủng bụng rồi rụt tay lại. Lúc dừng thời gian đấm thường là MUDA! như mọi khi.
+Claude tự chọn: tầm 380, 50 sát thương (bằng Breaker cũ), mỗi lần dừng một lần, DIO đứng yên suốt chiêu (khoảng 1,5 giây); ngoài tầm, đã dùng rồi hay không còn đủ khoảng 1,1 giây thì ô 3 tối, bấm không ra và không mất gì. "Sau lưng" tính theo hướng mặt đối thủ, nên hết dừng họ văng về phía trước mặt họ. Tung Donut thì Blink tính hồi 5 giây.
+Hình: lỗ thủng và giọt máu treo giữa không trung tới lúc thời gian chạy lại. Cảnh gốc là The World đấm xuyên bụng Kakyoin trong lúc dừng; đấm từ sau lưng là ý người dùng.
 
 Chi tiết lúc viết mã (Claude tự chọn, đổi được):
 - Con dao là mẫu tự thiết kế, không theo dao trong truyện: lưỡi cong một cạnh, sống xanh đen, chắn tay trăng khuyết vàng, chuôi tím than đuôi én (vẽ lại 2026-12-24 theo yêu cầu người dùng). Tay cầm xoè đủ 5 con.
@@ -43,3 +45,5 @@ Chi tiết lúc viết mã (Claude tự chọn, đổi được):
 - Máy ném Checkmate khi đối thủ ở ngoài tầm đấm, kể cả đứng bục trên hay dưới sát bên.
 
 Máy đấu máy trên CLASSIC 2026-12-24 (thắng – thua – hoà, mỗi cặp 40 trận): DIO – Sale 31 – 9, DIO – Westwood 25 – 15, DIO – Ringo 25 – 14 – 1, DIO – Jotaro 24 – 15 – 1. Cặp Sale lệch quá mức 30 – 70. Chưa chỉnh số, chờ người dùng quyết.
+
+Đo lại sau khi có Breaker và ba mức khó, NORMAL đấu NORMAL trên CLASSIC 2026-12-24 (40 trận mỗi cặp): DIO – Sale 33 – 7, DIO – Westwood 25 – 15, DIO – Ringo 20 – 20, DIO – Jotaro 27 – 13. Máy dùng Breaker 6 lần trong 7 lần dừng thời gian. Cặp Sale vẫn lệch quá mức 30 – 70, chờ người dùng quyết.

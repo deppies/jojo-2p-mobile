@@ -1,7 +1,7 @@
 # Bộ chiêu các nhân vật
 
 Bản tóm tắt để tra nhanh. Số liệu gốc nằm trong khối `TUNE` đầu mỗi file `src/moves/<tên>.js`; đổi chiêu thì sửa cả file này.
-Cập nhật lần cuối: 2026-12-24.
+Cập nhật lần cuối: 2026-12-25.
 
 | Nhân vật | Stand | Lối đánh | Tình trạng |
 |---|---|---|---|
@@ -10,6 +10,7 @@ Cập nhật lần cuối: 2026-12-24.
 | Ringo Roadagain | Mandom | Tay súng dám liều, sai thì tua lại | Xong |
 | Jotaro Kujo (Phần 3) | Star Platinum | Áp sát rồi dồn đòn, dừng thời gian; sợ kẻ đánh xa | Chờ chơi thử |
 | DIO (Phần 3) | The World | Áp sát, dịch chuyển, ném dao, dừng thời gian; sợ kẻ đánh xa | Chờ chơi thử |
+| Josuke Higashikata (Phần 4) | Crazy Diamond | Đặt bẫy, đa năng: nhốt vào tường, đánh dấu bằng máu, lái xe đâm; sợ kẻ cơ động | Chờ chơi thử |
 
 Chiêu tối thượng: chưa nhân vật nào có.
 
@@ -117,10 +118,25 @@ Stand cận chiến: The World hiện ra đánh thay DIO rồi biến mất. Kh�
 | Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
 |---|---|---|---|---|
 | – | **MUDA!** (thường) | 15 | 2,5 giây | Giống hệt ORA! của Jotaro. |
-| – | **Breaker** (thường, lúc DIO đang dừng thời gian) | 50 | 5 giây, chung với MUDA! | Đứng yên gồng 0,9 giây, nắm đấm giơ quá đầu, rồi giáng một cú cực nặng. Sát thương dồn tới lúc hết dừng. Còn ít hơn 1,1 giây thì ra MUDA!. |
+| 3 (lúc DIO đang dừng thời gian) | **Donut** | 50 | mỗi lần dừng một lần | Thay Blink. Đối thủ cách tối đa 380: The World bay ra sau lưng họ, đấm thủng bụng, giữ 0,4 giây rồi rụt tay về. Sát thương dồn tới lúc hết dừng. Ô 3 tối là ngoài tầm, đã dùng, hoặc không còn đủ 1,1 giây. |
 | 1 | **Muda Muda Rush** | 45 | 8 giây | Giống hệt Ora Ora Rush của Jotaro. |
 | 2 | **Checkmate** | 5 mỗi con, tối đa 50 | 12 giây | Đứng yên, The World ném 2 lượt, mỗi lượt 5 con dao xoè quạt 30 độ; giữa hai lượt đẩy joystick thì đổi hướng. Mỗi con chỉ làm khựng, đẩy lùi nhẹ, chảy máu. Dao cắm vào đất, bục, vách rồi mờ dần. Chỉ đòn mạnh cắt được. Sale ghim được, cột Super Fly dội lại được. |
 | 3 | **Blink** | – | 5 giây | Lấy đà 0,2 giây rồi dịch chuyển khoảng 250 theo joystick (không đẩy thì theo hướng mặt), xuyên người, bục, vách; dùng được trên không. Bị đánh lúc lấy đà thì mất chiêu. Không dùng được lúc đang dừng thời gian. |
 | 4 | **The World** | – | 30 giây | Dừng thời gian 5 giây, cùng luật với Jotaro (xem Luật dừng thời gian ở trên). |
 
 Checkmate trong lúc dừng thời gian: không phải chờ hồi, ném bao nhiêu lượt cũng được, nhưng mỗi con chỉ còn 2 sát thương. Dao bay khoảng 150 rồi treo lại, thời gian chạy lại mới bay tiếp, nên có thể trượt. Hồi 12 giây tính từ lần ném cuối.
+
+## Josuke Higashikata, Phần 4 (Crazy Diamond)
+Stand cận chiến: Crazy Diamond hiện ra đánh thay Josuke rồi biến mất. Đặt bẫy, đa năng, không bao giờ tự hồi máu. Khắc tinh: kẻ cơ động, khó nhốt.
+
+| Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
+|---|---|---|---|---|
+| – | **DORA!** (thường) | 15 | 2,5 giây | Giống ORA! của Jotaro. Đấm vào tường của mình: tường vỡ tung thành 8 mảnh văng theo hướng đấm, mỗi mảnh 2. |
+| 1 | **Dorarara Rush** | 45 | 8 giây | Đấm liên hoàn 2 giây. Trúng tường: tường vỡ ở cú cuối, 8 mảnh văng theo hướng đấm, mỗi mảnh 2. Trúng cả đối thủ lẫn tường: cú cuối nhốt đối thủ vào tường thay vì đánh bay. |
+| 2 | **Concrete Wall** | 0 | 12 giây | Đấm liên hoàn xuống đất, các mảnh bắn lên rồi ghép thành tường ngay trước mặt (khoảng 0,95 giây). Đứng 6 giây, 40 máu, chặn mọi thứ kể cả Josuke, nhảy qua hay đứng lên được. Ghép trúng đối thủ thì nhốt 3 giây. |
+| 3 | **Blood Cutter** (bấm 1) | 15 | – | Josuke mất 8 máu (luôn còn ít nhất 1), lưỡi liềm máu bay thẳng. Trúng thì đối thủ dính Vết máu. |
+| 3 | **Glass Heart** (bấm 2, có Vết máu) | 25 | 8 giây | Mảnh kính hình trái tim đuổi theo, chỉ vật cản mới chặn được. |
+| 3 | **Pebble Shot** (bấm 2, lần 1 trượt) | 10 | 8 giây | Búng viên sỏi bay thẳng, rất nhanh. |
+| 4 | **Motorcycle Rush** | đâm 20, nổ 30 | 15 giây, tính từ lúc hết xe | Ghép xe 0,5 giây rồi lái không giới hạn. Bị đánh trúng hay đâm vách thì nổ, Josuke mất 15. Nhảy: đập vỡ xe, rơi xuống thì ghép lại. Bấm lại chiêu: bỏ xe, xe tự lao thẳng, 3 giây sau nổ. |
+
+Bị nhốt trong tường: chỉ đổi chiêu được, không tự thoát. Mỗi đòn trúng người bị nhốt cũng trừ máu tường, tường vỡ thì được thả. Trúng DORA! hay cú cuối Dorarara Rush của Josuke thì tường vỡ luôn, ăn thêm 16 và bị đánh bay.

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tải mp3 từ YouTube</title>
+<style>
+body{margin:0 auto;max-width:760px;padding:20px;background:#1d1330;color:#eee;font:15px/1.4 system-ui,sans-serif}
+h1{margin:0 0 4px;font-size:22px;color:#ffd84a}
+h2{margin:0;font-size:16px;color:#ffd84a}
+p{margin:0 0 14px;color:#c9b8ea}
+form{display:flex;flex-wrap:wrap;gap:8px}
+input{flex:1;min-width:0;padding:10px 12px;border:1px solid #5a3f86;border-radius:6px;background:#120a20;color:#fff;font:inherit}
+#name{flex:1 0 100%;box-sizing:border-box}
+button{padding:9px 16px;border:1px solid #5a3f86;border-radius:6px;background:#2a1640;color:#fff;font:inherit;cursor:pointer}
+button:hover:enabled{border-color:#ffd84a}
+button:disabled{opacity:.45;cursor:default}
+progress{display:block;width:100%;height:10px;margin-top:8px;accent-color:#ffd84a}
+#status{min-height:21px;margin:8px 0 20px;overflow-wrap:anywhere}
+#status.bad{color:#ff8f8f}
+#status.good{color:#9be89b}
+#missing{padding:12px;border:1px solid #ffb347;border-radius:6px;color:#ffd9a0}
+code{color:#fff;user-select:all}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.file{padding:10px 12px;margin-bottom:8px;border:1px solid #3d2a5e;border-radius:6px;background:#241338;overflow-wrap:anywhere}
+.file audio{display:block;width:100%;height:36px;margin-top:8px}
+a{display:inline-block;margin-top:8px;padding:4px 0;color:#ffd84a}
+.file.bad{border-color:#ff8f8f}
+.file.new{border-color:#9be89b}
+.folder{display:flex;gap:10px;align-items:center;margin-top:8px}
+.songs{max-height:300px;overflow:auto;margin-top:8px}
+.songs label{display:block;padding:5px 0;cursor:pointer}
+.songs input{flex:none;width:18px;height:18px;vertical-align:middle;accent-color:#ffd84a}
+.row{flex-wrap:wrap;display:flex;gap:8px;align-items:center;margin-top:8px}
+.row small{flex:1}
+.row button{padding:4px 14px}
+.del{float:right;margin-top:8px;padding:4px 14px;color:#ff8f8f}
+small{color:#a893cf}
+[hidden]{display:none}
+</style></head>
+<body><h1>Tải mp3 từ YouTube</h1><p>Dán link rồi bấm Tải, rồi dán tiếp link khác được luôn, không phải chờ. Link playlist thì hiện danh sách bài để chọn. File nằm trong thư mục tai-ve/ của dự án, không đưa lên GitHub.</p>
+<p id="missing" hidden></p>
+<form id="form"><input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..." aria-label="Link YouTube" autocomplete="off" required autofocus><button id="go">Tải</button><input id="name" type="text" placeholder="Tên file, hay tên thư mục nếu là playlist (bỏ trống: lấy tên trên YouTube)" aria-label="Tên file hay tên thư mục" autocomplete="off" maxlength="100"></form>
+<div id="status" role="status"></div>
+<div id="lists"></div>
+<section id="jobsBox" hidden><div class="head"><h2 id="jobsTitle">Đang tải</h2><button id="stopAll" type="button">Huỷ hết</button></div><div id="jobs"></div><p><small>Đừng đóng hay tải lại trang lúc này, các file đang tải sẽ bị huỷ.</small></p></section>
+<div class="head"><h2>Đã tải</h2><button id="open" type="button">Mở thư mục</button></div>
+<div id="files"></div>
+<script type="module" src="./tai-mp3.js"></script></body></html>

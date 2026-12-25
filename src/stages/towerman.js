@@ -10,6 +10,7 @@ import { drawStickNodes } from '../sticknodes.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { begin } from '../figures/core.js';
 import { echoAdvise, echoDraw, echoInit, echoUpdate } from './towerecho.js';
+import { sfx } from '../audio/sfx.js';
 
 // Kích thước cột, dùng chung với cảnh
 export const CX = 1100;
@@ -184,6 +185,7 @@ function steelStep(r, s, dt) {
     const left = [0, 1].filter((i) => s.in[i]);
     s.victim = left.length === 1 ? left[0] : depth(r.fighters[0]) > depth(r.fighters[1]) ? 0 : 1;
     scene.popText(r.fighters[s.victim], 'TURNING TO STEEL!', '#dfe6f5');
+    sfx(scene, 'steel_warn', r.fighters[s.victim].x);
   }
   s.in = now;
   r.fighters.forEach((f, i) => {
@@ -199,6 +201,7 @@ function turnToSteel(scene, f) {
   f.releaseGrip();
   if (f.heldBy) f.heldBy.releaseGrip();
   f.hp = 0;
+  sfx(scene, 'steel_turn', f.x);
   f.stunUntil = Infinity;
   f.freeze(scene.now, 1e9, 0xaab4ca);
   scene.burst(f.x, f.torso.position.y, 34, 0xdfe6f5);
@@ -306,11 +309,15 @@ export const towerman = {
       s.wait = Math.max(0, s.wait - dt);
       s.idle = !any || s.wait > 0; // cột trống thì hắn đứng nguyên tại chỗ, có người vào lại trèo tiếp
       if (!s.idle) s.u += dt;
-      if (s.u >= ms) Object.assign(s, { phase: 'shoot', t: 0 });
+      if (s.u >= ms) {
+        Object.assign(s, { phase: 'shoot', t: 0 });
+        sfx(r.scene, 'cable_shoot', CX, { delay: WIND });
+      }
     } else if (s.phase === 'shoot') {
       if (!any) Object.assign(s, { phase: 'in', u: ms - 1 }); // cột vừa trống: hắn không ra được nữa
       else if (s.t >= WIND + FLY) {
         Object.assign(s, { phase: 'slide', t: 0, armed: true });
+        sfx(r.scene, 'cable_slide', CX + s.side * 100);
         r.fighters.forEach((f, i) => s.in[i] && r.scene.popText(f, 'TRAPPED!', '#e3b8ff'));
       }
     } else if (s.phase === 'slide') {

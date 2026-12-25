@@ -7,6 +7,9 @@ import { flash, hash } from '../barrage.js';
 import { bleed } from '../blood.js';
 import { inFlurry, mix, out3, punchImpact, seg, standLegs, startFlurry, turnAim, unit } from '../flurry.js';
 import { castRay } from './sale.js';
+import { openFor } from '../aisense.js';
+import { goodStop, sureRush } from '../comsharp.js';
+import { sfx } from '../audio/sfx.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const ARM = 52; // tay Star Platinum dài bấy nhiêu (Fighter.js STAND_ARM)
@@ -159,6 +162,7 @@ export function stepFinger(scene, f, now) {
   const at = { x: T.x + atk.aim.x * far, y: T.y - 28 + atk.aim.y * far };
   if (touched) scene.hitStand(o, touched, now);
   punchImpact(scene, { ...at, from: a }, 1.3, VIOLET);
+  sfx(scene, 'bullet_hit', at.x);
   f.busyUntil = f.rootUntil = now + TUNE.finger.recover;
   atk.end = now + TUNE.finger.recover;
   const res = scene.applyHit(f, o, { damage: atk.damage, knock: atk.knock, special: true, dir: atk.dir, aim: atk.aim, blood: true }, now);
@@ -209,11 +213,10 @@ export function stepInhale(scene, f, now) {
 // Chỗ nắm đấm ORA! chạm (hay hết tầm): chớp, sóng xung kích. Tiếng hô và màu lấy từ strike của nhân vật
 export function oraImpact(scene, f, fist, hit) {
   const { word, css, tint } = f.char.strike;
-  const heavy = f.attack?.heavy; // Breaker của DIO: chữ riêng, sóng to hơn
-  punchImpact(scene, fist, (hit ? 1.7 : 0.7) * (heavy ? 1.4 : 1), tint);
+  punchImpact(scene, fist, (hit ? 1.7 : 0.7), tint);
   if (!hit) return;
-  scene.shock(fist, heavy ? 2 : 1.25, tint);
-  scene.popText(f, heavy || word, css);
+  scene.shock(fist, 1.25, tint);
+  scene.popText(f, word, css);
 }
 
 // ---------- Star Platinum: hiện lúc nào, đứng đâu ----------
@@ -536,15 +539,20 @@ export function jotaroPlan(me, foe, gap, now) {
     const rival = foe.char.stopsTime && foe.char.specials.some((sp, i) => sp.stopsTime && foe.specialReady(now, i) >= 1);
     if (sum >= foe.hp || (me.hp < me.maxHp * 0.3 && sum >= 50)) return { slot: 3, odds: 0.12, now: true };
     const opened = Math.min(foe.hp / foe.maxHp, me.hp / me.maxHp) < 0.7; // trận đã vào guồng, không tung ngay đầu trận
-    if (rush && finger && !rival && opened) return { slot: 3, odds: 0.03, now: true };
+    if (rush && finger && !rival && (me.sharp ? opened && goodStop(foe, gap) : opened)) return { slot: 3, odds: 0.03, now: true };
   }
   const pulled = me.attack?.inhale && now - me.attack.until < 600; // vừa kéo được tới sát: đấm liên hoàn ngay
-  if (ready(0) && gap < 130 && dy < 80) return { slot: 0, odds: pulled ? 0.5 : 0.08, close: true };
+  if (me.sharp && ready(0) && gap < 200) {
+    if (sureRush(me, foe, TUNE.rush)) return { slot: 0, odds: 0.5, now: true };
+  } else if (ready(0) && gap < 130 && dy < 80) return { slot: 0, odds: pulled ? 0.5 : 0.08, close: true };
   // Hít rồi đấm liên hoàn; chưa có đấm liên hoàn thì hít để kịp ORA!
   const drag = ready(2) && gap > 170 && gap < TUNE.inhale.range && dy < 200 && !foe.pins.length;
   if (drag && ready(0)) return { slot: 2, odds: 0.05 };
   // Star Finger đâm thẳng một đường: chỉ đâm người đang đứng trên đất, hay đang hở
-  if (ready(1) && gap > 100 && gap < TUNE.finger.range && dy < 70 && foe.isGrounded()) return { slot: 1, odds: 0.03 };
+  if (me.sharp) {
+    // Máy base: để dành cho lúc đối thủ hở đủ lâu, hay đang bị đánh văng ra vừa tầm
+    if (ready(1) && gap > 90 && gap < TUNE.finger.range && dy < 160 && (openFor(foe, now) > 300 || foe.isStunned(now))) return { slot: 1, odds: 0.3, now: true };
+  } else if (ready(1) && gap > 100 && gap < TUNE.finger.range && dy < 70 && foe.isGrounded()) return { slot: 1, odds: 0.03 };
   if (drag && me.basicReadyAt - now < 900) return { slot: 2, odds: 0.03 };
   return null;
 }
@@ -587,10 +595,13 @@ const jotaro = {
   gait: GAIT,
   standMelee: true, // Star Platinum là Stand cận chiến: ra đánh thay Jotaro, đánh xong biến mất
   stopsTime: TUNE.world, // dừng được thời gian: src/timestop.js đọc số ở đây
-  strike: { word: 'ORA!', css: '#d9c8ff', tint: VIOLET }, // tiếng hô và màu cú đấm nặng (oraImpact)
+  strike: { word: 'ORA!', voice: 'ora', css: '#d9c8ff', tint: VIOLET }, // tiếng hô và màu cú đấm nặng (oraImpact)
   look: { sn: 'jotaro' }, // hình vẽ trong src/figures/stick/jotaro.js
-  standLook: { sn: 'sp', aura: 0x8a6cff },
+  standLook: { sn: 'sp', aura: [0xffcb1e, 0xfffbc4, 0xffe873] },
   basic: TUNE.basic,
+  neverBaits: true, // máy HARD cầm Jotaro không đứng ngoài nhử: lối đánh là áp sát dồn đòn, nhử thì thua nhiều hơn (vẫn phạt đòn hụt)
+  basicSpan: 210, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
+  habits: { punish: 1, think: 140 }, // nết của máy base: lạnh, ít đổi ý, đợi đối thủ đánh hụt là phạt ngay (không đứng ngoài nhử: xem neverBaits)
   specials: [
     tuned(TUNE.rush, {
       name: 'Ora Ora Rush',

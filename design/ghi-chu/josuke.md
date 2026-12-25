@@ -57,3 +57,27 @@ Chọn màu theo **anime** (da hồng cá hồi, giáp xanh băng, gai và ống
 - Mặt giáp Crazy Diamond vẽ mảng phẳng, không có vân kim cương loang như ảnh anime.
 - Đồ vật (thùng gỗ ba trạng thái, mảnh vỡ, đạn) tự vẽ theo năng lực ghi trên wiki, chưa đối chiếu ảnh cảnh cụ thể.
 - Mặt Josuke: KHÔNG đổ bóng mái tóc xuống trán, vùng mắt để trơn (người dùng chốt 2026-12-25).
+
+## Tư liệu cho bộ chiêu (đọc phần chữ trên wiki 2026-12-25, chưa xem ảnh cảnh đánh; trang History đọc phần đánh nhau cùng ngày)
+Trang Crazy_Diamond và Josuke_Higashikata:
+- Đấm xuyên bụng hai người cùng lúc; từng phá được thế thủ của Star Platinum.
+- Bắt viên đạn bắn gần; tập trung thì búng đạn súng trường xa 50 tới 70 m.
+- Ghép vật vỡ quanh địch để nhốt (thùng gỗ). Vật bị chia đôi thì chọn được phần nào làm gốc cho các phần khác bay về.
+- Hiệu ứng boomerang: ép mảnh vỡ bay ngược về phía mình, trúng địch từ sau lưng.
+- Dựng khiên bằng bê tông; đấm thủng tường để thoát rồi sửa lại; phá xe máy để né xe nôi rồi ghép lại.
+- Cố ý ghép sai: đấm cho người dính vào đá (Angelo), vào sách (Terunosuke).
+- Đang giận thì phục hồi ra méo mó. Bị chê tóc thì nổi điên, không thấy gì khác nữa.
+- Tách vật về nguyên liệu (bàn thành gỗ xẻ). Tự kéo mình hay kéo vật tới chỗ có lợi.
+- Không chữa được chính mình, không chữa bệnh, không làm người chết sống lại.
+- Đấu Kira (trang History, tập 37-38): dựng tường bằng bê tông phục hồi để chắn bom khí; Crazy Diamond vẩy máu của Josuke như lưỡi dao áp lực cao (không trúng Kira ở cảnh này, chỉ cắt bong bóng);
+  sau đó đập bình hoa, ném mảnh vỡ có dính máu mình: máu trên mảnh tìm về máu Josuke dính trên áo Kira nên trúng vai; lần sau ném mảnh kính hình trái tim ("glass heart").
+- Đấu Surface: ném mảnh kính, Surface bắt được, phục hồi mảnh kính thì cắt đứt tay gỗ và nhốt nó vào chai.
+- Ảnh: lưỡi máu https://static.jojowiki.com/images/6/6f/latest/20191015215219/Crazy_D%27s_blood_cutter.png ; sửa tường https://static.jojowiki.com/images/1/16/latest/20191015215925/Cdfixeswall.png
+
+## Xe máy và đồ vật của bộ chiêu (xem ảnh 2026-12-25)
+Xe của Rohan, Josuke lái để chạy Highway Star. Trang Highway_Star/Gallery không có (404); ảnh lấy ở trang /Highway_Star và /Josuke_Higashikata/Gallery:
+- Manga, Crazy Diamond đấm vỡ xe rồi ghép lại lúc Josuke vẫn cầm lái: 8/81/latest/20210919051003/CrazyDiamondMotorcycle.PNG
+- Anime, toàn xe: 5/5e/latest/20191015212728/Josuke_flees_HS.png ; tay lái: d/d5/latest/20191015220141/HS_chasing_Josuke.png
+- Hình dáng: mô tô cổ điển, một đèn pha tròn to mạ crôm, hai gương tròn trên cần dài, ghi đông bạc tay nắm đen, phuộc trước bạc dài, máy bạc nhiều gờ, ống xả crôm, hai bánh to, yên đen.
+- Màu: anime bình xăng đỏ sẫm, bản manga tô xanh lam. Chọn theo ANIME.
+- Tự vẽ thêm: vành năm nan, đuôi xe, đèn hậu; chỉ vẽ một gương vì nhìn nghiêng. Tường bê tông, sỏi tự vẽ. Lưỡi máu theo ảnh (liềm đỏ sẫm viền hồng, giọt văng). Vết ghép tường phát sáng vàng theo ảnh sửa tường.

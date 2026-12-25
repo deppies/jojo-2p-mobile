@@ -7,6 +7,7 @@
 // Mọi trạng thái nằm trong s nên Mandom tua được; xác và máu nằm trong bản lưu của Fighter.
 import { drawStickNodes } from '../sticknodes.js';
 import { move } from './towerman.js';
+import { sfx } from '../audio/sfx.js';
 import { CRUMBLE, END, SOUL_BACK, eraseActors, eraseCamera, eraseInit, eraseSkip, eraseUpdate } from './timeerase.js';
 
 const FLOOR = 640;
@@ -171,9 +172,11 @@ export const requiem = {
       s.dir = Math.random() < 0.5 ? 1 : -1;
       go(s, 'rise');
       scene.banner('CHARIOT REQUIEM', '#cfc6ff');
+      sfx(scene, 'requiem_rise', s.x);
     } else if (s.phase === 'rise') {
       if (s.t < RISE) return;
       go(s, 'sleep');
+      sfx(scene, 'sleep');
       for (const f of r.fighters) f.calm();
     } else if (s.phase === 'sleep') {
       const down = s.t < SWAP_AT;

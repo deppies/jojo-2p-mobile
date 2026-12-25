@@ -1,0 +1,17 @@
+{
+  "source": "tai-ve/motorbike crash.mp3",
+  "about": "Tiếng xe máy người dùng đưa, 2026-12-25, để làm xe của Josuke. Tả theo hình sóng và phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"mx-01.mp3","from":0.1,"to":3,"note":"xe lao tới, máy nổ to rồi nhỏ","used":""},
+    {"file":"mx-02.mp3","from":3,"to":6.08,"note":"xe chạy, có tiếng rít dâng lên ngay trước cú đâm","used":""},
+    {"file":"mx-03.mp3","from":6.08,"to":6.49,"note":"cú đâm đầu, vỡ kim loại","used":"bike_smash"},
+    {"file":"mx-04.mp3","from":6.49,"to":6.98,"note":"đổ vỡ lạo xạo","used":"bike_boom"},
+    {"file":"mx-05.mp3","from":6.98,"to":7.45,"note":"cú va đập nặng nhất, rền","used":"bike_ram, bike_boom"},
+    {"file":"mx-06.mp3","from":7.45,"to":7.68,"note":"mảnh vụn nhỏ","used":""}
+  ],
+  "game": [
+    {"name":"bike_ram","from":6.98,"to":7.45,"level":-6,"in":0.002,"out":0.08},
+    {"name":"bike_smash","from":6.085,"to":6.8,"level":-8,"in":0.002,"out":0.3},
+    {"name":"bike_boom","level":-5,"out":1.2,"layers":[{"from":6.49,"to":7.45,"in":0.002,"out":0.08},{"source":"tai-ve/Planet waves.mp3","from":25.335,"to":28.6,"in":0.002,"out":1.4}]}
+  ]
+}

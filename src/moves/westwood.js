@@ -6,6 +6,8 @@ import Phaser from 'phaser';
 import { tuned } from '../specials.js';
 import { showReach } from '../reach.js';
 import { standsFirm } from './ringo.js';
+import { lead } from '../comsharp.js';
+import { sfx } from '../audio/sfx.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -259,11 +261,13 @@ export function meteorBlow(p, target) {
 export function endMeteor(scene, p) {
   afterglow(scene, p);
   if (p.end === 'boom') {
+    sfx(scene, 'meteor_boom', p.x, { rate: p.big ? 0.8 : 1 });
     blast(scene, p.x, p.y, p.r / 24 * 0.6, p);
     scene.cameras.main.shake(110, 0.005);
     return;
   }
   // Tan ngay trước mặt Westwood: vệt sáng rã thành tàn lửa và khói bay lướt qua hai bên
+  sfx(scene, 'meteor_melt', p.x);
   const a = Math.atan2(p.vy, p.vx);
   for (let i = 0; i < 12; i++) {
     const side = i % 2 ? 1 : -1;
@@ -277,6 +281,7 @@ export function endMeteor(scene, p) {
 
 // Trúng người: vệt trắng bùng thành lửa, cả trận khựng
 export function meteorHit(scene, p) {
+  sfx(scene, 'meteor_hit', p.x, { rate: p.big ? 0.8 : 1 });
   afterglow(scene, p);
   blast(scene, p.x, p.y, (p.r / 24) * 1.15, p);
   scene.cameras.main.shake(p.big ? 340 : 260, p.big ? 0.02 : 0.015);
@@ -474,6 +479,7 @@ export function gripSpot(h, now) {
 export function tossOut(scene, f, o, aim, now) {
   f.tossAt = now;
   f.tossDir = aim;
+  sfx(scene, 'throw', f.x);
   f.busyUntil = Math.max(f.busyUntil, now + FOLLOW);
   f.rootUntil = Math.max(f.rootUntil, now + FOLLOW);
   if (now >= f.stuckUntil) for (const p of [f.torso, f.head]) M.Body.setVelocity(p, { x: f.face * 7, y: p.velocity.y });
@@ -647,13 +653,23 @@ function incoming(me, now) {
 }
 
 // Thiên thạch sắp tới: đứng sao cho đối thủ ở đúng phía nó bay tới và không quá xa. null: đi lại bình thường
+// Máy base: có nên vươn tay túm lúc này không. Đang có thiên thạch tới thì canh túm sát giờ, giữ đối thủ lại cho nó đập trúng;
+// thiên thạch gọi được ngay thì gọi trước đã
+export function grabNow(me, now) {
+  const { due } = incoming(me, now);
+  if (due > 0) return due > 420 && due < 1250;
+  return [TUNE.meteor, TUNE.giant].every((t) => me.specialReady(now, me.char.specials.findIndex((sp) => sp.tune === t)) < 1);
+}
+
 export function guardStand(me, foe, now) {
   const { due, side } = incoming(me, now);
-  if (!(due > 0 && due < 1500) || !side) return null;
+  if (!(due > 0 && due < (me.sharp ? 2600 : 1500)) || !side) return null;
   const dx = foe.x - me.x;
   const s = Math.sign(dx) || 1;
   if (s !== side) return { move: s, jump: Math.abs(dx) < 140 }; // đang sai phía: vượt qua đối thủ
-  return { move: Math.abs(dx) > 240 ? s : 0 };
+  // Máy base: đối thủ vừa đánh xong, chưa đánh lại được, hay thiên thạch sắp tới: áp hẳn vào mà túm
+  const close = me.sharp && (due < 1300 || foe.basicReadyAt - now > 350);
+  return { move: Math.abs(dx) > (close ? 75 : 240) ? s : 0 };
 }
 
 // Nên dùng chiêu nào lúc này: { slot, odds } (odds: tỉ lệ tung mỗi khung hình), null: chưa cần
@@ -668,11 +684,22 @@ export function westwoodPlan(me, foe, dist, now) {
   const { due } = incoming(me, now);
   const falling = due > 250; // đã có viên đang trên đường tới: giữ đối thủ lại cho nó trúng
   const level = Math.abs(foe.torso.position.y - me.torso.position.y) < 70;
+  if (me.sharp && !falling && dist > 60) {
+    // Máy base: gọi thiên thạch trước rồi mới áp sát; hai viên cùng sẵn thì để viên to cho lúc khoá được
+    if (ok(TUNE.meteor)) return go(TUNE.meteor, 0.08);
+    if (ok(TUNE.giant) && !ok(TUNE.deadlock)) return go(TUNE.giant, 0.08);
+  }
+  if (me.sharp) {
+    // Khoá, đá không lao: chỉ ra tay khi tính ra lúc tay chân vươn tới thì họ còn đứng đó
+    const near = (b, r) => dist < 220 && ok(b) && ((at2) => at2.d < r && Math.abs(at2.dy) < 60)(lead(me, foe, b.windup + 40));
+    if (near(TUNE.deadlock, 88)) return { ...go(TUNE.deadlock, 0.6), now: true };
+    if (near(TUNE.kick, 100) && !(ok(TUNE.deadlock) && falling)) return { ...go(TUNE.kick, 0.5), now: true };
+  } else
   // Khoá và đá phải đứng sát: quyết từ xa hơn tầm một quãng rồi ComAI đi tới (close: hụt tầm thì thôi, không tung bừa)
   if (dist < TUNE.deadlock.range + 90 && level && ok(TUNE.deadlock)) return { ...go(TUNE.deadlock, falling ? 0.25 : 0.12), close: true };
   // Đang chờ thiên thạch thì để dành cú đá tới lúc nó sắp tới, hất người vào đường bay
-  if (falling && due < 750 && dist < TUNE.kick.range + 50 && level && ok(TUNE.kick)) return { ...go(TUNE.kick, 0.3), close: true };
-  if (dist < TUNE.kick.range + 50 && level && ok(TUNE.kick)) return { ...go(TUNE.kick, falling ? 0.04 : 0.08), close: true };
+  if (!me.sharp && falling && due < 750 && dist < TUNE.kick.range + 50 && level && ok(TUNE.kick)) return { ...go(TUNE.kick, 0.3), close: true };
+  if (!me.sharp && dist < TUNE.kick.range + 50 && level && ok(TUNE.kick)) return { ...go(TUNE.kick, falling ? 0.04 : 0.08), close: true };
   if (dist > 140 && dist < TUNE.giant.range && ok(TUNE.giant)) return go(TUNE.giant, 0.045);
   if (dist > 140 && dist < TUNE.meteor.range && ok(TUNE.meteor)) return go(TUNE.meteor, 0.045);
   return null;
@@ -717,10 +744,12 @@ const westwood = {
   gait: GAIT,
   standMelee: false, // Planet Waves không đánh cận chiến: Westwood tự đánh
   look: { sn: 'westwood' }, // hình vẽ trong src/sticknodes.js
-  standLook: { sn: 'planetWaves', aura: 0xff6a2a },
+  standLook: { sn: 'planetWaves', aura: [0xff4a1c, 0xffd596, 0xff8c3c] },
   standMoves: ['Meteor Call', 'Giant Meteor'], // Planet Waves chỉ hiện khi gọi thiên thạch
   basic: TUNE.basic,
+  basicSpan: 130, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
   // inClinch: tung được cả lúc đang khoá Deadlock
+  habits: { space: 0, wait: 0, punish: 1, cast: 6 }, // nết của máy base: hung hãn, lao vào túm
   specials: [
     tuned(TUNE.deadlock, { name: 'Deadlock', run: (f, opp, now) => reachOut(f, now, TUNE.deadlock, false) }),
     tuned(TUNE.kick, { name: 'Boot Kick', run: (f, opp, now) => bootKick(f, now) }),

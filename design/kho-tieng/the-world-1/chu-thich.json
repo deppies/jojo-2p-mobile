@@ -1,0 +1,21 @@
+{
+  "source": "tai-ve/The world 1.webm",
+  "about": "Bản phối mẫu The World người dùng tự làm, 2026-12-25: giọng hô và tiếng động ghép sẵn từng chiêu, không có nhạc. Nhiều tiếng nằm rời trong the-world-2. Mô tả dựa theo hình sóng, phổ và phép so khớp, chưa nghe bằng tai; lời hô là đoán.",
+  "clips": [
+    {"file": "tw1-01.mp3", "from": 2.71, "to": 3.45, "note": "ầm nặng rung, to ngay từ đầu, bị cắt cụt sau 0,6 giây, không giọng; là khúc đầu của tw2-02, dùng bản đó thì trọn hơn", "used": ""},
+    {"file": "tw1-02.mp3", "from": 3.95, "to": 6.74, "note": "giọng hô hai nhịp (đoán là \"Za Warudo!\") rồi tiếng ầm nặng của Stand hiện ra ở 1,78 giây; giọng trùng tw2-42 và tw2-43, tiếng ầm trùng tw2-02", "used": ""},
+    {"file": "tw1-03.mp3", "from": 7.43, "to": 8.57, "note": "giọng hô MUDA! một tiếng kéo dài, sạch, cuối bị cắt hơi cụt; trùng khúc cuối của tw2-45", "used": ""},
+    {"file": "tw1-04.mp3", "from": 9.15, "to": 10.3, "note": "giọng hô MUDA! như tw1-03 kèm cú đấm nặng ở 0,15 giây; cú đấm trùng tw2-22", "used": ""},
+    {"file": "tw1-05.mp3", "from": 11.17, "to": 15.07, "note": "giọng hô MUDA liên tục khoảng 17 tiếng rồi một tiếng kéo dài 0,75 giây, sạch; hợp đấm liên hoàn tới 3 giây", "used": "muda_rush (giọng hô Muda Muda Rush), muda_big (tiếng hô của Breaker)"},
+    {"file": "tw1-06.mp3", "from": 15.57, "to": 19.6, "note": "như tw1-05 kèm loạt đấm dồn dập phía dưới", "used": ""},
+    {"file": "tw1-07.mp3", "from": 20.63, "to": 25.7, "note": "giọng hô MUDA liên tục khoảng 4,8 giây, mở đầu chậm rồi nhanh dần, sạch; hợp đấm liên hoàn dài hay chiêu tối thượng", "used": ""},
+    {"file": "tw1-08.mp3", "from": 26.88, "to": 32.47, "note": "như tw1-07 kèm loạt đấm, cuối có cú đấm nặng (trùng tw2-22) ở 4,7 giây", "used": ""},
+    {"file": "tw1-09.mp3", "from": 32.93, "to": 35.95, "note": "giọng hô hai câu (đoán là \"Za Warudo! Toki yo tomare!\") trên tiếng dừng thời gian, tiếng ngân cao dâng lên rồi khựng; tiếng động phía dưới giống tw2-04. Giọng dính tiếng động nên không tách riêng được", "used": ""},
+    {"file": "tw1-10.mp3", "from": 37.18, "to": 38.91, "note": "tiếng trầm rất dày kèm tiếng ngân cao dâng dần rồi tắt phụt; nằm ngay sau câu dừng thời gian nên có thể là lúc thời gian chạy lại; gần giống tw2-06, bản đó không bị cắt cụt", "used": ""},
+    {"file": "tw1-11.mp3", "from": 39.83, "to": 40.9, "note": "cú nổ trầm rất nặng, bật ngay từ đầu, tắt dần 1 giây; trùng tw2-20, dùng bản đó", "used": ""}
+  ],
+  "game": [
+    {"name": "muda_rush", "from": 12.07, "to": 15, "gain": 3, "in": 0.004, "out": 0.04},
+    {"name": "muda_big", "from": 14.14, "to": 14.99, "gain": 3, "in": 0.004, "out": 0.08}
+  ]
+}

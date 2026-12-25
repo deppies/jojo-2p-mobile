@@ -5,6 +5,7 @@
 import { begin } from './figures/core.js';
 import { px } from './figures/props.js';
 import { ITEMS } from './figures/stick/index.js';
+import { sfx } from './audio/sfx.js';
 
 const MOST = 160; // nhiều nhất bấy nhiêu giọt cùng lúc
 const DARK = 0x7d0912;
@@ -40,6 +41,7 @@ export function bulletWound(scene, p, target, touchedStand) {
   // Trúng Stand thì vết thương hiện trên người dùng
   const at = touchedStand ? T : { x: p.x - dx * back, y: p.y - dy * back };
   bleed(scene, at.x, at.y, dx, dy, p.damage);
+  sfx(scene, 'bullet_hit', at.x);
 }
 
 export function stepBlood(scene, dt) {

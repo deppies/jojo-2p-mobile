@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "tai-mp3": "node tools/mp3-public.js",
+    "tieng": "node tools/sound-list.js"
   },
   "dependencies": {
     "phaser": "^3.90.0"

@@ -9,9 +9,12 @@ import { S, begin, drawBody, rigOf } from '../figures/core.js';
 import { LOOKS } from '../figures/index.js';
 import { tintOf } from '../draw.js';
 import { FALL_Y } from '../terrain.js';
+import { chance } from '../chance.js';
 import { tuned } from '../specials.js';
 import { showReach } from '../reach.js';
 import { flash, starShape } from '../barrage.js';
+import { sureRush } from '../comsharp.js';
+import { sfx } from '../audio/sfx.js';
 import { flurryLine, gapTo, inFlurry, mix, out3, punchImpact, seg, standLegs, startFlurry, stepFlurry, unit } from '../flurry.js';
 
 const M = Phaser.Physics.Matter.Matter;
@@ -258,6 +261,7 @@ export function startRubble(f, now) {
 function raiseRubble(scene, f) {
   const R = TUNE.rubble;
   const at = slamSpot(f);
+  sfx(scene, 'slam_up', at.x);
   scene.cameras.main.shake(150, 0.011);
   scene.hitstop(70);
   scene.puff(at.x, at.y - 2);
@@ -934,6 +938,7 @@ export function drawLaunched(g, p) {
 
 // Viên đá vỡ (rơi xuống đất, trúng người, hay bị thiên thạch khổng lồ xuyên qua): mảnh vụn và bụi
 export function crumble(scene, x, y, r) {
+  sfx(scene, 'rubble_break', x);
   scene.puff(x, y);
   for (let i = 0; i < 7; i++) {
     const a = -Math.PI * (0.1 + (0.8 * i) / 6);
@@ -1032,7 +1037,12 @@ export function salePlan(me, foe, gap, now, scene) {
   const crush = over >= 2 || (over && (stuck || foe.hp <= TUNE.rubble.damage));
   if ((shots || over) && ready(1)) return { slot: 1, odds: shots || crush ? 0.25 : 0.03, now: true };
   const storm = foe.gunMode === 'fan'; // Ringo đang xả đạn: đấm liên hoàn chặn hết
-  if (ready(0) && ((gap < 135 && Math.abs(dy) < 80) || (storm && gap < 420))) return { slot: 0, odds: storm ? 0.5 : stuck ? 0.2 : 0.06, now: storm };
+  if (me.sharp && ready(0) && !storm && gap < 200) {
+    if (sureRush(me, foe, TUNE.barrage)) return { slot: 0, odds: 0.5, now: true };
+  } else if (ready(0) && ((gap < 135 && Math.abs(dy) < 80) || (storm && gap < 420))) return { slot: 0, odds: storm ? 0.5 : stuck ? 0.2 : 0.06, now: storm };
+  // Máy base: chân đối thủ dính bẫy còn đủ lâu, mình đứng ngoài tầm tay họ: gõ Tap Shot, họ không chạy được
+  const held = me.sharp && foe.pins.length ? Math.max(...foe.pins.map((n) => n.until)) - now : 0;
+  if (held > TUNE.tapShot.tap + 300 && ready(2)) return gap > 225 ? { slot: 2, odds: 1, now: true } : null;
   // Gõ đạn mất 3 giây: chỉ khi đối thủ không kịp chạy tới (kẻ bắn xa thì không chạy tới)
   if (ready(2) && gap > (stuck || foe.reloadAt ? 220 : foe.char.gun ? 380 : 620)) return { slot: 2, odds: stuck ? 0.3 : 0.04, slow: true };
   if (ready(3) && !rocks && gap < TUNE.rubble.range) return { slot: 3, odds: 0.035 };
@@ -1041,6 +1051,12 @@ export function salePlan(me, foe, gap, now, scene) {
 }
 
 // Trả về { move } muốn đi, { basic, aim } ra Kinetic Punch; null nếu đánh như thường
+// Máy base: đối thủ đang chạy thẳng vào và đòn nối theo đã sẵn thì mới đặt bẫy trước chân họ
+function baitTrap(me, foe, gap, now) {
+  const run = -Math.sign(foe.x - me.x) * foe.torso.velocity.x;
+  return run > 3 && gap > (230) && foe.isGrounded() && (me.specialReady(now, 0) >= 1 || me.specialReady(now, 2) >= 1) && chance(0.2);
+}
+
 export function saleAdvice(me, foe, now, scene) {
   const { kw } = me;
   if (!kw) return null;
@@ -1090,18 +1106,20 @@ export function saleAdvice(me, foe, now, scene) {
   const s = Math.sign(foe.x - me.x) || 1;
   const held = foe.pins.length && Math.max(...foe.pins.map((n) => n.until)) - now;
   const set = kw.traps.some((t) => Math.abs(t.x - foe.x) < 110);
-  if (ready && !set && me.floorY - o.y < 125 && !(held > 350) && gap < 430 && Math.random() < 0.03) {
+  if (ready && !set && me.floorY - o.y < 125 && !(held > 350) && gap < 430 && (me.sharp ? baitTrap(me, foe, gap, now) : chance(0.03))) {
     // Đặt bẫy: đối thủ ở gần thì ngay dưới chân họ, còn xa thì trước đường họ đi tới
     const dx = Math.max(40, Math.min(gap, 135));
     if (!scene.terrain.isPit(me.x + s * dx)) return { basic: true, aim: unit(s * dx, me.floorY - o.y + 28) };
   }
+  // Máy base: vừa bẫy được, Tap Shot đã sẵn: lùi ra khỏi tầm tay rồi gõ
+  if (me.sharp && held > TUNE.tapShot.tap + 300 && me.specialReady(now, 2) >= 1 && gap <= 235) return { move: -s, stay: true };
   // Đối thủ đang bị ghim mà đấm liên hoàn đã sẵn: lao vào
   if (held > 300 && gap > 120 && me.specialReady(now, 0) >= 1) return { move: s, stay: true };
   // Đối thủ đang bị ghim: trong tầm thì đấm, chưa đấm được thì lùi ra khỏi tầm tay họ
   if (held && ready && gap < 170) return { basic: true, aim: toFoe };
   if (held && gap < 230 && me.specialReady(now, 0) < 1) return { move: -s, stay: true };
   // Chưa đấm được mà đối thủ áp sát, sắp ra đòn: có lúc lùi ra
-  if (!ready && gap < 190 && foe.basicReadyAt - now < 150 && Math.random() < 0.1) return { move: -s, stay: true };
+  if (!ready && gap < 190 && foe.basicReadyAt - now < 150 && chance(0.1)) return { move: -s, stay: true };
   // Đá đang treo, Release đã sẵn: đứng dưới đá nhử đối thủ vào, đừng đuổi theo ra ngoài
   if (!foe.char.gun && gap > 150 && gap < 420 && me.specialReady(now, 1) >= 1) {
     const rocks = scene.projectiles.filter((p) => isRubble(p) && mine(me)(p));
@@ -1135,8 +1153,10 @@ const sale = {
   gait: GAIT,
   standMelee: true, // Kraft Work là Stand cận chiến: Stand ra đánh thay Sale
   look: { sn: 'sale' }, // hình vẽ trong src/figures/stick/sale.js
-  standLook: { sn: 'kraftWork', aura: 0x4dff7a },
+  standLook: { sn: 'kraftWork', aura: [0xff4136, 0xffd0c0, 0xff8f74] },
   basic: TUNE.basic,
+  basicSpan: 190, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
+  habits: { space: 1, bait: 2600, punish: 1, wait: 0.7 }, // nết của máy base: cẩn thận, tính toán, chờ thời
   specials: [
     tuned(TUNE.barrage, {
       name: 'Kinetic Barrage',
@@ -1154,6 +1174,7 @@ const sale = {
       can: hasPinned,
       dry(f) {
         f.scene.popText(f, 'NOTHING LOCKED', '#4dff7a'); // không có gì để thả: không mất hồi chiêu
+        sfx(f.scene, 'denied', f.x);
       },
       run(f, opp, now) {
         startRelease(f, now);

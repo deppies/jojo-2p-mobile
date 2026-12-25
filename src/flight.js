@@ -37,6 +37,12 @@ export function newFlight(f) {
 
 // Bắt đầu bay với vận tốc vx, vy. o: { strong, blood, stun }
 export function blowAway(f, vx, vy, now, o = {}) {
+  if (f.scene.noKnock && f.hp > 0) {
+    // Trang chỉnh số, nút Tắt knockback: chỉ khựng tại chỗ
+    f.slamUntil = 0;
+    f.staggerUntil = now + R.hit.stagger;
+    return;
+  }
   const v = Math.hypot(vx, vy) || 1;
   Object.assign(f, {
     flyFrom: now, flyDir: Math.sign(vx) || f.face, flyX: vx / v, flyY: vy / v, flyV: v, flyVx: vx,

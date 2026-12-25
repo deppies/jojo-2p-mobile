@@ -10,6 +10,8 @@ import KeysScene from './KeysScene.js';
 import { BASE_H, gameWidth, watchScreenSize } from './screen.js';
 import { TUNE as RULES } from './rules.js';
 import { CHARACTERS } from './characters.js';
+import { initAudio } from './audio/engine.js';
+import { loadSettings } from './settings.js';
 
 // Cấu hình game: cao 720, rộng 1280-2000 theo tỉ lệ màn hình để phủ kín, không hở hai bên (xem screen.js).
 // Vật lý dùng Matter.js có sẵn trong Phaser 3.
@@ -41,6 +43,7 @@ const config = {
 
 const game = new Phaser.Game(config);
 watchScreenSize(game);
+initAudio(loadSettings().volume);
 if (import.meta.env.DEV) {
   // Chỉ để kiểm tra khi phát triển (không có trong bản game): skill web-game-playtest đọc trạng thái trận ở đây
   window.game = game;

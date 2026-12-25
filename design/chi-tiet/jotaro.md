@@ -30,7 +30,7 @@ Người dùng đã chốt (2026-12-24):
   | 4 | Star Platinum: The World | – | 45 giây | 0,5 giây |
 - Người sau bấm dừng thời gian: đòn đang dồn lên họ nổ ngay lúc đó (đủ giết thì thua luôn). Lúc cả hai cùng cử động thì đòn trúng ai nổ luôn trên người đó. Ai đang đứng yên thì đòn trúng họ lại dồn tới hết giờ.
 - Sóng đảo màu lúc bắt đầu: khoảng 1 giây, chưa tính vào 5 giây, cả hai đứng yên.
-- KHÔNG có aura vàng quanh Jotaro, chỉ giữ màu thật. KHÔNG hiện đồng hồ hay dấu hiệu sắp hết giờ, người chơi tự canh.
+- KHÔNG có aura vàng riêng của chiêu quanh Jotaro, chỉ giữ màu thật. Aura Stand bình thường thì vẫn hiện như ngoài lúc dừng (người dùng yêu cầu 2026-12-25): người còn cử động aura vẫn cháy, người bị dừng aura đứng yên và ngả lạnh theo họ (timestop.js). KHÔNG hiện đồng hồ hay dấu hiệu sắp hết giờ, người chơi tự canh.
 
 Claude đặt, người dùng đã duyệt 2026-12-24:
 - Lúc dừng: hồi chiêu của Jotaro vẫn chạy, của đối thủ thì đứng. Vật bay, bẫy, cơ chế map đứng yên, chạm vào không sao; thời gian chạy lại mới có tác dụng. 6 giây tua của Ringo không tính quãng dừng.

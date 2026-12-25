@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nghe tiếng</title>
+<style>
+body{margin:0;padding:20px;background:#1d1330;color:#eee;font:15px/1.4 system-ui,sans-serif}
+h1{margin:0 0 4px;font-size:22px;color:#ffd84a}
+p{margin:0 0 14px;color:#c9b8ea}
+h2{margin:22px 0 8px;font-size:16px;color:#ffd84a}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+button{text-align:left;padding:9px 12px;border:1px solid #5a3f86;border-radius:6px;background:#2a1640;color:#fff;font:inherit;cursor:pointer}
+button:hover{border-color:#ffd84a}
+button:disabled{opacity:.4;cursor:default;border-color:#5a3f86}
+button:active{background:#4a2c6e}
+small{display:block;color:#a893cf}
+</style></head>
+<body><h1>Nghe tiếng</h1><p>Bấm để nghe. Tên nhỏ bên dưới là tên tiếng: ô mờ là chưa có tiếng, muốn thêm thì bỏ file cùng tên vào src/audio/files/.</p>
+<div id="all"></div><script type="module" src="./nghe-tieng.js"></script></body></html>

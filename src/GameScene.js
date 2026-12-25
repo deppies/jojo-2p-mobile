@@ -4,7 +4,7 @@ import { timeSkip } from './timeskip.js';
 import Fighter, { segDist } from './Fighter.js';
 import Controls from './Controls.js';
 import { getCharacter } from './characters.js';
-import ComAI from './ComAI.js';
+import ComAI, { TEST_AIS } from './ComAI.js';
 import { loadSettings } from './settings.js';
 import { StageRunner, getStage, pickStage } from './stages/index.js';
 import { tinted } from './draw.js';
@@ -18,12 +18,16 @@ import { bulletWound, drawBlood, stepBlood } from './blood.js';
 import { TUNE as SALE, catchOnBody, claim, crumble, drawLaunched, hitRubble, placeTrap, punchPinned, stepBarrage, stepSale } from './moves/sale.js';
 import { drawCylinder } from './moves/ringo.js';
 import { inhaleGuard, oraImpact, stepFinger, stepInhale } from './moves/jotaro.js';
-import { drawKnifeTrail, stepBlink, stepHung, stepKnives, stickKnife } from './moves/dio.js';
+import { drawKnifeTrail, stepBlink, stepHung, stepDonut, stepKnives, stickKnife } from './moves/dio.js';
+import { bikeHit, boomLoose, drawJosukeBack, drawJosukeFront, drawJosukeShot, dropBike, jailBlow, rushSeal, rushWall, steerHeart, stepJosuke, stepJosukeMove, stepLoose, strikeWalls, syncWalls, wallCatch } from './moves/josuke.js';
 import { punchImpact, stepActing, stepFlurry } from './flurry.js';
 import { clearStop, drawStop, haltedInput, newStopArt, stashHit, stepStop } from './timestop.js';
 import { showReach } from './reach.js';
 import { addCrack, drawCracks, drawRibbons, stepCracks, stickTo } from './flight.js';
 import { TUNE as RULES } from './rules.js';
+import { sfx } from './audio/sfx.js';
+import { play } from './audio/engine.js';
+import { rushHit, stepSounds } from './audio/watch.js';
 
 const REWIND_MS = 6000; // Mandom quay lại bao xa
 const REWIND_PLAY_MS = 1000; // cảnh tua ngược chiếu trong bao lâu
@@ -62,6 +66,8 @@ export default class GameScene extends Phaser.Scene {
     this.charIds = (data && data.chars) || ['westwood', 'sale'];
     this.mode = (data && data.mode) || 'pvp';
     this.stageId = data && data.stage;
+    this.skipping = false; // trang chỉnh số đang tính thẳng tới kết quả (design/xem-ket-qua.js)
+    this.comLevels = data && data.levels; // trang chỉnh số chọn mức khó riêng cho từng máy; trong game thì theo Settings
   }
 
   // Mọi vật thể tạo trong fn thuộc lớp 'world' (camera trận đấu), 'ui' (đứng yên trên màn hình) hoặc 'bg' (nền xa)
@@ -95,6 +101,7 @@ export default class GameScene extends Phaser.Scene {
     this.now = 1000; // đồng hồ của trận: đứng lại khi tạm dừng, khựng vì trúng đòn hay thời gian ngưng đọng
     this.hold = 0; // còn khựng bao lâu (ms thật)
     this.stop = null; // thời gian đang bị dừng (src/timestop.js)
+    this.heard = null; // trạng thái khung trước, để biết lúc nào phát tiếng (src/audio/watch.js)
     this.art = null;
     this.inputs = null;
     this.clashAt = 0;
@@ -128,7 +135,11 @@ export default class GameScene extends Phaser.Scene {
       f.hp = f.maxHp;
     }
     // Ai do máy điều khiển: PvP không ai, đấu máy thì người 2, COM VS COM thì cả hai
-    this.ais = [this.mode === 'cvc' ? new ComAI() : null, this.mode !== 'pvp' ? new ComAI() : null];
+    this.ais = [0, 1].map((i) => {
+      if (this.mode !== 'cvc' && (i === 0 || this.mode === 'pvp')) return null;
+      const level = this.comLevels?.[i] || this.settings.level;
+      return new (TEST_AIS[level] || ComAI)(level);
+    });
     this.keepHistory = chars.some((c) => c.rewinds); // chỉ lưu khi có Mandom trong trận
 
     this.gfx = useMesh(this.add.graphics());
@@ -172,6 +183,7 @@ export default class GameScene extends Phaser.Scene {
     this.cam = null;
     this.camTurn = null;
     this.updateCamera(0);
+    sfx(this, 'match_start');
 
     // Phát hiện cú đấm trúng
     // (cả lúc mới chạm và lúc đang chạm, để đấm liên tiếp vẫn tính từng cú)
@@ -246,6 +258,7 @@ export default class GameScene extends Phaser.Scene {
 
   pauseGame() {
     if (this.over || this.scene.isPaused()) return;
+    play('ui_pause');
     this.scene.pause();
     this.scene.launch('PauseScene', { chars: this.charIds, mode: this.mode, stage: this.stageId, stageName: this.stage.def.name, tip: this.stage.gimmick ? this.stage.def.tip : '' });
   }
@@ -374,18 +387,20 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // ---------- Cơ chế của màn đấu tác động lên người ----------
-  // o: { damage, vx, vy, text, color, dir, force, big, stun }. Trả về true nếu trúng.
+  // o: { damage, vx, vy, text, color, dir, force, big, stun, sfx: tên tiếng riêng }. Trả về true nếu trúng.
   hazard(f, o) {
     if (this.over || f.hp <= 0) return false;
     const now = this.now;
     if (now < f.iframeUntil && !o.force) return false;
     let damage = inhaleGuard(f, this.now, Math.max(1, Math.round(o.damage * this.settings.dmgMul)));
     f.hurt(damage, o.vx, o.vy, now, o);
+    sfx(this, o.sfx || (o.big ? 'hit_heavy' : 'hit_mid'), f.x);
     if (o.text) this.popText(f, o.text, o.color || '#ffffff');
     this.burst(f.x, f.torso.position.y, o.big ? 30 : 18, 0xffffff);
     this.cameras.main.shake(o.big ? 160 : 90, o.big ? 0.01 : 0.005);
     this.hitstop(o.big ? HITSTOP_HEAVY : HITSTOP_LIGHT);
     if (f.hp <= 0) this.endMatch(f === this.p1 ? this.p2 : this.p1);
+    bikeHit(f, now); // đang lái xe máy: xe nổ
     return true;
   }
 
@@ -398,6 +413,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.over) return;
     f.hp = Math.min(f.maxHp, f.hp + n);
     this.popText(f, '+' + n + ' HP', '#8aff9a');
+    sfx(this, 'heal', f.x);
     this.burst(f.x, f.torso.position.y, 20, 0x8aff9a);
   }
 
@@ -414,6 +430,7 @@ export default class GameScene extends Phaser.Scene {
       this.burst(f.x, f.torso.position.y, 30, 0xa86aff);
     }
     this.uiFlash(0xc8a0ff);
+    sfx(this, 'soul_swap');
   }
 
   uiFlash(color) {
@@ -448,6 +465,7 @@ export default class GameScene extends Phaser.Scene {
     f.slamUntil = 0;
     const up = f.flyY < 0 ? 1 : -1; // mặt đất thì hướng ra là lên trên
     addCrack(this, x, y, -side, side ? 0 : up, hit);
+    sfx(this, 'slam', x);
     this.slamFx = [...(this.slamFx || []), { f, side }]; // dính lại ở khung sau (đang giữa bước vật lý)
     this.burst(x, y, 24, 0xffe0a0);
     this.shards(x, y, -side, side ? 0 : up);
@@ -486,6 +504,7 @@ export default class GameScene extends Phaser.Scene {
       f.releaseGrip();
       if (f.heldBy) f.heldBy.releaseGrip();
       if (f.frozenUntil) f.unfreeze(this.now);
+      dropBike(f); // rơi vực thì mất xe
       const x = this.terrain.safeX(Phaser.Math.Clamp(f.x, 120, this.worldW - 120));
       f.shift(x - f.x, this.terrain.h(x) - 430 - f.torso.position.y, true);
       f.launch(0, 2);
@@ -495,6 +514,7 @@ export default class GameScene extends Phaser.Scene {
       f.stunUntil = this.now + 350;
       f.slamUntil = 0;
       this.popText(f, 'OUT!', '#ff7a5a');
+      sfx(this, 'fall_out', f.x);
       this.cameras.main.shake(160, 0.01);
       if (f.hp <= 0) {
         f.stunUntil = Infinity;
@@ -532,6 +552,7 @@ export default class GameScene extends Phaser.Scene {
     this.burst(x, y, 34, 0xffffff);
     this.burst(x, y, 20, GOLD);
     this.popText(attacker, 'CLASH!', '#ffffff');
+    sfx(this, 'clash', x);
     this.cameras.main.shake(140, 0.008);
     this.hitstop(HITSTOP_PERFECT);
     return true;
@@ -553,8 +574,10 @@ export default class GameScene extends Phaser.Scene {
     if (mul !== 1) atk = { ...atk, damage: Math.max(1, Math.round(atk.damage * mul)) };
     const guarded = inhaleGuard(target, now, atk.damage); // đang Inhale: giảm sát thương
     if (guarded !== atk.damage) atk = { ...atk, damage: guarded };
+    if (now >= target.iframeUntil) atk = jailBlow(attacker, target, atk); // đang bị nhốt trong tường của Josuke
     const res = target.takeHit(attacker, atk, now);
     if (res.iframe) return res; // đang trong cảnh Chariot Requiem: miễn đòn
+    if (!(atk.flurry && rushHit(attacker))) sfx(this, atk.flurry ? 'flurry_hit' : atk.light ? 'hit_light' : atk.knock >= RULES.hit.strong ? 'hit_heavy' : 'hit_mid', target.x);
     {
       this.cameras.main.shake(atk.light ? 50 : atk.special ? 160 : 110, atk.light ? 0.003 : atk.special ? 0.01 : 0.007);
       if (!atk.flurry) this.hitstop(atk.light ? HITSTOP_LIGHT : HITSTOP_HEAVY); // đấm liên hoàn: khựng từng cú thì mất nhịp
@@ -562,6 +585,7 @@ export default class GameScene extends Phaser.Scene {
       if (atk.onHit && !res.firm) atk.onHit(target, now); // Ringo đang chịu đòn (True Man's World): không bị túm, không bị khóa
     }
     if (target.hp <= 0 && !this.over) this.endMatch(attacker);
+    bikeHit(target, now); // Josuke đang lái xe máy: xe nổ
     return res;
   }
 
@@ -584,6 +608,7 @@ export default class GameScene extends Phaser.Scene {
   // Đòn chạm vào Stand của target: Stand chớp sáng, người dùng mất máu (xem applyHit)
   hitStand(target, at, now) {
     target.standFlashUntil = now + 120;
+    sfx(this, 'stand_hit', at.x);
     this.burst(at.x, at.y, 12, target.char.standColor);
   }
 
@@ -596,6 +621,15 @@ export default class GameScene extends Phaser.Scene {
       const atk = f.attack;
       if (!atk || now >= atk.until) continue;
       if (now < atk.start) continue; // còn đang lấy đà
+      if (atk.jo) {
+        stepJosukeMove(this, f, now); // tường, máu, sỏi, xe máy
+        continue;
+      }
+      if (atk.donut) {
+        stepDonut(this, f, now);
+        continue;
+      }
+      if (strikeWalls(this, f, now)) continue; // tường của Josuke chắn mất
       if (atk.kick) {
         hitKick(this, f, now);
         continue;
@@ -606,6 +640,7 @@ export default class GameScene extends Phaser.Scene {
       }
       if (atk.flurry) {
         if (f.kw) stepBarrage(this, f, now); // Kinetic Barrage: còn ghim vật bay
+        else if (f.jo) stepFlurry(this, f, now, rushWall(f), () => rushSeal(f, now));
         else stepFlurry(this, f, now);
         continue;
       }
@@ -662,6 +697,7 @@ export default class GameScene extends Phaser.Scene {
       const hit = touched || body.some(
         (b) => arm.some((a) => Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y) < 28),
       );
+      if (atk.ora && hit) atk.sent = true; // tiếng trúng riêng (src/audio/watch.js)
       if (atk.ora && !atk.boom && (hit || fist.ext >= 0.95)) {
         atk.boom = true;
         oraImpact(this, f, fist, hit);
@@ -673,6 +709,7 @@ export default class GameScene extends Phaser.Scene {
         punchImpact(this, fist, hit ? 1.5 : atk.spot ? 1 : 0.55);
         if (hit) this.hitstop(HITSTOP_PERFECT); // đấm thẳng, gọn: sức nặng nằm ở cú khựng
         if (atk.spot && !hit) {
+          sfx(this, 'punch_ground', fist.x);
           this.puff(fist.x, fist.y - 2);
           this.cameras.main.shake(70, 0.004);
         }
@@ -767,11 +804,12 @@ export default class GameScene extends Phaser.Scene {
   restore(snap, now) {
     const shift = now - snap.t;
     this.fighters.forEach((f, i) => f.restore(snap.fighters[i], shift));
-    this.projectiles = snap.projectiles.map((p) => ({ ...p, pinUntil: (p.pinUntil || 0) + shift }));
+    this.projectiles = snap.projectiles.map((p) => ({ ...p, pinUntil: (p.pinUntil || 0) + shift, ...(p.boomAt && { boomAt: p.boomAt + shift }) }));
     this.warnings = snap.warnings.map((w) => ({ ...w, until: w.until + shift }));
     this.blood = snap.blood.map((b) => ({ ...b }));
     this.cracks = snap.cracks.map((c) => ({ ...c }));
     this.stage.load(snap.stage); // cơ chế của màn cũng quay lại 6 giây trước
+    syncWalls(this);
   }
 
   // Bản lưu đúng 6 giây trước (chưa đủ 6 giây, hay vừa tua chưa đủ 6 giây, thì bản sớm nhất)
@@ -786,6 +824,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.over || this.rewind || !this.history.length) return;
     const from = this.rewindFrom(now);
     this.rewind = { owner, start: now, special: owner.special, snaps: this.history.slice(from), tick: 0 };
+    sfx(this, 'rewind');
     this.syncWorld();
   }
 
@@ -801,12 +840,14 @@ export default class GameScene extends Phaser.Scene {
     const tick = Math.floor(t * 6);
     if (tick !== this.rewind.tick && t < 1) {
       this.rewind.tick = tick;
+      sfx(this, 'rewind_tick');
       this.cameras.main.shake(60, 0.004); // mỗi giây lùi lại, kim giật một nấc
     }
     if (t < 1) return;
     this.rewind = null;
     // Đồng hồ dừng cứng: khựng cả trận một nhịp
     this.uiFlash(0xd0202c);
+    sfx(this, 'rewind_end');
     this.cameras.main.shake(200, 0.012);
     this.hitstop(HITSTOP_PERFECT);
     // Bỏ hết lịch sử trước chỗ vừa tua về: lần sau (của bất kỳ ai) không lùi quá mốc này được
@@ -879,6 +920,7 @@ export default class GameScene extends Phaser.Scene {
   // Thiên thạch đập xuống đất: vòng sóng dẹt trên mặt đất và đá vụn văng lên
   impact(x, r, floor = this.terrain.h(x)) {
     if (floor > FALL_Y) return;
+    sfx(this, 'meteor_boom', x, { vol: Math.min(1, 0.4 + r / 60) });
     const ring = this.add.ellipse(x, floor, r * 2.2, r * 0.7).setStrokeStyle(4, 0xffb060, 0.9).setDepth(6);
     this.tweens.add({ targets: ring, scaleX: 2.6, scaleY: 1.6, alpha: 0, duration: 380, onComplete: () => ring.destroy() });
     const flash = this.add.circle(x, floor - r * 0.4, r * 1.1, 0xffe2a0, 0.8).setDepth(6);
@@ -905,7 +947,12 @@ export default class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: c, scale: 1.8, alpha: 0, duration: 300, onComplete: () => c.destroy() });
   }
 
-  updateProjectiles(now) {
+  updateProjectiles(now, dt = 0) {
+    if (this.freezeShots) {
+      // Trang chỉnh số, nút Đứng vật bay: treo tại chỗ, không trúng ai, giờ của chúng cũng đứng lại
+      for (const p of this.projectiles) for (const k of ['pinUntil', 'boomAt']) if (p[k]) p[k] += dt;
+      return;
+    }
     for (const p of this.projectiles) {
       if (p.dead) continue;
       const target = p.owner === this.p1 ? this.p2 : this.p1;
@@ -927,6 +974,8 @@ export default class GameScene extends Phaser.Scene {
         else continue;
       }
 
+      if (stepLoose(this, p, now)) continue; // xe máy không người lái
+      steerHeart(p, target);
       const called = isCalled(p); // thiên thạch Westwood vừa gọi: đường bay riêng (moves/westwood.js)
       if (called) {
         if (stepMeteor(this, p)) {
@@ -946,11 +995,11 @@ export default class GameScene extends Phaser.Scene {
       if (!called && (p.y > this.terrain.h(p.x) - p.r * 0.5 || p.x < -50 || p.x > this.worldW + 50)) {
         p.dead = true;
         if (p.kind === 'meteor') this.impact(p.x, p.falling ? p.r * 0.6 : p.r);
-        if (p.kind === 'rubble') crumble(this, p.x, this.terrain.h(p.x), p.r);
+        if (p.kind === 'rubble' || p.kind === 'chunk') crumble(this, p.x, this.terrain.h(p.x), p.r);
         continue;
       }
-      if (hitRubble(this, p)) {
-        // Đá đang ghim của Sale chặn vật bay của đối thủ
+      if (wallCatch(this, p) || hitRubble(this, p)) {
+        // Tường của Josuke, đá đang ghim của Sale chặn vật bay
         p.dead = true;
         if (called) {
           p.end = 'boom';
@@ -1017,6 +1066,7 @@ export default class GameScene extends Phaser.Scene {
       const res = this.applyHit(p.owner, target, { ...force, damage: p.damage, knock: p.knock, special: p.special ?? true, light: p.light, chain: p.chain, basic: p.basic, echoed: p.echoed, dir, onHit: p.onHit }, now);
       if (gun && !res.iframe && !res.redirected) bulletWound(this, p, target, touched);
     }
+    boomLoose(this, now);
     this.projectiles = this.projectiles.filter((p) => !p.dead);
     this.warnings = this.warnings.filter((w) => now < w.until);
   }
@@ -1065,11 +1115,12 @@ export default class GameScene extends Phaser.Scene {
       shape();
     };
     // Hướng bay của viên đạn (đang bị ghim thì giữ hướng cũ)
-    const aim = () => {
+    const aim = (k = p.r / 3.2) => {
       const s = Math.hypot(p.vx, p.vy);
       if (s > 0.5) p.ang = Math.atan2(-p.vy, p.vx);
-      return px(p, p.ang ?? (p.owner.face > 0 ? 0 : Math.PI), p.r / 3.2);
+      return px(p, p.ang ?? (p.owner.face > 0 ? 0 : Math.PI), k);
     };
+    if (drawJosukeShot(g, p, now, body, aim)) return;
     if (isCalled(p) && !p.pinned) {
       drawCalled(g, this, p, now);
     } else if (p.kind === 'meteor') {
@@ -1141,15 +1192,17 @@ export default class GameScene extends Phaser.Scene {
     if (this.over || this.rewind) return;
     this.over = true;
     clearStop(this);
+    sfx(this, 'ko');
     // Cú hạ gục: khựng một nhịp rồi quay chậm
     this.hold = 160;
     this.matter.world.engine.timing.timeScale = 0.35;
     this.time.delayedCall(1100, () => (this.matter.world.engine.timing.timeScale = 1));
     this.uiFlash(0xffffff);
-    this.time.delayedCall(750, () => this.asLayer('ui', () => this.showResult(winner)));
+    this.time.delayedCall(this.skipping ? 60 : 750, () => this.asLayer('ui', () => this.showResult(winner)));
   }
 
   showResult(winner) {
+    play('win');
     const { width, height } = this.scale;
     const i = winner === this.p1 ? 0 : 1;
     const title = this.add
@@ -1173,9 +1226,12 @@ export default class GameScene extends Phaser.Scene {
       const label = this.add.text(width / 2, y, text, { fontSize: '28px', color: '#ffffff' }).setOrigin(0.5).setDepth(21);
       this.pin(btn, 0.5, 0);
       this.pin(label, 0.5, 0);
-      btn.on('pointerdown', onClick);
+      btn.on('pointerdown', () => {
+        play('ui_ok');
+        onClick();
+      });
     };
-    const again = () => this.scene.restart({ chars: this.charIds, mode: this.mode, stage: this.stageId });
+    const again = () => this.scene.restart({ chars: this.charIds, mode: this.mode, stage: this.stageId, levels: this.comLevels });
     const map = () => this.scene.start('StageScene', { chars: this.charIds, mode: this.mode });
     const change = () => this.scene.start('SelectScene', { mode: this.mode });
     const menu = () => this.scene.start('MenuScene');
@@ -1190,10 +1246,10 @@ export default class GameScene extends Phaser.Scene {
     this.pin(hint, 0.5, 0);
     // Phím tắt trùng phím người chơi đã đặt thì bỏ, để đang bấm chiêu dở không nhảy sang màn khác
     const used = this.settings.keys.flatMap((m) => Object.values(m));
-    const quick = (name, code, fn) => used.includes(code) || this.input.keyboard.once('keydown-' + name, fn);
+    const quick = (name, code, fn) => used.includes(code) || this.input.keyboard.once('keydown-' + name, () => (play('ui_ok'), fn()));
     quick('ENTER', 13, again);
     quick('T', 84, map);
-    this.input.keyboard.once('keydown-ESC', change);
+    this.input.keyboard.once('keydown-ESC', () => (play('ui_back'), change()));
     quick('M', 77, menu);
   }
 
@@ -1239,8 +1295,9 @@ export default class GameScene extends Phaser.Scene {
         if (!stopped) {
           stepBlood(this, dt);
           stepCracks(this, dt);
-          this.updateProjectiles(now);
-        } else stepHung(this);
+          this.updateProjectiles(now, dt);
+          stepJosuke(this, now, dt);
+        } else if (!this.freezeShots) stepHung(this);
         this.checkStandHits(now);
         stepSale(this, now, dt);
         for (const f of this.fighters) if (!f.halted) stepActing(f, now);
@@ -1250,6 +1307,7 @@ export default class GameScene extends Phaser.Scene {
       this.checkRage();
     }
     this.updateCamera(real);
+    stepSounds(this, now);
     timeSkip(this, this.stage.skip);
     this.drawAll(now, real);
   }
@@ -1257,7 +1315,10 @@ export default class GameScene extends Phaser.Scene {
   // Máu xuống dưới 25%: hiện chữ MENACING một lần
   checkRage() {
     for (const f of this.fighters) {
-      if (f.raging && !f._raged) this.popText(f, 'MENACING!', '#d08aff');
+      if (f.raging && !f._raged) {
+        this.popText(f, 'MENACING!', '#d08aff');
+        sfx(this, 'menacing', f.x);
+      }
       f._raged = f.raging;
     }
   }
@@ -1278,8 +1339,10 @@ export default class GameScene extends Phaser.Scene {
       this.gfx.clear();
       drawCracks(this.gfx, this);
       for (const f of this.fighters) f.drawAura(this.gfx, now); // aura vẽ dưới cùng, chỉ lộ viền quanh người
+      for (const f of this.fighters) drawJosukeBack(this.gfx, f, now); // tường, xe máy
       for (const f of this.fighters) if (!f.standInFront) f.drawStand(this.gfx, now);
       for (const f of this.fighters) f.draw(this.gfx, now);
+      for (const f of this.fighters) drawJosukeFront(this.gfx, f);
       for (const f of this.fighters) drawRibbons(this.gfx, f, now);
       for (const f of this.fighters) if (f.standInFront) f.drawStand(this.gfx, now);
       this.drawProjectiles(now);

@@ -1,0 +1,26 @@
+{
+  "source": "tai-ve/Mandom.mp3",
+  "about": "Tiếng Mandom (Ringo Roadagain) người dùng đưa, 2026-12-25. Có thể ghi từ phim: giọng nói và tiếng động nằm trên nhạc nền suốt file. Mô tả dựa theo hình sóng và phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file": "md-01.mp3", "from": 0.1, "to": 1.37, "note": "nhạc nền trầm rất nhỏ, dâng dần, không giọng, không có cú nào; chỉ hợp làm nền", "used": ""},
+    {"file": "md-02.mp3", "from": 1.37, "to": 3.68, "note": "giọng người nói một câu dài, có nhiều âm xì rõ, có nhạc nền nhỏ; có thể là Ringo nói, hợp làm lời thoại mở màn hoặc lúc chọn nhân vật", "used": ""},
+    {"file": "md-03.mp3", "from": 3.68, "to": 5.29, "note": "nhạc nền hoặc tiếng gió ầm trầm phồng lên rồi xẹp, không có cú rõ, có thể lẫn giọng rất nhỏ; hợp làm nền căng thẳng", "used": ""},
+    {"file": "md-04.mp3", "from": 5.29, "to": 6.68, "note": "giọng người nói một câu ngắn, dằn mạnh ở cuối (1,05 giây), có nhạc nền; có thể là Ringo nói, hợp làm lời thoại", "used": ""},
+    {"file": "md-05.mp3", "from": 6.68, "to": 9.43, "note": "nhạc nền nhỏ, có nốt ngân cao lướt xuống, vài tiếng tách rất nhẹ, không giọng rõ; hợp làm nền lúc chờ đấu tay đôi", "used": ""},
+    {"file": "md-06.mp3", "from": 9.43, "to": 10.98, "note": "Ringo nói một câu ngắn trước khi gọi Stand (trước đây tưởng là chữ \"Mandom\", người dùng báo sai 2026-12-25), có nhạc nền", "used": ""},
+    {"file": "md-07.mp3", "from": 10.98, "to": 11.56, "note": "Ringo gọi \"Mandom\" (10,99 đến 11,4), rồi hai tiếng tách như vặn đồng hồ (11,41 đến 11,5), có nhạc nền", "used": "rewind_call, watch, rewind_tick (đã trừ nhạc nền)"},
+    {"file": "md-08.mp3", "from": 11.56, "to": 12.05, "note": "nhạc nền rất nhỏ, gần như lặng, ngay trước cú trầm lớn", "used": ""},
+    {"file": "md-09.mp3", "from": 12.06, "to": 14.01, "note": "một cú trầm cực mạnh như trống lớn hay chuông trầm, bật ngay từ đầu, ngân gần 2 giây rồi tắt, kèm vài tiếng tách nhỏ; tiếng to nhất file, nhạc nền bị lấp hẳn; có thể là lúc thời gian tua lại, hợp cú khựng, dừng hay đổi thời gian", "used": "rewind (Mandom tua ngược)"},
+    {"file": "md-10.mp3", "from": 14.01, "to": 14.57, "note": "một cú va chạm mạnh, dày và rè, nửa giây, có tiếng tách nhỏ ở 0,4 giây; nhạc nền nhỏ; có thể là tiếng giật hay đập, hợp cú khựng ngắn hoặc trúng đòn vừa", "used": "rewind_end (tua xong, kim khựng lại)"},
+    {"file": "md-11.mp3", "from": 14.57, "to": 16.27, "note": "nhạc nền nhỏ, vài nốt ngân rồi dâng dần, không có cú nào", "used": ""},
+    {"file": "md-12.mp3", "from": 16.27, "to": 17.33, "note": "nhạc: nốt cao ngân dài trên nền trầm rung, hợp làm nền dồn trước một cú lớn", "used": ""},
+    {"file": "md-13.mp3", "from": 17.33, "to": 25.3, "note": "nhạc: vào một cú mạnh rồi giai điệu chậm, nhỏ dần tới hết; hợp làm nhạc cảnh kết hoặc màn thắng của Ringo", "used": ""}
+  ],
+  "game": [
+    {"name":"rewind_call","from":10.99,"to":11.4,"hp":110,"level":-11,"out":0.05},
+    {"name":"watch","from":11.4,"to":11.53,"hp":900,"level":-14,"out":0.05},
+    {"name":"rewind_tick","from":11.46,"to":11.53,"hp":900,"level":-14,"out":0.03},
+    {"name":"rewind","from":12.055,"to":13.4,"level":-8,"out":0.45},
+    {"name":"rewind_end","from":14.05,"to":14.57,"level":-8,"out":0.2}
+  ]
+}

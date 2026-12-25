@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BASE_W, BASE_H, menuBackground, menuLayout } from './screen.js';
 import { ACTIONS, bindKey, canBind, defaultKeys, keyName, loadSettings, saveSettings } from './settings.js';
 import { FONT, bold, slantButton } from './menuui.js';
+import { play } from './audio/engine.js';
 
 const LABELS = { left: 'MOVE LEFT', right: 'MOVE RIGHT', up: 'JUMP / AIM UP', down: 'DUCK / DROP', action: 'USE SKILL', cycle: 'SWITCH SKILL' };
 const COLS = [650, 910];
@@ -65,6 +66,7 @@ export default class KeysScene extends Phaser.Scene {
     else {
       const other = bindKey(this.settings.keys, p, action, code);
       saveSettings(this.settings);
+      play('ui_ok');
       if (other) this.say(`Swapped with P${other.p + 1} ${LABELS[other.action]}: ${keyName(this.settings.keys[other.p][other.action])}`, '#ffd84a');
       else this.say();
     }
@@ -75,7 +77,10 @@ export default class KeysScene extends Phaser.Scene {
   navigate(code) {
     const { p, row } = this.sel;
     const n = ACTIONS.length + 1;
-    if (code === 27) return this.leave();
+    if (code === 27) {
+      play('ui_back');
+      return this.leave();
+    }
     if (code === 37 || code === 39) this.sel.p = 1 - p;
     else if (code === 38) this.sel.row = (row + n - 1) % n;
     else if (code === 40) this.sel.row = (row + 1) % n;
@@ -83,6 +88,7 @@ export default class KeysScene extends Phaser.Scene {
       if (row < ACTIONS.length) return this.listen(p, row);
       return p ? this.leave() : this.reset();
     } else return;
+    play('ui_move');
     this.refresh();
   }
 

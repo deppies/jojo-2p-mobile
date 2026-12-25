@@ -3,6 +3,7 @@ import { BASE_H, onLayout, safePad } from './screen.js';
 import { COLORS, KNOB, RADIUS, placeTouch, wideShift } from './Controls.js';
 import { SIZE_MAX, SIZE_MIN, TOUCH, defaultLayout, loadSettings, saveSettings } from './settings.js';
 import { FONT, bold, slantButton } from './menuui.js';
+import { play } from './audio/engine.js';
 
 const TOP = 236; // tâm nút không lên cao hơn mức này: phía trên là bảng chỉnh, thanh máu và nút dừng
 const NAMES = { stick: 'JOYSTICK', skill: 'SKILL BUTTON', swap: 'SWITCH BUTTON' };
@@ -39,7 +40,7 @@ export default class LayoutScene extends Phaser.Scene {
     this.input.on('pointerup', (ptr) => this.drop(ptr));
     this.input.on('pointerupoutside', (ptr) => this.drop(ptr));
     const kb = this.input.keyboard;
-    kb.on('keydown-ESC', (e) => !e.repeat && this.leave());
+    kb.on('keydown-ESC', (e) => !e.repeat && (play('ui_back'), this.leave()));
     for (const k of ['MINUS', 'NUMPAD_SUBTRACT']) kb.on('keydown-' + k, () => this.resize(-0.1));
     for (const k of ['PLUS', 'NUMPAD_ADD']) kb.on('keydown-' + k, () => this.resize(0.1));
 
@@ -87,6 +88,7 @@ export default class LayoutScene extends Phaser.Scene {
     }
     if (!best) return;
     this.pick = { p: best.p, name: best.name };
+    play('ui_move');
     this.drag = { id: ptr.id, dx: best.x - ptr.x, dy: best.y - ptr.y };
     this.draw();
   }

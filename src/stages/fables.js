@@ -6,6 +6,7 @@
 // - ĐÀN DÊ: ai tới gần trước thì hoá thành con sói (chỉ di chuyển và cắn), bị Dê mẹ cầm kéo và bảy dê con đuổi đánh. Mỗi lượt chỉ một người thành sói.
 // Mỗi nhân vật có 50 máu; đánh hết máu thì nó chết và hiệu ứng của nó mất ngay (đàn dê: phải hạ Dê mẹ; dê con chết riêng từng con).
 // Mọi thứ trong s là dữ liệu thuần, đếm giờ bằng dt để Mandom tua được.
+import { TUNE as JOSUKE, riding } from '../moves/josuke.js';
 import { bleed } from '../blood.js';
 import { tinted } from '../draw.js';
 import { drawStickNodes } from '../sticknodes.js';
@@ -13,6 +14,7 @@ import { begin } from '../figures/core.js';
 import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { drawGoat } from '../figures/stick/beasts.js';
+import { sfx } from '../audio/sfx.js';
 import { clamp01, cower, drawAlert, drawBook, drawScraps, drawSwirls, ease, puppet, stab, stand, walk } from './fabledraw.js';
 
 const FLOOR = 640;
@@ -103,6 +105,12 @@ function struck(r, s, q, circles) {
     if (fresh(`a${i}:${a.start}:${a.flurry ? a.beat : ''}`)) // đấm liên hoàn: mỗi cú tính một lần
        return blow(f.face, a.rush ? PLAIN : a.damage || PLAIN);
   }
+  // Xe máy của Josuke đâm: mỗi giây tính một lần
+  for (const [i, f] of r.fighters.entries()) {
+    const b = riding(f) && f.jo.bike;
+    if (!b || Math.abs(b.v) < JOSUKE.bike.ram || !circles.some((c) => Math.hypot(f.x + f.face * 65 - c.x, b.y - 50 - c.y) < c.r + 38)) continue;
+    if (fresh(`m${i}:${Math.floor(scene.now / JOSUKE.bike.again)}`)) return blow(f.face, JOSUKE.bike.damage);
+  }
   for (const p of scene.projectiles) {
     if (p.dead || p.pinned || p.harmless) continue;
     // Bắn sát người: đạn sinh ra ở đầu nòng, đã qua khỏi thân, nên xét cả đoạn từ người bắn tới viên đạn
@@ -131,6 +139,7 @@ function wound(r, q, { dir, damage }, y) {
   q.daze = DAZE;
   q.dazeDir = dir;
   scene.burst(q.x, y, 12, 0xffffff);
+  sfx(scene, 'hit_mid', q.x);
   scene.hitstop(40);
   return q.hp <= 0;
 }
@@ -162,6 +171,7 @@ function enter(r, s) {
   Object.assign(s, { x, y: FLOOR, dir: sign(r.fighters[0].x - x), run: 0, goal: x, rest: 600, moving: false, stab: null, cool: [0, 0], book: x, kids: [], snip: null, snipCd: 0, kidCd: 800, hp: HP, hits: [], flash: 0, daze: 0 });
   if (s.who === GOATS) for (let i = 0; i < 7; i++) s.kids.push({ x, y: FLOOR, dir: i % 2 ? 1 : -1, run: i, off: (i - 3) * 46 + (i > 2 ? 40 : -40), dead: 0, ram: null, hop: null, hp: HP, hits: [], flash: 0, daze: 0 });
   r.scene.banner(NAMES[s.who], CSS[s.who]);
+  sfx(r.scene, 'book_open', x);
   go(s, 'open');
 }
 
@@ -173,6 +183,8 @@ function kill(r, s, dir) {
   s.book = s.x;
   s.stab = s.snip = null;
   scene.burst(s.x, y, 30, 0xffffff);
+  sfx(scene, 'fable_die', s.x);
+  if (s.victims.some(Boolean)) sfx(scene, 'freed');
   scene.cameras.main.shake(90, 0.005);
   scene.hitstop(60);
   s.scraps.push({ x: s.x, y, t: 0 });
@@ -187,6 +199,7 @@ function unwolf(r, s) {
   s.wolf.form = 'back';
   s.wolf.t = 0;
   s.wolf.bite = null;
+  sfx(r.scene, 'freed');
   const f = r.fighters[s.wolf.i];
   if (f.hp > 0) r.scene.popText(f, 'HUMAN AGAIN!', '#8aff9a');
   r.scene.puff(f.x, f.floorY - 10);
@@ -230,6 +243,7 @@ function vanGogh(r, s, dt) {
     const near = f.gunArm;
     s.victims[i] = { t: 0, arm: near === 'R' ? 'L' : 'R', flash: 0, gx: clampX(f.x + sign(s.x - f.x) * 20), gy: f.floorY - 6 }; // súng vào tay sau, tay trước để đánh
     scene.popText(f, 'THE GUN...', '#ffb35a');
+    sfx(scene, 'gun_curse', f.x);
   });
 }
 
@@ -263,7 +277,7 @@ function victimStep(r, s, i, dt) {
     scene.puff(h.x + d * 30, h.y);
     // phát đầu mất nửa số máu, phát hai chết hẳn (chia hệ số sát thương ra vì hazard nhân vào)
     const damage = (n === 1 ? Math.floor(f.hp / 2) : f.maxHp + 1) / scene.settings.dmgMul;
-    scene.hazard(f, { damage, vx: -d * (n === 1 ? 2.5 : 9), vy: n === 1 ? -2 : -8, stun: n === 1 ? 260 : 520, force: true, big: n === 2, text: 'BANG!', color: '#ffb35a' });
+    scene.hazard(f, { damage, vx: -d * (n === 1 ? 2.5 : 9), vy: n === 1 ? -2 : -8, stun: n === 1 ? 260 : 520, force: true, big: n === 2, text: 'BANG!', sfx: 'gun_heavy', color: '#ffb35a' });
     bleed(scene, h.x, h.y, -d, -0.15, n === 1 ? 16 : 40);
     if (scene.over) return;
   }
@@ -286,6 +300,8 @@ function pinocchio(r, s, dt) {
     const i = r.fighters.findIndex((f, n) => canCatch(s, f, n, scene.now) && touching(s, f, 95));
     if (i >= 0) {
       s.stab = { t: 0, dir: sign(r.fighters[i].x - s.x), a: 0, at: i, hit: [false, false] };
+      sfx(scene, 'nose_wind', s.x);
+      sfx(scene, 'nose', s.x, { delay: P.wind });
       s.moving = false;
     }
     return;
@@ -374,6 +390,7 @@ function goats(r, s, dt) {
     f.calm();
     f.standUntil = 0;
     s.wolf = { i, form: 'turn', t: 0, bite: null, run: 0, gait: 0 };
+    sfx(scene, 'wolf_turn', f.x);
     scene.popText(f, 'THE BIG BAD WOLF!', '#c8c2d2');
     return;
   }
@@ -395,7 +412,10 @@ function goats(r, s, dt) {
   } else {
     const side = sign(s.x - w.x);
     travel(r, s, s.daze > 0 ? s.x : clampX(w.x + side * 116), MOM_RUN, dt, base);
-    if (s.daze <= 0 && s.wolf.form === 'wolf' && !s.hop && s.snipCd <= 0 && Math.abs(w.x - s.x) < M.reach - 18 && Math.abs(base - s.y) < 40) s.snip = { t: 0, hit: false };
+    if (s.daze <= 0 && s.wolf.form === 'wolf' && !s.hop && s.snipCd <= 0 && Math.abs(w.x - s.x) < M.reach - 18 && Math.abs(base - s.y) < 40) {
+      s.snip = { t: 0, hit: false };
+      sfx(scene, 'snip', s.x, { delay: M.wind });
+    }
     if (!s.snip && s.gait === 0) s.dir = -side;
   }
   // Dê con: vây quanh, lần lượt từng con nhảy húc
@@ -422,6 +442,7 @@ function goats(r, s, dt) {
     if (k.gait === 0) k.dir = sign(w.x - k.x);
     if (k.daze <= 0 && s.wolf.form === 'wolf' && s.kidCd <= 0 && !k.hop && Math.abs(k.x - w.x) < 130 && Math.abs(k.y - base) < 30) {
       k.ram = { t: 0, x0: k.x, y0: k.y, dir: k.dir, hit: false };
+      sfx(scene, 'bleat', k.x);
       s.kidCd = K.gap;
     }
   });
@@ -449,6 +470,7 @@ function wolfStep(r, s, dt) {
     f.mods.low = 30 * ease(w.t / TURN);
     if (w.t >= TURN) {
       w.form = 'wolf';
+      sfx(scene, 'howl', f.x);
       w.t = 0;
       scene.puff(f.x, f.floorY - 20);
       scene.burst(f.x, f.floorY - 60, 40, 0x8d8794);
@@ -474,6 +496,7 @@ function wolfStep(r, s, dt) {
   b.t += dt;
   if (b.t >= B.wind && !b.go) {
     b.go = true;
+    sfx(scene, 'bite', f.x);
     f.push(f.face * 7);
   }
   if (b.t >= B.wind && b.t < B.wind + B.snap && !b.hit) {
@@ -640,6 +663,7 @@ export const fables = {
             continue;
           }
           k.dead = 1;
+          sfx(scene, 'fable_die', k.x, { rate: 1.3 });
           s.scraps.push({ x: k.x, y: k.y - 30, t: 0 });
           scene.burst(k.x, k.y - 30, 16, 0xffffff);
         }
@@ -651,6 +675,7 @@ export const fables = {
           s.book = s.x;
           unwolf(r, s);
           go(s, 'close');
+          sfx(scene, 'book_close', s.x);
         }
       }
     } else if (s.t >= CLOSE) go(s, 'gap');

@@ -10,6 +10,8 @@ import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { tinted } from '../draw.js';
 import { barrageArm, drawBarrageFront } from '../barrage.js';
+import { TUNE as JOSUKE, riding } from '../moves/josuke.js';
+import { sfx } from '../audio/sfx.js';
 
 const ECHO_MS = 2000;
 const BOUNCES = 3;
@@ -75,8 +77,14 @@ function catchShots(r, s, dt) {
     if (!at) continue;
     p.dead = true;
     shatter(scene, at, p);
+    sfx(scene, 'steel_hit', at.x);
     const n = (p.bounces || 0) + 1;
     if (n > BOUNCES) continue;
+    if (p.kind === 'bike') {
+      // Xe máy không người lái: nổ ngay tại cột (moves/josuke.js boomLoose), cột trả lại một cú đấm thép
+      s.echo.push({ ...at, ux: -Math.sign(p.vx) || 1, uy: 0, ms: ECHO_MS, damage: p.damage, move: 'punch', hits: 1 });
+      continue;
+    }
     const copy = Object.fromEntries(COPY.filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
     s.echo.push({ ...at, ms: ECHO_MS, vx: -p.vx, vy: -p.vy, copy: { ...copy, rFull: p.rFull || p.r, bounces: n }, who: r.fighters.indexOf(p.owner) });
   }
@@ -116,6 +124,16 @@ function catchBlows(r, s, dt) {
   r.fighters.forEach((f, i) => {
     const a = f.attack;
     const foe = r.fighters[1 - i];
+    // Josuke lái xe tông qua chân cột: cột trả lại một cú đấm thép ngược hướng xe
+    const fast = riding(f) && Math.abs(f.jo.bike.v) >= JOSUKE.bike.ram;
+    const y = f.torso.position.y + 20;
+    const bump = fast && s.bikeX[i] !== null && crossLeg(s.bikeX[i], y, f.x, y);
+    s.bikeX[i] = fast ? f.x : null;
+    if (bump) {
+      sfx(scene, 'steel_hit', bump.x);
+      scene.burst(bump.x, bump.y, 16, 0xffffff);
+      s.echo.push({ ...bump, ux: -f.face, uy: 0, ms: ECHO_MS, damage: JOSUKE.bike.damage, move: 'punch', hits: 1 });
+    }
     const w = s.swing[i];
     if (w && !(a && a.no === w.no && scene.now < a.until)) {
       // Hết cú đánh: không trúng đối thủ thì là trúng cột
@@ -126,6 +144,7 @@ function catchBlows(r, s, dt) {
     const at = tip && a.no !== s.lastNo[i] && cross(f.x, f.torso.position.y - 20, tip.x, tip.y);
     if (!at) return;
     s.lastNo[i] = a.no;
+    sfx(scene, 'steel_hit', at.x);
     const [dx, dy] = [f.x - tip.x, f.torso.position.y - 20 - tip.y]; // ngược hướng đánh
     const n = Math.hypot(dx, dy) || 1;
     s.swing[i] = { no: a.no, ...at, move: a.flurry ? 'barrage' : a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'rush' : 'punch', ux: dx / n, uy: dy / n, damage: a.flurry ? a.damage : Math.max(BLOW_MIN, a.damage), hits: a.hits || 1, foeHp: foe.hp };
@@ -154,6 +173,7 @@ function release(r, s, dt) {
   for (const e of s.echo) {
     if ((e.ms -= dt) > 0) continue;
     if (e.move) {
+      sfx(r.scene, 'steel_echo', e.x);
       s.arms.push({ move: e.move, x: e.x, y: e.y, ux: e.ux, uy: e.uy, damage: e.damage, hits: e.hits || 1, t: 0, hit: [0, 0] });
       continue;
     }
@@ -169,7 +189,7 @@ function release(r, s, dt) {
   s.echo = s.echo.filter((e) => e.ms > 0);
 }
 
-export const echoInit = () => ({ echo: [], arms: [], swing: [null, null], lastNo: [-1, -1] });
+export const echoInit = () => ({ echo: [], arms: [], swing: [null, null], lastNo: [-1, -1], bikeX: [null, null] });
 export function echoUpdate(r, s, dt) {
   catchShots(r, s, dt);
   catchBlows(r, s, dt);

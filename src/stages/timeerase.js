@@ -5,6 +5,7 @@
 // Tất cả tính từ s.t (mốc dưới đây, ms) nên Mandom tua được.
 import { drawStickNodes } from '../sticknodes.js';
 import { figure, move } from './towerman.js';
+import { sfx } from '../audio/sfx.js';
 
 const COME = 520; // giữa lần xoẹt thứ hai: Diavolo đã đứng đó
 const GLOW = 850; // quả cầu sau lưng sáng lên
@@ -47,8 +48,17 @@ export function eraseUpdate(r, s, dt) {
     f.iframeUntil = Math.max(f.iframeUntil, scene.now + 300);
   }
   if (at(CALL)) scene.banner('KING CRIMSON', '#ff5a78');
+  if (at(CALL)) {
+    sfx(scene, 'banner');
+    sfx(scene, 'stand_out', s.manX);
+  }
+  if (at(WIND)) sfx(scene, 'punch_swing', s.manX, { delay: 300, rate: 0.8 });
+  if (at(CRUMBLE[0])) sfx(scene, 'soul_fade', s.x);
+  // Mỗi lần xoẹt một tiếng (lần đầu bắt đầu từ 0 nên không dùng at)
+  if (SWIPES.some(([a]) => s.t >= a && s.t - dt < Math.max(a, 1))) sfx(scene, 'time_erase');
   if (!at(HIT)) return;
   const o = orbAt(r, s, scene.now);
+  sfx(scene, 'glass', o.x);
   scene.burst(o.x, o.y, 34, 0xfff3b0);
   scene.burst(o.x, o.y, 18, 0xffffff);
   scene.hitstop(120);

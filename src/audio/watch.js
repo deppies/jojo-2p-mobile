@@ -1,0 +1,215 @@
+// Tiếng theo trạng thái: mỗi khung so người chơi, vật bay, map với khung trước, thấy đổi thì phát tiếng (GameScene.update gọi stepSounds).
+// Nhờ vậy mã chiêu không phải gọi tiếng cho từng bước nhỏ. Việc xảy ra đúng một chỗ trong mã (trúng đòn, nổ, vỡ...) thì gọi sfx ngay tại đó.
+// Chỉ đọc trạng thái, không bao giờ sửa. Đang tua thời gian (Mandom) thì im, tua xong lấy lại mốc mới.
+import { drone, sfx, tape } from './sfx.js';
+import { isReal } from './engine.js';
+import { BANK } from './bank.js';
+import { LOAD, TUNE as RINGO, loaded } from '../moves/ringo.js';
+import { riding } from '../moves/josuke.js';
+import { tapCharge } from '../moves/sale.js';
+
+const BEAT = 560; // tim đập một nhịp (ms)
+const PIT_Y = 720; // rơi quá đây ở chỗ vực thì nghe tiếng rơi
+
+// Tiếng máy xe theo tốc độ v: hai bản ga nhỏ, ga lớn cùng một cao độ, chạy nhanh dần thì chuyển từ bản này sang bản kia
+const SLOW_HZ = 27; // cao độ gốc của bike_engine
+const FAST_HZ = 42; // của bike_fast
+const FULL = 25; // từ tốc độ này máy gầm hết cỡ
+function engine(scene, key, x, v) {
+  const k = Math.min(1, v / FULL);
+  const hz = SLOW_HZ + (48 - SLOW_HZ) * k;
+  const mix = Math.max(0, Math.min(1, (k - 0.25) / 0.4));
+  if (mix < 1) drone(scene, 'bike_slow' + key, 'bike_engine', x, { rate: hz / SLOW_HZ, vol: Math.sqrt(1 - mix) });
+  if (mix > 0) drone(scene, 'bike_fast' + key, 'bike_fast', x, { rate: hz / FAST_HZ, vol: Math.sqrt(mix) });
+}
+
+// ---------- Người ----------
+function look(f, now) {
+  const a = f.attack;
+  const { kw } = f;
+  const p = kw && kw.phase >= 0 ? f.scene.projectiles.find((q) => q.id === kw.tapId) : null;
+  const aiming = f.gunMode === 'duel' || (f.gunMode === 'eye' && !f.drawFired && now > f.drawAt + f.drawUp);
+  return {
+    halted: !!f.halted, slot: f.slot, castAt: f.castAt,
+    jumpAt: f.jumpAt, ground: f.isGrounded(), vy: f.torso.velocity.y, y: f.torso.position.y, climb: now < f.climbUntil, dropUntil: f.dropUntil, duck: f.duckK > 0.5,
+    step: f.wolf ? Math.floor((f.wolf.run || 0) * 2) : f.gaitK > 0.5 ? Math.floor(f.gaitP * 2) : -1,
+    no: a ? a.no : 0, live: !!a && now >= a.start, thrown: a?.thrown || 0, beat: a?.flurry ? a.beat : -1, sent: !!a?.sent, stand: f.standVisible(now),
+    callAt: f.callAt, grip: f.gripTarget, tug: f.tugUntil, flyFrom: f.flyFrom, landAt: f.landAt, pins: f.pins.length,
+    recoilAt: f.recoilAt, drawAt: f.drawAt, gunMode: f.gunMode, windUntil: f.windUntil, heart: aiming ? Math.floor(now / BEAT) : -1,
+    reloadAt: f.reloadAt, reloadN: f.reloadN, load: f.reloadAt ? Math.floor(((loaded(f, now) - LOAD[0]) / (LOAD[1] - LOAD[0])) * RINGO.gun.rounds) : -1,
+    phase: kw ? kw.phase : -1, tapId: p?.id, charge: p ? tapCharge(p) : 0, shotTap: !!p?.shot, snapped: !!kw?.snapped, shotFrom: kw?.shotFrom || 0,
+    ready: f.readyAts.map((t) => now >= t),
+  };
+}
+
+// Tiếng thật của đòn đang ra (<voice>_punch, <voice>_rush, có hay không có đuôi _hit), không có file nào thì null
+export function cryOf(f) {
+  const a = f.attack;
+  const voice = f.char?.strike?.voice;
+  const name = !voice || !a ? null : a.flurry ? voice + '_rush' : a.ora ? voice + '_punch' : null;
+  return name && (isReal(name) || isReal(name + '_hit')) ? name : null;
+}
+// Loạt đấm có tiếng trúng riêng: thôi kêu từng cú
+export const rushHit = (f) => !!f.attack?.flurry && !!cryOf(f) && isReal(cryOf(f) + '_hit');
+const own = (name, f) => (isReal(name + '_' + f.char.id) ? name + '_' + f.char.id : name); // tiếng riêng của nhân vật, có file mới dùng
+
+// Giọng hô cả câu và tiếng loạt đấm, chạy theo đòn. c: đòn đang kêu của người này { name, no, flurry, start (giây, lúc nắm đấm ra), hit, over }. Trả về đòn còn kêu tiếp
+function cry(scene, f, i, c, now, dt) {
+  const a = f.attack;
+  const name = cryOf(f);
+  if (name && c?.no !== a.no) c = { name, no: a.no, flurry: !!a.flurry };
+  if (!c) return null;
+  if (a && a.no === c.no) {
+    c.start = a.start / 1000;
+    c.hit = !!a.caught || !!a.sent;
+    c.over = a.flurry ? a.beat >= a.hits - 1 : now >= a.start; // tới đây rồi thì kêu cho hết
+  } else if (!c.over) return null; // bị cắt ngang
+  if (f.halted) {
+    if (!a || a.no !== c.no) c.start += dt / 1000;
+    return c; // đang bị dừng thời gian: im, chạy lại thì kêu tiếp
+  }
+  const at = now / 1000 - c.start;
+  const hit = c.name + '_hit';
+  const lead = BANK[c.name].lead;
+  if (at > Math.max(BANK[c.name].d - lead, BANK[hit].d)) return null;
+  if (isReal(c.name)) tape(scene, 'cry' + i, c.name, f.x, { at: at + lead });
+  if (c.flurry && isReal(hit)) tape(scene, 'cry_hit' + i, hit, f.x, { at, vol: c.hit ? 1 : 0 }); // chạy ngầm từ đầu, trúng mới nghe
+  return c;
+}
+
+function hear(scene, f, i, was, is, now) {
+  const { x } = f;
+  const say = (name, o) => sfx(scene, name, x, o);
+  if (is.slot !== was.slot) say('swap');
+  if (is.castAt && !was.castAt) say(own('stop_cast', f));
+  if (is.halted || was.halted) return; // đang bị dừng thời gian: mốc giờ nào cũng trôi theo, không phải việc mới
+
+  // Di chuyển
+  if (is.jumpAt !== was.jumpAt) say('jump');
+  if (is.landAt && !was.landAt) say('thud');
+  else if (is.ground && !was.ground && was.vy > 4 && !f.flyFrom) say('land', { vol: Math.min(1, was.vy / 13) });
+  if (is.climb && !was.climb) say('climb');
+  if (is.dropUntil !== was.dropUntil) say('drop');
+  if (is.duck && !was.duck) say('duck');
+  if (is.ground && is.step !== was.step && is.step >= 0 && was.step >= 0) say('step', { vol: 0.8 + 0.7 * (f.wolf ? 1 : f.gaitRun) });
+  if (is.y > PIT_Y && was.y <= PIT_Y && !is.ground && scene.terrain.isPit(x)) say('falling');
+  if (is.flyFrom && is.flyFrom !== was.flyFrom && f.flyStrong) say('fly');
+
+  // Ra đòn
+  const a = f.attack;
+  const fresh = is.no !== was.no;
+  const whole = cryOf(f); // có tiếng thật cho đòn này: không hô từng tiếng
+  const voice = whole ? null : f.char.strike?.voice; // tiếng hô ORA, MUDA
+  if (is.sent && (fresh || !was.sent)) {
+    const name = f.char.strike?.voice + '_punch_hit'; // đấm nặng trúng, cú cuối của loạt đấm trúng
+    if (isReal(name)) say(name);
+  }
+  if (is.stand && !was.stand) say(own('stand_out', f));
+  if (a) {
+    if (fresh && a.finger) say('finger_wind');
+    if (fresh && a.inhale) say('inhale_in');
+    if (fresh && a.knives) say('knife_ready');
+    if (fresh && (a.jo === 'wall' || a.jo === 'bike')) say(a.jo === 'wall' ? 'wall_wind' : 'bike_build');
+    if (is.live && (fresh || !was.live) && !a.flurry && !a.inhale && !a.knives && !a.blink && !a.donut && !a.jo) {
+      say(a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'grab_swing' : 'punch_swing');
+      if (voice && a.ora) say(voice + '_big');
+    }
+    if (is.thrown > (fresh ? 0 : was.thrown)) say('knife_throw');
+    if (is.beat >= 0 && (fresh || is.beat !== was.beat)) {
+      if (!(a.caught && rushHit(f))) say('flurry_swing');
+      if (voice) say(is.beat === a.hits - 1 ? voice + '_big' : voice);
+    }
+    if (a.inhale && is.live && now < a.until) drone(scene, 'inhale' + i, 'inhale', x);
+  }
+
+  // Westwood
+  if (is.callAt && !was.callAt) say('call');
+  if (is.grip && !was.grip) say(f.gripToss ? 'grab' : 'deadlock');
+  if (f.heldBy && is.tug && is.tug !== was.tug) say('struggle');
+
+  // Josuke đang lái: tiếng máy theo tốc độ
+  if (riding(f)) {
+    engine(scene, i, x, Math.abs(f.jo.bike.v));
+    if (f.jo.bike.skidAt) tape(scene, 'skid' + i, 'bike_brake', x, { at: (now - f.jo.bike.skidAt) / 1000 });
+  }
+
+  // Bẫy của Sale
+  if (is.pins > was.pins) say('trap_catch');
+  if (!is.pins && was.pins) say('unpin');
+  if (is.phase >= 0.5 && was.phase < 0.5) say('tap'); // giữ nguyên tiếng gốc, không đổi cao độ
+  if (is.charge >= 1 && was.charge < 1 && is.tapId === was.tapId && !is.shotTap) say('tap_full');
+  if (is.snapped && !was.snapped) say('snap');
+  if (is.shotFrom && is.shotFrom !== was.shotFrom) say('bullet_up');
+
+  // Ringo
+  if (is.recoilAt && is.recoilAt !== was.recoilAt) {
+    const big = f.gunMode === 'eye' || f.gunMode === 'answer';
+    say(f.gunMode === 'fan' ? 'gun_fan' : big ? 'gun_heavy' : 'gun');
+    if (f.gunMode !== 'fan') say('cock', { delay: 230 });
+  }
+  if (is.drawAt && is.drawAt !== was.drawAt) say('gun_out', { delay: f.drawGrab });
+  if (!is.drawAt && was.drawAt && !f.isStunned(now)) say('gun_in');
+  if (is.gunMode === 'duel' && was.gunMode !== 'duel') say('duel');
+  if (is.heart >= 0 && is.heart !== was.heart) say('heartbeat');
+  if (is.windUntil !== was.windUntil && is.windUntil > now) {
+    say('watch');
+    say('rewind_call'); // dài hơn lúc vặn, vang qua cả cảnh tua
+  }
+  if (is.reloadAt && !was.reloadAt) say('reload_open');
+  if (is.reloadAt && is.reloadN > was.reloadN) say('casing', { delay: 260 }); // vỏ rơi tới đất mới kêu
+  if (is.load > was.load && is.load >= 0 && is.load < RINGO.gun.rounds) say('bullet_in');
+  if (!is.reloadAt && was.reloadAt && f.ammo > 0) say('reload_close');
+
+  // Chiêu vừa hồi xong: chỉ báo cho người chơi thật
+  if (!scene.ais[i] && !scene.over && is.ready.some((r, k) => r && was.ready[k] === false)) say('ready');
+}
+
+// ---------- Vật bay ----------
+function hearShots(scene, was) {
+  const is = new Map();
+  for (const p of scene.projectiles) {
+    is.set(p.id, { pinned: p.pinned, falling: p.falling, launched: p.launched, star: p.star });
+    if (p.kind === 'bike' && !p.pinned && !p.falling) engine(scene, 'loose' + p.id, p.x, Math.hypot(p.vx, p.vy));
+    if (!was) continue;
+    const q = was.get(p.id);
+    const say = (name, o) => sfx(scene, name, p.x, o);
+    if (!q) {
+      if (p.echoed) say('steel_echo');
+      if (p.star) say('star', { rate: p.big ? 0.8 : 1 });
+      continue;
+    }
+    if (p.pinned && !q.pinned) say('pin', { vol: p.kind === 'rubble' ? 0.4 : 1 });
+    if (p.falling && !q.falling) say('item_drop');
+    if (p.launched && !q.launched) say('launch');
+    if (q.star && !p.star) say('meteor_fall', { rate: p.big ? 0.75 : 1 });
+  }
+  return is;
+}
+
+// ---------- Mỗi khung ----------
+export function stepSounds(scene, now) {
+  const m = (scene.heard ??= { who: null, shots: null, tick: 0 });
+  if (scene.rewind) {
+    m.who = m.shots = m.cry = null;
+    return;
+  }
+  const who = scene.fighters.map((f) => look(f, now));
+  if (m.who) scene.fighters.forEach((f, i) => hear(scene, f, i, m.who[i], who[i], now));
+  m.who = who;
+  const dt = now - (m.at ?? now);
+  m.at = now;
+  m.cry = scene.fighters.map((f, i) => cry(scene, f, i, m.cry?.[i], now, dt));
+  m.shots = hearShots(scene, m.shots);
+
+  // Dừng thời gian: gió, tiếng nền im bặt, chỉ còn kim đồng hồ
+  if (scene.stop) {
+    const tick = Math.floor(now / 1000);
+    if (tick !== m.tick && !scene.stop.wave) sfx(scene, 'stop_tick');
+    m.tick = tick;
+    return;
+  }
+  const amb = 'amb_' + scene.stage.def.id;
+  if (BANK[amb]) drone(scene, 'amb', amb);
+  const { steel, victim } = scene.stage.s; // Super Fly: đang hoá thép
+  if (steel && victim >= 0 && !scene.over) drone(scene, 'steel', 'steel_grow', scene.fighters[victim].x, { rate: 0.8 + 0.6 * steel[victim] });
+}

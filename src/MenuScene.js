@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { BASE_W, BASE_H, addFullscreenButton, menuBackground, menuLayout } from './screen.js';
-import { loadSettings, saveSettings, stepMultiplier, fmtMul, DEFAULTS } from './settings.js';
+import { loadSettings, saveSettings, stepLevel, stepMultiplier, stepVolume, fmtMul, fmtVolume, DEFAULTS } from './settings.js';
+import { play, setVolume } from './audio/engine.js';
+import { askVolume } from './volumebox.js';
 
 // Cùng phong cách màn chọn nhân vật: nền tím, chữ vàng viền mực, bóng hồng, khung nghiêng
 const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
@@ -12,7 +14,7 @@ const BTN_W = 460;
 const BTN_H = 76;
 const GAP = 98;
 
-// Màn Start: VERSUS (PvP / Player vs COM / COM vs COM) và SETTINGS (hệ số máu, sát thương, cơ chế map, CONTROLS: LayoutScene và KeysScene).
+// Màn Start: VERSUS (PvP / Player vs COM / COM vs COM, mức khó của máy) và SETTINGS (hệ số máu, sát thương, cơ chế map, âm lượng, CONTROLS: LayoutScene và KeysScene).
 // Chạm vào nút; hoặc bàn phím: W/S hay mũi tên lên/xuống để chọn, Enter/F/L để bấm,
 // A/D hay mũi tên trái/phải để đổi giá trị, Esc để quay lại.
 export default class MenuScene extends Phaser.Scene {
@@ -49,8 +51,8 @@ export default class MenuScene extends Phaser.Scene {
         });
       }
     };
-    on(['W', 'UP'], () => this.select(this.sel - 1));
-    on(['S', 'DOWN'], () => this.select(this.sel + 1));
+    on(['W', 'UP'], () => (play('ui_move'), this.select(this.sel - 1)));
+    on(['S', 'DOWN'], () => (play('ui_move'), this.select(this.sel + 1)));
     on(['A', 'LEFT'], () => this.change(-1));
     on(['D', 'RIGHT'], () => this.change(1));
     on(['ENTER', 'SPACE', 'F', 'L'], () => this.press(this.sel));
@@ -76,6 +78,7 @@ export default class MenuScene extends Phaser.Scene {
           { label: 'PLAYER VS PLAYER', go: () => this.startSelect('pvp') },
           { label: 'PLAYER VS COM', go: () => this.startSelect('com') },
           { label: 'COM VS COM', go: () => this.startSelect('cvc') },
+          { label: 'COM LEVEL', key: 'level', value: () => s.level.toUpperCase(), step: stepLevel, size: 28 },
           { label: 'BACK', go: () => this.back(), small: true },
         ],
       },
@@ -83,11 +86,12 @@ export default class MenuScene extends Phaser.Scene {
         sub: 'SETTINGS',
         back: 'main',
         compact: true, // nhiều dòng: nút thấp hơn, xếp sát hơn
-        tight: true, // sáu dòng: sát thêm chút nữa
+        tight: true, // bảy dòng: nút thấp hơn nữa, sát hơn nữa
         items: [
           { label: 'HEALTH', key: 'hpMul', value: () => fmtMul(s.hpMul) },
           { label: 'DAMAGE', key: 'dmgMul', value: () => fmtMul(s.dmgMul) },
           { label: 'GIMMICKS', key: 'gimmicks', value: () => (s.gimmicks ? 'ON' : 'OFF'), step: (v) => !v },
+          { label: 'SOUND', key: 'volume', value: () => fmtVolume(s.volume), step: stepVolume, type: () => this.typeVolume() },
           { label: 'CONTROLS', go: () => this.showPage('controls') },
           { label: 'RESET', go: () => this.resetSettings(), small: true },
           { label: 'BACK', go: () => this.back(), small: true },
@@ -114,19 +118,19 @@ export default class MenuScene extends Phaser.Scene {
     for (const it of this.items) it.c.destroy();
     this.subtitle.setText(page.sub);
 
-    const top = name === 'main' ? 360 : name === 'versus' ? 318 : page.tight ? 276 : page.compact ? 292 : 330;
+    const top = name === 'main' ? 360 : name === 'versus' ? 318 : page.tight ? 270 : page.compact ? 292 : 330;
     let cy = top;
     this.items = page.items.map((def, i) => {
       let y = top + i * (def.small ? GAP * 0.9 : GAP);
       if (page.compact) {
         // cộng dồn: mỗi dòng cách dòng trước theo chiều cao của cả hai
-        const step = (d) => (d.small ? 0.84 : 1) * GAP * (page.tight ? 0.75 : 0.82);
+        const step = (d) => (d.small ? 0.84 : 1) * GAP * (page.tight ? 0.66 : 0.82);
         if (i > 0) cy += (step(page.items[i - 1]) + step(def)) / 2;
         y = cy;
       }
       const c = this.add.container(width / 2, y);
       const w = def.small ? BTN_W * 0.6 : BTN_W;
-      const h = BTN_H * (def.small ? (page.compact ? 0.72 : 0.78) : page.compact ? 0.84 : 1);
+      const h = BTN_H * (page.tight ? (def.small ? 0.6 : 0.7) : def.small ? (page.compact ? 0.72 : 0.78) : page.compact ? 0.84 : 1);
       const g = this.add.graphics();
       const label = this.add.text(def.key ? -w / 2 + 40 : 0, 0, def.label, bold(def.small ? 30 : 38, '#ffd84a', 0)).setOrigin(def.key ? 0 : 0.5, 0.5);
       c.add([g, label]);
@@ -141,15 +145,16 @@ export default class MenuScene extends Phaser.Scene {
         });
         c.add([it.value, ...it.arrows]);
       }
-      // Vùng chạm: cả nút; dòng giá trị thì chạm nửa trái giảm, nửa phải tăng
-      const zone = this.add.zone(0, 0, w + 30, h + 14).setInteractive({ useHandCursor: true });
+      // Vùng chạm: cả nút; dòng giá trị thì chạm nửa trái giảm, nửa phải tăng. Dòng gõ số được (def.type): chạm vào số hay tên dòng thì mở ô gõ, chạm mũi tên thì tăng giảm
+      const zone = this.add.zone(0, 0, w + 30, h + (page.tight ? 8 : 14)).setInteractive({ useHandCursor: true });
       c.add(zone);
       zone.on('pointerdown', (ptr, lx) => {
         this.select(i);
         if (def.key) {
           const vx = w / 2 - 110;
           const local = lx - (w + 30) / 2;
-          if (local > vx - 40) this.change(local < vx ? -1 : 1);
+          if (def.type && (local < vx - 110 || Math.abs(local - vx) < 48)) def.type();
+          else if (local > vx - 110) this.change(local < vx ? -1 : 1);
           else this.change(1);
         } else this.press(i);
       });
@@ -198,7 +203,9 @@ export default class MenuScene extends Phaser.Scene {
   press(i) {
     const it = this.items[i];
     if (!it) return;
+    if (it.def.type) return it.def.type();
     if (it.def.key) return this.change(1);
+    if (it.def.label !== 'BACK') play('ui_ok'); // BACK có tiếng riêng (back)
     this.cameras.main.flash(120, 255, 216, 74, true);
     it.def.go();
   }
@@ -207,8 +214,20 @@ export default class MenuScene extends Phaser.Scene {
     const it = this.items[this.sel];
     if (!it || !it.def.key) return;
     const k = it.def.key;
-    this.settings[k] = (it.def.step || stepMultiplier)(this.settings[k], d);
+    this.put(it, (it.def.step || stepMultiplier)(this.settings[k], d));
+  }
+
+  typeVolume() {
+    const it = this.items[this.sel];
+    askVolume(this.settings.volume, (v) => this.put(it, v));
+  }
+
+  // Đổi giá trị của một dòng, lưu luôn
+  put(it, v) {
+    this.settings[it.def.key] = v;
     saveSettings(this.settings);
+    setVolume(this.settings.volume);
+    play('ui_move');
     it.value.setText(it.def.value());
     it.value.setScale(1.3);
     this.tweens.add({ targets: it.value, scale: 1, duration: 160, ease: 'Back.easeOut' });
@@ -217,6 +236,7 @@ export default class MenuScene extends Phaser.Scene {
   resetSettings() {
     this.settings = { ...this.settings, ...DEFAULTS }; // chỗ đặt nút và phím có nút RESET riêng ở màn của chúng
     saveSettings(this.settings);
+    setVolume(this.settings.volume);
     const sel = this.sel;
     this.showPage('settings');
     this.select(sel, false);
@@ -224,7 +244,9 @@ export default class MenuScene extends Phaser.Scene {
 
   back() {
     const to = this.pages()[this.page].back;
-    if (to) this.showPage(to);
+    if (!to) return;
+    play('ui_back');
+    this.showPage(to);
   }
 
   open(key) {

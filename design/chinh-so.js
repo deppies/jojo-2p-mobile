@@ -5,7 +5,11 @@
 import '../src/main.js';
 import { CHARACTERS } from '../src/characters.js';
 import { STAGES } from '../src/stages/index.js';
+import { LEVELS as GAME_LEVELS } from '../src/settings.js';
+import { STYLES } from './may-thu.js';
 import { TUNE as RULES } from '../src/rules.js';
+import { setQuiet } from '../src/audio/engine.js';
+import { startSkip } from './xem-ket-qua.js';
 
 const game = window.game;
 const $ = (sel) => document.querySelector(sel);
@@ -31,11 +35,14 @@ const COMMON = {
   size: 'cỡ (bán kính)',
 };
 
+const LEVELS = [...GAME_LEVELS, ...Object.keys(STYLES)]; // các mức trong game và 3 kiểu máy chỉ để test
+
 // ---------- Trạng thái ----------
 const state = {
   chars: ['westwood', 'sale'],
   mode: 'cvc',
   stage: 'classic',
+  levels: ['normal', 'normal'], // mức khó của máy ở mỗi bên
   speed: 1,
   paused: false,
   step: 0,
@@ -43,6 +50,9 @@ const state = {
   hitbox: false,
   reach: false,
   lockHp: false,
+  noKnock: false, // trúng đòn không bị đánh bay hay đẩy lùi
+  freezeShots: false, // vật bay treo tại chỗ
+  noCd: false, // không phải hồi chiêu
   view: ['char', 'char'], // mỗi bên đang xem số nhân vật hay luật chung
   open: ['basic', 'basic'], // ô chiêu đang mở ở mỗi bên (khoá trong TUNE, null: đóng hết)
 };
@@ -224,6 +234,18 @@ const renderSides = () => [0, 1].forEach(renderSide);
 
 // ---------- Thanh nút ----------
 const buttons = {};
+// Tính thẳng trận đang chạy tới kết quả. Khoá máu thì trận không bao giờ hết nên phải tắt
+function skipNow() {
+  const g = scene();
+  if (!g || state.testing) return;
+  state.lockHp = false;
+  if (state.paused) togglePause();
+  if (game.scene.isActive('PauseScene')) game.scene.stop('PauseScene');
+  if (g.scene.isPaused()) g.scene.resume();
+  refreshButtons();
+  startSkip(g);
+}
+
 function bar() {
   const b = $('#bar');
   const btn = (key, text, title, fn) => {
@@ -240,6 +262,7 @@ function bar() {
   mode.onchange = () => {
     state.mode = mode.value;
     newMatch();
+    refreshButtons();
   };
   const stage = el('select', { title: 'Map' });
   for (const s of STAGES) stage.append(el('option', { value: s.id, textContent: s.name || s.id, selected: s.id === state.stage }));
@@ -247,8 +270,22 @@ function bar() {
     state.stage = stage.value;
     newMatch();
   };
-  b.append(mode, stage);
+  const levels = [0, 1].map((i) => {
+    const pick = el('select', { title: `Mức khó của máy cầm người ${i + 1} (số ở Luật chung: comEasy, comNormal, comHard)` });
+    for (const v of LEVELS) pick.append(el('option', { value: v, textContent: `Máy ${i + 1}: ${v.toUpperCase()}`, selected: v === state.levels[i] }));
+    pick.onchange = () => {
+      state.levels[i] = pick.value;
+      newMatch();
+    };
+    return pick;
+  });
+  b.append(mode, stage, ...levels);
   btn('new', 'Trận mới', 'Bắt đầu lại trận với nhân vật, map và chế độ đang chọn', newMatch);
+  btn('instant', 'Instant result', 'COM VS COM: vào trận mới và tính thẳng tới kết quả, không chiếu trận', () => {
+    newMatch();
+    skipNow();
+  });
+  btn('skip', 'Skip to result', 'COM VS COM: tính thẳng từ lúc này của trận đang chạy tới kết quả', skipNow);
   sep();
   btn('pause', '⏸ Dừng', 'Dừng / chạy tiếp (Space khi không gõ số)', togglePause);
   btn('step', '+1 khung', 'Đang dừng: chạy thêm đúng một khung hình (1/60 giây) để xem từng động tác', () => {
@@ -267,13 +304,18 @@ function bar() {
     state.lockHp = !state.lockHp;
     refreshButtons();
   });
-  btn('cd', 'Hồi tất cả chiêu', 'Đánh thường và mọi chiêu đặc biệt của cả hai bên dùng được ngay', () =>
-    eachFighter((f) => {
-      const now = scene().now;
-      f.basicReadyAt = now;
-      f.readyAts.fill(now);
-      f.cooldownUntil = Math.min(f.cooldownUntil, now);
-    }));
+  btn('knock', 'Tắt knockback', 'Trúng đòn vẫn mất máu và khựng, nhưng không bị đánh bay hay đẩy lùi', () => {
+    state.noKnock = !state.noKnock;
+    refreshButtons();
+  });
+  btn('shots', 'Freeze projectile', 'Đạn, dao, thiên thạch, sỏi... treo tại chỗ, không trúng ai; bấm lại thì bay tiếp', () => {
+    state.freezeShots = !state.freezeShots;
+    refreshButtons();
+  });
+  btn('cd', 'No cooldown', 'Đánh thường và mọi chiêu của cả hai bên không phải hồi; động tác thu về và luật riêng của chiêu vẫn còn', () => {
+    state.noCd = !state.noCd;
+    refreshButtons();
+  });
   sep();
   btn('revert', 'Về số trong file', 'Bỏ hết số vừa đổi chưa lưu', revertAll);
   btn('save', 'Lưu vào file', 'Ghi các số đã đổi vào src/moves/<tên>.js và src/rules.js', saveAll).classList.add('save');
@@ -289,6 +331,10 @@ function refreshButtons() {
   buttons.hitbox.classList.toggle('on', state.hitbox);
   buttons.reach.classList.toggle('on', state.reach);
   buttons.lock.classList.toggle('on', state.lockHp);
+  buttons.knock.classList.toggle('on', state.noKnock);
+  buttons.cd.classList.toggle('on', state.noCd);
+  buttons.instant.disabled = buttons.skip.disabled = state.mode !== 'cvc';
+  buttons.shots.classList.toggle('on', state.freezeShots);
 }
 
 function refreshStatus() {
@@ -379,7 +425,7 @@ async function saveAll() {
 // ---------- Điều khiển trận ----------
 function newMatch() {
   for (const s of game.scene.getScenes(true)) game.scene.stop(s.scene.key);
-  game.scene.start('GameScene', { chars: [...state.chars], mode: state.mode, stage: state.stage });
+  game.scene.start('GameScene', { chars: [...state.chars], mode: state.mode, stage: state.stage, levels: [...state.levels] });
   state.paused = false;
   refreshButtons();
   renderSides();
@@ -494,9 +540,17 @@ function beforeStep() {
   const g = scene();
   if (!inMatch() || !g?.fighters) return;
   g.reachOn = state.reach;
+  g.noKnock = state.noKnock;
+  g.freezeShots = state.freezeShots;
   g.reachShapes = []; // hình đo của khung trước đã vẽ xong; khung này đo lại từ đầu
   if ((state.reach || state.hitbox) && (!hb || hb.scene !== g || !hb.active)) drawHitbox(); // trận mới: tạo lại lớp vẽ
   if (state.lockHp) for (const f of g.fighters) if (f.hp > 0) f.hp = f.maxHp;
+  if (state.noCd) {
+    for (const f of g.fighters) {
+      f.basicReadyAt = Math.min(f.basicReadyAt, g.now);
+      f.readyAts = f.readyAts.map((t) => Math.min(t, g.now));
+    }
+  }
 }
 
 // ---------- Vòng lặp và tốc độ ----------
@@ -594,12 +648,14 @@ function showSpeed(real) {
 }
 
 // Đo tỉ lệ thắng, gõ trong Console: await winRate('sale', 'ringo', { matches: 20, stage: 'classic' })
+// levels: mức khó của a và b, ví dụ ['hard', 'easy'].
 // Máy đấu máy, chạy nhanh hết mức, không vẽ, dùng số đang có trên trang; đổi bên sau mỗi trận. limit: quá bấy nhiêu giây trong trận thì tính hoà.
-window.winRate = async (a, b, { matches = 20, stage = 'classic', limit = 180 } = {}) => {
+window.winRate = async (a, b, { matches = 20, stage = 'classic', limit = 180, levels = ['normal', 'normal'] } = {}) => {
   for (const id of [a, b]) if (!charOf(id)) throw new Error('Không có nhân vật ' + id);
   if (!STAGES.some((s) => s.id === stage)) throw new Error('Không có map ' + stage);
+  if (levels.length !== 2 || levels.some((v) => !LEVELS.includes(v))) throw new Error('levels phải là hai mức trong: ' + LEVELS.join(', '));
   if (state.testing) throw new Error('Đang đo dở');
-  const old = { chars: state.chars, mode: state.mode, stage: state.stage, lockHp: state.lockHp };
+  const old = { chars: state.chars, mode: state.mode, stage: state.stage, levels: state.levels, lockHp: state.lockHp, noKnock: state.noKnock, freezeShots: state.freezeShots, noCd: state.noCd };
   const out = { a, b, stage, matches, winA: 0, winB: 0, draw: 0, seconds: 0 }; // seconds: một trận dài trung bình bấy nhiêu giây
   const pipe = new MessageChannel(); // nhường trình duyệt giữa chừng; setTimeout bị kìm lại khi tab ẩn
   const rest = () => new Promise((ok) => {
@@ -607,11 +663,13 @@ window.winRate = async (a, b, { matches = 20, stage = 'classic', limit = 180 } =
     pipe.port2.postMessage(0);
   });
   state.testing = true;
-  Object.assign(state, { mode: 'cvc', stage, lockHp: false });
+  setQuiet(true); // trận chạy nhanh hết mức: tắt tiếng
+  Object.assign(state, { mode: 'cvc', stage, lockHp: false, noKnock: false, freezeShots: false, noCd: false });
   try {
     for (let i = 0; i < matches; i++) {
       const flip = i % 2 === 1;
       state.chars = flip ? [b, a] : [a, b];
+      state.levels = flip ? [levels[1], levels[0]] : [...levels];
       newMatch();
       $('#status').textContent = `Đo ${i}/${matches}: ${a} ${out.winA} – ${out.winB} ${b}`;
       const g = scene();
@@ -644,6 +702,7 @@ window.winRate = async (a, b, { matches = 20, stage = 'classic', limit = 180 } =
     delete scene().endMatch;
     pipe.port1.close();
     state.testing = false;
+    setQuiet(false);
     Object.assign(state, old);
     newMatch();
   }

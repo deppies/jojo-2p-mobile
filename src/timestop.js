@@ -11,6 +11,9 @@ import { barrageHit, hash } from './barrage.js';
 import { bleed } from './blood.js';
 import { useMesh } from './gfxmesh.js';
 import { castFlash } from './moves/jotaro.js';
+import { drawJosukeBack, drawJosukeFront } from './moves/josuke.js';
+import { donuting, drawHoles } from './moves/dio.js';
+import { sfx } from './audio/sfx.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -31,7 +34,7 @@ export function stepStop(scene, now, dt) {
     for (const f of fs) if (f.halted) f.delay(dt);
     // Quãng dừng không tính vào 6 giây tua của Ringo (t giữ nguyên vì các mốc giờ trong bản lưu tính theo nó)
     for (const h of scene.history) h.v += dt;
-    for (const p of scene.projectiles) if (p.pinUntil) p.pinUntil += dt;
+    for (const p of scene.projectiles) for (const k of ['pinUntil', 'boomAt']) if (p[k]) p[k] += dt;
     for (const w of scene.warnings) w.until += dt;
   }
   fs.forEach((f, i) => {
@@ -74,6 +77,8 @@ function begin(scene, f, i, now) {
   st.wave = { t: 0, ms: Math.max(1, wave), x, y };
   scene.hold = Math.max(scene.hold, wave); // sóng đảo màu: cả hai đứng yên, đồng hồ trận đứng lại nên chưa tính vào 5 giây
   castFlash(scene, x, y);
+  sfx(scene, 'time_stop');
+  sfx(scene, 'stop_call_' + f.char.id, f.x, { delay: 1130 }); // câu hô thứ hai, nối sau tiếng hô lúc lấy đà (chỉ ai có file mới kêu)
   scene.cameras.main.shake(260, 0.006);
   if (!st.cold) paintAir(scene);
 }
@@ -101,6 +106,7 @@ export function stashHit(scene, attacker, target, atk) {
     scene.cameras.main.shake(90, 0.006);
     scene.hitstop(70);
   }
+  sfx(scene, 'hit_stash', target.x, { vol: light ? 0.6 : 1 });
   return { damage: 0, stored: true };
 }
 
@@ -119,6 +125,7 @@ function burstStash(scene, f, now) {
     if (h.blood) bleed(scene, at.x, at.y, u.x, u.y, h.damage);
   });
   const least = main.by.char.stopsTime?.knock ?? 0;
+  sfx(scene, 'stash_burst', T.x);
   scene.applyHit(main.by, f, {
     damage: list.reduce((n, h) => n + h.damage, 0), knock: Math.max(least, ...list.map((h) => h.knock)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood),
   }, now);
@@ -141,11 +148,12 @@ export function clearStop(scene) {
   const st = scene.stop;
   if (!st) return;
   scene.stop = null;
+  if (!scene.over) sfx(scene, 'time_resume');
   for (const p of scene.projectiles) p.hung = false; // dao ném trong lúc dừng bay tiếp
   for (const f of scene.fighters) if (f.halted) release(f);
   warm(st);
   const { art } = scene;
-  for (const g of [art.still, art.live, art.airBack, art.airFront, art.wave, art.edge]) g.clear();
+  for (const g of [art.behind, art.still, art.live, art.airBack, art.airFront, art.wave, art.edge]) g.clear();
 }
 
 // ===================== Màu lạnh =====================
@@ -178,7 +186,7 @@ function chill(scene, st) {
   const pipe = coldPipe(scene);
   if (!pipe) return;
   pipe.cold = st.k;
-  const keep = [scene.gfx, art.live, art.wave, art.edge, art.airBack, art.airFront];
+  const keep = [scene.gfx, art.behind, art.live, art.wave, art.edge, art.airBack, art.airFront];
   for (const o of scene.children.list) {
     const ui = o.cameraFilter & main.id && o.cameraFilter & bgCam.id; // thanh máu, nút bấm giữ nguyên màu
     if (ui || !o.setPipeline || keep.includes(o) || o.depth >= 30) continue;
@@ -197,6 +205,7 @@ export function newStopArt(scene) {
   if (!scene.fighters.some((f) => f.char.stopsTime)) return;
   const layer = (depth) => scene.add.graphics().setDepth(depth);
   scene.art = {
+    behind: useMesh(layer(-0.2)), // The World ở sau lưng người bị dừng (Donut): thân họ che cánh tay đang xuyên qua
     still: useMesh(layer(-0.1)), // người bị dừng: vẽ một lần rồi để yên
     live: layer(4.1), // mũi tên ngắm, dấu MENACING của người còn cử động
     airBack: layer(-4), airFront: layer(3.6), // vệt khí đông cứng, sau và trước nhân vật
@@ -225,8 +234,10 @@ export function drawStop(scene, now, real) {
     drawPeople(scene, art.still, now, (f) => f.halted);
   }
   scene.gfx.clear();
+  art.behind.clear();
   drawPeople(scene, scene.gfx, now, (f) => !f.halted);
   art.live.clear();
+  drawHoles(art.live, scene, now);
   scene.drawMenace(art.live, now, fighters.filter((f) => !f.halted));
   scene.drawAim(art.live);
   for (const p of scene.projectiles) if (p.hung) scene.drawProjectile(art.live, p, now, 0); // dao ném trong lúc dừng: giữ màu thật
@@ -238,10 +249,14 @@ export function drawStop(scene, now, real) {
 function drawPeople(scene, g, now, pick) {
   const list = scene.fighters.filter(pick);
   if (g !== scene.gfx) scene.drawMarks(g);
+  // Aura dưới cùng như lúc thường: người bị dừng thì aura đứng yên, ngả màu lạnh theo họ; người còn cử động thì aura vẫn cháy
+  for (const f of list) f.drawAura(g === scene.gfx ? scene.art.behind : g, now);
+  for (const f of list) drawJosukeBack(g, f, now);
   for (const f of list) if (!f.standInFront) f.drawStand(g, now);
   for (const f of list) f.draw(g, now);
+  for (const f of list) drawJosukeFront(g, f);
   for (const f of list) scene.drawTrail(g, f, now);
-  for (const f of list) if (f.standInFront) f.drawStand(g, now);
+  for (const f of list) if (f.standInFront) f.drawStand(donuting(f, now) ? scene.art.behind : g, now);
 }
 
 // Chớp đảo màu cả màn hình trong ms (Blink của DIO)

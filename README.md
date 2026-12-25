@@ -20,15 +20,32 @@ Trang chỉnh số: chạy `npm run dev`, mở http://localhost:5173/design/chin
 - **Lưu vào file**: hiện trước bảng mọi số đã đổi (file, tên số, số cũ → số mới), bấm Xác nhận mới ghi vào `src/moves/<tên>.js` (chú thích và phần còn lại giữ nguyên), Huỷ thì không ghi gì. **Về số trong file**: bỏ hết số chưa lưu.
 - Đang gõ số thì phím không điều khiển nhân vật. Gõ xong bấm Enter (hay Esc), hoặc bấm vào bất kỳ chỗ nào khác, là phím lại điều khiển nhân vật.
 - Ô chọn ở đầu mỗi bên: đổi nhân vật. Bên dưới, mỗi chiêu là một ô: bấm vào thì số của chiêu đó (có cả hồi chiêu `cooldown`) hiện ra ngay bên dưới, ô đang mở tự đóng. Ô có số đã đổi chưa lưu thì hiện số lượng màu cam.
-- Thanh dưới: chế độ (COM VS COM, người 1 đấu máy, 2 người bàn phím), map, Trận mới; Dừng / +1 khung (xem từng hình động tác), tốc độ ×1 ×0.5 ×0.25 ×0.1, ô **Tốc độ ×** gõ số lần muốn tăng (2, 3, 5... tối đa 100) rồi Enter, máy không kịp thì hiện tốc độ thực tế;
-  Hộp va chạm (khung vật lý), Tầm đánh, Đầy máu, Khoá máu (không ai chết), Hồi tất cả chiêu (đánh thường và mọi chiêu đặc biệt của hai bên). Phím Space: dừng / chạy.
+- Thanh dưới: chế độ (COM VS COM, người 1 đấu máy, 2 người bàn phím), map, mức khó của từng máy, Trận mới; Dừng / +1 khung (xem từng hình động tác), tốc độ ×1 ×0.5 ×0.25 ×0.1, ô **Tốc độ ×** gõ số lần muốn tăng (2, 3, 5... tối đa 100) rồi Enter, máy không kịp thì hiện tốc độ thực tế;
+  Hộp va chạm (khung vật lý), Tầm đánh, Đầy máu, Khoá máu (không ai chết), Tắt knockback (trúng đòn vẫn mất máu nhưng đứng tại chỗ), Freeze projectile (vật bay treo tại chỗ, không trúng ai), No cooldown (đánh thường và mọi chiêu của hai bên không phải hồi, bấm lại để tắt). Phím Space: dừng / chạy.
 - **Tầm đánh**: vẽ đúng những gì game dùng để tính trúng hay trượt. Chấm xanh dương là điểm đo trên người (đầu, thân, bắp tay, đùi, cổ), vòng xanh dương là Stand.
   Vòng đỏ là đòn đang có hiệu lực: chấm xanh dương của đối thủ lọt vào là trúng (đấm, đá, túm, đạn, thiên thạch, vùng đấm Kinetic Barrage; cú tự đấm thì cẳng tay tô đỏ chạm thân đối thủ là trúng).
   Vòng hay khung cam là tầm chờ: tầm tự gõ của Sale. Dải hồng là bẫy Kinetic Punch.
 - Số liệu nằm ở khối `TUNE` đầu file nhân vật; mỗi nhân vật nằm trọn trong `src/moves/<tên>.js`, `src/characters.js` chỉ là danh sách.
-- **Luật chung** (thẻ ở đầu mỗi bên): máu, va đập, chạy nhảy, giữ joystick/nút bao lâu, hồi chiêu đặc biệt, trúng đòn. Áp dụng cho mọi nhân vật, lưu vào `src/rules.js`. Máu gốc (`life.hp`) đổi từ trận mới.
-- Đo tỉ lệ thắng máy đấu máy: mở Console của trang, gõ `await winRate('sale', 'ringo', { matches: 20, stage: 'classic' })`. Trận chạy nhanh hết mức, dùng số đang có trên trang, đổi bên sau mỗi trận.
+- **Luật chung** (thẻ ở đầu mỗi bên): máu, va đập, chạy nhảy, giữ joystick/nút bao lâu, hồi chiêu đặc biệt, trúng đòn, bốn mức khó của máy (`comEasy`, `comNormal`, `comHard`, `comExpert`). Áp dụng cho mọi nhân vật, lưu vào `src/rules.js`. Máu gốc (`life.hp`) đổi từ trận mới.
+- Đo tỉ lệ thắng máy đấu máy: mở Console của trang, gõ `await winRate('sale', 'ringo', { matches: 20, stage: 'classic' })`. Trận chạy nhanh hết mức, dùng số đang có trên trang, đổi bên sau mỗi trận. Thêm `levels: ['hard', 'easy']` để chọn mức khó cho từng bên (không ghi thì cả hai NORMAL). Ngoài bốn mức trong game còn ba máy chỉ để test: `neutral`, `passive`, `aggressive`. Đo nhanh nhiều trận cùng lúc: `node tools/do-may.mjs 20` (cần `npm run dev` đang chạy và trình duyệt Edge).
 - Trang này chỉ có khi chạy `npm run dev`, bản chơi trên web và Android không có.
+
+## Tiếng động
+
+Tiếng trong game là các file ở `src/audio/files/`, cắt từ mp3 tự đưa vào; danh sách tên ở `src/audio/bank.js`. Tiếng nào chưa có file thì chỗ đó im. Nghe thử từng tiếng: `npm run dev` rồi mở http://localhost:5173/design/nghe-tieng.html.
+Muốn thêm tiếng: bỏ file vào `src/audio/files/`, đặt tên trùng tên tiếng, như `time_stop.mp3`. Game chưa có nhạc nền.
+Danh sách tiếng cần thêm, tiếng nào đã có file thật: [design/tieng-can-them.md](design/tieng-can-them.md) (tự cập nhật khi `npm run dev` đang chạy, hoặc chạy `npm run tieng`).
+
+## Tải mp3 từ YouTube
+
+1. Cài một lần: mở PowerShell, chạy `winget install yt-dlp.yt-dlp` (kéo theo cả ffmpeg và Deno).
+2. Chạy `npm run dev`, mở http://localhost:5173/design/tai-mp3.html trên máy tính, dán link rồi bấm Tải. Dán tiếp link khác được ngay: tải cùng lúc tối đa 4 file, nhiều hơn thì tự xếp hàng. Dán link playlist thì trang hiện danh sách bài (tối đa 200 bài đầu), bỏ tick bài không cần rồi bấm Tải. Cả playlist nằm trong một thư mục con của `tai-ve/`, tên thư mục sửa được ngay trên danh sách.
+
+Dùng từ điện thoại, không cần chung mạng: chạy `npm run tai-mp3`, mở link hiện ra trên điện thoại. Máy tính phải bật và cửa sổ đó phải mở; mỗi lần chạy lại thì link đổi.
+Phần sau dấu # của link là khoá, ai có link đầy đủ là dùng được. Lỡ lộ thì xoá `tai-ve/.khoa` rồi chạy lại. Cần `cloudflared.exe` trong thư mục `.cloudflared` của người dùng (tải ở https://github.com/cloudflare/cloudflared/releases).
+
+File nằm trong `tai-ve/`, không đưa lên GitHub. Đặt tên file ở ô dưới link (bỏ trống thì lấy tên video; trùng tên thì tự thêm số). Tải nhầm thì bấm Xoá ở file đó (xoá hẳn, không vào thùng rác). Muốn dùng trong game thì chép vào `src/audio/files/` và đặt đúng tên tiếng; file ở đó sẽ lên web công khai, nên nhớ để ý bản quyền.
+Tải lỗi sau một thời gian dùng được: YouTube hay đổi, chạy `winget upgrade yt-dlp.yt-dlp`.
 
 ## Chơi trên mạng (GitHub Pages)
 
@@ -42,15 +59,15 @@ Lần đầu cần bật một lần: repo → **Settings → Pages** → *Sourc
 ## Cách chơi
 
 Mở game là vào **màn Start**:
-- **VERSUS**: **PLAYER VS PLAYER** (2 người một máy) **PLAYER VS COM** (đấu với máy; người 1 điều khiển, bạn chọn nhân vật cho cả mình lẫn máy) hoặc **COM VS COM** (hai máy tự đấu, bạn chọn nhân vật cho cả hai rồi ngồi xem).
-- **SETTINGS**: **HEALTH** (hệ số máu tối đa) và **DAMAGE** (hệ số sát thương), mỗi cái chọn ×0.5, ×0.75, ×1, ×1.5, ×2, ×3. Cài đặt được lưu lại cho lần sau. **RESET** đưa về mặc định (không đụng tới CONTROLS).
+- **VERSUS**: **PLAYER VS PLAYER** (2 người một máy) **PLAYER VS COM** (đấu với máy; người 1 điều khiển, bạn chọn nhân vật cho cả mình lẫn máy) hoặc **COM VS COM** (hai máy tự đấu, bạn chọn nhân vật cho cả hai rồi ngồi xem). **COM LEVEL** ở cùng trang chọn mức khó của máy: **EASY**, **NORMAL**, **HARD**, **EXPERT** (chỉ khác độ nhanh, độ tinh và độ ngắm chuẩn; HARD còn biết đứng ngoài tầm nhử bạn đánh hụt rồi lao vào phạt; EXPERT giỏi nhất: nhảy né lúc bạn lấy đà, bắn đón, chỉ đánh khi chắc trúng, mỗi nhân vật đánh theo tính cách; không thêm máu hay sát thương); được lưu lại, RESET trong Settings đưa về NORMAL.
+- **SETTINGS**: **HEALTH** (hệ số máu tối đa) và **DAMAGE** (hệ số sát thương), mỗi cái chọn ×0.5, ×0.75, ×1, ×1.5, ×2, ×3. **SOUND** là âm lượng: bấm vào số để gõ số bất kỳ từ 0 tới 100, bấm mũi tên thì thêm bớt 5%; gõ được cả trong menu tạm dừng. Cài đặt được lưu lại cho lần sau. **RESET** đưa về mặc định (không đụng tới CONTROLS).
 - **SETTINGS → CONTROLS**:
   - **TOUCH LAYOUT** (điện thoại): kéo joystick, nút chiêu, nút đổi chiêu tới chỗ muốn; chạm để chọn rồi bấm − / + đổi cỡ (50% đến 160%). Có hai bố cục riêng: **1 PLAYER** (đấu với máy, đặt đâu trên màn cũng được) và **2 PLAYERS** (mỗi người trong nửa màn của mình, **COPY TO** chép sang bên kia). Tự lưu; **RESET** đưa bố cục đang xem về mặc định.
   - **KEYBOARD** (máy tính): chạm vào ô rồi bấm phím mới. Phím đang dùng ở ô khác thì hai ô đổi cho nhau. Không đặt được Esc, P (tạm dừng), Ctrl, Alt, phím Windows, F1–F12. Phím ở các màn menu không đổi theo.
 - Điện thoại: chạm vào nút; ở dòng HEALTH/DAMAGE chạm mũi tên trái/phải để đổi. Bàn phím: W/S hoặc ↑/↓ chọn, Enter chọn, A/D hoặc ←/→ đổi giá trị, Esc quay lại.
 - Màn chọn nhân vật có nút **◀ BACK** (Esc) để về menu. Hết trận có nút chơi lại, đổi nhân vật (Esc), **Main menu** (M).
 - Chọn nhân vật xong thì vào trận luôn.
-- **Tạm dừng**: nút ⏸ giữa phía trên, hoặc phím P / Esc. Có RESUME, RESTART, CHANGE CHARACTERS, MAIN MENU. Chuyển sang ứng dụng khác thì tự tạm dừng.
+- **Tạm dừng**: nút ⏸ giữa phía trên, hoặc phím P / Esc. Có RESUME, RESTART, SOUND, CHANGE STAGE, CHANGE CHARACTERS, MAIN MENU. Chuyển sang ứng dụng khác thì tự tạm dừng.
 
 Máy (COM): đi tới dùng chiêu thường, thỉnh thoảng lùi, có lúc lùi ra hay nhảy né khi thấy bạn ra đòn, chiêu đang chọn còn hồi thì bấm đổi sang chiêu đã xong.
 
@@ -77,13 +94,14 @@ Chọn nhân vật xong thì chọn map. Ô **RANDOM** bốc một map bất k�
 | Sale (tóc cam dựng, áo trắng dài không tay) | Kraft Work (giáp xanh lá; Stand cận chiến: ra đánh thay Sale) | Lối chơi: phản đòn, áp sát. **Nội tại**: vật bay trúng người Sale thì bớt 30% sát thương và bị ghim lại; đứng gần vật đang ghim thì Kraft Work tự gõ nạp lực. Chiêu thường **Kinetic Punch** (10, hồi 2,4 giây): đấm người, ghim vật bay, chỉnh hướng vật đang ghim, đặt bẫy vô hình lên đất hay tường. Chiêu đặc biệt: **Kinetic Barrage** (30, đấm liên hoàn 2 giây, đối thủ choáng tại chỗ, chặn hết vật bay trong tầm), **Release** (búng tay thả mọi vật đang ghim, dùng được cả lúc đang bị đánh, hồi 1 giây), **Tap Shot** (50, gõ 3 giây rồi bắn, tự nhắm, hồi 15 giây), **Rubble Lock** (mảnh đá ghim ngẫu nhiên quanh Sale, 12 mỗi viên khi rơi) |
 | Ringo Roadagain (tóc bạc, áo trắng cổ cao, đai đạn vàng) | Mandom (bám trên vai Ringo, chỉ hiện khi tua thời gian) | Khẩu Colt 6 viên, hết thì tự nạp 3 giây. Chiêu thường **Quick Draw** (20, hồi 2 giây). Fan the Hammer (bắn hết ổ, mỗi viên 7 và hất văng, bay đúng hướng đang đẩy joystick), True Man's World (đứng chờ 1,5 giây, bị đánh thì vẫn đứng vững và bắn trả 30), Deadeye (ngắm bằng joystick, thả joystick là bắn, đủ 1,5 giây thì 45, trượt thì hở 1 giây), Six Second Rewind (cả trận quay về 6 giây trước, hồi 6 giây, không lùi quá mốc vừa tua về, chỉ chết mới cản được) |
 | Jotaro Kujo Phần 3 (mũ và áo khoác đen dài) | Star Platinum (tím; Stand cận chiến: ra đánh thay Jotaro) | Lối chơi: áp sát, dồn đòn. Chiêu thường **ORA!** (15, hồi 2,5 giây). Ora Ora Rush (đấm liên hoàn 45), Star Finger (35, tầm 450), Inhale (hít, kéo đối thủ lại gần), Star Platinum: The World (dừng thời gian 5 giây, đòn dồn lại rồi nổ cùng lúc, hồi 45 giây) |
-| DIO Phần 3 (áo khoác vàng, băng trán xanh) | The World (vàng; Stand cận chiến: ra đánh thay DIO) | Lối chơi: áp sát, dịch chuyển, ném dao. Chiêu thường **MUDA!** (15, hồi 2,5 giây), lúc đang dừng thời gian thì thành **Breaker** (gồng 0,9 giây, 50). Muda Muda Rush (đấm liên hoàn 45), Checkmate (2 lượt, mỗi lượt 5 con dao xoè quạt, 5 mỗi con, hồi 12 giây), Blink (dịch chuyển khoảng 250 theo joystick, hồi 5 giây), The World (dừng thời gian 5 giây, hồi 30 giây) |
+| DIO Phần 3 (áo khoác vàng, băng trán xanh) | The World (vàng; Stand cận chiến: ra đánh thay DIO) | Lối chơi: áp sát, dịch chuyển, ném dao. Chiêu thường **MUDA!** (15, hồi 2,5 giây); lúc đang dừng thời gian thì chiêu 3 thành **Donut** (The World ra sau lưng đấm thủng bụng, 50). Muda Muda Rush (đấm liên hoàn 45), Checkmate (2 lượt, mỗi lượt 5 con dao xoè quạt, 5 mỗi con, hồi 12 giây), Blink (dịch chuyển khoảng 250 theo joystick, hồi 5 giây), The World (dừng thời gian 5 giây, hồi 30 giây) |
+| Josuke Higashikata Phần 4 (đồng phục xanh đậm, tóc pompadour) | Crazy Diamond (hồng, xanh nhạt; Stand cận chiến: ra đánh thay Josuke) | Lối chơi: đặt bẫy, đa năng. Chiêu thường **DORA!** (15, hồi 2,5 giây). Dorarara Rush (đấm liên hoàn 45, đấm vỡ tường thì văng mảnh), Concrete Wall (dựng tường, mọc trúng đối thủ thì nhốt 3 giây, hồi 12 giây), Blood Cutter (15, bấm lần 2 bắn mảnh kính hình trái tim đuổi theo 25, lần 1 trượt thì búng sỏi 10), Motorcycle Rush (lái xe máy đâm 20, nổ 30, hồi 15 giây) |
 
 Nhân vật vẽ trên khung người que: khối màu hai tông sáng tối, mép mảnh cùng tông, nếp vải, tóc nhiều lớp; không vẽ mắt, mũi, miệng nhưng có đủ râu, sẹo, hình xăm, trang sức.
 Bảng tóm tắt bộ chiêu từng nhân vật: `design/bo-chieu.md`.
 
 Mã vẽ: `src/figures/` (`core.js` bộ vẽ chung, `props.js` khung vẽ đồ vật, `stick/` từng nhân vật). Xem tất cả hình bằng `npm run dev` rồi mở `/design/tat-ca.html`.
-Phong cách vẽ (JoJo Stick Nodes, không viền, dáng mảnh): `src/figures/stick/`, mỗi nhân vật một file gồm người, Stand và đồ vật. Đã vào game: Sale, Westwood, Ringo, Jotaro, DIO (nối ở `stick/index.js`). Vẽ xong, chưa vào game: Jonathan, Dio Phần 1, Johngalli A. (kèm Manhattan Transfer). Ghi chú đối chiếu với ảnh gốc: `design/ghi-chu/`. Xem ở `/design/thu-phong-cach.html?who=dio` và `/design/thu-do-vat.html?who=johngalli`.
+Phong cách vẽ (JoJo Stick Nodes, không viền, dáng mảnh): `src/figures/stick/`, mỗi nhân vật một file gồm người, Stand và đồ vật. Đã vào game: Sale, Westwood, Ringo, Jotaro, DIO, Josuke (nối ở `stick/index.js`). Vẽ xong, chưa vào game: Jonathan, Dio Phần 1, Johngalli A. (kèm Manhattan Transfer). Ghi chú đối chiếu với ảnh gốc: `design/ghi-chu/`. Xem ở `/design/thu-phong-cach.html?who=dio` và `/design/thu-do-vat.html?who=johngalli`.
 
 Đã có hình, chưa có bộ chiêu nên chưa vào màn chọn: DIO + The World, Pucci + Whitesnake / C-MOON / Made in Heaven, Jonathan, Dio (Phần 1), Johngalli A. + Manhattan Transfer. Hình cũ đã xoá, phải vẽ mới: Death 13, Weather Report + Stand.
 

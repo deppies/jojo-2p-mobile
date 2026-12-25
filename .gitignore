@@ -1,4 +1,7 @@
 node_modules/
 dist/
+tai-ve/
+design/kho-tieng/**/*.mp3
+.claude/worktrees/
 .DS_Store
 *.log

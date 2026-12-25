@@ -1,0 +1,43 @@
+{
+  "source": "tai-ve/colt gun.mp3",
+  "about": "Súng Colt người dùng đưa, 2026-12-25. Không giọng, không nhạc, chỉ có tiếng chim rất nhỏ ở nền. Tả theo hình sóng và phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file": "cg-001.mp3", "from": 0, "to": 3.99, "note": "nền có tiếng chim, sột soạt nhẹ", "used": ""},
+    {"file": "cg-002.mp3", "from": 3.99, "to": 4.69, "note": "kéo búa: bốn tiếng tách kim loại liền nhau, đúng kiểu khẩu Colt", "used": "cock"},
+    {"file": "cg-003.mp3", "from": 4.69, "to": 5.83, "note": "tách kim loại nhỏ: nhét đạn, xoay ổ; bật ở giây 0,02", "used": "cock"},
+    {"file": "cg-004.mp3", "from": 5.83, "to": 8.56, "note": "phát súng Colt thật, nổ gắt rồi vang dài ngoài trời, sạch", "used": ""},
+    {"file": "cg-005.mp3", "from": 8.56, "to": 13.27, "note": "phát súng Colt thật, nổ gắt rồi vang dài ngoài trời, sạch", "used": "gun"},
+    {"file": "cg-006.mp3", "from": 13.27, "to": 15.55, "note": "phát súng Colt thật, nổ gắt rồi vang dài ngoài trời, sạch", "used": "gun_heavy"},
+    {"file": "cg-007.mp3", "from": 15.55, "to": 18.18, "note": "phát súng Colt thật, nổ gắt rồi vang dài ngoài trời, sạch", "used": ""},
+    {"file": "cg-008.mp3", "from": 18.18, "to": 23.11, "note": "phát súng Colt thật, nổ gắt rồi vang dài ngoài trời, sạch; cuối có tiếng bóp cò không đạn ở 3,85 giây", "used": "gun_fan, dry, reload_open, ui_move"},
+    {"file": "cg-009.mp3", "from": 23.11, "to": 23.71, "note": "lách cách kim loại: xoay ổ, đẩy vỏ đạn ra từng viên; bật ở giây 0,02", "used": "reload_open"},
+    {"file": "cg-010.mp3", "from": 23.71, "to": 24.7, "note": "lách cách kim loại: xoay ổ, đẩy vỏ đạn ra từng viên; bật ở giây 0,02, 0,25, 0,46", "used": "bullet_in"},
+    {"file": "cg-011.mp3", "from": 24.7, "to": 25.43, "note": "lách cách kim loại: xoay ổ, đẩy vỏ đạn ra từng viên; bật ở giây 0,02, 0,25", "used": ""},
+    {"file": "cg-012.mp3", "from": 25.43, "to": 26.33, "note": "lách cách kim loại: xoay ổ, đẩy vỏ đạn ra từng viên; bật ở giây 0,02, 0,11, 0,33", "used": ""},
+    {"file": "cg-013.mp3", "from": 26.33, "to": 27.33, "note": "lách cách kim loại: xoay ổ, đẩy vỏ đạn ra từng viên; bật ở giây 0,02, 0,31", "used": ""},
+    {"file": "cg-014.mp3", "from": 27.33, "to": 28.91, "note": "lách cách kim loại: xoay ổ, đẩy vỏ đạn ra từng viên; bật ở giây 0,02, 0,27", "used": ""},
+    {"file": "cg-015.mp3", "from": 28.91, "to": 29.59, "note": "lách cách kim loại: xoay ổ, đẩy vỏ đạn ra từng viên; bật ở giây 0,02", "used": ""},
+    {"file": "cg-016.mp3", "from": 29.59, "to": 31.62, "note": "nền chim rất nhỏ", "used": ""},
+    {"file": "cg-017.mp3", "from": 31.62, "to": 33.96, "note": "tách kim loại nhỏ: nhét đạn, xoay ổ; bật ở giây 0,02", "used": ""},
+    {"file": "cg-018.mp3", "from": 33.96, "to": 35.66, "note": "tách kim loại nhỏ: nhét đạn, xoay ổ; bật ở giây 0,02", "used": ""},
+    {"file": "cg-019.mp3", "from": 35.66, "to": 36.43, "note": "tách kim loại nhỏ: nhét đạn, xoay ổ; bật ở giây 0,02", "used": ""},
+    {"file": "cg-020.mp3", "from": 36.43, "to": 37.38, "note": "tách kim loại nhỏ: nhét đạn, xoay ổ; bật ở giây 0,02", "used": ""},
+    {"file": "cg-021.mp3", "from": 37.38, "to": 38.31, "note": "tách kim loại nhỏ: nhét đạn, xoay ổ; bật ở giây 0,02, 0,32", "used": ""},
+    {"file": "cg-022.mp3", "from": 38.31, "to": 38.95, "note": "tách kim loại nhỏ: nhét đạn, xoay ổ; bật ở giây 0,02, 0,44", "used": "ui_back"},
+    {"file": "cg-023.mp3", "from": 38.95, "to": 39.41, "note": "tách kim loại nhỏ: nhét đạn, xoay ổ; bật ở giây 0,02", "used": ""},
+    {"file": "cg-024.mp3", "from": 39.41, "to": 39.91, "note": "tách kim loại nhỏ: nhét đạn, xoay ổ; bật ở giây 0,02", "used": "gun_out"},
+    {"file": "cg-025.mp3", "from": 39.91, "to": 44.21, "note": "đóng ổ đạn (hai, ba tiếng cạch), rồi sột soạt tra súng vào bao ở 2 và 3,5 giây", "used": "reload_close, gun_out, gun_in, ui_ok"}
+  ],
+  "game": [
+    {"name": "gun", "from": 8.594, "to": 9.4, "level": -7, "in": 0.001, "out": 0.6},
+    {"name": "gun_fan", "from": 18.18, "to": 18.95, "level": -7, "in": 0.001, "out": 0.45},
+    {"name": "gun_heavy", "level": -6, "out": 1, "layers": [{"from": 13.32, "to": 15.5, "in": 0.001, "out": 1}, {"from": 13.4, "to": 15.5, "at": 0.08, "gain": 3, "rate": 0.75, "lp": 900, "out": 1.2}]},
+    {"name": "cock", "from": 4.37, "to": 4.8, "hp": 250, "level": -14},
+    {"name": "dry", "from": 22.01, "to": 22.12, "hp": 250, "level": -13},
+    {"name": "reload_open", "from": 22.88, "to": 23.35, "hp": 250, "level": -14},
+    {"name": "bullet_in", "from": 23.92, "to": 24.08, "hp": 250, "level": -15},
+    {"name": "reload_close", "from": 39.86, "to": 40.12, "hp": 200, "level": -12},
+    {"name": "gun_out", "layers": [{"from": 41.9, "to": 42.15, "gain": 14, "hp": 200, "in": 0.03, "out": 0.08}, {"from": 39.44, "to": 39.56, "at": 0.2, "gain": 4, "hp": 250}], "level": -15},
+    {"name": "gun_in", "from": 43.4, "to": 43.82, "hp": 200, "level": -15, "in": 0.05, "out": 0.12}
+  ]
+}

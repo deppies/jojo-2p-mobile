@@ -41,3 +41,10 @@ _Tránh dùng_: đóng băng, ngưng đọng
 **Dịch chuyển**:
 Biến mất rồi hiện ra ngay ở chỗ khác. Với người chơi đó là một cú đổi chỗ tức thì, không phải **Dừng thời gian**: đối thủ không bị dừng.
 _Tránh dùng_: lướt, thoắt
+
+**Nhốt**:
+Bị vật ghép lại bao quanh cả người: đứng yên một chỗ, chỉ đổi chiêu được, vẫn trúng đòn. Hết giờ hoặc vật đó vỡ thì được thả.
+_Tránh dùng_: khoá, ghim
+
+**Vết máu**:
+Máu của Josuke dính trên đối thủ sau khi trúng lưỡi máu, làm mảnh trái tim tìm tới họ. Khác với dải máu chảy ra khi trúng đòn.

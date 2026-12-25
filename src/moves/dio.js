@@ -1,14 +1,17 @@
-// Cơ chế riêng của DIO (The World): Checkmate (ném dao), Blink (dịch chuyển). Luật: design/chi-tiet/dio.md.
+// Cơ chế riêng của DIO (The World): Checkmate (ném dao), Blink (dịch chuyển), Donut (chiêu 3 lúc đang dừng thời gian). Luật: design/chi-tiet/dio.md.
 // Dùng chung với Jotaro: MUDA! là ORA! (moves/jotaro.js), Muda Muda Rush là đấm liên hoàn (src/flurry.js), The World là dừng thời gian (src/timestop.js).
-// Trạng thái là dữ liệu thuần: đòn đang ra nằm trong f.attack (knives, blink), dao là vật bay kind 'knife' nên Mandom tua lại được.
+// Trạng thái là dữ liệu thuần: đòn đang ra nằm trong f.attack (knives, blink, donut), dao là vật bay kind 'knife' nên Mandom tua lại được.
 import { tuned } from '../specials.js';
 import { hash } from '../barrage.js';
-import { inFlurry, mix, out3, seg, standLegs, startFlurry, turnAim, unit } from '../flurry.js';
+import { inFlurry, mix, out3, punchImpact, seg, standLegs, startFlurry, turnAim, unit } from '../flurry.js';
 import { begin } from '../figures/core.js';
 import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { negFlash } from '../timestop.js';
 import { startCast } from './jotaro.js';
+import { goodStop, sureRush } from '../comsharp.js';
+import { sfx } from '../audio/sfx.js';
+import { bleed } from '../blood.js';
 
 const ARM = 52; // tay The World dài bấy nhiêu (Fighter.js STAND_ARM)
 const FEET = 105; // từ giữa thân tới bàn chân lúc đứng
@@ -28,18 +31,6 @@ export const TUNE = {
     active: 200, // nắm đấm có hiệu lực bấy lâu (ms)
     lag: 400, // thu tay (ms)
     cooldown: 2500, // hồi chiêu (ms)
-  },
-  // Breaker: thay cho MUDA! khi DIO đang dừng thời gian. Giơ nắm đấm quá đầu gồng lâu rồi giáng một cú cực nặng. Không đủ giờ gồng thì ra MUDA! như thường
-  heavy: {
-    kind: 'punch', name: 'Breaker', ora: true, heavy: 'BREAKER!', // kiểu chiêu, tên và chữ hiện lúc trúng: đừng đổi
-    damage: 50, // trúng người hay Stand của họ, dồn lại tới lúc hết dừng
-    knock: 24, // lực đánh bay khi hết dừng
-    reach: 132, // tầm nắm đấm, tính từ chỗ Stand đứng
-    lunge: 14, // DIO nhoài tới
-    windup: 900, // gồng, đứng yên (ms)
-    active: 200, // nắm đấm có hiệu lực bấy lâu (ms)
-    lag: 500, // thu tay (ms)
-    cooldown: 5000, // hồi chung với MUDA!, nên mỗi lần dừng thời gian thường chỉ kịp một cú (ms)
   },
   // Muda Muda Rush: đấm liên hoàn, trúng thì đối thủ choáng tại chỗ, cú cuối đánh bay. KHÔNG chặn vật bay. Chỉ đòn mạnh cắt được
   rush: {
@@ -82,6 +73,17 @@ export const TUNE = {
     far: 250, // quãng dịch chuyển; chỗ đến vướng khối đặc thì ngắn lại
     flash: 100, // cả trận khựng, màn hình đảo màu bấy lâu (ms)
   },
+  // Donut: là chiêu 3 trong lúc DIO đang dừng thời gian (thay Blink). Đối thủ trong tầm thì The World bay ra sau lưng họ, đấm thủng bụng rồi rụt tay lại. Mỗi lần dừng dùng được một lần
+  donut: {
+    range: 380, // đối thủ cách DIO tối đa bấy nhiêu mới tung được (ô chiêu 3 sáng lên)
+    fly: 500, // bay ra sau lưng đối thủ (ms)
+    coil: 500, // tới nơi, co tay lấy đà (ms)
+    hold: 500, // cánh tay để nguyên xuyên qua bụng bấy lâu (ms)
+    pull: 500, // rụt tay lại (ms)
+    back: 400, // The World bay về rồi biến mất (ms)
+    damage: 50, // sát thương, dồn lại tới lúc hết dừng
+    knock: 24, // lực đánh bay khi hết dừng, văng về phía trước mặt đối thủ
+  },
   // The World: dừng thời gian. Không gì cắt được. Đòn trúng người đang bị dừng dồn lại, hết giờ nổ cùng lúc
   world: {
     cooldown: 30000, // hồi chiêu, tính từ lúc tung (ms)
@@ -100,51 +102,132 @@ const FISTS = { fist: 0xecb93c, dark: 0xa8782a, cuff: 0x5f6f86, light: 0xffe9a6,
 const aimOf = (f) => (f.aimInput ? unit(f.aimInput.x, f.aimInput.y) : { x: f.face, y: 0 });
 const sideOf = (f, aim) => (Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : f.face);
 
-// ---------- Breaker ----------
+// ---------- Donut ----------
 // Còn cử động được bấy lâu trong lúc dừng thời gian (0: không phải mình đang dừng)
 const stopLeft = (f, now) => (f.scene.stop && !f.halted ? f.scene.stop.until[f.scene.fighters.indexOf(f)] - now : 0);
-const canBreak = (f, now) => stopLeft(f, now) > TUNE.heavy.windup + TUNE.heavy.active;
-const charging = (f, now) => !!f.attack?.heavy && now < f.attack.start;
+const donutMs = () => TUNE.donut.fly + TUNE.donut.coil + TUNE.donut.hold + TUNE.donut.pull;
+const seat = (f) => 'donut' + f.scene.fighters.indexOf(f); // đã dùng trong lần dừng này chưa, nhớ trong scene.stop
+const apart = (f, o) => Math.hypot(o.x - f.x, o.torso.position.y - f.torso.position.y);
+const canDonut = (f, now) => !!f.opponent?.halted && !f.scene.stop[seat(f)] && stopLeft(f, now) > donutMs() && apart(f, f.opponent) <= TUNE.donut.range;
+export const donuting = (f, now) => !!f.attack?.donut && now < f.attack.end;
 
-// Gồng: Stand trùng gối, ngả ra sau, nắm đấm giơ quá đầu, tay kia chìa thấp ra trước lấy thăng bằng
-function poseHeavy(f, pose, x, y, side, now, elbowAt) {
+function startDonut(f, now) {
+  const B = TUNE.donut;
+  const windup = B.fly + B.coil;
+  const start = now + windup;
+  const end = start + B.hold + B.pull + B.back;
+  const dir = f.opponent.face; // đứng sau lưng, đấm về phía trước mặt đối thủ
+  f.scene.stop[seat(f)] = true;
+  f.face = Math.sign(f.opponent.x - f.x) || f.face;
+  f.attack = {
+    aim: { x: dir, y: 0 }, dir, no: ++f.punchNo, arm: dir > 0 ? 'R' : 'L', start, until: end, end, windup, fist: null,
+    melee: true, donut: true, special: true, damage: B.damage, knock: B.knock, home: f.face,
+  };
+  f.acting = true;
+  f.rootUntil = f.busyUntil = end;
+  sfx(f.scene, 'donut_fly', f.opponent.x);
+}
+
+// Các nhịp của Donut (0..1): bay ra sau lưng, co tay, đấm ra, rụt tay, bay về
+function donutBeat(atk, now) {
+  const B = TUNE.donut;
+  const t = now - (atk.start - atk.windup);
+  const u = now - atk.start;
+  const ease = (k) => k * k * (3 - 2 * k);
+  return {
+    fly: ease(seg(t, 0, B.fly)), coil: out3(seg(t, B.fly * 0.8, B.fly + B.coil * 0.7)), hit: out3(seg(u, 0, 60)),
+    pull: ease(seg(u, B.hold, B.hold + B.pull)), back: ease(seg(u, B.hold + B.pull, B.hold + B.pull + B.back)), t, u,
+  };
+}
+
+// Chỗ The World đứng lúc này (Fighter.standBase hỏi); null: không phải đang Donut
+export function donutBase(f, now) {
+  if (!donuting(f, now)) return null;
   const atk = f.attack;
-  const t = 1 + (now - atk.start) / Math.max(1, atk.windup);
-  const k = out3(seg(t, 0, 0.45));
-  const full = seg(t, 0.45, 1); // càng gồng càng rung mạnh
-  const shake = Math.sin(now * 1.1) * 2.2 * full;
-  const n = { x: x - side * (12 + 6 * full) * k + shake * 0.5, y: y + 13 * k };
-  pose.neck = n;
-  pose.head = { x: n.x + side * 6 * k, y: n.y - 21 };
-  pose.hip = { x: x - side * 2 * k, y: y + 64 };
-  standLegs(pose, side, k, [25, 18], [30, 45], [-20, 21], [-44, 45]);
-  const sh = { x: n.x, y: n.y + 8 };
-  const other = atk.arm === 'L' ? 'R' : 'L';
-  for (const [s, to] of [[atk.arm, { x: sh.x - side * 14 + shake, y: sh.y - 47 }], [other, { x: sh.x + side * 36, y: sh.y + 24 }]]) {
-    const h = mix(pose['hand' + s], to, k);
-    pose['elbow' + s] = elbowAt(sh, h, ARM / 2 + 1, ARM / 2 + 1, side);
-    pose['hand' + s] = h;
+  const q = donutBeat(atk, now);
+  const [T, O] = [f.torso.position, f.opponent.torso.position];
+  const home = { x: T.x + atk.home * f.standGap, y: T.y - 36 };
+  const gap = 62 + 10 * q.coil - 46 * q.hit + 30 * q.pull; // co tay thì lùi, đấm thì cả thân lao vào, rụt tay thì lùi ra
+  const spot = { x: O.x - atk.dir * gap, y: O.y - 22 };
+  const k = q.fly * (1 - q.back);
+  const arc = Math.sin(k * Math.PI) * 70; // vòng qua đầu, không đi xuyên người
+  return { x: home.x + (spot.x - home.x) * k, y: home.y + (spot.y - home.y) * k - arc };
+}
+
+// GameScene.checkStandHits gọi mỗi khung từ lúc nắm đấm ra
+export function stepDonut(scene, f, now) {
+  const atk = f.attack;
+  const o = f.opponent;
+  const O = o.torso.position;
+  const at = { x: O.x + atk.dir * 30, y: O.y + 14 };
+  if (!atk.hit) {
+    atk.hit = true;
+    const stopped = !!scene.stop && !!o.halted;
+    if (stopped) (scene.stop.holes ??= []).push({ who: scene.fighters.indexOf(o), dir: atk.dir, at: now });
+    const back = { x: O.x - atk.dir * 30, y: at.y };
+    const fist = { ...at, from: back, shoulder: back };
+    punchImpact(scene, fist, 1.9, GOLD);
+    scene.shock(fist, 1.8, GOLD);
+    scene.popText(f, 'DONUT!', f.char.strike.css);
+    scene.cameras.main.shake(200, 0.012);
+    sfx(scene, 'donut_hit', at.x);
+    sfx(scene, 'muda_big', at.x);
+    const res = scene.applyHit(f, o, { damage: atk.damage, knock: atk.knock, special: true, dir: atk.dir, aim: atk.aim, blood: true }, now);
+    if (!res.stored && !res.iframe && !res.redirected) bleed(scene, at.x, at.y, atk.dir, 0, atk.damage);
+  }
+  if (!atk.out && now >= atk.start + TUNE.donut.hold) {
+    atk.out = true;
+    sfx(scene, 'donut_pull', at.x);
+    scene.cameras.main.shake(70, 0.004);
   }
 }
 
-// Mảnh sáng vàng xoáy tụ vào nắm đấm, gồng xong thì loé
-function drawCharge(g, f, now, pose) {
-  const atk = f.attack;
-  const h = pose['hand' + atk.arm];
-  const t = 1 + (now - atk.start) / Math.max(1, atk.windup);
-  const chip = (x, y, a, long, wide, c, al) => {
-    const [ux, uy] = [Math.cos(a), Math.sin(a)];
-    g.fillStyle(c, al);
-    g.fillPoints([{ x: x + ux * long, y: y + uy * long }, { x: x - uy * wide, y: y + ux * wide }, { x: x - ux * long, y: y - uy * long }, { x: x + uy * wide, y: y - ux * wide }], true);
-  };
-  for (let i = 0; i < 10; i++) {
-    const q = (t * 2.2 + hash(i + atk.no)) % 1;
-    const a = i * 0.63 + q * 2.4;
-    const r = 58 * (1 - q) + 8;
-    chip(h.x + Math.cos(a) * r, h.y + Math.sin(a) * r, a + 0.9, 7, 2, i % 3 ? GOLD : 0xffffff, 0.85 * q * Math.min(1, t * 3));
+// Lỗ thủng trên bụng người đang bị dừng và máu treo giữa không trung, còn tới lúc thời gian chạy lại (timestop.drawStop vẽ mỗi khung)
+export function drawHoles(g, scene, now) {
+  for (const h of scene.stop?.holes || []) {
+    const f = scene.fighters[h.who];
+    if (!f.halted) continue;
+    const { x, y } = f.torso.position;
+    const k = out3(seg(now - h.at, 0, 90));
+    const by = y + 14;
+    g.fillStyle(0x8e1020, 1);
+    g.fillEllipse(x, by, 19 * k, 22 * k);
+    g.fillStyle(0x2a060c, 1);
+    g.fillEllipse(x, by, 12 * k, 15 * k);
+    for (let i = 0; i < 14; i++) {
+      const r = 14 + 62 * hash(h.at + i * 3) ** 1.3;
+      const a = (hash(h.at + i * 5) - 0.5) * 1.1;
+      g.fillStyle(i % 3 ? 0xb3162a : 0x7d0c1b, 1);
+      g.fillCircle(x + h.dir * (10 + Math.cos(a) * r * k), by + Math.sin(a) * r * k, 1.4 + 3.2 * hash(h.at + i * 7) ** 2);
+    }
   }
-  const flash = seg(t, 0.86, 1);
-  if (flash > 0) for (const a of [0, Math.PI / 2]) chip(h.x, h.y, a, 34 * flash, 4, 0xffffff, 0.9);
+}
+
+// Dáng: lướt đi người chúi, hai tay kéo sau → vặn người co nắm đấm quá hông → đấm thẳng qua bụng, giữ cứng → rụt tay về hông
+function poseDonut(f, pose, x, y, side, now, elbowAt) {
+  const atk = f.attack;
+  const q = donutBeat(atk, now);
+  const air = Math.sin(Math.min(1, q.fly) * Math.PI) + Math.sin(q.back * Math.PI);
+  const wind = q.coil * (1 - q.hit);
+  const out = q.hit * (1 - q.pull);
+  const shake = (wind > 0.9 ? Math.sin(now * 1.1) * 1.6 : 0) + (out > 0.95 ? Math.sin(now * 0.9) * 0.7 : 0);
+  const n = { x: x + side * (12 * air - 13 * wind + 13 * out), y: y + 5 * wind + 5 * out };
+  pose.neck = n;
+  pose.head = { x: n.x + side * (4 + 3 * out), y: n.y - 21 };
+  pose.hip = { x: x + side * (-10 * air + 3 * wind - 9 * out), y: y + 59 };
+  standLegs(pose, side, Math.max(wind, out), [26, 18], [33, 47], [-20, 22], [-50, 46]);
+  const sh = { x: n.x, y: n.y + 8 };
+  const other = atk.arm === 'L' ? 'R' : 'L';
+  const rest = { x: sh.x - side * 12, y: sh.y + 38 };
+  const cock = { x: sh.x - side * 34 + shake, y: sh.y + 14 };
+  const fist = { x: sh.x + side * (ARM - 2) + shake, y: sh.y + 12 };
+  const drawn = { x: sh.x - side * 16, y: sh.y + 26 };
+  const main = q.u < 0 ? mix(rest, cock, q.coil) : q.pull > 0 ? mix(fist, drawn, q.pull) : mix(cock, fist, q.hit);
+  const guard = mix(mix(rest, { x: sh.x + side * 34, y: sh.y + 10 }, wind), { x: sh.x - side * 26, y: sh.y + 24 }, out);
+  for (const [s, h] of [[atk.arm, main], [other, guard]]) {
+    pose['elbow' + s] = elbowAt(sh, h, ARM / 2 + 1, ARM / 2 + 1, side);
+    pose['hand' + s] = h;
+  }
 }
 
 // ---------- Checkmate ----------
@@ -221,6 +304,7 @@ function surfaceOn(scene, ax, ay, bx, by) {
 export function stickKnife(scene, p) {
   const at = surfaceOn(scene, p.fromX, p.fromY, p.x, p.y);
   if (!at) return false;
+  if (at.y < 900) sfx(scene, 'knife_stick', at.x);
   if (at.y < 900) scene.blood.push({ kind: 'knife', ...at, vx: 0, vy: 0, r: p.r, ang: Math.atan2(-p.vy, p.vx), age: 0, life: TUNE.knives.stick });
   return true;
 }
@@ -288,6 +372,7 @@ export function stepBlink(scene, f, now) {
   f.slamUntil = 0;
   f.looseUntil = now + 250; // vừa tới nơi: chưa va vào người đối thủ
   negFlash(scene, TUNE.blink.flash);
+  sfx(scene, 'blink', f.x);
   scene.hitstop(TUNE.blink.flash);
   scene.uiFlash(0xcfe0ff);
   // Chỗ vừa đi còn lại vài vạch sáng thu nhỏ rồi tắt
@@ -309,8 +394,8 @@ function beatOf(atk, now) {
 
 // The World ném: vặn người, tay ném kéo chéo qua vai bên kia, rồi quét ngang ra trước; hai tay luân phiên. Trả về true nếu đang ném
 export function poseDio(f, pose, x, y, side, now, elbowAt) {
-  if (charging(f, now)) {
-    poseHeavy(f, pose, x, y, side, now, elbowAt);
+  if (donuting(f, now)) {
+    poseDonut(f, pose, x, y, side, now, elbowAt);
     return true;
   }
   if (!throwing(f, now)) return false;
@@ -341,7 +426,6 @@ export function poseDio(f, pose, x, y, side, now, elbowAt) {
 
 // Dao kẹp trong tay The World lúc lấy đà
 export function drawKnivesInHand(g, f, now, pose) {
-  if (charging(f, now)) drawCharge(g, f, now, pose);
   if (!throwing(f, now)) return;
   const atk = f.attack;
   const { n, wind, out } = beatOf(atk, now);
@@ -363,6 +447,11 @@ export function dioHand(f, s, now) {
     const k = out3(seg(now - f.castFrom, 0, 260));
     return mix({ x: f.x + f.face * 12, y: sh.y + 44 }, { x: sh.x + f.face * (front ? 48 : -44), y: sh.y - (front ? 26 : 8) }, k);
   }
+  if (donuting(f, now)) {
+    // Chỉ tay về phía đối thủ ra lệnh cho The World
+    const k = out3(seg(now - (atk.start - atk.windup), 0, 200)) * (1 - seg(now, atk.end - TUNE.donut.back, atk.end));
+    return front ? mix({ x: f.x + f.face * 12, y: sh.y + 44 }, { x: sh.x + f.face * 49, y: sh.y - 6 }, k) : null;
+  }
   if (atk?.blink) return { x: sh.x + f.face * (front ? 10 : 22), y: sh.y + (front ? 26 : 18) };
   if (front && throwing(f, now)) return { x: sh.x + atk.aim.x * 50, y: sh.y + atk.aim.y * 50 };
   return null;
@@ -376,12 +465,14 @@ export function dioPlan(me, foe, gap, now) {
   const rush = (me.readyAts[0] || 0) < now + 2500;
   if (ready(3) && gap < 650 && dy < 240) {
     // Dừng thời gian: đủ giết, sắp thua, hay trận đã vào guồng. Đối thủ cũng dừng được thì đừng dừng trước cho không
-    const sum = (rush ? TUNE.rush.damage * TUNE.rush.hits : 0) + TUNE.knives.stopDamage * TUNE.knives.count * TUNE.knives.volleys * 3 + TUNE.heavy.damage;
+    const sum = (rush ? TUNE.rush.damage * TUNE.rush.hits : 0) + TUNE.knives.stopDamage * TUNE.knives.count * TUNE.knives.volleys * 3 + TUNE.donut.damage;
     const rival = foe.char.stopsTime && foe.char.specials.some((sp, i) => sp.stopsTime && foe.specialReady(now, i) >= 1);
     if (sum >= foe.hp || me.hp < me.maxHp * 0.3) return { slot: 3, odds: 0.12, now: true };
-    if (rush && !rival && Math.min(foe.hp / foe.maxHp, me.hp / me.maxHp) < 0.75) return { slot: 3, odds: 0.03, now: true };
+    if (rush && !rival && (Math.min(foe.hp / foe.maxHp, me.hp / me.maxHp) < 0.75 || (me.sharp && goodStop(foe, gap)))) return { slot: 3, odds: 0.03, now: true };
   }
-  if (ready(0) && gap < 130 && dy < 80) return { slot: 0, odds: 0.08, close: true };
+  if (me.sharp && ready(0) && gap < 200) {
+    if (sureRush(me, foe, TUNE.rush)) return { slot: 0, odds: 0.5, now: true };
+  } else if (ready(0) && gap < 130 && dy < 80) return { slot: 0, odds: 0.08, close: true };
   // Kẻ giữ khoảng cách: thoắt lại gần rồi đấm
   if (ready(2) && gap > 300 && dy < 200 && (rush || me.basicReadyAt < now + 300)) return { slot: 2, odds: foe.char.standMelee ? 0.02 : 0.05, now: true };
   // Dao ném được mọi hướng: đối thủ ở ngoài tầm đấm, kể cả đứng bục trên hay dưới sát bên
@@ -389,7 +480,7 @@ export function dioPlan(me, foe, gap, now) {
   return null;
 }
 
-// Đang dừng thời gian, đối thủ đứng yên: đủ giờ thì Breaker, đấm liên hoàn trước, rồi ném dao liên tục. Trả về chiêu muốn chọn (hoặc -1)
+// Đang dừng thời gian, đối thủ đứng yên: trong tầm thì Donut, rồi đấm liên hoàn, rồi ném dao liên tục. Trả về chiêu muốn chọn (hoặc -1)
 export function dioStop(me, foe, now, out, scene) {
   const gap = Math.abs(foe.x - me.x);
   const up = me.torso.position.y - foe.torso.position.y; // dương: đối thủ ở trên
@@ -398,13 +489,9 @@ export function dioStop(me, foe, now, out, scene) {
   const { rush, knives } = TUNE;
   out.aim = me.aimAt(foe);
   if (now < me.busyUntil || inFlurry(me, now)) return -1;
-  if (me.basicReady(now) >= 1 && canBreak(me, now) && left > TUNE.heavy.windup + TUNE.heavy.active + Math.max(0, d - 120) * 3) {
-    out.move = gap > 96 ? Math.sign(foe.x - me.x) || 1 : 0;
-    if (up > 120 && gap < 160) out.jump = true;
-    if (up < -120 && gap < 160) out.drop = true;
-    if (d < 125) out.basic = true;
-    else out.aim = null;
-    return 0;
+  if (canDonut(me, now)) {
+    if (me.slot === 2) out.special = true;
+    return 2;
   }
   const wantRush = me.specialReady(now, 0) >= 1 && left > rush.windup + rush.ms + Math.max(0, d - 120) * 3;
   if (wantRush) {
@@ -427,7 +514,7 @@ export function dioStop(me, foe, now, out, scene) {
 export function dioRescue(me, now, scene) {
   const t = scene.terrain;
   const { x, y } = me.torso.position;
-  if (me.torso.velocity.y < 3 || y < 480 || !t.isPit(x) || t.platUnder(me, x, y + FEET) || me.isStunned(now) || me.specialReady(now, 2) < 1) return null;
+  if (scene.stop || me.torso.velocity.y < 3 || y < 480 || !t.isPit(x) || t.platUnder(me, x, y + FEET) || me.isStunned(now) || me.specialReady(now, 2) < 1) return null;
   return unit(t.safeX(x) - x, -200);
 }
 
@@ -451,11 +538,12 @@ const dio = {
   standMelee: true, // The World là Stand cận chiến: ra đánh thay DIO, đánh xong biến mất
   standMoves: ['Muda Muda Rush', 'Checkmate', 'The World'], // Blink: chỉ DIO dịch chuyển, Stand không hiện
   stopsTime: TUNE.world, // dừng được thời gian: src/timestop.js đọc số ở đây
-  strike: { word: 'MUDA!', css: '#ffe9a6', tint: GOLD }, // tiếng hô và màu cú đấm nặng (oraImpact)
+  strike: { word: 'MUDA!', voice: 'muda', css: '#ffe9a6', tint: GOLD }, // tiếng hô và màu cú đấm nặng (oraImpact)
   look: { sn: 'dio' }, // hình vẽ trong src/figures/stick/dio.js
-  standLook: { sn: 'tw', aura: 0xf2b632 },
+  standLook: { sn: 'tw', aura: [0xff9a14, 0xfff0a4, 0xffcf45] },
   basic: TUNE.basic,
-  basicFor: (f, now) => (canBreak(f, now) ? TUNE.heavy : TUNE.basic), // đang dừng thời gian: Breaker thay MUDA!
+  basicSpan: 210, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
+  habits: { space: 0.3, wait: 0.9, punish: 1, think: 160 }, // nết của máy base: ung dung bước tới, không vội ra đòn
   specials: [
     tuned(TUNE.rush, {
       name: 'Muda Muda Rush',
@@ -476,11 +564,12 @@ const dio = {
     }),
     tuned(TUNE.blink, {
       name: 'Blink',
-      gate: (f) => (f.scene.stop ? false : undefined), // không dùng được lúc đang dừng thời gian
+      // Không dùng được lúc đang dừng thời gian; chính DIO đang dừng thì ô này là Donut, sáng lên khi đối thủ trong tầm
+      gate: (f) => (stoppedByMe(f) ? canDonut(f, f.scene.now) : f.scene.stop ? false : undefined),
       get duration() {
         return TUNE.blink.windup;
       },
-      run: (f, opp, now) => startBlink(f, now),
+      run: (f, opp, now) => (stoppedByMe(f) ? startDonut(f, now) : startBlink(f, now)),
     }),
     tuned(TUNE.world, {
       name: 'The World',

@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { BASE_W, BASE_H, MAX_W, menuLayout } from './screen.js';
-import { keyName, loadSettings } from './settings.js';
+import { fmtVolume, keyName, loadSettings, saveSettings } from './settings.js';
+import { play } from './audio/engine.js';
+import { askVolume } from './volumebox.js';
 
 const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
 const GOLD = 0xffd84a;
@@ -31,22 +33,24 @@ export default class PauseScene extends Phaser.Scene {
     if (tip) this.add.text(width / 2, 194, tip, bold(18, '#d9c8ff', 4)).setOrigin(0.5);
 
     const leave = (key, data) => {
+      play('ui_ok');
       this.scene.stop('GameScene');
       this.scene.start(key, data);
     };
     const defs = [
       ['RESUME', () => this.resume()],
       ['RESTART', () => leave('GameScene', { chars, mode, stage })],
+      [`SOUND: ${fmtVolume(loadSettings().volume)}`, () => this.turnSound()],
       ['CHANGE STAGE', () => leave('StageScene', { chars, mode })],
       ['CHANGE CHARACTERS', () => leave('SelectScene', { mode })],
       ['MAIN MENU', () => leave('MenuScene')],
     ];
     this.items = defs.map(([label, go], i) => {
-      const y = 262 + i * 72;
+      const y = 246 + i * 64;
       const g = this.add.graphics({ x: width / 2, y });
       const text = this.add.text(width / 2, y, label, bold(31, '#ffd84a', 0)).setOrigin(0.5);
-      const zone = this.add.zone(width / 2, y, 430, 68).setInteractive({ useHandCursor: true });
-      zone.on('pointerover', () => this.select(i));
+      const zone = this.add.zone(width / 2, y, 430, 62).setInteractive({ useHandCursor: true });
+      zone.on('pointerover', () => i !== this.sel && this.pick(i));
       zone.on('pointerdown', () => {
         this.select(i);
         go();
@@ -64,14 +68,31 @@ export default class PauseScene extends Phaser.Scene {
 
     const kb = this.input.keyboard;
     const on = (keys, fn) => keys.forEach((k) => kb.on('keydown-' + k, (e) => !e.repeat && fn()));
-    on(['W', 'UP'], () => this.select(this.sel - 1));
-    on(['S', 'DOWN'], () => this.select(this.sel + 1));
+    on(['W', 'UP'], () => this.pick(this.sel - 1));
+    on(['S', 'DOWN'], () => this.pick(this.sel + 1));
     on(['ENTER', 'SPACE'], () => this.items[this.sel].go());
     // Đợi một nhịp để phím vừa dùng để dừng không mở lại trận ngay
     this.time.delayedCall(120, () => on(['P', 'ESC'], () => this.resume()));
   }
 
+  // Bấm dòng SOUND: mở ô gõ âm lượng, xong thì lưu luôn
+  turnSound() {
+    const { text } = this.items[this.sel];
+    const s = loadSettings();
+    askVolume(s.volume, (v) => {
+      saveSettings({ ...s, volume: v });
+      play('ui_move');
+      text.setText(`SOUND: ${fmtVolume(v)}`);
+    });
+  }
+
+  pick(i) {
+    play('ui_move');
+    this.select(i);
+  }
+
   resume() {
+    play('ui_resume');
     this.scene.resume('GameScene');
     this.scene.stop();
   }

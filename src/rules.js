@@ -55,4 +55,77 @@ export const TUNE = {
     lightMs: 900, // đòn nhẹ cách nhau dưới bấy lâu thì tính là liên tiếp (ms)
     knockLowHp: 0.45, // càng ít máu càng bay xa: hết máu thì bay xa thêm tỉ lệ này
   },
+  // Máy mức EASY: phản ứng chậm, hay bỏ lỡ, ngắm lệch
+  comEasy: {
+    react: 380, // thấy đòn, chiêu nguy hiểm rồi bấy lâu mới phản ứng (ms)
+    think: 320, // bao lâu đổi ý đi đứng một lần (ms)
+    dodge: 0.4, // nhân tỉ lệ né khi thấy đối thủ ra đòn ở gần (1 là 42% với đòn thường, 60% với chiêu)
+    heed: 0.45, // tỉ lệ nhận ra chiêu phải dè chừng: đấm liên hoàn, dừng thời gian... (0 tới 1)
+    duck: 0.2, // tỉ lệ kịp cúi né đạn (0 tới 1)
+    meteor: 0.2, // tỉ lệ kịp chạy khỏi thiên thạch (0 tới 1)
+    alert: 0.55, // tỉ lệ để ý tới cơ chế của map (0 tới 1)
+    open: 700, // đối thủ còn hở lâu hơn bấy nhiêu thì mới biết mà lao vào đánh (ms); càng nhỏ càng tinh
+    wait: 2, // nhân thời gian chần chừ giữa hai lần ra đòn (lớn thì đánh thưa)
+    cast: 0.35, // nhân độ hăng tung chiêu đặc biệt
+    aim: 9, // ngắm lệch tối đa bấy nhiêu độ khi đối thủ đứng yên
+    aimMove: 9, // đối thủ đang chạy hay nhảy nhanh: ngắm lệch thêm tối đa bấy nhiêu độ
+    space: 0, // tỉ lệ biết đứng ngoài tầm đánh thường của đối thủ mà nhử, thay vì cứ lao vào (0 tới 1; Ringo không dùng)
+    bait: 1500, // nhử tối đa bấy lâu, đối thủ không mắc thì vào đánh (ms)
+    punish: 0, // tỉ lệ thấy đối thủ vừa dùng đánh thường thì lao vào phạt lúc nó đang hồi (0 tới 1; Ringo không dùng)
+  },
+  // Máy mức NORMAL
+  comNormal: {
+    react: 210, // thấy đòn, chiêu nguy hiểm rồi bấy lâu mới phản ứng (ms)
+    think: 180, // bao lâu đổi ý đi đứng một lần (ms)
+    dodge: 1, // nhân tỉ lệ né khi thấy đối thủ ra đòn ở gần (1 là 42% với đòn thường, 60% với chiêu)
+    heed: 0.85, // tỉ lệ nhận ra chiêu phải dè chừng: đấm liên hoàn, dừng thời gian... (0 tới 1)
+    duck: 0.55, // tỉ lệ kịp cúi né đạn (0 tới 1)
+    meteor: 0.5, // tỉ lệ kịp chạy khỏi thiên thạch (0 tới 1)
+    alert: 0.8, // tỉ lệ để ý tới cơ chế của map (0 tới 1)
+    open: 250, // đối thủ còn hở lâu hơn bấy nhiêu thì mới biết mà lao vào đánh (ms); càng nhỏ càng tinh
+    wait: 1, // nhân thời gian chần chừ giữa hai lần ra đòn (lớn thì đánh thưa)
+    cast: 1, // nhân độ hăng tung chiêu đặc biệt
+    aim: 2, // ngắm lệch tối đa bấy nhiêu độ khi đối thủ đứng yên
+    aimMove: 3, // đối thủ đang chạy hay nhảy nhanh: ngắm lệch thêm tối đa bấy nhiêu độ
+    space: 0, // tỉ lệ biết đứng ngoài tầm đánh thường của đối thủ mà nhử, thay vì cứ lao vào (0 tới 1; Ringo không dùng)
+    bait: 1500, // nhử tối đa bấy lâu, đối thủ không mắc thì vào đánh (ms)
+    punish: 0, // tỉ lệ thấy đối thủ vừa dùng đánh thường thì lao vào phạt lúc nó đang hồi (0 tới 1; Ringo không dùng)
+  },
+  // Máy mức HARD: phản ứng nhanh, ít sai (không thêm máu hay sát thương)
+  comHard: {
+    react: 130, // thấy đòn, chiêu nguy hiểm rồi bấy lâu mới phản ứng (ms)
+    think: 110, // bao lâu đổi ý đi đứng một lần (ms)
+    dodge: 1.4, // nhân tỉ lệ né khi thấy đối thủ ra đòn ở gần (1 là 42% với đòn thường, 60% với chiêu)
+    heed: 0.97, // tỉ lệ nhận ra chiêu phải dè chừng: đấm liên hoàn, dừng thời gian... (0 tới 1)
+    duck: 0.75, // tỉ lệ kịp cúi né đạn (0 tới 1)
+    meteor: 0.75, // tỉ lệ kịp chạy khỏi thiên thạch (0 tới 1)
+    alert: 0.95, // tỉ lệ để ý tới cơ chế của map (0 tới 1)
+    open: 150, // đối thủ còn hở lâu hơn bấy nhiêu thì mới biết mà lao vào đánh (ms); càng nhỏ càng tinh
+    wait: 0.6, // nhân thời gian chần chừ giữa hai lần ra đòn (lớn thì đánh thưa)
+    cast: 1.7, // nhân độ hăng tung chiêu đặc biệt
+    aim: 0, // ngắm lệch tối đa bấy nhiêu độ khi đối thủ đứng yên
+    aimMove: 1, // đối thủ đang chạy hay nhảy nhanh: ngắm lệch thêm tối đa bấy nhiêu độ
+    space: 0.9, // tỉ lệ biết đứng ngoài tầm đánh thường của đối thủ mà nhử, thay vì cứ lao vào (0 tới 1; Ringo không dùng)
+    bait: 1500, // nhử tối đa bấy lâu, đối thủ không mắc thì vào đánh (ms)
+    punish: 0.95, // tỉ lệ thấy đối thủ vừa dùng đánh thường thì lao vào phạt lúc nó đang hồi (0 tới 1; Ringo không dùng)
+  },
+  // Máy mức EXPERT: giỏi nhất, biết né, bắn đón, đánh theo nết từng nhân vật (không thêm máu hay sát thương)
+  comExpert: {
+    react: 60, // thấy đòn, chiêu nguy hiểm rồi bấy lâu mới phản ứng (ms)
+    think: 80, // bao lâu đổi ý đi đứng một lần (ms)
+    dodge: 1.4, // nhân tỉ lệ né khi thấy đối thủ ra đòn ở gần (1 là 42% với đòn thường, 60% với chiêu)
+    heed: 1, // tỉ lệ nhận ra chiêu phải dè chừng: đấm liên hoàn, dừng thời gian... (0 tới 1)
+    duck: 0.9, // tỉ lệ kịp cúi né đạn (0 tới 1)
+    meteor: 0.9, // tỉ lệ kịp chạy khỏi thiên thạch (0 tới 1)
+    alert: 1, // tỉ lệ để ý tới cơ chế của map (0 tới 1)
+    open: 100, // đối thủ còn hở lâu hơn bấy nhiêu thì mới biết mà lao vào đánh (ms); càng nhỏ càng tinh
+    wait: 0.4, // nhân thời gian chần chừ giữa hai lần ra đòn (lớn thì đánh thưa)
+    cast: 3, // nhân độ hăng tung chiêu đặc biệt
+    aim: 0, // ngắm lệch tối đa bấy nhiêu độ khi đối thủ đứng yên
+    aimMove: 0.5, // đối thủ đang chạy hay nhảy nhanh: ngắm lệch thêm tối đa bấy nhiêu độ
+    space: 0.9, // tỉ lệ biết đứng ngoài tầm đánh thường của đối thủ mà nhử, thay vì cứ lao vào (0 tới 1; Ringo không dùng)
+    bait: 1500, // nhử tối đa bấy lâu, đối thủ không mắc thì vào đánh (ms)
+    punish: 0.95, // tỉ lệ thấy đối thủ vừa dùng đánh thường thì lao vào phạt lúc nó đang hồi (0 tới 1; Ringo không dùng)
+    sharp: 1, // 1: biết nhảy qua đòn tay, chỉ đấm khi chắc trúng, dùng chiêu khôn hơn (src/comsharp.js); 0: đánh như các mức kia
+  },
 };

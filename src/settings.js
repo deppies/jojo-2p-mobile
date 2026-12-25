@@ -1,9 +1,12 @@
 // Cài đặt trận đấu, lưu trong máy (localStorage) để lần sau mở game vẫn còn.
 // hpMul: nhân máu tối đa (life.hp trong src/rules.js x hpMul). dmgMul: nhân mọi sát thương.
 // stage: map chọn lần trước ('random' thì mỗi trận bốc một map). gimmicks: bật tắt cơ chế của map.
+// level: mức khó của máy (số ở comEasy, comNormal, comHard, comExpert trong src/rules.js).
+// volume: âm lượng, 0 (tắt) tới 1, số nào cũng được (gõ vào ở volumebox.js).
 // layout: chỗ và cỡ joystick, nút trên điện thoại (LayoutScene). keys: phím của hai người (KeysScene).
 
 export const MULTIPLIERS = [0.5, 0.75, 1, 1.5, 2, 3];
+export const LEVELS = ['easy', 'normal', 'hard', 'expert'];
 const KEY = 'jojo2p-settings';
 
 // ---------- Nút trên điện thoại ----------
@@ -52,7 +55,7 @@ export function bindKey(keys, p, action, code) {
 }
 
 // ---------- Đọc, ghi ----------
-export const DEFAULTS = { hpMul: 1, dmgMul: 1, stage: 'canaveral', gimmicks: true };
+export const DEFAULTS = { hpMul: 1, dmgMul: 1, stage: 'canaveral', gimmicks: true, level: 'normal', volume: 1 };
 
 const num = (v, lo, hi, or) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : or);
 function cleanLayout(saved) {
@@ -78,6 +81,8 @@ export function loadSettings() {
   }
   const s = { ...DEFAULTS, ...saved, layout: cleanLayout(saved.layout), keys: cleanKeys(saved.keys) };
   for (const k of ['hpMul', 'dmgMul']) if (!MULTIPLIERS.includes(s[k])) s[k] = DEFAULTS[k];
+  if (!LEVELS.includes(s.level)) s.level = DEFAULTS.level;
+  s.volume = num(s.volume, 0, 1, DEFAULTS.volume);
   return s;
 }
 
@@ -95,4 +100,11 @@ export function stepMultiplier(v, d) {
   return MULTIPLIERS[Math.max(0, Math.min(MULTIPLIERS.length - 1, (i < 0 ? 2 : i) + d))];
 }
 
+// Mức khó kế tiếp, hết thì quay vòng (chạm vào nút cũng đi hết được mọi mức)
+export const stepLevel = (v, d) => LEVELS[(LEVELS.indexOf(v) + d + LEVELS.length) % LEVELS.length];
+
 export const fmtMul = (v) => '×' + v;
+
+// Âm lượng: mỗi lần bấm mũi tên thêm bớt 5%
+export const stepVolume = (v, d) => Math.max(0, Math.min(100, Math.round(v * 100) + d * 5)) / 100;
+export const fmtVolume = (v) => (v ? Math.round(v * 100) + '%' : 'OFF');

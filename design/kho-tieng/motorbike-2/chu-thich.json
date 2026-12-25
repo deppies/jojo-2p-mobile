@@ -1,0 +1,20 @@
+{
+  "source": "tai-ve/motorbike 2.mp3",
+  "about": "Tiếng xe máy người dùng đưa, 2026-12-25, để làm xe của Josuke. Tả theo hình sóng và phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"mc-01.mp3","from":0.95,"to":7,"note":"máy chạy, lên ga dần tới rất to","used":""},
+    {"file":"mc-02.mp3","from":7,"to":11.5,"note":"nhả ga, nhỏ dần","used":""},
+    {"file":"mc-03.mp3","from":11.5,"to":17.2,"note":"lên ga lần hai","used":""},
+    {"file":"mc-04.mp3","from":17.2,"to":20,"note":"sang số, máy hụt một nhịp rồi lên lại","used":""},
+    {"file":"mc-05.mp3","from":20,"to":22.6,"note":"ga lớn, rất đều (khoảng 42 Hz)","used":"bike_fast"},
+    {"file":"mc-06.mp3","from":22.6,"to":24.4,"note":"sang số, máy hụt một nhịp","used":""},
+    {"file":"mc-07.mp3","from":24.4,"to":32,"note":"lên ga đều, chậm (36 tới 43 Hz)","used":""},
+    {"file":"mc-08.mp3","from":32,"to":39.6,"note":"nhả ga dần","used":""},
+    {"file":"mc-09.mp3","from":39.6,"to":52.9,"note":"ga nhỏ, rất đều (khoảng 25 tới 33 Hz)","used":"bike_engine"},
+    {"file":"mc-10.mp3","from":52.9,"to":57.3,"note":"ga vừa rồi tắt máy","used":""}
+  ],
+  "game": [
+    {"name":"bike_engine","from":43,"to":45.4,"loop":0.3,"level":-12,"in":0,"out":0},
+    {"name":"bike_fast","from":20.1,"to":22.4,"loop":0.3,"level":-10,"in":0,"out":0}
+  ]
+}

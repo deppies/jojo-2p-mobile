@@ -1,0 +1,18 @@
+{
+  "source": "tai-ve/motorbike.mp3",
+  "about": "Tiếng xe máy người dùng đưa, 2026-12-25, để làm xe của Josuke. Tả theo hình sóng và phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"mb-01.mp3","from":0.5,"to":1.7,"note":"lách cách rất nhỏ, có thể là vặn khoá, gạt đề","used":"bike_build"},
+    {"file":"mb-02.mp3","from":1.7,"to":2.5,"note":"máy nổ lên, bùm một nhịp ga rồi chạy đều","used":"bike_start"},
+    {"file":"mb-03.mp3","from":2.5,"to":3.35,"note":"rồ ga nhịp thứ hai","used":"bike_start"},
+    {"file":"mb-04.mp3","from":3.35,"to":4.1,"note":"rồ ga nhịp thứ ba","used":"bike_join"},
+    {"file":"mb-05.mp3","from":4.1,"to":7.2,"note":"lên ga dần, to nhất ở giây 6","used":"bike_bail"},
+    {"file":"mb-06.mp3","from":7.2,"to":16.6,"note":"xe chạy xa dần rồi tắt hẳn","used":""}
+  ],
+  "game": [
+    {"name":"bike_build","from":0.7,"to":1.7,"level":-17,"in":0.02,"out":0.02},
+    {"name":"bike_start","from":1.7,"to":3.33,"level":-8,"in":0.002,"out":0.3},
+    {"name":"bike_join","from":3.36,"to":4.05,"level":-9,"in":0.002,"out":0.25},
+    {"name":"bike_bail","from":5.3,"to":7.3,"level":-8,"in":0.02,"out":0.9}
+  ]
+}

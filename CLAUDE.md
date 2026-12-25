@@ -21,7 +21,7 @@ Mẫu chuẩn để vẽ theo: Jotaro + Star Platinum, DIO + The World.
 Thiết kế nhân vật mới (hay vẽ lại): TRƯỚC KHI vẽ phải xem hình các nhân vật hiện có (design/tat-ca.html) và mã của vài người gần kiểu nhất để tham khảo tỉ lệ, độ dày, cách tô bóng, nếp vải, mức chi tiết; vẽ xong đặt đứng cạnh họ để soát cho đồng bộ.
 Tổ chức file: MỖI NHÂN VẬT MỘT FILE trong src/figures/stick/ (jotaro.js, dio.js, johngalli.js...), gồm cả người, Stand và vũ khí, đồ vật của họ (export default { user, stand, items }; nhiều Stand thì stand là mảng). Đồ nghề dùng chung ở stick/common.js.
 Xem tất cả hình một lượt: design/tat-ca.html. Trang xem tự tìm file, không phải khai báo thêm: design/thu-phong-cach.html?who=<id người hoặc Stand>, design/thu-do-vat.html?who=<tên file>.
-Đã nối vào game: Sale, Westwood, Ringo, Jotaro, DIO (người, Stand, đồ vật); Pucci trăng non + C-MOON (stick/pucci.js, chỉ đi trên map Cape Canaveral; cùng file đã vẽ mới Pucci lúc đầu, Whitesnake, Made in Heaven, đĩa, thánh giá, xương, CHƯA dùng trong trận). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để bẫy Kinetic Punch phủ xanh hai chân).
+Đã nối vào game: Sale, Westwood, Ringo, Jotaro, DIO, Josuke Phần 4 (người, Stand, đồ vật); Pucci trăng non + C-MOON (stick/pucci.js, chỉ đi trên map Cape Canaveral; cùng file đã vẽ mới Pucci lúc đầu, Whitesnake, Made in Heaven, đĩa, thánh giá, xương, CHƯA dùng trong trận). Muốn nối thêm nhân vật: thêm vào GAME trong src/figures/stick/index.js, gọi đồ vật trong trận qua ITEMS, bọc lúc vẽ chân bằng around và thêm legs (để bẫy Kinetic Punch phủ xanh hai chân).
 Chariot Requiem (stick/requiem.js, chỉ đi trên map Colosseum, luôn cầm Mũi tên).
 Diavolo + King Crimson (stick/diavolo.js, nhân vật phụ trên map Colosseum, cảnh kết ở src/stages/timeerase.js).
 Van Gogh, Pinocchio, đàn dê và sói, dàn nhân vật truyện (stick/vangogh.js, pinocchio.js, beasts.js, fablecast.js; chỉ trên map Bohemian Rhapsody).
@@ -51,10 +51,12 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Ringo Roadagain (Steel Ball Run), Stand Mandom, tay súng Colt 6 viên, dám liều rồi tua lại 6 giây: design/chi-tiet/ringo.md
 - Jotaro Kujo (Phần 3), Stand Star Platinum, cận chiến, áp sát dồn đòn, dừng thời gian (src/timestop.js, dùng chung với DIO): design/chi-tiet/jotaro.md
 - DIO (Phần 3), Stand The World, cận chiến, dịch chuyển, ném dao, dừng thời gian: design/chi-tiet/dio.md
+- Josuke Higashikata (Phần 4), Stand Crazy Diamond, cận chiến, đặt bẫy: dựng tường nhốt đối thủ, vẩy máu rồi bắn tim kính, lái xe máy: design/chi-tiet/josuke.md
 - Thêm nhân vật mới thì tạo design/chi-tiet/<tên>.md và thêm một dòng ở đây, không viết chi tiết vào CLAUDE.md.
   Mã thì tạo src/moves/<tên>.js theo mẫu moves/ringo.js (TUNE, chiêu, khai báo có tune: TUNE, export default) rồi thêm một dòng vào src/characters.js.
 - Đã có hình (src/figures/stick/), CHƯA có chiêu nên chưa vào màn chọn: Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO), Jonathan (kiếm Luck & Pluck),
   Dio Phần 1 (mặt nạ đá, mặt nạ bật gai, dao găm, đầu trong lọ), Johngalli A. + Manhattan Transfer (súng giấu trong gậy, súng lục giảm thanh, đầu đạn, vỏ đạn).
+  Giorno + Gold Experience (stick/giorno.js: ếch, rắn, hoa hồng, cây, bọ rùa cài áo).
   Hình cũ đã xoá, phải vẽ mới từ đầu: Death 13 (lưỡi hái, Mannish Boy, bọ cạp), Weather Report + Stand (mây, sét, ếch độc, cầu vồng, ốc sên),
   DIO không áo, dao, xe lu. Chữ hay mắt răng chỉ giữ ở mặt nạ, mặt Stand không phải mặt người và mặt hề của Death 13.
 - Chiêu tối thượng của từng nhân vật: chưa làm.
@@ -66,14 +68,23 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), Bohemian Rhapsody (đã làm), cầu trên sông Nile: ý tưởng từng map ở design/chi-tiet/map.md.
 - Chiêu tối thượng cho cả 5 người: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
 - Một trận một hiệp. Chiêu đặc biệt chọn bằng nút đổi chiêu (không còn bốc ngẫu nhiên).
-- Âm thanh: nhạc và tiếng thường tự tạo bằng mã; vài tiếng gốc nổi tiếng (dừng thời gian, xoá thời gian...) do người dùng đưa file, dùng cả web lẫn Android.
+- Âm thanh: mọi tiếng cắt từ file người dùng đưa (đổi 2026-12-25, không tự tạo bằng mã nữa), dùng cả web lẫn Android.
 - Có bản cài Android, chạy mượt trên máy tầm trung. Chơi offline trên web: để sau 1.0.
 
 ## Chế độ chơi
 - 2 người cùng một điện thoại.
 - Đấu với máy: người chơi chọn nhân vật cho cả mình lẫn máy.
 - COM VS COM: hai máy tự đấu, người chơi chọn nhân vật cho cả hai rồi xem.
+- Mức khó của máy: EASY / NORMAL / HARD / EXPERT (COM LEVEL ở trang VERSUS), số ở comEasy, comNormal, comHard, comExpert trong src/rules.js; KHÔNG tăng máu hay sát thương. Nhân vật đánh gần BẮT BUỘC khai báo basicSpan (tầm đánh thường, đo trong trận) để máy HARD, EXPERT biết nhử và phạt đòn hụt.
 - Menu tạm dừng (src/PauseScene.js): nút ⏸, phím P / Esc.
+
+## Âm thanh
+- Tiếng trong game CHỈ lấy từ mp3 người dùng đưa (file src/audio/files/<tên tiếng>.mp3), danh sách tên ở src/audio/bank.js; chưa có file thì chỗ đó im. Người dùng bảo bỏ hết tiếng ghép từ mẫu CC0 và tiếng dựng bằng mã 2026-12-25: KHÔNG làm lại kiểu đó. Âm lượng: SOUND trong SETTINGS và menu tạm dừng. Chưa có nhạc nền.
+- Thêm nhân vật, chiêu, cơ chế map, nút bấm mới thì BẮT BUỘC thêm tên tiếng vào BANK và chỗ gọi (lấy đà, ra đòn, trúng), để có mp3 là kêu ngay; báo người dùng tiếng nào còn thiếu. Chỗ thêm: mục "Thêm hay sửa một chiêu" trong design/ban-do-ma.md. Nghe thử: design/nghe-tieng.html.
+- Phong cách tiếng (người dùng chốt 2026-12-24): HOÀNH TRÁNG, UY LỰC, nghe là biết đòn nặng cỡ nào (nhẹ < vừa < mạnh < cực mạnh). KHÔNG kiểu arcade, KHÔNG nốt nhạc, kèn, giọng ca dựng bằng mã (người dùng đã chê). Tự quyết cách làm tiếng, không hỏi từng bước; tải thêm file thì vẫn hỏi.
+- Cắt mp3 người dùng đưa (người dùng chốt 2026-12-25): cắt HẾT thành từng file nhỏ vào design/kho-tieng/<tên>/, kể cả đoạn chưa dùng, kèm chu-thich.json (nghe như gì, giây mấy trong file gốc, đang dùng ở đâu). Làm chiêu mới thì tìm trong kho này trước. KHÔNG lọc nhạc nền, khử vang (người dùng chốt 2026-12-25: lọc bị vọng, lỗi), cắt nguyên bản.
+- Dùng lại tiếng (người dùng chốt 2026-12-25): tiếng nào hợp nhiều chỗ thì DÙNG LẠI cho nhiều chỗ, nhiều nhân vật, không cần mỗi chỗ một đoạn riêng. Tiếng dùng lại KHÔNG ĐƯỢC có giọng nói, giọng hô; giọng của ai chỉ dùng cho người đó. KHÔNG phải tiếng nào cũng dùng lại (người dùng chốt 2026-12-25): từng chỗ phải xét có hợp không (chất liệu, độ nặng, động tác, độ dài). Không hợp thì cắt đoạn riêng từ mp3 của đúng Stand đó; không có đoạn hợp thì để im và báo người dùng, đừng gán đại. Cách làm: design/kho-tieng/README.md.
+- Bẫy của Kinetic Punch vô hình nên KHÔNG có tiếng riêng lúc đặt, để không lộ chỗ.
 
 ## Màn đấu (stage)
 - Hiện có: CLASSIC (phẳng, không cơ chế), CAPE CANAVERAL, SUPER FLY, COLOSSEUM và BOHEMIAN RHAPSODY. Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
@@ -97,7 +108,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
     Ngoại lệ (bản chất chiêu): thiên thạch chỉ chọn được hướng nó tới, luôn bay về Westwood; phát bắn trả True Man's World của Ringo tự nhắm; Tap Shot của Sale tự nhắm; nội tại của Sale tự gõ vật bị ghim về hướng đối thủ.
   - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Đổi được cả lúc đang choáng, khựng, bị đánh bay, bị khoá (người dùng chốt 2026-12-24). Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).
   - Ô chiêu 1 2 3... dưới tên (drawSlots trong GameScene.js): viền trắng là chiêu đang chọn, vàng là dùng được, tối là đang hồi. KHÔNG còn chữ "Special:" hay thanh tích tụ, KHÔNG bốc chiêu ngẫu nhiên.
-  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Jotaro 8, 8, 8, 45 giây; DIO 8, 12, 5, 30 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
+  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Jotaro 8, 8, 8, 45 giây; DIO 8, 12, 5, 30 giây; Josuke 8, 12, 8 (tính từ lần bấm 2), 15 giây (tính từ lúc hết xe); Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
   - Chiêu tối thượng (ultimate): chỉ dùng được khi đạt điều kiện đặc biệt. Điều kiện và cách hiện trong ô chiêu chưa chốt.
   - Không có nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Người chơi tự chỉnh được (SETTINGS → CONTROLS, lưu trong máy, src/settings.js): chỗ và cỡ joystick, nút (src/LayoutScene.js, bố cục riêng cho 1 người và 2 người), phím bàn phím (src/KeysScene.js). Thêm nút hay phím mới thì phải thêm vào TOUCH / ACTIONS trong settings.js và hai màn này; đừng viết cứng tên phím trong chữ hiển thị (dùng keyName).
@@ -151,7 +162,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   - Viết TUNE: mỗi số một khoá; chú thích tiếng Việt ở cuối dòng (trang chỉnh số hiện chú thích này), nói rõ đơn vị (ms, khung hình...); dòng chú thích ngay trên một nhóm là mô tả nhóm (tên chiêu, làm gì).
     kind và name của chiêu thường ghi chú "đừng đổi". Khai báo nhân vật có tune: TUNE; chiêu đặc biệt BẮT BUỘC bọc bằng tuned(TUNE.<chiêu>, {...}) để lock, duration, range, cooldown lấy thẳng từ TUNE và trang chỉnh số biết ô nào là chiêu nào.
   - Chỗ nào đo trúng hay trượt (đòn tay, vũ khí, đạn, vùng túm, tầm khoá, bẫy, sóng...) thì gọi showReach (src/reach.js) đúng hình đo đó, để nút Tầm đánh vẽ ra. Game thật không bật nên không tốn gì.
-  - Làm xong chiêu thì thử trên design/chinh-so.html: tự cầm nhân vật tung chiêu đó (bấm Hồi tất cả chiêu để thử liền), bật Tầm đánh, dừng và chạy từng khung để soát ba phần lấy đà, ra đòn, thu về và tầm trúng; đổi thử vài số trong TUNE xem trận có đổi theo không.
+  - Làm xong chiêu thì thử trên design/chinh-so.html: tự cầm nhân vật tung chiêu đó (bật No cooldown để thử liền), bật Tầm đánh, dừng và chạy từng khung để soát ba phần lấy đà, ra đòn, thu về và tầm trúng; đổi thử vài số trong TUNE xem trận có đổi theo không.
   - Đổi cách chạy trận (vòng lặp, scene, camera, phím) thì thử lại trang chỉnh số: Dừng, +1 khung, tốc độ, Hộp va chạm, Tầm đánh, Lưu vào file (có bảng xác nhận).
   - Luật chung cho mọi nhân vật (máu, va đập, chạy nhảy, giữ joystick/nút, hồi chiêu đặc biệt, trúng đòn) nằm trong khối TUNE của src/rules.js, cùng cách viết như trên;
     trang chỉnh số có thẻ "Luật chung" ở mỗi bên. Thêm luật chung mới có số thì đặt vào đây, đọc qua TUNE lúc chạy, không viết hằng số trong Fighter.js.
