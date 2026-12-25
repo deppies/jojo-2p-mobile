@@ -1,0 +1,59 @@
+# Giorno Giovanna + Gold Experience (Phần 5): ghi chú đối chiếu
+
+Ghi từ các trang và ảnh đã mở xem ngày 2026-12-25. Người dùng đồng ý ngoại hình cùng ngày. Hình vẽ: `src/figures/stick/giorno.js` (chờ người dùng xem bản vẽ).
+
+## Giorno: ngoại hình
+Chọn màu theo **anime** (bộ đồ tím hồng); xanh navy của manga dễ lẫn với Josuke.
+
+| Phần | Anime | Manga tô màu | All-Star Battle |
+|---|---|---|---|
+| Bộ đồ | tím hồng (orchid), viền vàng | xanh navy, viền vàng | chàm, viền vàng |
+| Bọ rùa | xanh dương, chấm đen | đỏ sẫm | đỏ |
+| Giày | xanh than, đế xanh ngọc nhạt | xanh lá | xanh lá nhạt |
+
+- Thiếu niên, cao trung bình, mảnh mà săn, nhỏ con hơn hẳn các JoJo trước.
+- Tóc vàng: ba lọn cuộn tròn xếp hàng ngang trên trán (lỗ giữa tối, vòng viền nhiều lớp); phía trên là tóc bốc ngược như lửa, nhiều ngọn nhọn hất lên và ra sau;
+  sau gáy một bím tết ngắn, đốt to, buộc ở gần cuối, đuôi xoè nhỏ, chìa ngang ra sau. Nhìn nghiêng: cuộn nhô hẳn ra trước trán.
+- Tai có khuyên đinh nhỏ. Bớt hình sao ở vai trái (áo che).
+- Áo: cổ đứng cao, mỗi bên một huy hiệu cánh màu vàng cam có xoáy; ngực khoét hình trái tim lộ da, viền vàng có hạt; khoá kéo vàng chạy từ mũi trái tim xuống bụng.
+- Ba con bọ rùa bầu dục viền vàng: hai bên ngực, một ở bụng cuối khoá kéo.
+- Vai áo dựng nhọn, tay ôm có nếp, cổ tay có vòng vàng. Eo thắt, vạt áo xoè tới đùi, xẻ giữa, viền vàng; vạt SAU kẻ ô bàn cờ (thấy rõ ở ảnh lưng All-Star Battle).
+- Quần ôm cùng màu áo, nhăn ở gối và cổ chân. Giày mũi nhọn, trên mu có bọ rùa nhỏ kèm khoá kéo.
+
+## Gold Experience: ngoại hình
+Chọn màu theo **anime** (thân vàng kem, giáp vàng cam, bọ rùa tím).
+- Dáng mảnh, cao ngang Giorno.
+- Đầu như mũ sắt, lấy từ bọ hung: vòm tròn phình ra sau, một mảng cong bóng ở giữa trán, năm đường khắc toả ra, hai đường trên cong thành xoắn ốc. Đầu trơn, không có tóc.
+- Mắt chia ô, màu tím, không con ngươi; dưới mắt có vệt chữ J chạy xuống cạnh miệng; cằm chấm tím.
+- Giáp ngực ngắn ngang trên bụng, phủ vai, cổ chữ U dày, khắc các rãnh ngắn xếp hàng. Bụng để trần, vàng kem.
+- Hai cánh nhỏ màu bạc dựng trên vai, gốc xoắn ốc.
+- Bọ rùa tím chấm đen: hai bên ngực, hai bên hông (to nhất), mu bàn tay, cổ chân.
+- Cẳng tay giáp cam có rãnh; khuỷu có miếng đệm tím buộc dây đỏ sẫm. Ống chân giáp cam có rãnh; gối là bi tím, cũng buộc dây đỏ sẫm.
+- Đai cam, che hông tròn; hai quai bạc rủ từ đai vòng ra hai bên; khăn cam che phía sau. Giày vàng kem mũi nhọn, đế tím.
+- Manga tô màu: thân vàng, giáp cam, bọ rùa xanh lá.
+
+## Tư thế, động tác
+- Giorno: hai tay chống hông, một gối chùng (toàn thân anime); một tay đưa ngang trước ngực (All-Star Battle).
+- Gold Experience: một tay chống hông, chân bắt chéo.
+
+## Năng lực (đọc trên wiki)
+- Tầm 2 m, nhanh, không mạnh bằng Star Platinum hay Crazy Diamond. Hô MUDA MUDA.
+- Chạm vào đồ vật thì thành sinh vật: hành lý thành ếch, bật lửa thành hoa hồng, mảnh trực thăng thành cây; còn có rắn, ruồi, kiến (từ giọt máu). Cây mọc nhanh, thú chậm hơn.
+- Giorno không điều khiển được sinh vật. Sinh vật làm từ một phần của vật nào thì tìm về vật đó (răng, chiếc giày của Narancia).
+- Gold Experience Requiem: chưa xem trang riêng.
+
+## Nguồn
+- https://jojowiki.com/Giorno_Giovanna , https://jojowiki.com/Gold_Experience (đọc mục ngoại hình, tính cách, năng lực); danh sách ảnh ở /Gallery của cả hai.
+- Tiền tố ảnh: https://static.jojowiki.com/images/
+- Giorno toàn thân anime: 0/05/latest/20210314135931/GiornoFullbody.png ; nửa người: 4/4a/latest/20210422070411/Giorno_Giovanna_Infobox_Anime.png
+- Đầu nhiều góc (3/4, nghiêng): 7/72/latest/20191015215218/GiornoAnimeHead.png
+- Mặt trước và lưng (All-Star Battle): 2/25/latest/20230802030200/ASB_Giorno_Reference_Sketch.png
+- Gold Experience ba mặt: 6/63/latest/20191015214613/Gold_experience_ref.png ; toàn thân: 0/09/latest/20210707052859/Gold_Experience_Render.png
+
+## Kết quả soát bản vẽ (2026-12-25)
+Đã đặt cạnh ảnh toàn thân anime của Giorno và Gold Experience, và đứng cạnh Jotaro, DIO, Star Platinum.
+- Không vẽ mắt, mũi, miệng cả hai; Gold Experience bỏ mắt tím, chỉ giữ vệt trắng ở má và chấm tím ở cằm.
+- Tóc Giorno: người dùng chốt 2026-12-25 KHÔNG có gai nhọn. Vẽ lại theo hình nghiêng GiornoAnimeHead.png (https://static.jojowiki.com/images/7/72/latest/20191015215218/GiornoAnimeHead.png): đỉnh phồng, gợn tự do, tóc phủ rộng quanh tai (trước và sau tai), chảy xuống gáy; bím tết rủ xuống bám theo gáy, không dựng ngang ra sau như ảnh nghiêng (người dùng chốt); đuôi bím là vòng tóc có lỗ; các ngọn hất lên trong ảnh thì làm tròn. Bím tết cứng theo đầu, chưa đung đưa.
+- KHÔNG kẻ ô bàn cờ ở vạt áo, quần trơn chỉ một nếp ở gối (người dùng chốt 2026-12-25). Khoá kéo nhỏ trên giày bỏ.
+- Đồ vật (ếch, rắn, hoa hồng, cây) tự vẽ theo năng lực ghi trên wiki, chưa đối chiếu ảnh cảnh cụ thể.
+- Đầu Gold Experience: vẽ lại theo bản thiết kế anime (trước và lưng) người dùng gửi 2026-12-25. Mũ hình trứng nhỏ ôm đầu, vành hếch lên phía sau; lưỡi mũ tròn lớn che trán, viền đậm; sống giữa, hai đường vòng ra sau, hai xoắn ốc; tai cam nâu nằm dưới vành; mặt nhỏ thon về cằm. Đầu có hai tông như thân, nhưng vùng mắt để trống, KHÔNG có dải tối dưới lưỡi mũ, không vẽ mắt tím; hai bên má là vệt TRẮNG viền xám xanh, ngắn, bắt đầu dưới vùng mắt (không che mắt), gập vào miệng như ảnh gốc (người dùng chốt).
