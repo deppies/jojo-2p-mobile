@@ -5,6 +5,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 
 - Mỗi việc một dòng: `- **Tên** [nhãn, nhãn]: mô tả`. Dòng con `  - [ ] ...` là ô tick trên thẻ.
 - Đổi bước của một việc thì chuyển cả dòng sang mục khác, giữ nguyên tên. Làm xong thì xoá dòng (thẻ trên Trello tự được cất đi).
+- Mục Xong chờ test: đã làm xong, đã lên web, còn chờ test hay chờ người dùng chơi thử.
 - Mục Đã hoàn thiện: chỉ ghi thứ đã lên GitHub Pages và người dùng nói là xong. Chiêu tối thượng làm sau nên không tính là thiếu.
 - Bộ chiêu trên thẻ nhân vật tự lấy từ design/bo-chieu.md của bản đang có trên web. Hình thẻ: design/trello/<tên thẻ viết thường, bỏ dấu, nối gạch>.png (nhân vật mới có hình: `node tools/quay-chieu.mjs nhap`).
 
@@ -52,6 +53,8 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Bản cài Android** [Bản 1.0, Hệ thống]: Đóng gói bằng Capacitor, chạy mượt trên máy tầm trung.
 
 ## Đang làm
+
+## Xong chờ test
 - **Giorno Giovanna** [Nhân vật]: Stand Gold Experience. Đã làm xong bộ chiêu (USELESS!, Useless Rush, Root Surge, Life Giver, Sensory Overload, Self Heal), đã lên web, chờ test xong.
 - **Nhạc nền** [Tiếng]: Nhạc riêng cho menu và trận đấu. Mã và các bài nhạc đã lên web, chờ test xong.
 - **CLASH** [Nhân vật]: Hai Stand đấm vào nhau thì nắm đấm chạm nhau ở giữa, không ai mất máu. Đã lên web, chờ test xong.

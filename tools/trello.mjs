@@ -3,6 +3,7 @@
 //   npm run trello -- --thu         chỉ in ra các thẻ sẽ có, không gọi Trello, không cần khoá
 //   npm run trello -- --xem         chỉ xem người dùng đã đổi gì trên Trello
 //   npm run trello -- --xong        đã ghi các thay đổi đó vào file rồi: thẻ đó lấy lại theo file
+//   npm run trello -- --cat="tên thẻ" cất thẻ người dùng tự thêm (lỗi họ báo) khi đã sửa xong; tên phải đúng từng chữ
 //   npm run trello -- --cong-khai   mở công khai cả hai bảng (người ngoài chỉ xem)
 // Khoá nằm trong .env.trello (không lên GitHub, vite cũng không cho tải), hai dòng: TRELLO_KEY=... và TRELLO_TOKEN=...
 // .trello/trang-thai.json nhớ thẻ nào ứng với việc nào. Mất file này thì lần chạy sau sẽ tạo bảng mới.
@@ -23,7 +24,7 @@ const WEB = 'https://deppies.github.io/jojo-2p-mobile/';
 
 const BOARDS = {
   xong: { name: 'Jojo 2P: đã hoàn thiện', desc: `Những thứ đã xong và đang có trong game. Chơi thử: ${WEB}`, lists: ['Nhân vật', 'Map', 'Chế độ, hệ thống'] },
-  viec: { name: 'Jojo 2P: chưa hoàn thiện', desc: `Ý tưởng, lỗi và việc đang làm. Chơi thử: ${WEB}`, lists: ['Ý tưởng', 'Lỗi, cần sửa', 'Sẽ làm', 'Đang làm'] },
+  viec: { name: 'Jojo 2P: chưa hoàn thiện', desc: `Ý tưởng, lỗi và việc đang làm. Chơi thử: ${WEB}`, lists: ['Ý tưởng', 'Lỗi, cần sửa', 'Sẽ làm', 'Đang làm', 'Xong chờ test'] },
 };
 const COLORS = { 'Bản 1.0': 'red', 'Nhân vật': 'blue', Map: 'green', Tiếng: 'purple', Test: 'yellow', Máy: 'orange', 'Cân bằng': 'pink', 'Hệ thống': 'sky' };
 
@@ -149,6 +150,7 @@ function save() {
 async function makeBoards(cards) {
   for (const [id, def] of Object.entries(BOARDS)) {
     let b = state.boards[id];
+    const there = b && def.lists.some((n) => !b.lists[n]) ? await call('GET', `/boards/${b.id}/lists?filter=open&fields=name`) : []; // cột người dùng đã tự tạo thì dùng luôn
     if (!b) {
       const made = await call('POST', '/boards', { name: def.name, desc: def.desc, idOrganization: WORKSPACE, defaultLists: false, defaultLabels: false, prefs_permissionLevel: 'private', prefs_comments: 'members', prefs_voting: 'disabled', prefs_invitations: 'admins', prefs_selfJoin: false, prefs_cardCovers: true });
       b = state.boards[id] = { id: made.id, url: made.url, lists: {}, labels: {} };
@@ -156,7 +158,7 @@ async function makeBoards(cards) {
     }
     for (const name of def.lists) {
       if (b.lists[name]) continue;
-      b.lists[name] = (await call('POST', '/lists', { name, idBoard: b.id, pos: 'bottom' })).id;
+      b.lists[name] = (there.find((l) => l.name === name) || (await call('POST', '/lists', { name, idBoard: b.id, pos: 'bottom' }))).id;
       save();
     }
     for (const name of new Set(cards.filter((c) => c.board === id).flatMap((c) => c.labels))) {
@@ -311,7 +313,8 @@ const hash = (x) => crypto.createHash('sha1').update(Buffer.isBuffer(x) ? x : JS
 async function main() {
   const args = process.argv.slice(2);
   const flag = (n) => args.includes(`--${n}`);
-  const wrong = args.filter((a) => !['--thu', '--xem', '--xong', '--cong-khai'].includes(a));
+  const done = args.filter((a) => a.startsWith('--cat=')).map((a) => a.slice(6).trim());
+  const wrong = args.filter((a) => !a.startsWith('--cat=') && !['--thu', '--xem', '--xong', '--cong-khai'].includes(a));
   if (wrong.length) throw new Error(`Không hiểu ${wrong.join(' ')}`);
 
   const cards = wanted();
@@ -328,7 +331,16 @@ async function main() {
   }
 
   login();
-  const seen = await changes();
+  let seen = await changes();
+  if (done.length) {
+    for (const name of done) {
+      const mine = seen.strangers.filter((c) => c.name.trim() === name);
+      if (mine.length !== 1) throw new Error(`Có ${mine.length} thẻ người dùng tự thêm tên "${name}", chưa cất gì`);
+      await call('PUT', `/cards/${mine[0].id}`, { closed: true });
+      console.log(`cất đi: ${name}`);
+    }
+    seen = await changes();
+  }
   if (seen.lines.length && !flag('xong')) console.log(`NGƯỜI DÙNG ĐÃ ĐỔI TRÊN TRELLO (chưa ghi vào file, các thẻ này chưa đụng tới):\n- ${seen.lines.join('\n- ')}\n`);
   if (flag('xem')) return seen.lines.length || console.log('Trên Trello không có gì đổi.');
 

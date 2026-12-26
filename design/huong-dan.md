@@ -52,6 +52,7 @@ Dùng:
 - `npm run trello -- --thu`: xem trước các thẻ, không gọi Trello.
 - `npm run trello -- --xem`: xem bạn đã đổi gì trên Trello.
 - `npm run trello -- --xong`: đã ghi các thay đổi đó vào file rồi, thẻ lấy lại theo file.
+- `npm run trello -- --cat="tên thẻ"`: cất thẻ lỗi bạn tự thêm khi đã sửa xong.
 - `npm run trello -- --cong-khai`: mở công khai cả hai bảng. Lúc mới tạo, bảng ở chế độ riêng tư.
 - `node tools/quay-chieu.mjs`: quay lại GIF từng chiêu và hình bìa (cần `npm run dev` đang chạy). GIF nằm ở `design/trello/gif/`, không lên GitHub.
 
