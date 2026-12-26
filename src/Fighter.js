@@ -14,8 +14,9 @@ import { delaySale, drawPinned, drawPunchTrail, drawSnap, freeLimb, interruptSal
 import { holdOff, meetPlan } from './clash.js';
 import { drawFlurryBack, drawFlurryFront, flurryBase, flurryFist, flurryHand, flurryOut, flurryStance, flurryWalk, inFlurry, poseFlurry, steerFlurry } from './flurry.js';
 import { JOTARO_TIMERS, drawJotaroBack, drawJotaroFront, fingerTip, inhaling, jotaroBase, jotaroHand, jotaroOut, jotaroStance, newJotaro, poseJotaro, steerInhale } from './moves/jotaro.js';
-import { dioHand, donutBase, donuting, drawKnivesInHand, poseDio, steerKnives, throwing } from './moves/dio.js';
+import { breakDonut, dioHand, donutBase, donuting, drawKnivesInHand, poseDio, steerKnives, throwing } from './moves/dio.js';
 import { bodyShape, flames } from './aura.js';
+import { calmGiorno, driveSoul, giornoHand, giornoOut, giornoStance, giornoTick, holdFirst, loadGiorno, newGiorno, poseGiorno, saveGiorno, soulOut } from './moves/giorno.js';
 import { clearJosuke, drawPound, jailHurt, jailed, josukeHand, josukeStance, josukeTick, loadJosuke, newJosuke, poseJosuke, ride, riding, saveJosuke } from './moves/josuke.js';
 import { RINGO_STATE, RINGO_TIMERS, answerHit, canShoot, cockTilt, drawTimes, dropGun, dryFire, gunWalk, loaded, newGun, quickDraw, reloadDir, ringoPose, ringoTick, standsFirm } from './moves/ringo.js';
 
@@ -151,6 +152,7 @@ export default class Fighter {
     this.stash = []; // các đòn đã trúng lúc bị dừng thời gian, chờ nổ
     newJotaro(this); // lấy đà dừng thời gian (moves/jotaro.js)
     newJosuke(this); // tường, vết máu, xe máy (moves/josuke.js)
+    newGiorno(this); // ếch, rễ, linh hồn của đối thủ (moves/giorno.js)
     newGait(this); // bước chân (src/gait.js)
     newFlight(this); // bị đánh bay, dính tường (src/flight.js)
     this.parts = [];
@@ -322,6 +324,7 @@ export default class Fighter {
     if (this.mods.wolf && input) input = { ...input, basic: false, special: false, aim: null }; // sói chỉ di chuyển, cú cắn do stages/fables.js lo
     this.switchInput(input);
     if (now < this.dazeUntil && input) input = { ...input, move: 0, jump: false, drop: false, duck: false, basic: false, special: false, aim: null };
+    if (soulOut(this)) input = driveSoul(this, input); // hồn bị Giorno đấm tách ra: xác đứng im, chỉ lái được hồn
     if (jailed(this)) return void this.jailedIdle(); // bị nhốt trong tường của Josuke: chỉ đổi chiêu được
     // Đang khựng, bị đẩy lùi: không đi, nhảy, tụt bục được (ra đòn đã bị chặn bằng busy bên dưới)
     const reeling = now < this.staggerUntil;
@@ -337,6 +340,7 @@ export default class Fighter {
     input = saleTick(this, input, now); // Release của Sale: bấm được cả lúc đang bị đánh
     if (now < this.hushUntil && input && riding(this)) input = { ...input, basic: false, special: false }; // đang bị Inhale hút: trên xe cũng không ra đòn được
     input = josukeTick(this, input, now); // Josuke đang lái xe, hay xe đang vỡ
+    input = giornoTick(this, input, now); // ô 4 của Giorno: bấm hay giữ nút
     // Hướng mặt: đang đánh thì giữ hướng đánh; đang ngắm súng thì theo hướng ngắm; đang đi thì quay theo hướng đi;
     // còn lại (đứng yên, nhảy, bị đánh văng, tung chiêu) giữ nguyên hướng cũ, không tự quay về đối thủ
     const hitting = (this.attack && now < this.attack.until) || (this.drawAt && now < this.drawAt + drawTimes(this).hold);
@@ -467,7 +471,7 @@ export default class Fighter {
     else if (this.attack && this.attack.rush) this.spring(this.torso, f * 0.5, 0.3, 0.6); // chúi người lao tới
     else if (this.gripTarget && !this.gripToss) this.spring(this.torso, f * 0.32, 0.3, 0.6); // cúi người ghì xuống (lúc quăng: bodyStance)
     else if (now < this.throwUntil) this.spring(this.torso, f * 0.55, 0.35, 0.6); // gập người quật ra
-    const stance = this.mods.lean === undefined && (bodyStance(this, now) || (grounded && (flurryStance(this, now, !!input?.move) || jotaroStance(this, now, !!input?.move) || josukeStance(this, now, !!input?.move)))); // thế thân lúc đá, lúc quăng (Boot Kick, Guard Toss), lúc Kinetic Barrage
+    const stance = this.mods.lean === undefined && (bodyStance(this, now) || (grounded && (flurryStance(this, now, !!input?.move) || jotaroStance(this, now, !!input?.move) || josukeStance(this, now, !!input?.move) || giornoStance(this, now, !!input?.move)))); // thế thân lúc đá, lúc quăng (Boot Kick, Guard Toss), lúc Kinetic Barrage
     const lean = this.mods.lean ?? (stance ? stance.lean : 0); // mods.lean, low, hand { x, y, arm }: map điều khiển người (Bohemian Rhapsody)
     if (lean) this.spring(this.torso, f * lean, stance ? 0.4 : 0.25, stance ? 0.5 : 0.65);
 
@@ -516,7 +520,7 @@ export default class Fighter {
         this.driveArmTo(up, low, this.actHand(s, now, winding));
         continue;
       }
-      const act = this.mods.hand?.arm === s ? this.mods.hand : actingHand(this, s, now) || flurryHand(this, s, now) || dioHand(this, s, now) || jotaroHand(this, s, now) || josukeHand(this, s, now);
+      const act = this.mods.hand?.arm === s ? this.mods.hand : actingHand(this, s, now) || flurryHand(this, s, now) || dioHand(this, s, now) || jotaroHand(this, s, now) || josukeHand(this, s, now) || giornoHand(this, s, now);
       if (act) {
         this.driveArmTo(up, low, act);
         continue;
@@ -643,7 +647,7 @@ export default class Fighter {
   bufferInput(input, now) {
     if (!input) return;
     if (input.basic) this.basicBuf = now + R.input.buffer;
-    if (input.special) this.specialBuf = now + R.input.buffer;
+    if (input.special && !holdFirst(this, input)) this.specialBuf = now + R.input.buffer;
     if (input.jump) this.jumpBuf = now + R.input.buffer;
   }
 
@@ -1037,6 +1041,7 @@ export default class Fighter {
   calm(keep = false) {
     const { now } = this.scene;
     if (!keep) clearJosuke(this);
+    calmGiorno(this); // hồn về xác ngay; ếch, rễ vẫn còn
     this.dropTapShot();
     this.releaseGrip();
     if (this.heldBy) this.heldBy.releaseGrip();
@@ -1069,7 +1074,7 @@ export default class Fighter {
   // ---------- Lưu và trả lại trạng thái (Six Second Rewind) ----------
 
   snapshot() {
-    const s = { sale: saveSale(this), jo: saveJosuke(this), pending: this.pending.slice(), attack: this.attack && { ...this.attack }, bodies: [] };
+    const s = { sale: saveSale(this), jo: saveJosuke(this), gio: saveGiorno(this), pending: this.pending.slice(), attack: this.attack && { ...this.attack }, bodies: [] };
     for (const k of STATE) s[k] = this[k];
     for (const k of TIMERS) s[k] = this[k];
     s.readyAts = this.readyAts.slice();
@@ -1098,6 +1103,7 @@ export default class Fighter {
     this.cdMs = s.cdMs.slice();
     loadSale(this, s.sale, shift);
     loadJosuke(this, s.jo);
+    loadGiorno(this, s.gio);
     this.pending = s.pending.map((p) => ({ at: p.at + shift, fn: p.fn }));
     this.attack = s.attack && { ...s.attack, start: later(s.attack.start), until: later(s.attack.until), end: later(s.attack.end), meetAt: later(s.attack.meetAt) };
     const frozen = this.frozenUntil > 0;
@@ -1119,6 +1125,8 @@ export default class Fighter {
     const dir = atk.dir ?? attacker.face;
     if (now < this.iframeUntil) return { damage: 0, iframe: true };
     const firm = standsFirm(this, atk);
+    const donut = this.attack;
+    const stood = donutBase(this, now); // The World đang ra sau lưng đối thủ (Donut)
     this.dropTapShot();
     if (this.gripTarget) this.releaseGrip(); // bị đánh lúc đang khóa cổ thì buông tay
     const damage = atk.damage;
@@ -1180,6 +1188,7 @@ export default class Fighter {
         this.slamUntil = 0;
       }
     }
+    if (stood && !this.attack) breakDonut(this, donut, stood, now);
     if (this.hp <= 0) this.stunUntil = Infinity;
     return { damage };
   }
@@ -1309,7 +1318,7 @@ export default class Fighter {
   // Tay Stand chỉ duỗi tới STAND_ARM; phần tầm còn lại thì cả thân Stand lao tới (dash).
   standPunch(now, x, y) {
     const atk = this.attack;
-    if (!atk || !atk.melee || atk.flurry || atk.finger || atk.inhale || atk.knives || atk.donut || atk.jo || !this.opponent) return null;
+    if (!atk || !atk.melee || atk.flurry || atk.finger || atk.inhale || atk.knives || atk.donut || atk.jo || atk.gio || !this.opponent) return null;
     const t = now - atk.start;
     if (t < 0 || t > 260) return null;
     if (this._plan && this._plan.now === now && this._plan.atk === atk) return this._plan;
@@ -1348,7 +1357,7 @@ export default class Fighter {
     if (!atk || !atk.melee || !this.opponent) return null;
     if (atk.flurry) return flurryFist(this, this.standBase(now), now);
     if (atk.finger) return fingerTip(this, this.standBase(now), now);
-    if (atk.inhale || atk.knives || atk.donut || atk.jo) return null;
+    if (atk.inhale || atk.knives || atk.donut || atk.jo || atk.gio) return null;
     const t = now - atk.start;
     if (t < 0 || t > 260) return null;
     this.standBase(now); // tính cú đấm (standPunch) theo chỗ Stand đứng
@@ -1360,7 +1369,7 @@ export default class Fighter {
     if (this.char.standWorn) return false; // Stand mặc trên người (Oasis), đã vẽ chung với nhân vật
     if (now < this.standUntil) return true;
     if (!this.char.standMelee) return false;
-    if (saleOut(this, now) || flurryOut(this, now) || jotaroOut(this, now) || throwing(this, now) || donuting(this, now)) return true; // đang gõ vật bị ghim, búng tay, đấm đất, đấm liên hoàn, Star Finger, hít, dừng thời gian
+    if (saleOut(this, now) || flurryOut(this, now) || jotaroOut(this, now) || throwing(this, now) || donuting(this, now) || giornoOut(this, now)) return true; // đang gõ vật bị ghim, búng tay, đấm đất, đấm liên hoàn, Star Finger, hít, dừng thời gian
     const atk = this.attack;
     return !!(atk && atk.melee && now < atk.start + 300);
   }
@@ -1452,7 +1461,7 @@ export default class Fighter {
       pose['elbow' + other] = { x: x + f * 6, y: y + 26 };
       pose['hand' + other] = { x: x + f * 22, y: y + 8 };
     }
-    if (!poseFlurry(this, pose, x, y, now, elbowAt) && !poseJosuke(this, pose, x, y, f, now, elbowAt) && !poseDio(this, pose, x, y, f, now, elbowAt) && !poseJotaro(this, pose, x, y, f, now, elbowAt)) poseSale(this, pose, x, y, f, now, elbowAt);
+    if (!poseFlurry(this, pose, x, y, now, elbowAt) && !poseJosuke(this, pose, x, y, f, now, elbowAt) && !poseGiorno(this, pose, x, y, f, now, elbowAt) && !poseDio(this, pose, x, y, f, now, elbowAt) && !poseJotaro(this, pose, x, y, f, now, elbowAt)) poseSale(this, pose, x, y, f, now, elbowAt);
     return pose;
   }
 

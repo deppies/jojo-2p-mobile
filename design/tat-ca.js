@@ -46,9 +46,17 @@ const figure = (it) => pic(340, 250, it.name, (pen, c) => {
   });
 });
 const item = (it) => pic(260, 190, it.name, (pen, c) => {
-  c.scale(0.64, 0.64);
-  begin(pen, 203, 1, 1, null, 0, 0.8);
-  it.draw(px({ x: 203, y: 152 }, it.angle || 0, it.big));
+  const { width: w, height: h } = c.canvas;
+  const full = (x, y, a, b) => c.getImageData(x, y, a, b).data.some((v, i) => i % 4 === 3 && v > 0);
+  for (let z = 0.64; z > 0.2; z *= 0.88) { // đồ dài tràn khỏi khung thì vẽ lại nhỏ hơn
+    c.clearRect(0, 0, 260, 190);
+    c.save();
+    c.scale(z, z);
+    begin(pen, 130 / z, 1, 1, null, 0, 0.8);
+    it.draw(px({ x: 130 / z, y: 97 / z }, it.angle || 0, it.big));
+    c.restore();
+    if (!full(0, 0, 2, h) && !full(w - 2, 0, 2, h) && !full(0, 0, w, 2) && !full(0, h - 2, w, 2)) break;
+  }
 });
 const moi = group('Nhân vật, Stand và đồ vật', 'Vẽ kiểu Stick Nodes.');
 const list = Object.entries(FILES).map(([f, m]) => [f.match(/(\w+)\.js$/)[1], m.default]).filter(([, d]) => d && 'items' in d);

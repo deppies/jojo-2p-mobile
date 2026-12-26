@@ -8,6 +8,7 @@ import ringo from './moves/ringo.js';
 import jotaro from './moves/jotaro.js';
 import dio from './moves/dio.js';
 import josuke from './moves/josuke.js';
+import giorno from './moves/giorno.js';
 
-export const CHARACTERS = [westwood, sale, ringo, jotaro, dio, josuke];
+export const CHARACTERS = [westwood, sale, ringo, jotaro, dio, josuke, giorno];
 export const getCharacter = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];

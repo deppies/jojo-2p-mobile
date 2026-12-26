@@ -142,6 +142,7 @@ export function stepFlurry(scene, f, now, onBeat, onLast) {
       // Mỗi cú một chỗ: cao, thấp, giữa
       const high = [-44, 14, -14, -52, 26][beat % 5];
       const at = { x: o.x - atk.aim.x * 14 + (Math.random() - 0.5) * 22, y: o.torso.position.y - 8 + high + (Math.random() - 0.5) * 12 };
+      let res = null;
       if (last && onLast?.()) atk.caught = false;
       else if (last) {
         const u = unit(atk.aim.x, atk.aim.y - 0.25);
@@ -154,8 +155,9 @@ export function stepFlurry(scene, f, now, onBeat, onLast) {
         atk.caught = false;
       } else {
         barrageHit(scene, at, atk.aim, atk.colors);
-        scene.applyHit(f, o, { damage: atk.damage, knock: 0, light: true, chain: true, flurry: true, dir: atk.dir }, now);
-        jolt(o, atk.dir, high < -10 ? 1 : -1);
+        res = scene.applyHit(f, o, { damage: atk.damage, knock: 0, light: true, chain: true, flurry: true, dir: atk.dir, aim: atk.aim }, now);
+        if (res.redirected) atk.caught = false; // bị dội lại: họ không choáng
+        else jolt(o, atk.dir, high < -10 ? 1 : -1);
       }
       if (f.attack !== atk) return; // bị bắn trả giữa chừng
     }

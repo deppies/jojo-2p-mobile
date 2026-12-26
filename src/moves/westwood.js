@@ -441,7 +441,7 @@ export function hitGrab(scene, f, now) {
 export function throwBlow(f) {
   const b = f.gripToss ? TUNE.basic : TUNE.deadlock;
   const aim = f.gripToss || undefined;
-  return { damage: f.boost(b.damage), knock: b.knock, special: false, dir: (aim && Math.abs(aim.x) > 0.2 && Math.sign(aim.x)) || f.face, aim };
+  return { damage: f.boost(b.damage), knock: b.knock, special: false, dir: (aim && Math.abs(aim.x) > 0.2 && Math.sign(aim.x)) || f.face, aim, noEcho: true };
 }
 
 // Guard Toss: giật vào sát ngực, ghì lại, nhấc bổng vòng qua đầu ra sau lấy đà, rồi vụt cả người đi theo hướng đã chọn.

@@ -48,3 +48,14 @@ _Tránh dùng_: khoá, ghim
 
 **Vết máu**:
 Máu của Josuke dính trên đối thủ sau khi trúng lưỡi máu, làm mảnh trái tim tìm tới họ. Khác với dải máu chảy ra khi trúng đòn.
+
+**Sinh vật**:
+Con vật hay cây do Gold Experience tạo ra từ đồ vật. Là vật riêng trên map, không phải một phần thân Giorno.
+
+**Dội đòn**:
+Người đánh vào **Sinh vật** tự chịu chính đòn đó, còn **Sinh vật** không sao. Khác với cột Super Fly: cột phóng đòn ngược lại theo đường cũ, ai đứng trên đường đó cũng trúng.
+_Tránh dùng_: phản đòn, phản damage
+
+**Tách hồn**:
+Trúng cú đấm truyền sự sống của Gold Experience: xác đứng im tại chỗ, linh hồn rời ra và vẫn do người chơi đó điều khiển, tới khi hết giờ thì về xác. Khác với tráo xác ở Colosseum: không ai đổi cơ thể với ai.
+_Tránh dùng_: làm chậm, choáng

@@ -42,6 +42,32 @@ Chọn màu theo **anime** (thân vàng kem, giáp vàng cam, bọ rùa tím).
 - Giorno không điều khiển được sinh vật. Sinh vật làm từ một phần của vật nào thì tìm về vật đó (răng, chiếc giày của Narancia).
 - Gold Experience Requiem: chưa xem trang riêng.
 
+## Lối đánh và cảnh dùng năng lực (đọc phần chữ trên wiki 2026-12-26, để làm bộ chiêu)
+Gold Experience: tầm 2 m, sức mạnh C, tốc độ A; yếu hơn Star Platinum, Crazy Diamond nhưng nhanh.
+- **Tạo sinh vật**: cây ra gần như tức thì và rất mạnh (cành đâm thủng trực thăng, đan lưới giữ trực thăng); thú chậm hơn; máu thành đàn kiến thì tức thì. Huỷ được, vật trở lại như cũ. Sinh vật sống theo ý nó, Giorno chỉ đoán trước (con rắn từng tự bỏng vì bật lửa).
+- **Tìm về chỗ cũ**: sinh vật làm từ một phần của thứ gì thì tự tìm về thứ đó (giày Narancia thành ruồi).
+- **Dội đòn**: ai đánh sinh vật thì tự chịu đòn đó, sinh vật không sao (Luca đập ếch bằng xẻng, vỡ đầu mình; 3 Freeze của Echoes dội lại Koichi). Không áp dụng với hại không do ai đánh (lửa), hại gián tiếp (mốc Green Day), và đòn của chính Gold Experience.
+- **Tăng tốc giác quan** (Life Shot): người bị đấm thấy mọi thứ chậm lại, đầu óc chạy nhanh mà thân không theo kịp, đau hơn và lâu hơn (Bucciarati). Với Black Sabbath thì chỉ làm nó chậm hẳn. Về sau gần như không dùng nữa.
+- **Tăng tốc sự sống**: cây lớn nhanh rồi héo ngay (Black Sabbath).
+- **Chữa lành**: biến đồ vật thành phần thân thể bị mất (đạn thành thịt, cài áo thành bàn tay); người được chữa rất đau. Học được sau trận Baby Face.
+- **Cảm nhận sự sống**: biết ai còn sống, có mấy linh hồn; định gắn cài áo lên ông trùm để lần theo.
+- Các lần khác: tay cụt thành cá piranha chui ra lưng Baby Face; xe máy thành piranha, dây leo; gạch thành rắn (miễn nhiễm Purple Haze); đạn trong đầu Cioccolata thành bọ hung; mọc cây dưới chân để thoát khỏi Koichi; đá Ghiaccio liên tục vào cột nhọn; đấm liên hoàn rất dài vào Cioccolata, hét MUDA rồi WRYYY.
+
+Tính cách trong trận: bình tĩnh, quan sát rồi mới đánh, bày kế, dùng đòn của địch chống lại địch; dám chịu thương tích để được lợi thế (tự chặt tay trước Notorious B.I.G, bỏ tay cho Purple Haze); không do dự và tàn nhẫn với kẻ ác, biết nói dối để gài bẫy; ghét phải nhắc lại lời ("MUDA").
+
+### Ảnh các cảnh đã xem (Gallery của Gold Experience và Giorno, 2026-12-26)
+- `BucciaratiFacePunch.png`, `BucciaratiPunchedbyGE.png`: Gold Experience nhoài cả thân vào cú đấm, tay duỗi thẳng, nắm đấm lún vào má. Dùng cho USELESS!, Sensory Overload.
+- `GoldExperienceLifeShot.png`: hồn bước ra phía trước, giống hệt người, mép thân sáng vàng trắng, xác ở lại sau. Dùng cho linh hồn.
+- `GiornoGrowsATree.png`, `DR_Giorno_Skill_Tree.jpg`: thân, cành nâu mảnh trồi từ đất, xoắn vào nhau, ít lá xanh nhỏ. `GE_Tree_Sprout.gif`: nắm đấm chạm đất, chớp xanh trắng. Dùng cho Root Surge.
+- `BagTurningIntoFrog.png`, `GE_Suitcase_Frog.gif`: màng vàng cam bọc lại rồi thành ếch xanh mắt vàng. `DR_Giorno_Skill_Frog.jpg`: ếch bám trước ngực Giorno; `PPP_Giorno_Frog.png`: ếch ở bên hông. Dùng cho Life Giver.
+- `Damage_reflection_on_Luca.png`: vết thương hiện lên chính đầu Luca. Dùng cho dội đòn.
+- `Giorno_heals_Mista.png`: quỳ xuống, vệt sáng vàng. Dùng cho Self Heal.
+- `GE_Muda_to_BS.png`: loạt đấm trên nền vệt vàng xanh. `ASBR_Giorno_Big_Punch.jpg`: Gold Experience bay phía trước, aura vàng, Giorno khuỵu phía sau dang tay.
+
+### Nhận ra tiếng của Gold Experience trong ba mp3 (người dùng chỉ, 2026-12-26)
+- **Tạo sinh vật**: chuỗi nốt leng keng cao, rơi dần, mỗi nốt dâng lên rồi tắt phụt. Có ở file 1 giây 74,6–76,2, 105,6–106,7, 164,3–166,3 (sạch nhất), 174,7–175,7; file 2 giây 26–28,3; file 3 giây 18,4–19,6, 23–24,6.
+- **Hồi máu**: file 3 giây 116,4–118,5. **Tách hồn**: file 1 giây 37–38,45 (sau tiếng ngân 35–36,4).
+
 ## Nguồn
 - https://jojowiki.com/Giorno_Giovanna , https://jojowiki.com/Gold_Experience (đọc mục ngoại hình, tính cách, năng lực); danh sách ảnh ở /Gallery của cả hai.
 - Tiền tố ảnh: https://static.jojowiki.com/images/
@@ -55,5 +81,5 @@ Chọn màu theo **anime** (thân vàng kem, giáp vàng cam, bọ rùa tím).
 - Không vẽ mắt, mũi, miệng cả hai; Gold Experience bỏ mắt tím, chỉ giữ vệt trắng ở má và chấm tím ở cằm.
 - Tóc Giorno: người dùng chốt 2026-12-25 KHÔNG có gai nhọn. Vẽ lại theo hình nghiêng GiornoAnimeHead.png (https://static.jojowiki.com/images/7/72/latest/20191015215218/GiornoAnimeHead.png): đỉnh phồng, gợn tự do, tóc phủ rộng quanh tai (trước và sau tai), chảy xuống gáy; bím tết rủ xuống bám theo gáy, không dựng ngang ra sau như ảnh nghiêng (người dùng chốt); đuôi bím là vòng tóc có lỗ; các ngọn hất lên trong ảnh thì làm tròn. Bím tết cứng theo đầu, chưa đung đưa.
 - KHÔNG kẻ ô bàn cờ ở vạt áo, quần trơn chỉ một nếp ở gối (người dùng chốt 2026-12-25). Khoá kéo nhỏ trên giày bỏ.
-- Đồ vật (ếch, rắn, hoa hồng, cây) tự vẽ theo năng lực ghi trên wiki, chưa đối chiếu ảnh cảnh cụ thể.
+- Đồ vật (ếch, rắn, hoa hồng, cây) tự vẽ theo năng lực ghi trên wiki, trong trận dùng ếch; rễ vẽ riêng trong src/moves/giorno.js theo ảnh GiornoGrowsATree.png.
 - Đầu Gold Experience: vẽ lại theo bản thiết kế anime (trước và lưng) người dùng gửi 2026-12-25. Mũ hình trứng nhỏ ôm đầu, vành hếch lên phía sau; lưỡi mũ tròn lớn che trán, viền đậm; sống giữa, hai đường vòng ra sau, hai xoắn ốc; tai cam nâu nằm dưới vành; mặt nhỏ thon về cằm. Đầu có hai tông như thân, nhưng vùng mắt để trống, KHÔNG có dải tối dưới lưỡi mũ, không vẽ mắt tím; hai bên má là vệt TRẮNG viền xám xanh, ngắn, bắt đầu dưới vùng mắt (không che mắt), gập vào miệng như ảnh gốc (người dùng chốt).

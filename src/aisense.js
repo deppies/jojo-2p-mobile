@@ -28,7 +28,7 @@
 //   shut(f)                              đang đứng yên nhưng KHÔNG hở; lagUntil(f): còn đứng thu chiêu tới lúc nào
 //   holdLeft(f)                          đang nhốt, giữ đối thủ của f thêm bấy lâu (ms)
 //   casting(f, now, gap)                 đang tung chiêu tầm xa; farReady(f, now): 1 chiêu tầm xa đáng sợ đã sẵn, 0 chưa (không khai thì xem range của các chiêu)
-//   blocksShots(f, me, now)              lúc này chặn hết đạn từ phía me; catchesShots: true: thân tự bắt đạn
+//   blocksShots(f, me, now)              lúc này chặn hết đạn từ phía me (đấm liên hoàn thì khỏi khai); catchesShots: true: thân tự bắt đạn
 //   storm(f)                             đang xả đạn liên tục
 //   snapping(f, now)                     vật treo sẵn sắp bay ra: đã giơ tay bấy lâu (ms), hay null
 //   loaded(f, scene)                     có vật treo sẵn chĩa về phía đối thủ
@@ -92,4 +92,6 @@ export function farThreat(foe, me, now) {
 }
 
 // Đối thủ đang chặn hết đạn từ phía me (Ở sau lưng họ thì bắn được)
-export const shotsBlocked = (foe, me, now) => !!aiOf(foe).blocksShots?.(foe, me, now);
+// Đấm liên hoàn của ai cũng chặn hết vật bay từ phía đang đấm (src/deflect.js); cách chặn khác thì nhân vật tự khai blocksShots
+const punchesAt = (foe, me) => (me.x - foe.x) * foe.attack.aim.x + (me.torso.position.y - foe.torso.position.y) * foe.attack.aim.y > 0;
+export const shotsBlocked = (foe, me, now) => (inBarrage(foe, now) && punchesAt(foe, me)) || !!aiOf(foe).blocksShots?.(foe, me, now);

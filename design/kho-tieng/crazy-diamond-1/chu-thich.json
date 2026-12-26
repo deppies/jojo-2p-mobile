@@ -42,7 +42,10 @@
     {"file": "cd1-038.mp3", "from": 77.8, "to": 81.22, "note": "tiếng nền, ầm hay gió; to, ít nhạc nền", "used": ""},
     {"file": "cd1-039.mp3", "from": 81.22, "to": 81.63, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền", "used": ""},
     {"file": "cd1-040.mp3", "from": 81.63, "to": 82.59, "note": "một cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,14", "used": ""},
-    {"file": "cd1-041.mp3", "from": 82.59, "to": 88.76, "note": "một cú va chạm hay tiếng động bật mạnh; to, có nhạc hay tiếng nền trải hai bên; bật ở giây 0,02", "used": ""},
+    {"file": "cd1-041.mp3", "from": 82.59, "to": 84.73, "note": "một cú va chạm hay tiếng động bật mạnh; to; bật ở giây 0,02", "used": ""},
+    {"file": "cd1-041b.mp3", "from": 84.73, "to": 85.76, "note": "tiếng Stand hiện ra: vút từ cao xuống thấp; ít tiếng nền", "used": ""},
+    {"file": "cd1-041c.mp3", "from": 85.76, "to": 88.05, "note": "tiếng Crazy Diamond CHỮA LÀNH đồ vật: lấp lánh cao, dâng dần rồi kết ở giây 1,3 tới 2; nhỏ, không có giọng, bản sạch nhất (cùng tiếng này ở 1:02 và 1:17, nhưng dính tiếng khác)", "used": "restore, restore_quick"},
+    {"file": "cd1-041d.mp3", "from": 88.05, "to": 88.76, "note": "gần im", "used": ""},
     {"file": "cd1-042.mp3", "from": 88.76, "to": 90.91, "note": "một cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 0,02", "used": ""},
     {"file": "cd1-043.mp3", "from": 90.91, "to": 92, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền", "used": ""},
     {"file": "cd1-044.mp3", "from": 92, "to": 93.32, "note": "một cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,38", "used": ""},
@@ -208,6 +211,8 @@
     {"file": "cd1-204.mp3", "from": 339, "to": 340.69, "note": "2 cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 0,31, 1,39", "used": ""}
   ],
   "game": [
+    {"name": "restore", "level": -11, "out": 0.3, "layers": [{"from": 85.78, "to": 86.6, "in": 0.03, "out": 0.2},{"from": 86.85, "to": 88, "at": 0.6, "in": 0.2, "out": 0.25}]},
+    {"name": "restore_quick", "from": 87.08, "to": 88, "level": -11, "in": 0.03, "out": 0.3},
     {"name":"stand_out_josuke","from":156.03,"to":156.65,"level":-10,"in":0.01,"out":0.3},
     {"name":"dora_rush","from":247.42,"to":249.97,"level":-9,"in":0.01,"out":0.08}
   ]

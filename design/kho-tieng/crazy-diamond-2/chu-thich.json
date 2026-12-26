@@ -37,7 +37,7 @@
     {"file": "cd2-033.mp3", "from": 46.72, "to": 47.33, "note": "2 cú va chạm hay tiếng động bật mạnh; nhỏ, ít nhạc nền; bật ở giây 0,02, 0,26", "used": ""},
     {"file": "cd2-034.mp3", "from": 47.33, "to": 48.8, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền", "used": ""},
     {"file": "cd2-035.mp3", "from": 48.8, "to": 50.14, "note": "một cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 0,12", "used": ""},
-    {"file": "cd2-036.mp3", "from": 50.14, "to": 54.64, "note": "3 cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,02, 0,12, 4,27", "used": ""},
+    {"file": "cd2-036.mp3", "from": 50.14, "to": 54.64, "note": "3 cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,02, 0,12, 4,27", "used": "wall_up, wall_break"},
     {"file": "cd2-037.mp3", "from": 54.64, "to": 56.24, "note": "3 cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,02, 0,11, 0,94", "used": ""},
     {"file": "cd2-038.mp3", "from": 56.24, "to": 57.3, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền", "used": ""},
     {"file": "cd2-039.mp3", "from": 57.3, "to": 57.75, "note": "tiếng nền, ầm hay gió; nhỏ, ít nhạc nền", "used": ""},

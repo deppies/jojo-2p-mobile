@@ -4,6 +4,7 @@
 //   node tools/quay-chieu.mjs sale            chỉ một nhân vật
 //   node tools/quay-chieu.mjs sale/release    chỉ một chiêu
 //   node tools/quay-chieu.mjs bia             chỉ chụp hình bìa (nhân vật, map)
+//   node tools/quay-chieu.mjs nhap            chỉ chụp hình bìa cho thẻ chưa hoàn thiện (nhân vật mới có hình, thẻ Chiêu tối thượng)
 // Chiêu mới: thêm một dòng vào CLIPS, tên phải trùng tên in đậm trong design/bo-chieu.md.
 import { chromium } from 'playwright';
 import { spawnSync } from 'node:child_process';
@@ -16,7 +17,7 @@ import { slug } from './trello.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'design/trello');
 const URL = (process.env.GAME_URL || 'http://localhost:5173').replace(/\/$/, '');
-const NAMES = { westwood: 'Viviano Westwood', sale: 'Sale', ringo: 'Ringo Roadagain', jotaro: 'Jotaro Kujo', dio: 'DIO', josuke: 'Josuke Higashikata' };
+const NAMES = { westwood: 'Viviano Westwood', sale: 'Sale', ringo: 'Ringo Roadagain', jotaro: 'Jotaro Kujo', dio: 'DIO', josuke: 'Josuke Higashikata', giorno: 'Giorno Giovanna' };
 const MAPS = { classic: 'CLASSIC', canaveral: 'CAPE CANAVERAL', superfly: 'SUPER FLY', colosseum: 'COLOSSEUM', bohemian: 'BOHEMIAN RHAPSODY' };
 
 // Kịch bản: [nhân vật, tên chiêu, đối thủ, khoảng cách, số giây quay, việc người dùng làm, việc đối thủ làm, bắt đầu quay từ giây, số khung đứng yên trước đó]
@@ -56,9 +57,15 @@ export const CLIPS = [
   ['josuke', 'Dorarara Rush', 'jotaro', 125, 3.8, [[300, 1]]],
   ['josuke', 'Concrete Wall', 'jotaro', 110, 5.5, [[300, 2]]],
   ['josuke', 'Blood Cutter', 'jotaro', 380, 2.6, [[300, 3]]],
-  ['josuke', 'Glass Heart', 'jotaro', 380, 4.5, [[300, 3], [2000, 3]]],
-  ['josuke', 'Pebble Shot', 'jotaro', 380, 3.6, [[300, 3, 0, L], [1800, 3, 200, R]]],
+  ['josuke', 'Glass Heart', 'jotaro', 380, 4.8, [[300, 3], [2450, 3]]],
+  ['josuke', 'Pebble Shot', 'jotaro', 380, 4.2, [[300, 3, 0, L], [2450, 3, 200, R]]],
   ['josuke', 'Motorcycle Rush', 'jotaro', 620, 5, [[300, 4], [1400, 'right', 3000]]],
+  ['giorno', 'USELESS!', 'jotaro', 120, 2.4, [[300, 'hit', 0, R]]],
+  ['giorno', 'Useless Rush', 'jotaro', 125, 3.8, [[300, 1]]],
+  ['giorno', 'Root Surge', 'jotaro', 330, 3.2, [[300, 2, 0, R]]],
+  ['giorno', 'Life Giver', 'jotaro', 170, 5, [[300, 3]], [[900, 'hit', 0, L]]],
+  ['giorno', 'Sensory Overload', 'jotaro', 130, 4.5, [[300, 4], [1300, 1]], [[1000, 'right', 1200]]],
+  ['giorno', 'Self Heal', 'jotaro', 420, 3.2, [[300, 'heal']]],
 ];
 
 const FPS = 20;
@@ -92,6 +99,7 @@ async function record(page, clip) {
             if (act === 'left' || act === 'right') out.move = act === 'left' ? -1 : 1;
             if (!first) return;
             if (act === 'hit') out.basic = true;
+            if (act === 'heal') { f.slot = 3; f.gio.want = 'heal'; out.special = true; } // Giorno giữ nút ở ô 4
             if (typeof act === 'number') { f.slot = act - 1; out.special = true; }
           });
           if (out.move) out.aim ||= { x: out.move, y: 0 };
@@ -139,6 +147,50 @@ async function record(page, clip) {
   console.log(`${me}/${slug(name)}: ${(fs.statSync(file).size / 1e6).toFixed(2)} MB, mất máu ${frames.lost.map(Math.round).join(' / ')}`);
 }
 
+// Thẻ chưa hoàn thiện: tên thẻ trong design/tien-do.md → các mục trong design/tat-ca.html (đầu tên). Một mục: đủ người, Stand, đồ vật; nhiều mục: mỗi người một hình
+const DRAFTS = {
+  'Jonathan Joestar': ['Jonathan'],
+  'Dio Brando, Phần 1': ['Dio '],
+  'Johngalli A.': ['Johngalli'],
+  'Giorno Giovanna': ['Giorno'],
+  'Enrico Pucci': ['Enrico', 'Pucci'],
+  'Chiêu tối thượng': Object.values(NAMES).map((n) => n.split(' ')[0]),
+};
+async function drafts(browser) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  await page.goto(`${URL}/design/tat-ca.html`);
+  await page.waitForFunction(() => document.title === 'ready', null, { timeout: 60000 });
+  for (const [name, heads] of Object.entries(DRAFTS)) {
+    const data = await page.evaluate(([heads, crowd]) => {
+      const all = [...document.querySelectorAll('section')];
+      const secs = heads.map((h) => all.find((s) => s.querySelector('h3').textContent.startsWith(h))).filter(Boolean);
+      const pics = secs.flatMap((s) => [...s.querySelectorAll('canvas')].slice(0, crowd ? 1 : undefined));
+      if (!pics.length) return null;
+      // Người, Stand (hình to) hàng trên, đồ vật (hình nhỏ) hàng dưới; mỗi hàng nhiều nhất 3 hình to hay 4 hình nhỏ
+      const W = 1360;
+      const big = pics.filter((p) => p.width === pics[0].width);
+      const small = pics.filter((p) => !big.includes(p));
+      const rows = [];
+      for (const [list, n] of [[big, big.length === 4 ? 2 : 3], [small, 4]]) for (let i = 0; i < list.length; i += n) rows.push([list.slice(i, i + n), W / Math.max(2, Math.min(n, list.length))]);
+      const cv = Object.assign(document.createElement('canvas'), { width: W, height: Math.round(rows.reduce((h, [l, w]) => h + (w * l[0].height) / l[0].width, 0)) });
+      const c = cv.getContext('2d');
+      c.fillStyle = '#2b3350';
+      c.fillRect(0, 0, cv.width, cv.height);
+      let y = 0;
+      for (const [list, w] of rows) {
+        const h = (w * list[0].height) / list[0].width;
+        list.forEach((p, i) => c.drawImage(p, (W - w * list.length) / 2 + i * w, y, w, h));
+        y += h;
+      }
+      return cv.toDataURL('image/png').slice(22);
+    }, [heads, heads.length > 2]);
+    if (!data) { console.log(`Không thấy hình ${name} trong design/tat-ca.html`); continue; }
+    fs.writeFileSync(path.join(OUT, `${slug(name)}.png`), Buffer.from(data, 'base64'));
+    console.log(`bìa: ${name}`);
+  }
+  await page.close();
+}
+
 async function covers(browser) {
   fs.mkdirSync(OUT, { recursive: true });
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
@@ -179,6 +231,7 @@ async function covers(browser) {
 const browser = await chromium.launch({ channel: process.env.CHANNEL || 'msedge', headless: true, args: ['--mute-audio'] });
 try {
   if (wants('bia')) await covers(browser);
+  if (wants('nhap')) await drafts(browser);
   const todo = CLIPS.filter(([me, name]) => wants(me, `${me}/${slug(name)}`));
   if (todo.length) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

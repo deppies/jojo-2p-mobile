@@ -61,9 +61,9 @@
     {"file": "cd3-057.mp3", "from": 65.98, "to": 69.05, "note": "2 cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,32, 2,84", "used": ""},
     {"file": "cd3-058.mp3", "from": 69.05, "to": 69.83, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền", "used": ""},
     {"file": "cd3-059.mp3", "from": 69.83, "to": 70.42, "note": "2 cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 0,15, 0,37", "used": ""},
-    {"file": "cd3-060.mp3", "from": 70.42, "to": 72.1, "note": "một cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,02", "used": "dora_rush_hit"},
+    {"file": "cd3-060.mp3", "from": 70.42, "to": 72.1, "note": "một cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,02", "used": "dora_rush_hit, wall_up"},
     {"file": "cd3-061.mp3", "from": 72.1, "to": 73.05, "note": "GIỌNG hô liên hoàn (đoán là DORA DORARARA), thường kèm loạt đấm phía dưới; to, ít nhạc nền", "used": ""},
-    {"file": "cd3-062.mp3", "from": 73.05, "to": 76.5, "note": "2 cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 2,98, 3,40", "used": ""},
+    {"file": "cd3-062.mp3", "from": 73.05, "to": 76.5, "note": "2 cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 2,98, 3,40", "used": "slam_up, wall_break, rubble_break"},
     {"file": "cd3-063.mp3", "from": 76.5, "to": 77.94, "note": "GIỌNG hô liên hoàn (đoán là DORA DORARARA), thường kèm loạt đấm phía dưới; to, ít nhạc nền", "used": ""},
     {"file": "cd3-064.mp3", "from": 77.94, "to": 80.37, "note": "một cú va chạm hay tiếng động bật mạnh; to, có nhạc hay tiếng nền trải hai bên; bật ở giây 1,81", "used": ""},
     {"file": "cd3-065.mp3", "from": 80.37, "to": 84.1, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền", "used": ""},
@@ -143,6 +143,8 @@
     {"file": "cd3-139.mp3", "from": 188.8, "to": 189.3, "note": "một cú va chạm hay tiếng động bật mạnh; vừa, có nhạc hay tiếng nền trải hai bên; bật ở giây 0,02", "used": ""}
   ],
   "game": [
+    {"name":"wall_up","level":-6,"out":0.4,"layers":[{"source":"tai-ve/crazy diamond 2.mp3","from":50.24,"to":52.2,"in":0.002,"out":0.5},{"source":"tai-ve/crazy diamond 3.mp3","from":70.42,"to":71.75,"at":0.12,"gain":-5,"in":0.03,"out":0.3}]},
+    {"name":"wall_break","level":-6,"out":0.5,"layers":[{"source":"tai-ve/crazy diamond 2.mp3","from":50.24,"to":51.2,"in":0.002,"out":0.4},{"source":"tai-ve/crazy diamond 3.mp3","from":74.05,"to":76.05,"at":0.03,"gain":-6,"in":0.02,"out":0.5}]},
     {"name":"dora_punch_hit","from":102.192,"to":103.65,"level":-7,"in":0.002,"out":0.4},
     {"name":"dora_rush_hit","level":-8,"out":0.2,"layers":[{"source":"tai-ve/crazy diamond 1.mp3","from":137.312,"to":138.42,"in":0.002,"out":0.05},{"from":70.42,"to":71.75,"at":1.06,"gain":2,"in":0.02,"out":0.2}]},
     {"name":"dora_punch","from":101.62,"to":102.19,"level":-8,"in":0.01,"out":0.05}

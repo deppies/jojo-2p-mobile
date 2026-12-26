@@ -24,7 +24,7 @@
     {"file": "kw-20.mp3", "from": 33.4, "to": 35.45, "note": "giọng người nói nhỏ, có nhạc nền", "used": ""},
     {"file": "kw-21.mp3", "from": 35.5, "to": 36.95, "note": "tiếng xì như hít hơi rồi giọng người rất ngắn, có nhạc nền", "used": ""},
     {"file": "kw-22.mp3", "from": 36.97, "to": 37.75, "note": "giọng người hô ngắn, mạnh, tắt gọn", "used": ""},
-    {"file": "kw-23.mp3", "from": 37.835, "to": 38.95, "note": "cú đập rất mạnh bật tức thì, phủ kín dải, ầm dày 0,7 giây rồi tắt; không giọng, không nhạc rõ; hợp vật bung ra, cú trúng cực mạnh, nổ", "used": ""},
+    {"file": "kw-23.mp3", "from": 37.835, "to": 38.95, "note": "cú đập rất mạnh bật tức thì, phủ kín dải, ầm dày 0,7 giây rồi tắt; không giọng, không nhạc rõ; hợp vật bung ra, cú trúng cực mạnh, nổ", "used": "slam_up"},
     {"file": "kw-24.mp3", "from": 38.95, "to": 40.2, "note": "ầm trầm phồng lên, giữa có giọng người rất ngắn", "used": ""},
     {"file": "kw-25.mp3", "from": 40.35, "to": 41.21, "note": "ầm rất trầm (dưới 150 Hz) dâng nhanh rồi rung tắt dần, không giọng; loa điện thoại gần như không nghe được, hợp lớp nền cho Stand hiện ra", "used": ""},
     {"file": "kw-26.mp3", "from": 41.23, "to": 41.83, "note": "một phát nổ gắt, rất giống súng nổ, có ầm trầm nền", "used": ""},

@@ -181,6 +181,20 @@ export function stepDonut(scene, f, now) {
   }
 }
 
+// Bị phá: đối thủ cũng cử động được trong lúc dừng (tự dừng thời gian), đánh trúng DIO hay The World thì mất chiêu, The World tan ngay tại chỗ.
+// Fighter.takeHit gọi sau khi đòn đã cắt f.attack. atk: Donut vừa mất, at: chỗ The World đang đứng
+export function breakDonut(f, atk, at, now) {
+  const { scene } = f;
+  f.busyUntil = Math.min(f.busyUntil, now); // không còn bị khoá theo thời gian của chiêu đã mất
+  f.rootUntil = Math.min(f.rootUntil, now);
+  scene.burst(at.x, at.y + 10, 34, GOLD);
+  scene.burst(at.x, at.y + 60, 24, 0xfff0a4);
+  scene.puff(at.x, at.y + 96, 5);
+  if (atk.hit) return; // đã đấm trúng rồi: chỉ là rụt tay sớm
+  scene.popText(f, 'DONUT BROKEN!', '#ffffff');
+  sfx(scene, 'donut_break', at.x);
+}
+
 // Lỗ thủng trên bụng người đang bị dừng và máu treo giữa không trung, còn tới lúc thời gian chạy lại (timestop.drawStop vẽ mỗi khung)
 export function drawHoles(g, scene, now) {
   for (const h of scene.stop?.holes || []) {

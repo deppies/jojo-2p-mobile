@@ -23,6 +23,7 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/blood.js | máu tóe khi trúng đạn (`scene.blood`, dữ liệu thuần nên tua được) | `bleed`, `bulletWound` (`updateProjectiles` gọi), `stepBlood`, `drawBlood` |
 | src/flight.js | bị đánh bay, dính tường, vết nứt (`scene.cracks`), dải máu; số ở rules.js `hit`, `life.slamSpeed` | `blowAway` (bắt đầu bay), `stepFlight`, `coast` (sức cản không khí lúc bay), `glide` (hết choáng vẫn bay nốt vòng cung), `poseFlight` (dáng), `stickTo`, `drawRibbons`, `addCrack`/`drawCracks` (vết nứt chỉ nằm trong mặt bị đập, tìm mặt bằng `surfaceAt`); xét đập tường: `GameScene.checkSlam` → `smash` |
 | src/barrage.js | đấm liên hoàn dùng chung (Kraft Work, cánh tay thép Super Fly; Stand mới cũng dùng), chỉ có hình và nhịp, không có số cân bằng | `barrageArm` (hai tay), `poseBarrage` (dáng Stand), `drawBarrageBack`/`drawBarrageFront` (nắm đấm nhoè, vệt chấn động), `barrageHit` (chớp trúng đòn), `finishAt` (cú cuối), `flash`, `starShape`, `hash`, `stillWild` (cú cuối chưa co tay) |
+| src/deflect.js | đấm liên hoàn và ORA!, MUDA!, DORA! (`ora`) đánh bật vật bay (Sale thì ghim); phần bay đi chỉ để nhìn (giữ hình, vệt, tốc độ gốc), nằm ở `scene.scraps`, `drawProjectiles` vẽ chung | `deflectShots` (checkStandHits gọi), `punchedAt` (vật có lọt vào loạt đấm không, `stepBarrage` của Sale cũng dùng), `stepScraps`, `driftScraps` (lúc dừng thời gian), chạm đất: `GameScene.landScrap`; máy biết đừng bắn vào: `shotsBlocked` (aisense.js) |
 | src/clash.js | CLASH: đấm thường (`attack.meet`, `meetAt`) và đấm liên hoàn (`attack.versus`) | `stepClash` (đầu checkStandHits gọi), `meetPlan` (Fighter.standPunch: nắm đấm vươn tới chỗ gặp), không cho tiến sát lúc hai loạt đấm chạm nhau: `holdOff` (Fighter.update gọi), `brake`; chỗ Stand đứng lúc đấm chạm nhau: `flurryBase` (flurry.js); hình `boom` |
 | src/flurry.js | đấm liên hoàn dùng chung, phần luật (Kinetic Barrage, Ora Ora Rush); số truyền vào từ TUNE của chiêu (`attack.B`), màu `attack.colors` | `startFlurry`, `steerFlurry` (xoay theo joystick, phần xoay chung `turnAim`), `stepFlurry` (xét trúng, choáng; `onBeat`: việc thêm mỗi cú), `inFlurry`, `flurryWalk`, `flurryLine`, `flurryStance`/`flurryHand`, `flurryBase`, `poseFlurry`, `drawFlurryBack`/`drawFlurryFront`, `standLegs`, `punchImpact`; `stepActing` (chiêu kéo dài `f.acting` bị cắt thì hết bận) |
 | src/timestop.js | dừng thời gian: `scene.stop`, người bị dừng `f.halted`, đòn dồn `f.stash`; màu lạnh, sóng đảo màu, vệt khí | `stepStop` (đầu mỗi khung), `begin`, `halt`/`release`, `haltedInput`, `stashHit` (applyHit gọi), `burstStash`, `clearStop`, `drawStop` (thay phần vẽ thường của `drawAll`), `drawWave`, `paintAir`, `coldPipe`; mốc giờ của người bị dừng: `Fighter.delay` |
@@ -94,7 +95,7 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 | Chiêu | TUNE | Mã |
 |---|---|---|
 | MUDA! (thường, `ora: true`) | `basic` | chung với ORA! của Jotaro; tiếng hô và màu ở `strike` trong khai báo nhân vật |
-| Donut (chiêu 3 lúc đang dừng thời gian, `donut`) | `donut` | chung ô với Blink: `gate`, `run` trong khai báo tự chọn; `startDonut`, `donutBase` (chỗ Stand đứng, Fighter.standBase hỏi), `stepDonut`, `poseDonut`, `drawHoles` (lỗ thủng, timestop.drawStop vẽ); lớp `art.behind` để thân đối thủ che cánh tay |
+| Donut (chiêu 3 lúc đang dừng thời gian, `donut`) | `donut` | chung ô với Blink: `gate`, `run` trong khai báo tự chọn; `startDonut`, `donutBase` (chỗ Stand đứng, Fighter.standBase hỏi), `stepDonut`, `breakDonut` (bị đánh thì mất chiêu, Fighter.takeHit gọi), `poseDonut`, `drawHoles` (lỗ thủng, timestop.drawStop vẽ); lớp `art.behind` để thân đối thủ che cánh tay |
 | Muda Muda Rush | `rush` | src/flurry.js |
 | Checkmate (`attack.knives`, vật bay kind `knife`) | `knives` | `startKnives`, `steerKnives` (xoay lượt sau), `stepKnives` (checkStandHits gọi: ném), `stickKnife` (dao cắm, nằm trong `scene.blood`, vẽ ở src/blood.js), `stepHung` (dao `p.hung` ném lúc dừng thời gian; `drawStop` vẽ, `clearStop` thả), dáng `poseDio`, dao trong tay `drawKnivesInHand` |
 | Blink (`attack.blink`) | `blink` | `startBlink`, `stepBlink` (checkStandHits gọi), chỗ đến `freeSpot`, chớp đảo màu `negFlash` (timestop.js) |
@@ -116,6 +117,18 @@ Trạng thái nằm trong `f.jo` (wall, cut, marked, bike, loose), mọi khoản
 | Chung | – | `stepJosuke` (mỗi khung, không chạy lúc dừng thời gian), `clearJosuke` (map cắt ngang), dáng `poseJosuke`, `josukeStance`, `josukeHand`, vẽ `drawJosukeBack`, `drawJosukeFront` |
 | Máy | – | khối `ai`: `josukePlan`, `josukeTrap` (đang có tường hay đang nhốt được: đứng đâu, bấm gì; ComAI.playTrap làm theo), `josukeSteer` (đang lái), `wallAhead` (mọi máy: nhảy qua tường) |
 | Map | – | Super Fly: xe tông cột ở `catchBlows`, `catchShots`; Bohemian Rhapsody: `struck`; Cape Canaveral: `turnWorld` gọi `clearJosuke` |
+
+### Giorno — src/moves/giorno.js
+Trạng thái nằm trong `f.gio` (frog, root, soul, press, want, healed), thời gian là số ms; lưu và tua bằng `saveGiorno`, `loadGiorno`. Đòn đang ra: `attack.gio` ('root', 'frog', 'heal'); cú đấm tách hồn là `attack.sense`.
+| Chiêu | TUNE | Mã |
+|---|---|---|
+| USELESS! (thường, `ora: true`), Useless Rush | `basic`, `rush` | chung với ORA! và src/flurry.js |
+| Root Surge | `root` | `stepGiorno` cho rễ lao, `stopRoot`, `killRoot`, đầu rễ `rootTip`; xác rễ héo dần `gio.husk`, `stepHusk`, màu héo `faded` |
+| Life Giver, dội đòn | `frog` | ếch chết `killFrog`, bị Giorno đấm nát `squash` (src/blood.js); che trước ngực `frogGuard` (đầu applyHit, trả về `redirected`), đòn tay trúng ếch, rễ `strikeLife`, vật bay trúng `lifeCatch`; đòn dội đi qua stashHit lúc dừng thời gian |
+| Sensory Overload, Self Heal (ô 4) | `sense`, `heal` | bấm hay giữ: `holdFirst` (Fighter.bufferInput) và `giornoTick`, đọc `input.hold` (Controls.js); máy đặt trước `gio.want`; tách hồn `soulOut`, lái hồn `driveSoul` |
+| Chung | – | `calmGiorno`, dáng `poseGiorno`, `giornoStance`, `giornoHand`, vẽ `drawGiornoBack`, `drawGiornoFront` |
+| Máy | – | khối `ai`: `giornoPlan`, `giornoAdvice` (đang tách hồn), `shotComing`, `danger` |
+| Map | – | Cape Canaveral `turnGiorno`; Super Fly `rootTip` trong towerecho.js; Bohemian Rhapsody `strikes()` |
 
 ### Ringo — src/moves/ringo.js
 Trạng thái chính là `f.gunMode` (quick, fan, duel, whiff, answer, eye), `f.ammo`, `f.reloadAt`.

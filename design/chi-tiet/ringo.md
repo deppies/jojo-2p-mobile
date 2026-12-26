@@ -7,7 +7,7 @@ Tách từ CLAUDE.md. Đổi chiêu, số liệu hay ngoại hình thì sửa �
   Mandom: đầu bầu dục tím hồng gắn hạt vàng nối hình thoi, tấm ghép đốt ôm vai, nẹp vai nhỏ ghép tấm dưới đầu, chỉ 2 xúc tu ngắn mảnh (một mọc từ đầu, một từ nẹp vai) bám sát người; trong trận CHỈ hiện khi tua thời gian (Six Second Rewind).
   Làm lại cả bộ chiêu 2026-12-23 (người dùng chốt từng điểm qua buổi hỏi đáp). Đã bỏ: Second Chance, Self Defense, Deadeye tự khoá, Quick Draw phân biệt gần xa. Bản cũ ở commit d202546.
   Lối đánh: kẻ thao túng thời gian, dám liều vì sai thì tua lại; súng là nguồn sát thương chính (nghiêng về, chưa chốt hẳn); bị áp sát là điểm yếu. Hiệu ứng gọn và nặng: ít màu, dồn vào khựng, khói bụi, lực văng.
-  Súng theo khẩu Colt thật: ổ 6 viên chung cho mọi chiêu súng, bắn đơn phải kéo búa sau mỗi phát. Hết đạn thì tự nạp cả ổ 3 giây (dựng nòng đẩy 6 vỏ ra, chúc nòng nhét 6 viên), vẫn đi chậm được, bị đánh vẫn nạp tiếp.
+  Súng theo khẩu Colt thật: ổ 6 viên chung cho mọi chiêu súng, bắn đơn phải kéo búa sau mỗi phát. Hết đạn thì tự nạp cả ổ 2,5 giây (dựng nòng đẩy 6 vỏ ra, chúc nòng nhét 6 viên), vẫn đi chậm được, bị đánh vẫn nạp tiếp.
   Bấm chiêu súng lúc hết đạn: CLICK!, không mất hồi chiêu (có tiếng "cạch": `dry` trong src/audio/bank.js). Số đạn hiện bằng ổ quay 6 lỗ cạnh ô chiêu (drawCylinder).
   Chỉ đòn mạnh cắt được lúc rút súng hay đang ngắm.
   Quick Draw (thường, 20, hồi 2 giây): bắn một tay như trong truyện, đi chậm lại khi bắn, làm khựng. Súng giật mạnh, đẩy Ringo lùi (người dùng chốt 2026-12-24).

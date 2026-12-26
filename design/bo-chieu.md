@@ -1,7 +1,7 @@
 # Bộ chiêu các nhân vật
 
 Bản tóm tắt để tra nhanh. Số liệu gốc nằm trong khối `TUNE` đầu mỗi file `src/moves/<tên>.js`; đổi chiêu thì sửa cả file này.
-Cập nhật lần cuối: 2026-12-25.
+Cập nhật lần cuối: 2026-12-26.
 
 | Nhân vật | Stand | Lối đánh | Tình trạng |
 |---|---|---|---|
@@ -11,6 +11,7 @@ Cập nhật lần cuối: 2026-12-25.
 | Jotaro Kujo (Phần 3) | Star Platinum | Áp sát rồi dồn đòn, dừng thời gian; sợ kẻ đánh xa | Chờ chơi thử |
 | DIO (Phần 3) | The World | Áp sát, dịch chuyển, ném dao, dừng thời gian; sợ kẻ đánh xa | Chờ chơi thử |
 | Josuke Higashikata (Phần 4) | Crazy Diamond | Đặt bẫy, đa năng: nhốt vào tường, đánh dấu bằng máu, lái xe đâm; sợ kẻ cơ động | Chờ chơi thử |
+| Giorno Giovanna (Phần 5) | Gold Experience | Gài sinh vật cho đối thủ đánh nhầm, tách hồn rồi dồn đòn; sợ kẻ túm quăng, đánh từ sau lưng | Chờ chơi thử |
 
 Chiêu tối thượng: chưa nhân vật nào có.
 
@@ -27,7 +28,7 @@ Chiêu tối thượng: chưa nhân vật nào có.
 - **Bị đẩy lùi, khựng (đòn nhẹ):** không đi, nhảy hay ra đòn được (vẫn đổi chiêu được) cho tới khi hết khựng (đòn nhẹ 0,29 giây).
 - **CLASH, đấm thường:** hai Stand đấm thẳng vào nhau, ra tay cách nhau không quá 0,08 giây: hai nắm đấm chạm nhau ở giữa, cả hai bật lùi, không ai mất máu.
 - **CLASH, đấm liên hoàn:** hai loạt đấm hướng vào nhau và đủ gần: đấm chạm nhau liên tục, không ai mất máu, không ai bị đẩy lùi. Lúc đó không ai tiến sát lại được (Stand hai bên chắn ở giữa), chỉ lùi hay nhảy tại chỗ được. Hai loạt cùng kết thúc theo loạt ra trước. Quay đi hướng khác hay ra xa thì hết CLASH.
-- **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung, chỉ theo thời gian.
+- **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây; Giorno 8, 6 (tính từ lúc rễ mất), 5 (tính từ lúc ếch chết), 12 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung, chỉ theo thời gian.
 
 ## Viviano Westwood (Planet Waves)
 Tự đánh. Stand chỉ hiện khi gọi thiên thạch. Tay để giữ, quăng, đá đối thủ; sát thương chính là vài viên thiên thạch nặng. Khắc tinh: kẻ nhanh, khó giữ.
@@ -64,10 +65,10 @@ Nội tại:
 - **Thân chặn đạn:** vật bay trúng người Sale thì bớt 30% sát thương và bị ghim ngay tại đó. Sale vẫn bị đẩy lùi.
 
 Luật ghim:
-- Chỉ Release mới làm vật bay đi. Gõ đầy thì trả đúng sát thương gốc nhưng ít nhất 20 mỗi vật (TUNE.tap.min), gõ dở thì yếu hơn theo tỉ lệ, tay chưa chạm vào lần nào thì rơi xuống.
+- Release hoặc hết giờ ghim thì vật đã gõ bay đi. Gõ đầy thì trả đúng sát thương gốc nhưng ít nhất 20 mỗi vật (TUNE.tap.min), gõ dở thì yếu hơn theo tỉ lệ, tay chưa chạm vào lần nào thì rơi xuống.
 - Bay về phía đối thủ đứng lúc gõ cú cuối, nên đối thủ chạy đi thì có thể trượt. Đã đấm chỉnh hướng thì giữ hướng đấm.
 - Đối thủ chỉ thấy vật xanh lên, không thấy lực hay hướng.
-- Hết 10 giây thì rơi (đá Rubble Lock 20 giây); rơi trúng người đau nhẹ (đá thì đủ 12).
+- Hết 10 giây: vật đã gõ tự bắn đi như lúc Release, vật chưa gõ thì rơi. Đá Rubble Lock hết 20 giây thì luôn rơi. Rơi trúng người đau nhẹ (đá thì đủ 12).
 - Thiên thạch bị trả gây sát thương được cho cả Westwood.
 - Thiên thạch khổng lồ đập vỡ đá Rubble Lock mà đi tiếp.
 
@@ -82,8 +83,8 @@ Stand cận chiến: Star Platinum hiện ra đánh thay Jotaro rồi biến m�
 
 | Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
 |---|---|---|---|---|
-| – | **ORA!** (thường) | 15 | 2,5 giây | Co tay lấy đà 0,2 giây rồi đấm một cú nặng, trúng thì đánh bay. |
-| 1 | **Ora Ora Rush** | 45 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 3), đi chậm, đẩy joystick thì loạt đấm xoay theo. Trúng thì đối thủ choáng tại chỗ, cú cuối đánh bay. KHÔNG chặn vật bay. Chỉ đòn mạnh cắt được. |
+| – | **ORA!** (thường) | 15 | 2,5 giây | Co tay lấy đà 0,2 giây rồi đấm một cú nặng, trúng thì đánh bay. Vật bay của đối thủ chạm cú đấm thì bị đánh bật đi hướng ngẫu nhiên, không gây sát thương; cú đấm vẫn đi tiếp. Đấm được cả vật đang treo lúc dừng thời gian. |
+| 1 | **Ora Ora Rush** | 45 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 3), đi chậm, đẩy joystick thì loạt đấm xoay theo. Trúng thì đối thủ choáng tại chỗ, cú cuối đánh bay. Đánh bật mọi vật bay của đối thủ ở phía đang đấm (kể cả thiên thạch, xe không người lái): chúng bay đi hướng ngẫu nhiên về phía đang đấm, với đúng hình, vệt và tốc độ lúc mới bắn ra, không gây sát thương cho ai; từ sau lưng thì vẫn trúng. Chỉ đòn mạnh cắt được. |
 | 2 | **Star Finger** | 35 | 8 giây | Lấy đà 0,5 giây rồi hai ngón tay vươn dài đâm thẳng, tầm 450, chảy máu, đánh bay. Một mục tiêu, trúng rồi ngón tay vẫn vươn hết chiều dài. Xuyên qua bục mỏng (dưới 60); đất, vách, đồ dày thì chặn. Hụt thì đứng hở 0,6 giây. |
 | 3 | **Inhale** | 0 | 8 giây | Đứng yên hít tối đa 1 giây (đối thủ tới sát là tự dừng, đánh tiếp được ngay), kéo đối thủ ở hướng đang hít (tầm 400) lại gần; đẩy joystick thì xoay hướng, chéo hay ra sau đều được. Từ lúc lấy đà tới lúc hít xong Jotaro được giảm 30% sát thương. Chỉ đòn mạnh cắt được. Chạy ngược lại thì bị kéo chậm hơn, có thể thoát. Ai đang bị hút thì chỉ đi, nhảy, đổi chiêu được, không ra đòn được; hút xong hai bên ra đòn được cùng lúc. Không kéo vật bay. |
 | 4 | **Star Platinum: The World** | – | 45 giây | Lấy đà 0,5 giây (bị đánh cũng không mất), sóng đảo màu 1 giây, rồi thời gian dừng 5 giây. Jotaro đi lại và tung mọi chiêu theo hồi chiêu bình thường. |
@@ -98,7 +99,7 @@ Luật dừng thời gian:
 ## Ringo Roadagain (Mandom)
 Tự bắn. Mandom chỉ hiện khi tua thời gian. Lối chơi: tay súng dám liều, vì sai thì tua lại. Bị áp sát là điểm yếu.
 
-Khẩu Colt có 6 viên, mọi chiêu súng dùng chung (ổ đạn hiện cạnh ô chiêu). Hết đạn thì tự nạp cả ổ trong 3 giây, vẫn đi chậm được. Bấm chiêu súng lúc đó chỉ hiện CLICK!, không mất hồi chiêu.
+Khẩu Colt có 6 viên, mọi chiêu súng dùng chung (ổ đạn hiện cạnh ô chiêu). Hết đạn thì tự nạp cả ổ trong 2,5 giây, vẫn đi chậm được. Bấm chiêu súng lúc đó chỉ hiện CLICK!, không mất hồi chiêu.
 Đang rút súng hay đang ngắm: đòn nhẹ không cắt được, đòn mạnh, bị ghim cứng hay bị khóa cổ thì mất phát bắn.
 
 | Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
@@ -119,9 +120,9 @@ Stand cận chiến: The World hiện ra đánh thay DIO rồi biến mất. Kh�
 
 | Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
 |---|---|---|---|---|
-| – | **MUDA!** (thường) | 15 | 2,5 giây | Giống hệt ORA! của Jotaro. |
-| 3 (lúc DIO đang dừng thời gian) | **Donut** | 50 | mỗi lần dừng một lần | Thay Blink. Đối thủ cách tối đa 380: The World bay ra sau lưng họ, đấm thủng bụng, giữ 0,4 giây rồi rụt tay về. Sát thương dồn tới lúc hết dừng. Ô 3 tối là ngoài tầm, đã dùng, hoặc không còn đủ 1,1 giây. |
-| 1 | **Muda Muda Rush** | 45 | 8 giây | Giống hệt Ora Ora Rush của Jotaro. |
+| – | **MUDA!** (thường) | 15 | 2,5 giây | Giống hệt ORA! của Jotaro, cũng đánh bật vật bay. |
+| 3 (lúc DIO đang dừng thời gian) | **Donut** | 50 | mỗi lần dừng một lần | Thay Blink. Đối thủ cách tối đa 380: The World bay ra sau lưng họ, đấm thủng bụng, giữ 0,4 giây rồi rụt tay về. Sát thương dồn tới lúc hết dừng. Phá được: ai tự dừng thời gian để cử động lại (Jotaro, DIO) mà đánh trúng DIO hay The World trước cú đấm thì Donut mất, không trả lại lượt. Ô 3 tối là ngoài tầm, đã dùng, hoặc không còn đủ 1,1 giây. |
+| 1 | **Muda Muda Rush** | 45 | 8 giây | Giống hệt Ora Ora Rush của Jotaro, cũng đánh bật vật bay. |
 | 2 | **Checkmate** | 5 mỗi con, tối đa 50 | 12 giây | Đứng yên, The World ném 2 lượt, mỗi lượt 5 con dao xoè quạt 30 độ; giữa hai lượt đẩy joystick thì đổi hướng. Mỗi con chỉ làm khựng, đẩy lùi nhẹ, chảy máu. Dao cắm vào đất, bục, vách rồi mờ dần. Chỉ đòn mạnh cắt được. Sale ghim được, cột Super Fly dội lại được. |
 | 3 | **Blink** | – | 5 giây | Lấy đà 0,2 giây rồi dịch chuyển khoảng 250 theo joystick (không đẩy thì theo hướng mặt), xuyên người, bục, vách; dùng được trên không. Bị đánh lúc lấy đà thì mất chiêu. Không dùng được lúc đang dừng thời gian. |
 | 4 | **The World** | – | 45 giây | Dừng thời gian 5 giây, cùng luật với Jotaro (xem Luật dừng thời gian ở trên). |
@@ -133,12 +134,26 @@ Stand cận chiến: Crazy Diamond hiện ra đánh thay Josuke rồi biến m�
 
 | Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
 |---|---|---|---|---|
-| – | **DORA!** (thường) | 15 | 2,5 giây | Giống ORA! của Jotaro. Đấm vào tường của mình: tường vỡ tung thành 8 mảnh văng theo hướng đấm, mỗi mảnh 2. |
-| 1 | **Dorarara Rush** | 45 | 8 giây | Đấm liên hoàn 2 giây. Trúng tường: tường vỡ ở cú cuối, 8 mảnh văng theo hướng đấm, mỗi mảnh 2. Trúng cả đối thủ lẫn tường: cú cuối nhốt đối thủ vào tường thay vì đánh bay. |
-| 2 | **Concrete Wall** | 0 | 12 giây | Đấm liên hoàn xuống đất, các mảnh bắn lên rồi ghép thành tường ngay trước mặt (khoảng 0,95 giây). Đứng 6 giây, 40 máu, chặn mọi thứ kể cả Josuke, nhảy qua hay đứng lên được. Ghép trúng đối thủ thì nhốt 3 giây. |
-| 3 | **Blood Cutter** (bấm 1) | 15 | – | Josuke mất 8 máu (luôn còn ít nhất 1), lưỡi liềm máu bay thẳng. Trúng thì đối thủ dính Vết máu. |
+| – | **DORA!** (thường) | 15 | 2,5 giây | Giống ORA! của Jotaro, cũng đánh bật vật bay. Đấm vào tường của mình: tường vỡ tung thành 8 mảnh văng theo hướng đấm, mỗi mảnh 2. |
+| 1 | **Dorarara Rush** | 45 | 8 giây | Đấm liên hoàn 2 giây, đánh bật vật bay như Ora Ora Rush. Trúng tường: tường vỡ ở cú cuối, 8 mảnh văng theo hướng đấm, mỗi mảnh 2. Trúng cả đối thủ lẫn tường: cú cuối nhốt đối thủ vào tường thay vì đánh bay. |
+| 2 | **Concrete Wall** | 0 | 12 giây | Đấm liên hoàn xuống đất, các mảnh văng xa ra bốn phía rồi bay về ghép thành tường ngay trước mặt (khoảng 1,4 giây). Đứng 6 giây, 40 máu, chặn mọi thứ kể cả Josuke, nhảy qua hay đứng lên được. Ghép trúng đối thủ thì nhốt 3 giây. |
+| 3 | **Blood Cutter** (bấm 1) | 15 | – | Josuke mất 8 máu (luôn còn ít nhất 1), lưỡi liềm máu bay thẳng. Trúng thì đối thủ dính Vết máu. Ít nhất 2 giây sau lần bấm 1 mới bấm 2 được; 3 giây mà chưa trúng thì bấm 2 chuyển hẳn sang Pebble Shot. |
 | 3 | **Glass Heart** (bấm 2, có Vết máu) | 25 | 8 giây | Mảnh kính hình trái tim đuổi theo, chỉ vật cản mới chặn được. |
 | 3 | **Pebble Shot** (bấm 2, lần 1 trượt) | 10 | 8 giây | Búng viên sỏi bay thẳng, rất nhanh. |
-| 4 | **Motorcycle Rush** | đâm 20, nổ 30 | 15 giây, tính từ lúc hết xe | Ghép xe 1 giây rồi lái không giới hạn. Bị đánh trúng hay đâm vách thì nổ, Josuke mất 15. Nhảy: đập vỡ xe, rơi xuống thì ghép lại. Bấm lại chiêu: bỏ xe, xe tự lao thẳng, 3 giây sau nổ. |
+| 4 | **Motorcycle Rush** | đâm 20, nổ 30 | 15 giây, tính từ lúc hết xe | Ghép xe 1 giây rồi lái không giới hạn. Bị đánh trúng hay đâm vách thì nổ, Josuke mất 15. Nhảy: Crazy Diamond đấm liên hoàn vỡ xe, rơi xuống thì ghép lại. Bấm lại chiêu: bỏ xe, xe tự lao thẳng, 3 giây sau nổ. |
 
 Bị nhốt trong tường: chỉ đổi chiêu được, không tự thoát. Mỗi đòn trúng người bị nhốt cũng trừ máu tường, tường vỡ thì được thả. Trúng DORA! hay cú cuối Dorarara Rush của Josuke thì tường vỡ luôn, ăn thêm 16 và bị đánh bay.
+
+## Giorno Giovanna, Phần 5 (Gold Experience)
+Stand cận chiến: Gold Experience hiện ra đánh thay Giorno rồi biến mất. Đòn tay yếu hơn Jotaro, DIO. Khắc tinh: kẻ túm quăng, đánh từ sau lưng.
+
+| Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
+|---|---|---|---|---|
+| – | **USELESS!** (thường) | 12 | 2,5 giây | Giống ORA! của Jotaro nhưng yếu hơn, cũng đánh bật vật bay. |
+| 1 | **Useless Rush** | 37,5 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 2,5), đánh bật vật bay như Ora Ora Rush. |
+| 2 | **Root Surge** | 20 | 6 giây, tính từ lúc rễ mất | Lấy đà 0,4 giây, chạm đất, rễ lao trên mặt đất sang trái hoặc phải, dài 450, trúng thì đánh bay. Nhảy là né được, gặp vực thì dừng. Rễ nằm lại tới hết 10 giây, chạm vào không sao, đánh vào thì bị dội. |
+| 3 | **Life Giver** | dội đủ đòn | 5 giây, tính từ lúc ếch chết | Ếch bám trước ngực 2 giây, che mọi đòn từ phía trước, rồi nhảy xuống đất nhảy lung tung 20 giây. Mỗi lúc một con. |
+| 4 | **Sensory Overload** (bấm rồi thả) | 8 | 12 giây | Đấm tách hồn 2 giây: xác đứng im cho đánh, đối thủ chỉ lái được linh hồn (nhanh hơn người, không ra đòn được). Hết giờ hồn về xác. |
+| 4 | **Self Heal** (giữ nút 0,26 giây) | hồi 30 máu | chung với trên | Đứng yên 2 giây. Thả tay vẫn chữa tiếp, bị đánh thì dừng, giữ phần đã hồi. |
+
+Dội đòn: ai đánh vào ếch hay rễ thì tự chịu đủ sát thương và bị đánh bay; vật bay trúng thì vỡ, người bắn chịu. Giorno đánh trúng ếch của mình thì ếch nát bét, trúng rễ thì rễ héo úa dần (đang héo thì không còn dội đòn, hồi chiêu đã bắt đầu tính). Không cản được: túm của Westwood, vụ nổ, bẫy map.

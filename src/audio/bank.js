@@ -3,7 +3,7 @@
 // Nghe thử: design/nghe-tieng.html (npm run dev). Tiếng nào còn thiếu: design/tieng-can-them.md.
 // Mỗi tiếng: vi (tả tiếng, chỉ để xem), d: nên dài khoảng bao nhiêu giây, v: độ to 0..1, loop: tiếng kéo dài, duck: lúc kêu thì đè tiếng khác nhỏ đi bao nhiêu phần,
 //   gap: cùng tiếng này cách nhau ít nhất bấy nhiêu giây, lead: giọng hô vào trước cú đấm bao nhiêu giây.
-export const GROUPS = { ui: 'Menu', move: 'Di chuyển', hit: 'Trúng đòn', blow: 'Ra đòn, Stand', voice: 'Tiếng hô', sale: 'Sale', ringo: 'Ringo', westwood: 'Westwood', jotaro: 'Jotaro', dio: 'DIO', josuke: 'Josuke', time: 'Thời gian', match: 'Trận', map: 'Map' };
+export const GROUPS = { ui: 'Menu', move: 'Di chuyển', hit: 'Trúng đòn', blow: 'Ra đòn, Stand', voice: 'Tiếng hô', sale: 'Sale', ringo: 'Ringo', westwood: 'Westwood', jotaro: 'Jotaro', dio: 'DIO', josuke: 'Josuke', giorno: 'Giorno', time: 'Thời gian', match: 'Trận', map: 'Map' };
 
 const ui = {
   ui_move: { vi: 'chuyển ô chọn', d: 0.16, v: 0.16 },
@@ -35,6 +35,7 @@ const hit = {
   hit_stash: { vi: 'đòn dồn vào người đang bị dừng thời gian', d: 0.8, v: 0.55 },
   stash_burst: { vi: 'mọi đòn dồn nổ cùng lúc', d: 3.2, v: 1, duck: 0.85 },
   clash: { vi: 'hai cú đấm chạm nhau (CLASH!)', d: 2.4, v: 1, duck: 0.8 },
+  deflect: { vi: 'cú đấm đánh bật một vật bay', d: 0.3, v: 0.6, gap: 0.05, use: 'clash_rush', rate: 1.25 },
   clash_rush: { vi: 'hai loạt đấm liên hoàn chạm nhau, mỗi cú một tiếng', d: 0.3, v: 0.7, gap: 0.05 },
   fly: { vi: 'bị đánh bay, xé gió', d: 0.9, v: 0.42 },
   thud: { vi: 'rơi xuống đất sau khi bị đánh bay', d: 0.8, v: 0.6 },
@@ -60,8 +61,8 @@ const sale = {
   trap_catch: { vi: 'dính bẫy, bị ghim tay chân (LOCKED!)', d: 1.6, v: 0.8, duck: 0.4 },
   unpin: { vi: 'thoát khỏi chỗ bị ghim', d: 0.8, v: 0.45, use: 'trap_catch', rate: 1.3 },
   bullet_up: { vi: 'Tap Shot: đưa viên đạn lên', d: 0.5, v: 0.3, use: 'bullet_in' },
-  slam_up: { vi: 'Rubble Lock: đấm bật đá khỏi mặt đất', d: 3, v: 1, duck: 0.75 },
-  rubble_break: { vi: 'đá vỡ', d: 1.2, v: 0.68 },
+  slam_up: { vi: 'Rubble Lock: đấm bật đá khỏi mặt đất', d: 2.1, v: 1, duck: 0.75 },
+  rubble_break: { vi: 'đá vỡ', d: 0.75, v: 0.68 },
   denied: { vi: 'không dùng được (NOTHING LOCKED)', d: 0.45, v: 0.32, use: 'dry', rate: 0.7 },
 };
 
@@ -116,6 +117,7 @@ const dio = {
   donut_fly: { vi: 'Donut: The World bay ra sau lưng', d: 0.5, v: 0.7 },
   donut_hit: { vi: 'Donut: đấm thủng bụng', d: 1.1, v: 1, duck: 0.5 },
   donut_pull: { vi: 'Donut: rụt tay ra', d: 0.5, v: 0.8 },
+  donut_break: { vi: 'Donut bị phá, The World tan biến', d: 0.8, v: 0.7, use: 'stand_hit', rate: 0.75 },
   knife_ready: { vi: 'rút dao', d: 0.8, v: 0.6 },
   knife_throw: { vi: 'ném một lượt dao', d: 0.7, v: 0.6 },
   knife_stick: { vi: 'dao cắm vào đất, tường', d: 0.6, v: 0.45 },
@@ -124,10 +126,12 @@ const dio = {
 
 const josuke = {
   stand_out_josuke: { vi: 'Crazy Diamond hiện ra', d: 0.62, v: 0.5, gap: 0.25 },
+  restore: { vi: 'Crazy Diamond chữa lành: mảnh tường, mảnh xe bay về ghép lại', d: 1.75, v: 0.85 },
+  restore_quick: { vi: 'Crazy Diamond chữa lành, bản ngắn: ghép xe lúc chạm đất, tim kính bị kéo về vết máu', d: 0.92, v: 0.75 },
   wall_wind: { vi: 'Crazy Diamond co tay lấy đà đấm xuống đất', d: 0.4, v: 0.5, use: 'punch_swing', rate: 0.75 },
-  wall_up: { vi: 'cú đấm cuối xuống đất, các mảnh bê tông bắn lên', d: 2.2, v: 0.95, duck: 0.6, use: 'slam_up', rate: 1.1 },
+  wall_up: { vi: 'cú đấm cuối xuống đất, các mảnh bê tông bắn lên', d: 2.2, v: 0.95, duck: 0.6 },
   wall_join: { vi: 'các mảnh bê tông ghép lại thành tường', d: 1.4, v: 0.85, duck: 0.4, use: 'rubble_break', rate: 0.8 },
-  wall_break: { vi: 'tường bê tông vỡ tung thành các mảnh lớn', d: 2.6, v: 1, duck: 0.6, use: 'slam_up', rate: 0.9 },
+  wall_break: { vi: 'tường bê tông vỡ tung thành các mảnh lớn', d: 2, v: 1, duck: 0.6 },
   jail: { vi: 'đối thủ bị nhốt vào tường (SEALED!)', d: 1.9, v: 0.9, duck: 0.5, use: 'trap_catch', rate: 0.65 },
   wall_hit: { vi: 'đòn đập vào tường bê tông', d: 0.55, v: 0.55, gap: 0.05, use: 'rubble_break', rate: 1.2 },
   blood_cut: { vi: 'Blood Cutter: vẩy máu thành lưỡi liềm', d: 0.8, v: 0.75, use: 'knife_throw', rate: 0.85 },
@@ -145,6 +149,22 @@ const josuke = {
   bike_bail: { vi: 'Josuke bỏ xe cho nó tự lao đi', d: 2, v: 0.75 },
 };
 
+const giorno = {
+  stand_out_giorno: { vi: 'Gold Experience hiện ra', d: 0.8, v: 0.5, gap: 0.25 },
+  root_wind: { vi: 'Root Surge: Gold Experience cúi xuống chạm đất', d: 0.4, v: 0.5, use: 'punch_swing', rate: 0.75 },
+  root_grow: { vi: 'Root Surge: rễ cây trồi lên, lao trên mặt đất', d: 1.72, v: 0.9, duck: 0.3 },
+  root_hit: { vi: 'Root Surge: rễ quật trúng người', d: 0.8, v: 0.9, duck: 0.3 },
+  frog_born: { vi: 'Life Giver: chạm vào áo, ếch sinh ra', d: 1.15, v: 0.8 },
+  frog_hop: { vi: 'ếch nhảy', d: 0.3, v: 0.25, gap: 0.1 },
+  frog_land: { vi: 'ếch đáp đất', d: 0.2, v: 0.15 },
+  frog_squash: { vi: 'Giorno đấm nát ếch của mình', d: 0.9, v: 0.75, use: 'donut_hit', rate: 1.25 },
+  frog_die: { vi: 'ếch chết, trở lại thành vật', d: 0.6, v: 0.45 },
+  reflect: { vi: 'đánh trúng sinh vật, đòn dội lại người đánh', d: 0.9, v: 0.8, gap: 0.12, use: 'launch', rate: 1.25 },
+  soul_out: { vi: 'Sensory Overload: hồn bị đấm bật khỏi xác', d: 1.44, v: 0.95, duck: 0.5 },
+  soul_back: { vi: 'hồn nhập lại vào xác', d: 0.6, v: 0.6 },
+  self_heal: { vi: 'Self Heal: đứng yên chữa lành', d: 2.1, v: 0.8 },
+};
+
 // Tên phải là <strike.voice của nhân vật> và <strike.voice>_big (watch.js gọi)
 const voice = {
   ora: { vi: 'ORA: mỗi cú trong Ora Ora Rush', d: 0.19, v: 0.42 },
@@ -159,6 +179,13 @@ const voice = {
   muda_punch_hit: { vi: 'MUDA! trúng, cú cuối của Muda Muda Rush trúng', d: 0.88, v: 0.85, duck: 0.3 },
   muda_rush: { vi: 'Muda Muda Rush: giọng hô cả tràng', d: 2.93, v: 0.85, lead: 0.2 },
   muda_rush_hit: { vi: 'Muda Muda Rush: loạt đấm trúng', d: 2.23, v: 0.95 },
+  useless_punch: { vi: 'USELESS!: giọng hô cả câu', d: 0.72, v: 0.9, lead: 0.2 },
+  useless_punch_hit: { vi: 'USELESS! trúng, cú cuối của Useless Rush trúng', d: 1.2, v: 0.85, duck: 0.3 },
+  useless_sense: { vi: 'Sensory Overload: giọng hô cả câu', d: 1.1, v: 0.9, lead: 0.2 },
+  useless_rush: { vi: 'Useless Rush: giọng hô cả tràng', d: 2.57, v: 0.85, lead: 0.2 },
+  useless_rush_hit: { vi: 'Useless Rush: loạt đấm trúng', d: 2.25, v: 0.95 },
+  useless: { vi: 'MUDA của Giorno: mỗi cú trong Useless Rush', d: 0.19, v: 0.42 },
+  useless_big: { vi: 'MUDAAA! của Giorno: cú đấm nặng, cú cuối của Useless Rush', d: 0.95, v: 0.62 },
   muda: { vi: 'MUDA: mỗi cú trong Muda Muda Rush', d: 0.19, v: 0.42 },
   muda_big: { vi: 'MUDAAA!: cú đấm nặng, Donut, cú cuối của Muda Muda Rush', d: 0.95, v: 0.62 },
 };
@@ -227,5 +254,5 @@ const map = {
 const tag = (group, list) => Object.fromEntries(Object.entries(list).map(([name, def]) => [name, { group, ...def }]));
 export const BANK = {
   ...tag('ui', ui), ...tag('move', move), ...tag('hit', hit), ...tag('blow', blow), ...tag('voice', voice), ...tag('sale', sale), ...tag('ringo', ringo), ...tag('westwood', westwood),
-  ...tag('jotaro', jotaro), ...tag('dio', dio), ...tag('josuke', josuke), ...tag('time', time), ...tag('match', match), ...tag('map', map),
+  ...tag('jotaro', jotaro), ...tag('dio', dio), ...tag('josuke', josuke), ...tag('giorno', giorno), ...tag('time', time), ...tag('match', match), ...tag('map', map),
 };

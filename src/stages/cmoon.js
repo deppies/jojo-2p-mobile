@@ -5,6 +5,7 @@
 // xoay bù lại và trả về từ từ: người xem thấy cả map xoay, còn mã của các chiêu vẫn chạy như trên sàn phẳng bình thường.
 // s.o: mặt đang làm sàn (0 nền sân, 1 mặt nhà phải, 2 mái, 3 mặt nhà trái). Map xoay theo chiều kim đồng hồ o x 90 độ.
 import { clearJosuke } from '../moves/josuke.js';
+import { turnGiorno } from '../moves/giorno.js';
 import Phaser from 'phaser';
 import { drawStickNodes } from '../sticknodes.js';
 import { PIT } from '../terrain.js';
@@ -134,8 +135,10 @@ function turnWorld(r, s, o) {
   s.o = o;
   for (const f of scene.fighters) clearJosuke(f, false); // tường của Josuke vỡ, xe máy đang lái thì khựng lại
   for (const f of scene.fighters) turnFighter(f, T);
+  for (const f of scene.fighters) turnGiorno(f, T); // ếch, linh hồn xoay theo, rễ héo
   for (const p of scene.projectiles) turnProjectile(p, T);
   scene.slamFx = null;
+  scene.scraps = []; // vật bị đánh bật đang văng, chỉ để nhìn
   scene.blood = []; // vệt máu nằm trên sàn cũ
   for (const c of scene.cracks) {
     const n = T.v(c.nx, c.ny);

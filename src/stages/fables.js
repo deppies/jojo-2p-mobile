@@ -6,6 +6,7 @@
 // - ĐÀN DÊ: ai tới gần trước thì hoá thành con sói (chỉ di chuyển và cắn), bị Dê mẹ cầm kéo và bảy dê con đuổi đánh. Mỗi lượt chỉ một người thành sói.
 // Mỗi nhân vật có 50 máu; đánh hết máu thì nó chết và hiệu ứng của nó mất ngay (đàn dê: phải hạ Dê mẹ; dê con chết riêng từng con).
 // Mọi thứ trong s là dữ liệu thuần, đếm giờ bằng dt để Mandom tua được.
+import { rootTip, TUNE as GIORNO } from '../moves/giorno.js';
 import { TUNE as JOSUKE, riding } from '../moves/josuke.js';
 import { bleed } from '../blood.js';
 import { tinted } from '../draw.js';
@@ -110,6 +111,11 @@ function struck(r, s, q, circles) {
     const b = riding(f) && f.jo.bike;
     if (!b || Math.abs(b.v) < JOSUKE.bike.ram || !circles.some((c) => Math.hypot(f.x + f.face * 65 - c.x, b.y - 50 - c.y) < c.r + 38)) continue;
     if (fresh(`m${i}:${Math.floor(scene.now / JOSUKE.bike.again)}`)) return blow(f.face, JOSUKE.bike.damage);
+  }
+  // Rễ của Giorno đang lao tới
+  for (const [i, f] of r.fighters.entries()) {
+    const q = rootTip(f);
+    if (q && circles.some((c) => Math.hypot(q.x - c.x, q.y - 14 - c.y) < c.r + 16) && fresh(`g${i}:${q.no}`)) return blow(q.dir, GIORNO.root.damage);
   }
   for (const p of scene.projectiles) {
     if (p.dead || p.pinned || p.harmless) continue;

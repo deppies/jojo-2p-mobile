@@ -2,7 +2,7 @@
 // Dùng chung với Jotaro: DORA! là ORA! (moves/jotaro.js), Dorarara Rush là đấm liên hoàn (src/flurry.js).
 // Trạng thái là dữ liệu thuần nằm trong f.jo (mọi khoảng thời gian là số ms còn lại, không phải mốc giờ) nên Mandom tua lại được:
 //   wall { form > 0: các mảnh còn đang bay lên ghép lại (chưa chắn gì), x, y chân tường, plat đứng trên bục nào, hp, left còn đứng bao lâu, age, jail > 0: đang nhốt đối thủ, hit, key đòn vừa tính }
-//   cut 1: đã vẩy máu, đang chờ lần bấm 2; marked: đối thủ dính Vết máu
+//   cut 1: đã vẩy máu, đang chờ lần bấm 2; cutT: từ lúc bấm lần 1 được bấy lâu (ms); cutNo: số thứ tự lần vẩy; marked: đối thủ dính Vết máu
 //   bike { phase 'ride' | 'air' (xe đang vỡ, Josuke trên không), v, y mặt đất dưới bánh, spin, tilt, t, rest, join }; loose: xe không người lái còn chạy (vật bay kind 'bike')
 // Đòn đang ra nằm trong f.attack.jo: 'wall' | 'cut' | 'heart' | 'pebble' | 'bike'.
 import Phaser from 'phaser';
@@ -43,7 +43,7 @@ export const TUNE = {
     active: 200, // nắm đấm có hiệu lực bấy lâu (ms)
     lag: 400, // thu tay (ms)
     cooldown: 2500, // hồi chiêu (ms)
-    chunkDamage: 2, // đấm vỡ tường: sát thương mỗi mảnh (tường vỡ thành 8 mảnh là 16); người đang bị nhốt trong tường ăn đủ cả 8 mảnh
+    chunkDamage: 8, // đấm vỡ tường: sát thương mỗi mảnh (tường vỡ thành 8 mảnh là 16); người đang bị nhốt trong tường ăn đủ cả 8 mảnh
   },
   // Dorarara Rush: đấm liên hoàn. Trúng tường thì tường vỡ ở cú cuối, mảnh văng theo hướng đấm. Trúng cả đối thủ lẫn tường thì đối thủ bị Nhốt
   rush: {
@@ -68,8 +68,8 @@ export const TUNE = {
     windup: 120, // lấy đà (ms)
     pound: 480, // đấm liên hoàn xuống đất bấy lâu; bị đánh trúng trước cú cuối thì mất chiêu (ms)
     hits: 8, // số cú đấm xuống đất; cú cuối làm các mảnh bắn lên
-    form: 380, // các mảnh bay lên rồi ghép lại bấy lâu, ghép xong tường mới chắn và mới nhốt được (ms)
-    lag: 320, // thu tay (ms)
+    form: 600, // các mảnh văng ra bốn phía rồi bay về ghép lại bấy lâu, ghép xong tường mới chắn và mới nhốt được (ms)
+    lag: 0, // thu tay (ms)
     gap: 74, // tâm tường cách Josuke bấy nhiêu
     ms: 12000, // tường đứng bấy lâu (ms)
     hp: 40, // máu của tường
@@ -89,6 +89,8 @@ export const TUNE = {
     size: 18, // bán kính vùng trúng
     windup: 220, // lấy đà (ms)
     lag: 220, // thu tay (ms)
+    wait: 2000, // từ lúc bấm lần 1, ít nhất bấy lâu mới bấm lần 2 được (ms)
+    turn: 3000, // từ lúc bấm lần 1, bấy lâu mà chưa trúng thì lần 2 chuyển hẳn sang Pebble Shot (ms)
   },
   // Glass Heart (bấm lần 2, đối thủ có Vết máu): mảnh kính hình trái tim đuổi theo Vết máu, chỉ vật cản mới chặn được
   heart: {
@@ -141,6 +143,7 @@ const BIG = 1.4; // xe máy vẽ to gấp bấy nhiêu hình gốc
 const SEAT = 102; // đang lái: giữa thân cao hơn mặt đất bấy nhiêu
 export const BIKE_MID = 48; // giữa xe cao hơn mặt đất bấy nhiêu
 const NOSE = 95; // từ người lái tới mũi bánh trước
+const SMASH = { ms: 460, hits: 9, rest: 130 }; // nhảy: đấm liên hoàn vào xe bấy lâu, mấy cú, thu tay (chỉ để nhìn, xe vỡ ngay từ cú đầu)
 const SLOT = { rush: 0, wall: 1, blood: 2, bike: 3 };
 
 const aimOf = (f) => (f.aimInput ? unit(f.aimInput.x, f.aimInput.y) : { x: f.face, y: 0 });
@@ -150,7 +153,7 @@ const sideOf = (f, aim) => (Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : f.face);
 export function newJosuke(f) {
   f.jo = null;
   if (f.char.id !== 'josuke') return;
-  f.jo = { wall: null, cut: 0, marked: false, bike: null, loose: false };
+  f.jo = { wall: null, cut: 0, cutT: 0, marked: false, bike: null, loose: false };
   f.joBody = null; // thân vật lý của tường
   f.joPlat = { active: false, x: 0, y: 0, w: WALL_W, dx: 0, dy: 0, x0: 0, y0: 0, solid: true, draw() {} }; // chỗ đứng trên đầu tường
   f.scene.terrain.plats.push(f.joPlat);
@@ -334,9 +337,12 @@ function raiseWall(f, now) {
   if (jo.wall) breakWall(f);
   jo.wall = { ...at, form: TUNE.wall.form, hp: TUNE.wall.hp, left: TUNE.wall.ms, age: 0, jail: 0, hit: 0, key: '' };
   sfx(scene, 'wall_up', at.x);
+  sfx(scene, 'restore', at.x); // các mảnh bén lửa vàng, bay về ghép lại
   scene.cameras.main.shake(150, 0.009);
-  for (const s of [-1, 0, 1]) scene.puff(at.x + s * 26, at.y - 2);
-  scene.shards(at.x, at.y - 6, 0, -1);
+  for (const s of [-1, 0, 1]) {
+    scene.puff(at.x + s * 26, at.y - 2);
+    scene.shards(at.x + s * 20, at.y - 6, s, -0.7);
+  }
 }
 // Các mảnh ghép xong: tường thành hình, đối thủ đang đứng đó thì bị nhốt
 function settleWall(f, now) {
@@ -486,6 +492,7 @@ function start(f, now, jo, B, root) {
 }
 
 const DOWN = (side) => unit(side * 0.62, 0.86); // hướng đấm xuống chỗ dựng tường
+const ON_BIKE = (side) => unit(side * 0.42, 0.91); // hướng đấm xuống xe máy
 // Đấm liên hoàn xuống đất: mỗi cú nứt đất, tung bụi; cú cuối thì các mảnh bắn lên
 function pound(scene, f, now) {
   const atk = f.attack;
@@ -526,10 +533,13 @@ export function stepJosukeMove(scene, f, now) {
     f.flashUntil = now + 60;
     bleed(scene, T.x, T.y - 24, u.x, u.y, TUNE.cutter.cost);
     f.jo.cut = 1;
+    f.jo.cutT = TUNE.cutter.windup;
+    const no = atk.no;
+    f.jo.cutNo = no;
     sfx(scene, 'blood_cut', f.x);
     shoot('cutter', TUNE.cutter, {
       onHit: (o) => {
-        if (o === f || !f.jo) return;
+        if (o === f || !f.jo || f.jo.cutNo !== no || !f.jo.cut || f.jo.cutT >= TUNE.cutter.turn) return; // đã chuyển sang Pebble Shot
         f.jo.marked = true;
         scene.popText(o, 'MARKED!', '#ff5a6e');
       },
@@ -537,6 +547,7 @@ export function stepJosukeMove(scene, f, now) {
   } else if (atk.jo === 'heart') {
     f.jo.marked = false;
     sfx(scene, 'glass_shot', f.x);
+    sfx(scene, 'restore_quick', f.x);
     shoot('heart', TUNE.heart, { seek: 1 });
   } else if (atk.jo === 'pebble') {
     sfx(scene, 'flick', f.x);
@@ -560,6 +571,9 @@ export function steerHeart(p, o) {
   p.dir = Math.sign(p.vx) || p.dir;
 }
 const cutFlying = (f) => (f.attack?.jo === 'cut' && f.scene.now < f.attack.end) || f.scene.projectiles.some((p) => !p.dead && p.kind === 'cutter' && p.maker === f && p.owner === f && !p.pinned);
+
+// Đã vẩy máu: bấm lần 2 được chưa. Chờ đủ wait và biết trúng hay trượt; tới turn thì khỏi đợi lưỡi máu nữa
+const secondReady = (f) => f.jo.cutT >= TUNE.cutter.wait && (f.jo.marked || f.jo.cutT >= TUNE.cutter.turn || !cutFlying(f));
 
 // ---------- Xe máy ----------
 function mount(f, now) {
@@ -605,7 +619,7 @@ function blast(f, x, y, now, rider = null) {
     const T = o.torso.position;
     if (o !== rider && Math.hypot(T.x - x, T.y - y) > B.radius) continue;
     const dir = o === rider ? -o.face : Math.sign(T.x - x) || o.face;
-    scene.applyHit(o.opponent, o, { damage: o === rider ? B.self : B.boom, knock: B.boomKnock, special: true, dir, aim: unit(dir, -0.8) }, now);
+    scene.applyHit(o.opponent, o, { damage: o === rider ? B.self : B.boom, knock: B.boomKnock, special: true, dir, aim: unit(dir, -0.8), noEcho: true }, now);
   }
 }
 function boom(f, now) {
@@ -671,6 +685,7 @@ export function josukeTick(f, input, now) {
     f.standUntil = now + 320;
     f.jumpBuf = f.specialBuf = 0;
     sfx(f.scene, 'bike_join', f.x);
+    sfx(f.scene, 'restore_quick', f.x);
   }
   return input && { ...input, basic: false, special: false, jump: false };
 }
@@ -750,12 +765,30 @@ function smashBike(f, now) {
   f.jumpBuf = 0;
   f.jumpAt = now;
   f.launch(b.v * 0.8, -TUNE.bike.jump);
-  f.standUntil = now + 380;
-  Object.assign(b, { phase: 'air', t: 0 });
+  f.standUntil = now + SMASH.ms + SMASH.rest;
+  Object.assign(b, { phase: 'air', t: 0, beat: 0 });
   sfx(scene, 'bike_smash', f.x);
   punchImpact(scene, { x: bikeX(f), y: b.y - 60, from: { x: f.x, y: b.y - 150 } }, 1.8, PINK);
   scene.puff(f.x, b.y - 2);
   scene.hitstop(50);
+}
+// Mỗi khung lúc xe đang vỡ: Crazy Diamond đấm liên hoàn xuống các mảnh xe bay theo dưới chân
+function smashOn(f) {
+  const { scene } = f;
+  const b = f.jo.bike;
+  const beat = Math.min(SMASH.hits - 1, Math.floor((b.t / SMASH.ms) * SMASH.hits));
+  if (b.phase !== 'air' || beat <= b.beat) return;
+  b.beat = beat;
+  const last = beat === SMASH.hits - 1;
+  const at = { x: f.x + f.face * (66 + (hash(b.no + beat * 5) - 0.5) * 50), y: f.torso.position.y + 52 + 34 * hash(b.no + beat * 3) }; // chỗ nắm đấm với tới
+  sfx(scene, last ? 'dora_big' : 'dora', f.x);
+  if (last) {
+    punchImpact(scene, { ...at, from: { x: at.x - f.face * 26, y: at.y - 70 } }, 1.4, PINK);
+    sfx(scene, 'bike_smash', f.x);
+  } else {
+    barrageHit(scene, at, ON_BIKE(f.face), FISTS, 0.75);
+    sfx(scene, 'flurry_hit', f.x);
+  }
 }
 // Bấm lại chiêu: bỏ tay lái, bật người ra sau, xe tự lao tới
 function bail(f, now) {
@@ -821,6 +854,7 @@ export function stepJosuke(scene, now, dt) {
   for (const f of scene.fighters) {
     const { jo } = f;
     if (!jo) continue;
+    if (jo.cut) jo.cutT += dt;
     const w = jo.wall;
     if (w) {
       const base = scene.terrain.plats[w.plat];
@@ -845,6 +879,7 @@ export function stepJosuke(scene, now, dt) {
     const b = jo.bike;
     if (b) {
       b.t += dt;
+      smashOn(f);
       b.rest -= dt;
       b.join = Math.max(0, b.join - dt / 190);
       b.glow = Math.max(0, b.glow - dt);
@@ -865,13 +900,18 @@ function poundOf(f, b, now) {
   const low = out3(clamp(1 + (now - atk.start) / Math.max(1, atk.windup), 0, 1)) * (1 - seg(now, atk.until, atk.until + 200));
   return { x: b.x, y: b.y + 34 * low, u: DOWN(atk.dir), side: atk.dir, t: now - atk.start, ms: atk.until - atk.start, hits: atk.hits, reach: ARM, colors: FISTS };
 }
-// Loạt nắm đấm nhoè xuống đất (Fighter.drawStand gọi trước và sau khi vẽ Stand)
+// Như trên, lúc nhảy: đấm liên hoàn xuống xe máy
+const smashing = (f, now) => f.jo?.bike?.phase === 'air' && now < f.standUntil;
+const smashOf = (f, p) => ({ x: p.x, y: p.y + 6, u: ON_BIKE(f.face), side: f.face, t: f.jo.bike.t, ms: SMASH.ms, hits: SMASH.hits, reach: ARM, colors: FISTS });
+// Loạt nắm đấm nhoè xuống đất hay xuống xe (Fighter.drawStand gọi trước và sau khi vẽ Stand)
 export function drawPound(g, f, now, back) {
   const atk = f.attack;
-  if (atk?.jo !== 'wall' || now >= atk.until + 60) return;
-  const b = poundOf(f, f.standBase(now), now);
+  const smash = smashing(f, now);
+  if (!smash && (atk?.jo !== 'wall' || now >= atk.until + 60)) return;
+  const b = smash ? smashOf(f, f.standBase(now)) : poundOf(f, f.standBase(now), now);
+  if (b.t >= b.ms + 60) return;
   if (!back) drawBarrageFront(g, b);
-  else if (now < atk.until) drawBarrageBack(g, b);
+  else if (b.t < b.ms) drawBarrageBack(g, b);
 }
 // Crazy Diamond lúc ra chiêu riêng. Trả về true nếu đang làm
 export function poseJosuke(f, pose, x, y, side, now, elbowAt) {
@@ -884,16 +924,21 @@ export function poseJosuke(f, pose, x, y, side, now, elbowAt) {
     pose['hand' + s] = h;
   };
   const b = jo.bike;
+  if (smashing(f, now)) {
+    poseBarrage(pose, smashOf(f, { x, y }), {
+      elbowAt, arm: ARM, now, wind: 1, rest: seg(b.t, SMASH.ms, SMASH.ms + SMASH.rest),
+      legs: (k) => standLegs(pose, side, k, [22, 6], [14, 34], [-14, 20], [-38, 32]),
+    });
+    return true;
+  }
   if (b && now < f.standUntil) {
-    // Đập xe: hai nắm đấm giáng thay nhau xuống dưới. Ghép xe: hai tay xoè xuống giữ các mảnh
-    const air = b.phase === 'air';
+    // Ghép xe: hai tay xoè xuống giữ các mảnh
     pose.neck = { x: x + side * 8, y: y + 8 };
     pose.head = { x: x + side * 16, y: y - 12 };
     pose.hip = { x: x - side * 8, y: y + 62 };
     const sh = { x: pose.neck.x, y: pose.neck.y + 8 };
     [near, far].forEach((s, i) => {
-      const k = air ? Math.abs(Math.sin(b.t / 38 + i * 1.57)) : 0.9;
-      put(s, sh, { x: sh.x + (i ? 26 : -14) * (air ? 0.5 : 1) - side * 6, y: sh.y + 12 + 36 * k });
+      put(s, sh, { x: sh.x + (i ? 26 : -14) - side * 6, y: sh.y + 44 });
     });
     return true;
   }
@@ -979,7 +1024,7 @@ export function drawJosukeBack(g, f, now) {
   const it = ITEMS.josuke;
   const w = jo.wall;
   if (w) {
-    if (w.form) drawForming(g, w, now);
+    if (w.form) drawForming(g, f.scene, w, now);
     else {
       const shake = w.hit > 0 ? Math.sin(w.hit * 0.9) * 2.4 : 0;
       const end = !w.jail && w.left < 700 ? Math.sin(w.left / 18) * 1.3 : 0; // sắp sập: rung
@@ -1011,21 +1056,27 @@ export function drawJosukeBack(g, f, now) {
     drawBike(g, bikeX(f), f.torso.position.y + 104 + 44 * k, f.face, 0, k, b.spin, 1, now, f.torso.velocity.y > 0 ? 0.3 + 0.7 * near : 0);
   }
 }
-// Các mảnh bắn từ mặt đất lên, khựng giữa trời, bén lửa vàng rồi lao về ghép lại
-function drawForming(g, w, now) {
+// Các mảnh bị đấm văng xa ra bốn phía, khựng giữa trời, bén lửa vàng rồi lao về ghép lại, mảnh chân tường về trước
+function drawForming(g, scene, w, now) {
   const t = 1 - w.form / TUNE.wall.form;
-  const up = out3(seg(t, 0, 0.45));
-  const back = seg(t, 0.5, 1) ** 2;
+  const N = PIECES.length;
+  const fire = seg(t, 0.36, 0.55);
   const list = PIECES.map((q, i) => {
-    const from = { x: w.x + (hash(i * 7) - 0.5) * 60, y: w.y + 6 };
-    const high = { x: w.x + q.x * 2.6 + (hash(i * 5 + 2) - 0.5) * 60, y: w.y - q.y * 1.05 - 20 - 50 * hash(i * 3 + 1) };
-    return { ...mix(mix(from, high, up), { x: w.x + q.x, y: w.y - q.y }, back), a: (hash(i + 4) - 0.5) * 5 * (0.4 + 0.6 * up) * (1 - back), k: 0.5 + 0.5 * up };
+    const a = Math.PI * (0.05 + (0.9 * (((i * 3) % N) + 0.2 + 0.6 * hash(i * 5 + 2))) / N); // mỗi mảnh một phía, xoè đủ nửa vòng trên mặt đất
+    const d = 190 + 130 * hash(i * 3 + 1);
+    const up = out3(seg(t, 0, 0.42));
+    const back = seg(t, 0.46 + 0.08 * hash(i + 9), 0.84 + (0.16 * (N - 1 - i)) / (N - 1)) ** 2;
+    const from = { x: w.x + Math.cos(a) * 24, y: w.y + 6 };
+    const far = { x: w.x + Math.cos(a) * d, y: w.y - 26 - Math.sin(a) * d * 0.85 + 26 * seg(t, 0.25, 0.55) }; // hết đà thì hơi rơi xuống
+    far.y = Math.min(far.y, scene.terrain.h(far.x) - 18);
+    const p = mix(mix(from, far, up), { x: w.x + q.x, y: w.y - q.y }, back);
+    p.y -= Math.sin(Math.PI * back) * 34; // bay về theo đường vòng
+    return { ...p, a: ((hash(i + 4) - 0.5) * 9 + Math.sign(Math.cos(a)) * 2) * up * (1 - back), k: 0.55 + 0.45 * up, back };
   });
-  const fire = seg(t, 0.25, 0.5);
   if (fire > 0) flames(g, { discs: list.map((p) => ({ x: p.x, y: p.y, r: 19 })) }, now, RESTORE, fire, 30);
   list.forEach((p, i) => {
     begin(g, p.x, 1);
-    ITEMS.josuke.piece(px(p, p.a, p.k), i, fire * (1 - back * 0.5));
+    ITEMS.josuke.piece(px(p, p.a, p.k), i, fire * (1 - p.back * 0.5));
   });
 }
 const crackOf = (w) => (w.hp > TUNE.wall.hp * 0.7 ? 0 : w.hp > TUNE.wall.hp * 0.4 ? 1 : w.hp > TUNE.wall.hp * 0.15 ? 2 : 3);
@@ -1294,8 +1345,7 @@ const josuke = {
     }),
     tuned(TUNE.cutter, {
       name: 'Blood Cutter',
-      // Đã vẩy máu: lưỡi máu bay xong thì bấm lần 2 được ngay
-      gate: (f) => (f.jo?.cut ? !cutFlying(f) : undefined),
+      gate: (f) => (f.jo?.cut ? secondReady(f) : undefined),
       get duration() {
         return TUNE.cutter.windup + TUNE.cutter.lag;
       },

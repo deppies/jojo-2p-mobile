@@ -10,6 +10,7 @@ import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { tinted } from '../draw.js';
 import { barrageArm, drawBarrageFront } from '../barrage.js';
+import { rootTip, stopRoot, TUNE as GIORNO } from '../moves/giorno.js';
 import { TUNE as JOSUKE, riding } from '../moves/josuke.js';
 import { sfx } from '../audio/sfx.js';
 
@@ -133,6 +134,15 @@ function catchBlows(r, s, dt) {
       sfx(scene, 'steel_hit', bump.x);
       scene.burst(bump.x, bump.y, 16, 0xffffff);
       s.echo.push({ ...bump, ux: -f.face, uy: 0, ms: ECHO_MS, damage: JOSUKE.bike.damage, move: 'punch', hits: 1 });
+    }
+    // Rễ của Giorno đâm vào chân cột: rễ dừng, cột trả lại một cú đấm thép
+    const tip0 = rootTip(f);
+    const root = tip0 && crossLeg(tip0.x - tip0.dir * 40, tip0.y - 14, tip0.x + tip0.dir * 12, tip0.y - 14);
+    if (root) {
+      stopRoot(f);
+      sfx(scene, 'steel_hit', root.x);
+      scene.burst(root.x, root.y, 16, 0xffffff);
+      s.echo.push({ x: root.x, y: root.y - 66, ux: -tip0.dir, uy: 0, ms: ECHO_MS, damage: GIORNO.root.damage, move: 'punch', hits: 1 });
     }
     const w = s.swing[i];
     if (w && !(a && a.no === w.no && scene.now < a.until)) {

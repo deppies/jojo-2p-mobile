@@ -19,8 +19,8 @@
     {"name":"pin","source":"tai-ve/The world 2.mp3","from":87.3,"to":87.99,"level":-10,"in":0.1,"out":0.01},
     {"name":"trap_catch","source":"tai-ve/The world 2.mp3","from":85.9,"to":86.38,"level":-8,"in":0.002,"out":0.04},
     {"name":"launch","source":"tai-ve/The world 2.mp3","from":78.44,"to":79.52,"level":-6,"in":0.002,"out":0.3},
-    {"name":"slam_up","source":"tai-ve/The world 2.mp3","from":94.81,"to":97.6,"level":-7,"in":0.002,"out":1.2},
-    {"name":"rubble_break","source":"tai-ve/The world 2.mp3","from":88.37,"to":89.88,"level":-8,"in":0.002,"out":0.5},
+    {"name":"slam_up","level":-6,"out":0.5,"layers":[{"source":"tai-ve/Kraft work.mp3","from":37.835,"to":38.95,"in":0.002,"out":0.3},{"source":"tai-ve/crazy diamond 3.mp3","from":74.05,"to":76.05,"at":0.1,"gain":-9,"in":0.05,"out":0.5}]},
+    {"name":"rubble_break","source":"tai-ve/crazy diamond 3.mp3","from":75.3,"to":76.05,"level":-9,"in":0.004,"out":0.25},
     {"name":"inhale_in","source":"tai-ve/The world 2.mp3","from":7.37,"to":8.36,"level":-10,"in":0.05,"out":0.02},
     {"name":"clash","source":"design/kho-tieng/star-platinum/sp-21.mp3","from":0.01,"to":2.6,"level":-6,"in":0.002,"out":1},
     {"name":"clash_rush","source":"tai-ve/The world 2.mp3","from":81.78,"to":82.03,"level":-9,"in":0.002,"out":0.2}

@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 
 const [n = '4', foes = 'normal,neutral,passive,aggressive', over = '{}', jobs = '5', maxSec = '600'] = process.argv.slice(2);
 const URL = process.env.GAME_URL || 'http://localhost:5173/design/chinh-so.html';
-const CH = ['westwood', 'sale', 'ringo', 'jotaro', 'dio', 'josuke'];
+const CH = ['westwood', 'sale', 'ringo', 'jotaro', 'dio', 'josuke', 'giorno'];
 const until = Date.now() + maxSec * 1000;
 const began = Date.now();
 const queue = [];

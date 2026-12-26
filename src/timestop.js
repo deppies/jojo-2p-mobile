@@ -12,6 +12,7 @@ import { bleed } from './blood.js';
 import { useMesh } from './gfxmesh.js';
 import { castFlash } from './moves/jotaro.js';
 import { drawJosukeBack, drawJosukeFront } from './moves/josuke.js';
+import { drawGiornoBack, drawGiornoFront } from './moves/giorno.js';
 import { donuting, drawHoles } from './moves/dio.js';
 import { sfx } from './audio/sfx.js';
 import { TUNE as RULES } from './rules.js';
@@ -135,7 +136,7 @@ function burstStash(scene, f, now) {
   });
   sfx(scene, 'stash_burst', T.x);
   scene.applyHit(main.by, f, {
-    damage: list.reduce((n, h) => n + h.damage, 0), knock: Math.min(RULES.hit.stashMax, list.reduce((n, h) => n + h.knock, 0)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood),
+    damage: list.reduce((n, h) => n + h.damage, 0), knock: Math.min(RULES.hit.stashMax, list.reduce((n, h) => n + h.knock, 0)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood), noEcho: true,
   }, now);
   scene.hitstop(150);
 }
@@ -260,9 +261,11 @@ function drawPeople(scene, g, now, pick) {
   // Aura dưới cùng như lúc thường: người bị dừng thì aura đứng yên, ngả màu lạnh theo họ; người còn cử động thì aura vẫn cháy
   for (const f of list) f.drawAura(g === scene.gfx ? scene.art.behind : g, now);
   for (const f of list) drawJosukeBack(g, f, now);
+  for (const f of list) drawGiornoBack(g, f, now);
   for (const f of list) if (!f.standInFront) f.drawStand(g, now);
   for (const f of list) f.draw(g, now);
   for (const f of list) drawJosukeFront(g, f);
+  for (const f of list) drawGiornoFront(g, f, now);
   for (const f of list) scene.drawTrail(g, f, now);
   for (const f of list) if (f.standInFront) f.drawStand(donuting(f, now) ? scene.art.behind : g, now);
 }

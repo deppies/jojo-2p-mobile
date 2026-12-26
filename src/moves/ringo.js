@@ -18,7 +18,7 @@ export const TUNE = {
   // Khẩu Colt: mọi chiêu súng dùng chung một ổ đạn, hết thì tự nạp cả ổ
   gun: {
     rounds: 6, // số viên trong ổ
-    reload: 3000, // hết đạn thì nạp cả ổ trong bấy lâu (ms), lúc nạp không bắn được
+    reload: 2500, // hết đạn thì nạp cả ổ trong bấy lâu (ms), lúc nạp không bắn được
     walk: 0.45, // đang bắn Quick Draw hay đang nạp: tốc độ đi nhân với số này
   },
   // Quick Draw (chiêu thường): rút súng, duỗi một tay bắn một phát rồi kéo búa. Làm khựng và đẩy lùi. Chỉ đòn mạnh cắt được

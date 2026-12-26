@@ -6,7 +6,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - Mỗi việc một dòng: `- **Tên** [nhãn, nhãn]: mô tả`. Dòng con `  - [ ] ...` là ô tick trên thẻ.
 - Đổi bước của một việc thì chuyển cả dòng sang mục khác, giữ nguyên tên. Làm xong thì xoá dòng (thẻ trên Trello tự được cất đi).
 - Mục Đã hoàn thiện: chỉ ghi thứ đã lên GitHub Pages và người dùng nói là xong. Chiêu tối thượng làm sau nên không tính là thiếu.
-- Bộ chiêu trên thẻ nhân vật tự lấy từ design/bo-chieu.md của bản đang có trên web. Hình thẻ: design/trello/<tên thẻ viết thường, bỏ dấu, nối gạch>.png.
+- Bộ chiêu trên thẻ nhân vật tự lấy từ design/bo-chieu.md của bản đang có trên web. Hình thẻ: design/trello/<tên thẻ viết thường, bỏ dấu, nối gạch>.png (nhân vật mới có hình: `node tools/quay-chieu.mjs nhap`).
 
 ## Đã hoàn thiện: Nhân vật
 - **Viviano Westwood** [Phần 6]: Stand Planet Waves.
@@ -35,7 +35,6 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Jonathan Joestar** [Nhân vật]: Đã có hình (kiếm Luck & Pluck), chưa có chiêu. Để sau bản 1.0.
 - **Dio Brando, Phần 1** [Nhân vật]: Đã có hình (mặt nạ đá, dao găm, đầu trong lọ), chưa có chiêu. Để sau bản 1.0.
 - **Johngalli A.** [Nhân vật]: Stand Manhattan Transfer. Đã có hình, chưa có chiêu.
-- **Giorno Giovanna** [Nhân vật]: Stand Gold Experience. Đã có hình, chưa có chiêu.
 - **Enrico Pucci** [Nhân vật]: Stand Whitesnake, C-MOON, Made in Heaven. Đã có hình, chưa có chiêu. C-MOON đang đi trên map Cape Canaveral.
 - **Death 13** [Nhân vật]: Hình cũ đã xoá, phải vẽ lại từ đầu.
 - **Weather Report** [Nhân vật]: Hình cũ đã xoá, phải vẽ lại từ đầu.
@@ -53,6 +52,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Bản cài Android** [Bản 1.0, Hệ thống]: Đóng gói bằng Capacitor, chạy mượt trên máy tầm trung.
 
 ## Đang làm
-- **Nhạc nền** [Tiếng]: Nhạc riêng cho menu và trận đấu. Mã đã lên web, các bài nhạc thì chưa.
+- **Giorno Giovanna** [Nhân vật]: Stand Gold Experience. Đã làm xong bộ chiêu (USELESS!, Useless Rush, Root Surge, Life Giver, Sensory Overload, Self Heal), chưa lên web, chờ chơi thử.
+- **Nhạc nền** [Tiếng]: Nhạc riêng cho menu và trận đấu. Mã và các bài nhạc đã lên web, chờ test xong.
 - **CLASH** [Nhân vật]: Hai Stand đấm vào nhau thì nắm đấm chạm nhau ở giữa, không ai mất máu. Đã lên web, chờ test xong.
 - **Máy đánh theo tính cách** [Máy]: Mỗi nhân vật do máy cầm có lối đánh riêng. Đã lên web, chờ test xong.

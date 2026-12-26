@@ -32,6 +32,7 @@ Người dùng duyệt thêm (2026-12-24):
 
 Donut (người dùng yêu cầu 2026-12-25, thay Breaker): là chiêu 3 trong lúc DIO đang dừng thời gian (Blink vốn không dùng được lúc đó). Đối thủ trong tầm thì The World bay ra sau lưng họ, đấm thủng bụng rồi rụt tay lại. Lúc dừng thời gian đấm thường là MUDA! như mọi khi.
 Claude tự chọn: tầm 380, 50 sát thương (bằng Breaker cũ), mỗi lần dừng một lần, DIO đứng yên suốt chiêu (khoảng 1,5 giây); ngoài tầm, đã dùng rồi hay không còn đủ khoảng 1,1 giây thì ô 3 tối, bấm không ra và không mất gì. "Sau lưng" tính theo hướng mặt đối thủ, nên hết dừng họ văng về phía trước mặt họ. Tung Donut thì Blink tính hồi 5 giây.
+Phá Donut (người dùng yêu cầu 2026-12-26): đánh trúng DIO hay The World trước khi cú đấm ra thì chiêu mất, The World tan tại chỗ, hiện DONUT BROKEN!, DIO không bị khoá thêm; lượt Donut của lần dừng đó coi như đã dùng. Đòn nhẹ cũng phá được. Vì Donut chỉ tung lên người đang bị dừng nên chỉ ai tự dừng thời gian được (Jotaro, DIO) mới có cửa phá. Mã: `breakDonut`.
 Hình: lỗ thủng và giọt máu treo giữa không trung tới lúc thời gian chạy lại. Cảnh gốc là The World đấm xuyên bụng Kakyoin trong lúc dừng; đấm từ sau lưng là ý người dùng.
 
 Chi tiết lúc viết mã (Claude tự chọn, đổi được):

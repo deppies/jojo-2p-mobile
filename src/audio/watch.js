@@ -38,7 +38,7 @@ function look(f, now) {
     recoilAt: f.recoilAt, drawAt: f.drawAt, gunMode: f.gunMode, windUntil: f.windUntil, heart: aiming ? Math.floor(now / BEAT) : -1,
     reloadAt: f.reloadAt, reloadN: f.reloadN, load: f.reloadAt ? Math.floor(((loaded(f, now) - LOAD[0]) / (LOAD[1] - LOAD[0])) * RINGO.gun.rounds) : -1,
     phase: kw ? kw.phase : -1, tapId: p?.id, charge: p ? tapCharge(p) : 0, shotTap: !!p?.shot, snapped: !!kw?.snapped, shotFrom: kw?.shotFrom || 0,
-    ready: f.readyAts.map((t) => now >= t),
+    ready: f.readyAts.map((t, i) => now >= t && f.char.specials[i]?.gate?.(f) !== false),
   };
 }
 
@@ -46,6 +46,7 @@ function look(f, now) {
 export function cryOf(f) {
   const a = f.attack;
   const voice = f.char?.strike?.voice;
+  if (voice && a?.sense && isReal(voice + '_sense')) return voice + '_sense'; // cú đấm tách hồn của Giorno: tiếng hô riêng
   const name = !voice || !a ? null : a.flurry ? voice + '_rush' : a.ora ? voice + '_punch' : null;
   return name && (isReal(name) || isReal(name + '_hit')) ? name : null;
 }
@@ -71,7 +72,7 @@ function cry(scene, f, i, c, now, dt) {
   const at = now / 1000 - c.start;
   const hit = c.name + '_hit';
   const lead = BANK[c.name].lead;
-  if (at > Math.max(BANK[c.name].d - lead, BANK[hit].d)) return null;
+  if (at > Math.max(BANK[c.name].d - lead, BANK[hit]?.d || 0)) return null;
   if (isReal(c.name)) tape(scene, 'cry' + i, c.name, f.x, { at: at + lead });
   if (c.flurry && isReal(hit)) tape(scene, 'cry_hit' + i, hit, f.x, { at, vol: c.hit ? 1 : 0 }); // chạy ngầm từ đầu, trúng mới nghe
   return c;
@@ -110,7 +111,10 @@ function hear(scene, f, i, was, is, now) {
     if (fresh && a.inhale) say('inhale_in');
     if (fresh && a.knives) say('knife_ready');
     if (fresh && (a.jo === 'wall' || a.jo === 'bike')) say(a.jo === 'wall' ? 'wall_wind' : 'bike_build');
-    if (is.live && (fresh || !was.live) && !a.flurry && !a.inhale && !a.knives && !a.blink && !a.donut && !a.jo) {
+    if (fresh && a.jo === 'bike') say('restore');
+    if (fresh && a.gio === 'root') say('root_wind');
+    if (a.gio === 'heal' && now >= a.start) tape(scene, 'heal' + i, 'self_heal', x, { at: (now - a.start) / 1000 }); // bị đánh ngắt thì tắt theo
+    if (is.live && (fresh || !was.live) && !a.flurry && !a.inhale && !a.knives && !a.blink && !a.donut && !a.jo && !a.gio) {
       say(a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'grab_swing' : 'punch_swing');
       if (voice && a.ora) say(voice + '_big');
     }

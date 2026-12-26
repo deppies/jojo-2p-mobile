@@ -13,7 +13,7 @@ Người dùng đã chốt:
   Lần 2: có Vết máu thì bắn mảnh vỡ hình trái tim đuổi theo, không né được, chỉ vật cản chặn; lần 1 trượt thì búng sỏi. Hồi chiêu tính từ lần 2, chưa bấm thì lượt vẫn còn.
 - Dorarara Rush trúng CẢ đối thủ lẫn tường: đối thủ bị Nhốt, cú cuối không đánh bay nữa. Chỉ khi họ đang tự do; đang bị Nhốt sẵn thì cú cuối đánh bay như thường.
 - Chiêu thứ 4, xe máy (ô 4, không phải chiêu tối thượng): lái xe đâm đối thủ, lái được sang trái và phải. Bị đánh trúng lúc lái thì xe nổ.
-  Nhảy: Crazy Diamond đập vỡ xe, Josuke bay lên, rơi xuống thì Crazy Diamond hồi lại xe và lái tiếp.
+  Nhảy: Crazy Diamond đấm liên hoàn xuống xe (SMASH: 0,46 giây, 9 cú, chỉ để nhìn; người dùng yêu cầu 2026-12-26), xe vỡ ngay từ cú đầu, Josuke bay lên, rơi xuống thì Crazy Diamond hồi lại xe và lái tiếp.
   Bấm lại chiêu: Josuke bỏ tay lái, xuống xe, xe tự lao vào đối thủ, 3 giây sau nổ.
   Lái không giới hạn thời gian. Đâm trúng: đối thủ bị đánh bay, Josuke lái tiếp, đâm lại được. Xe nổ làm đau mọi người đứng gần, kể cả Josuke.
   Xe không người lái chạy thẳng, đâm trúng thì đánh bay, đủ 3 giây mới nổ. Xe đâm vào tường, vách (kể cả tường của Josuke) là nổ.
@@ -26,13 +26,15 @@ Số tạm (người dùng giao Claude đặt, chơi thử rồi chỉnh):
 |---|---|---|---|
 | thường | DORA! | 15 | 2,5 giây |
 | 1 | Dorarara Rush | 45 trong 2 giây, mảnh tường văng 16 (8 mảnh, mỗi mảnh 2) | 8 giây |
-| 2 | Concrete Wall | 0; đấm đất rồi ghép khoảng 0,95 giây, đứng 6 giây, 40 máu, nhốt 3 giây | 12 giây |
+| 2 | Concrete Wall | 0; đấm đất rồi ghép khoảng 1,4 giây, đứng 6 giây, 40 máu, nhốt 3 giây | 12 giây |
 | 3 | Blood Cutter (lần 1) | 15, Josuke mất 8 | – |
 | 3 | Glass Heart (lần 2, có Vết máu) | 25 | 8 giây |
 | 3 | Pebble Shot (lần 2, lần 1 trượt) | 10 | 8 giây |
 | 4 | Motorcycle Rush: đâm | 20 | 15 giây, tính từ lúc hết xe |
 | 4 | Xe nổ | 30, Josuke đang lái mất 15 | – |
 | – | Mảnh đá khi DORA! vào tường | 16 (8 mảnh, mỗi mảnh 2) | – |
+
+Chiêu 3 (người dùng chốt 2026-12-26): từ lần bấm 1 phải ít nhất 2 giây mới bấm 2 được (TUNE.cutter.wait); 3 giây mà lưỡi máu chưa trúng thì bấm 2 chuyển hẳn sang Pebble Shot, trúng muộn cũng không dính Vết máu (TUNE.cutter.turn). Đã dính Vết máu thì vẫn giữ Glass Heart.
 
 Claude đặt, chờ người dùng xác nhận:
 - Xe: gọi được khi đứng trên đất hay bục, lấy đà khoảng 0,5 giây (đánh trúng lúc này thì mất chiêu). Đâm lại cùng một người phải cách ít nhất 1 giây.
@@ -57,7 +59,7 @@ Những chỗ Claude tự quyết lúc viết mã, người dùng chưa xác nh�
   - Xe: gọi khi đối thủ ở xa; đâm trúng rồi, sắp bị đánh hay gần chết thì bỏ xe cho nó lao đi. Lưỡi máu và sỏi: EXPERT ngắm đón đầu.
 
 ## Người dùng yêu cầu thêm 2026-12-25 (đã làm)
-- Concrete Wall: Crazy Diamond đấm liên hoàn xuống đất (0,48 giây, 8 cú), cú cuối làm các mảnh bắn lên, bén lửa vàng rồi bay về ghép thành tường (0,38 giây). Ghép xong tường mới chắn và mới nhốt; bị đánh trúng trước cú cuối thì mất chiêu.
+- Concrete Wall: Crazy Diamond đấm liên hoàn xuống đất (0,48 giây, 8 cú), cú cuối làm các mảnh văng xa ra bốn phía (190 tới 320), khựng lại, bén lửa vàng rồi bay về ghép thành tường (0,8 giây, người dùng yêu cầu 2026-12-26). Mảnh đang bay chỉ để nhìn, không trúng ai. Ghép xong tường mới chắn và mới nhốt; bị đánh trúng trước cú cuối thì mất chiêu.
 - Cú đấm mạnh (DORA! hay cú cuối Dorarara Rush) làm tường vỡ hết ra thành các mảnh to. Tường tự hết giờ hay bị người khác phá: các mảnh đổ xuống, không làm đau ai.
 - Đồ được hồi phục (mảnh tường, xe máy lúc ghép, tim kính) có aura vàng, ghép xong thì tắt dần trong khoảng 1 giây (theo anime, design/ghi-chu/aura.md).
 - Xe máy to gấp 1,4 lần (BIG trong josuke.js), dài hơn chiều cao Josuke như ảnh gốc; tầm đâm tăng theo.

@@ -85,6 +85,7 @@ Chọn theo hình sóng và phổ, chưa ai nghe bằng tai.
 Đã xem một lượt trên CLASSIC với Sale (hình, 50 máu, văng ra). Còn lại:
 - [ ] Máy cầm DIO dùng Donut mỗi lần dừng thời gian.
 - [ ] Donut lúc đối thủ đang bị nhốt trong tường của Josuke; Jotaro hay DIO khác tự dừng thời gian đúng lúc đang bị đấm. (Quay lưng, sát tường, trên không, trên bục, đang lái xe, Ringo tua sau đó: đã đạt.)
+- [ ] Phá Donut: Jotaro (rồi DIO) tự dừng thời gian lúc The World đang bay hay co tay, đánh DIO, rồi thử đánh The World sau lưng mình: hiện DONUT BROKEN!, không mất 50 máu, DIO cử động lại được ngay sau khi hết choáng. Thử cả đòn nhẹ (cú đầu của đấm liên hoàn), và đánh lúc tay đã xuyên qua (vẫn mất máu, không hiện chữ).
 - [ ] 5 map, nhất là Super Fly (cột có cần dội lại không) và Cape Canaveral.
 - [ ] 📱 Độ mượt lúc dừng thời gian (thêm một lớp vẽ).
 
@@ -128,3 +129,45 @@ Mới dựng thử, CHƯA chạy trận nào.
 Đã đo: không lỗi trên 5 map, tỉ lệ thắng ở design/can-sua.md. Còn phải xem bằng mắt:
 - [ ] Chơi thử với từng máy: Westwood lao vào liên tục, Sale né và nhử, Ringo bình tĩnh đứng nhận đòn, Jotaro chờ phạt, DIO ung dung rồi dồn chiêu khi còn dưới 35% máu, Josuke nhử vào tường.
 - [ ] Sale đấu Sale: không còn đứng chờ nhau dưới đá (nhử tối đa 3,5 giây).
+
+## Cú đấm đánh bật vật bay, 2026-12-26
+- [ ] Ora Ora Rush, Muda Muda Rush, Dorarara Rush với từng loại: đạn Colt (cả Fan the Hammer, Deadeye), dao, thiên thạch thường và Giant Meteor, đá và Tap Shot của Sale, lưỡi máu, sỏi, tim kính, xe không người lái (không nổ), mảnh tường. Vật bay đi về phía đang đấm (không văng ngược ra sau) với đúng hình, vệt, tốc độ lúc mới bắn (thiên thạch là vệt trắng, tim kính còn lửa, đá Sale thả còn đuôi xanh), chạm đất thì dao cắm, đá vỡ, thiên thạch nổ nhỏ; không ai mất máu.
+- [ ] Vật bay từ sau lưng vẫn trúng. Kinetic Barrage của Sale vẫn ghim như cũ.
+- [ ] Đang dừng thời gian: đấm vào đạn, dao treo (của đối thủ) thì bật ra một đoạn rồi treo lại, thời gian chạy lại mới văng tiếp; vật còn ở xa nắm đấm thì không bị bật. Dao, đạn của chính mình thì không bị đánh bật. Thử cả lúc cả hai cùng cử động (Jotaro đấm dao DIO vừa ném).
+- [ ] ORA!, MUDA!, DORA! đánh bật từng loại vật bay, đấm mọi hướng, nhiều dao một lúc; cú đấm vẫn trúng người đứng sau. Kinetic Punch của Sale vẫn ghim.
+- [ ] Ringo tua về lúc vật chưa bị đánh bật: vật bay lại như cũ. Cape Canaveral xoay map, cột Super Fly: không lỗi.
+- [ ] Máy: Ringo không bắn vào mặt người đang đấm liên hoàn.
+- [ ] Đo lại tỉ lệ thắng các cặp có Ringo, Westwood, DIO, Josuke (kẻ đánh xa yếu đi).
+- [ ] Nghe tiếng đánh bật (đang mượn clash_rush): có rè khi bật nhiều dao một lúc không.
+
+## Tiếng chữa lành của Crazy Diamond, 2026-12-26
+- [ ] Người dùng nghe: `restore`, `restore_quick` trên design/nghe-tieng.html có đúng là tiếng chữa lành không, chỗ ghép có vấp không.
+- [ ] Trong trận: Concrete Wall lúc mảnh bay về, ghép xe máy, xe ghép lại lúc chạm đất, Glass Heart; có bị tiếng đập đất, tiếng máy xe đè mất không.
+
+## Tiếng đất đá vỡ, vật đã gõ tự bắn khi hết giờ, 2026-12-26
+- [ ] Người dùng nghe `slam_up`, `rubble_break` (Rubble Lock), `wall_up`, `wall_break` (Concrete Wall) trên design/nghe-tieng.html: có đúng tiếng đất đá không, có lẫn giọng không.
+- [ ] Trong trận: Rubble Lock lúc đấm đất và lúc đá rơi vỡ; Concrete Wall lúc dựng, ghép xong, bị đánh, vỡ.
+- [ ] Đang gõ dở đúng lúc hết giờ; hết giờ trong lúc dừng thời gian; Ringo tua lại lúc vật sắp hết giờ.
+
+## Chiêu 3 của Josuke, 2026-12-26
+- [ ] Người dùng chơi thử trang chỉnh số lâu một lúc xem còn bị đứng không.
+- [ ] Sale ghim lưỡi máu của Josuke: sau 3 giây Josuke bắn được sỏi. Ringo tua lại, dừng thời gian giữa hai lần bấm.
+
+## Josuke: đấm liên hoàn vào xe, mảnh tường văng xa, 2026-12-26
+- [ ] Người dùng xem: đấm xe lúc nhảy, mảnh đất văng ra rồi bay về; tường ghép lâu hơn trước (0,8 giây thay vì 0,38) có dễ nhốt không (số form trong Concrete Wall).
+- [ ] Dựng tường cạnh vực, trên bục, sát mép map; nhảy xe dưới bục thấp; Ringo tua, dừng thời gian lúc mảnh đang bay.
+
+## Giorno Giovanna, 2026-12-26
+Đã chạy thử không lỗi (CLASSIC, trình duyệt ẩn): cả 6 chiêu, bấm và giữ nút ở ô 4 bằng phím, dội đòn lúc dừng thời gian, Ringo tua, xe Josuke đâm ếch, xoay map, rễ quật cột Super Fly.
+- [ ] Người dùng chơi thử cả bộ chiêu, xem hình và nhịp từng chiêu.
+- [ ] 📱 Ô 4 trên điện thoại: bấm nhanh ra Sensory Overload, giữ ra Self Heal, có bị nhầm không (số giữ: TUNE.heal.hold 260 ms).
+- [ ] Nghe `useless_punch`, `useless_sense`, `useless_rush`: có đúng giọng MUDA của Giorno không, có lẫn nhạc quá không; `frog_born`, `root_grow` (tạo sinh vật), `self_heal` (hồi máu), `soul_out` (tách hồn): có đúng đoạn người dùng muốn không, `soul_out` có bị chồng với tiếng MUDA không; tiếng mượn ở dội đòn có hợp không.
+- [ ] 📱 Root Surge trên điện thoại: hai Giorno cùng thả rễ có còn mượt 60 hình mỗi giây không (rễ mới khoảng 1.700 mảnh vẽ).
+- [ ] Tráo xác ở Colosseum lúc có ếch, rễ, linh hồn; ếch rơi vực; rễ trên bục, dốc.
+- [ ] Đánh ếch bằng từng đòn: đạn Colt, Deadeye, dao, thiên thạch, Star Finger, Tap Shot, đấm liên hoàn trọn loạt; Sale không ghim được ếch, rễ; Westwood túm qua ếch được.
+- [ ] Hai Giorno đấu nhau: ếch của người này dội đòn người kia, không lặp vô tận.
+- [ ] Giorno đấm nát ếch bằng USELESS!, Useless Rush, Sensory Overload, trên bục và sát vực; nghe `frog_squash` (đang mượn donut_hit). Rễ héo trên bục di động, lúc Ringo tua, lúc dừng thời gian.
+- [ ] Trang chỉnh số: đủ ô của Giorno, đổi số có tác dụng, nút Tầm đánh vẽ đúng.
+- [ ] Đo basicSpan (đang để 210 theo ORA!).
+- [ ] Đo tỉ lệ thắng nhiều trận hơn: hiện thắng Sale 90–95%, chỉ thắng Westwood 15–18%.
+- [ ] Quay GIF 6 chiêu sau khi lên web (tools/quay-chieu.mjs giorno).

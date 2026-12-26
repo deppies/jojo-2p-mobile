@@ -2,7 +2,7 @@
 
 <!-- File này do tools/sound-list.js tự viết, đừng sửa tay: chạy lại là mất. -->
 
-**Đã có tiếng: 111/172** (nhóm nên thêm trước: 7/13)
+**Đã có tiếng: 125/196** (nhóm nên thêm trước: 7/13)
 
 - ✅ **Đã có**: có file thật trong `src/audio/files/`, game đang dùng file đó.
 - ♻️ **Dùng lại**: chưa có file riêng, đang mượn file của tiếng khác; bỏ file riêng vào là tự thay.
@@ -62,7 +62,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `falling.mp3` | rơi xuống vực | 1,3 giây |
 | ⬜ Chưa có | `fall_out.mp3` | rớt khỏi map (OUT!) | 3 giây |
 
-## Trúng đòn (9/14)
+## Trúng đòn (10/15)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -75,6 +75,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `hit_stash.mp3` | đòn dồn vào người đang bị dừng thời gian | 0,8 giây |
 | ⬜ Chưa có | `stash_burst.mp3` | mọi đòn dồn nổ cùng lúc | 3,2 giây |
 | ✅ Đã có | `clash.mp3` | hai cú đấm chạm nhau (CLASH!) | 2,4 giây |
+| ♻️ Dùng lại clash_rush | `deflect.mp3` | cú đấm đánh bật một vật bay | 0,3 giây |
 | ✅ Đã có | `clash_rush.mp3` | hai loạt đấm liên hoàn chạm nhau, mỗi cú một tiếng | 0,3 giây |
 | ⬜ Chưa có | `fly.mp3` | bị đánh bay, xé gió | 0,9 giây |
 | ⬜ Chưa có | `thud.mp3` | rơi xuống đất sau khi bị đánh bay | 0,8 giây |
@@ -89,7 +90,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ♻️ Dùng lại punch_swing | `flurry_swing.mp3` | mỗi cú đấm liên hoàn đấm gió | 0,2 giây |
 | ♻️ Dùng lại hit_heavy | `punch_ground.mp3` | nắm đấm Stand chạm đất, tường | 1,4 giây |
 
-## Tiếng hô (8/8)
+## Tiếng hô (11/15)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -101,6 +102,13 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `muda_punch_hit.mp3` | MUDA! trúng, cú cuối của Muda Muda Rush trúng | 0,88 giây |
 | ✅ Đã có | `muda_rush.mp3` | Muda Muda Rush: giọng hô cả tràng | 2,93 giây |
 | ✅ Đã có | `muda_rush_hit.mp3` | Muda Muda Rush: loạt đấm trúng | 2,23 giây |
+| ✅ Đã có | `useless_punch.mp3` | USELESS!: giọng hô cả câu | 0,72 giây |
+| ⬜ Chưa có | `useless_punch_hit.mp3` | USELESS! trúng, cú cuối của Useless Rush trúng | 1,2 giây |
+| ✅ Đã có | `useless_sense.mp3` | Sensory Overload: giọng hô cả câu | 1,1 giây |
+| ✅ Đã có | `useless_rush.mp3` | Useless Rush: giọng hô cả tràng | 2,57 giây |
+| ⬜ Chưa có | `useless_rush_hit.mp3` | Useless Rush: loạt đấm trúng | 2,25 giây |
+| ⬜ Chưa có | `useless.mp3` | MUDA của Giorno: mỗi cú trong Useless Rush | 0,19 giây |
+| ⬜ Chưa có | `useless_big.mp3` | MUDAAA! của Giorno: cú đấm nặng, cú cuối của Useless Rush | 0,95 giây |
 
 ## Sale (12/13)
 
@@ -116,8 +124,8 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `trap_catch.mp3` | dính bẫy, bị ghim tay chân (LOCKED!) | 1,6 giây |
 | ♻️ Dùng lại trap_catch | `unpin.mp3` | thoát khỏi chỗ bị ghim | 0,8 giây |
 | ♻️ Dùng lại bullet_in | `bullet_up.mp3` | Tap Shot: đưa viên đạn lên | 0,5 giây |
-| ✅ Đã có | `slam_up.mp3` | Rubble Lock: đấm bật đá khỏi mặt đất | 3 giây |
-| ✅ Đã có | `rubble_break.mp3` | đá vỡ | 1,2 giây |
+| ✅ Đã có | `slam_up.mp3` | Rubble Lock: đấm bật đá khỏi mặt đất | 2,1 giây |
+| ✅ Đã có | `rubble_break.mp3` | đá vỡ | 0,75 giây |
 | ♻️ Dùng lại dry | `denied.mp3` | không dùng được (NOTHING LOCKED) | 0,45 giây |
 
 ## Ringo (13/15)
@@ -169,7 +177,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `inhale.mp3` | Inhale: gió hút vào | 2 giây, lặp |
 | ✅ Đã có | `inhale_in.mp3` | Inhale lấy hơi | 0,99 giây |
 
-## DIO (10/10)
+## DIO (11/11)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -179,20 +187,23 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `donut_fly.mp3` | Donut: The World bay ra sau lưng | 0,5 giây |
 | ✅ Đã có | `donut_hit.mp3` | Donut: đấm thủng bụng | 1,1 giây |
 | ✅ Đã có | `donut_pull.mp3` | Donut: rụt tay ra | 0,5 giây |
+| ♻️ Dùng lại stand_hit | `donut_break.mp3` | Donut bị phá, The World tan biến | 0,8 giây |
 | ✅ Đã có | `knife_ready.mp3` | rút dao | 0,8 giây |
 | ✅ Đã có | `knife_throw.mp3` | ném một lượt dao | 0,7 giây |
 | ✅ Đã có | `knife_stick.mp3` | dao cắm vào đất, tường | 0,6 giây |
 | ✅ Đã có | `blink.mp3` | Blink: thoắt biến mất | 1,2 giây |
 
-## Josuke (20/20)
+## Josuke (22/22)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `stand_out_josuke.mp3` | Crazy Diamond hiện ra | 0,62 giây |
+| ✅ Đã có | `restore.mp3` | Crazy Diamond chữa lành: mảnh tường, mảnh xe bay về ghép lại | 1,75 giây |
+| ✅ Đã có | `restore_quick.mp3` | Crazy Diamond chữa lành, bản ngắn: ghép xe lúc chạm đất, tim kính bị kéo về vết máu | 0,92 giây |
 | ♻️ Dùng lại punch_swing | `wall_wind.mp3` | Crazy Diamond co tay lấy đà đấm xuống đất | 0,4 giây |
-| ♻️ Dùng lại slam_up | `wall_up.mp3` | cú đấm cuối xuống đất, các mảnh bê tông bắn lên | 2,2 giây |
+| ✅ Đã có | `wall_up.mp3` | cú đấm cuối xuống đất, các mảnh bê tông bắn lên | 2,2 giây |
 | ♻️ Dùng lại rubble_break | `wall_join.mp3` | các mảnh bê tông ghép lại thành tường | 1,4 giây |
-| ♻️ Dùng lại slam_up | `wall_break.mp3` | tường bê tông vỡ tung thành các mảnh lớn | 2,6 giây |
+| ✅ Đã có | `wall_break.mp3` | tường bê tông vỡ tung thành các mảnh lớn | 2 giây |
 | ♻️ Dùng lại trap_catch | `jail.mp3` | đối thủ bị nhốt vào tường (SEALED!) | 1,9 giây |
 | ♻️ Dùng lại rubble_break | `wall_hit.mp3` | đòn đập vào tường bê tông | 0,55 giây |
 | ♻️ Dùng lại knife_throw | `blood_cut.mp3` | Blood Cutter: vẩy máu thành lưỡi liềm | 0,8 giây |
@@ -208,6 +219,24 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `bike_smash.mp3` | Crazy Diamond đập vỡ xe để nhảy lên | 0,72 giây |
 | ✅ Đã có | `bike_join.mp3` | ghép xe lại lúc chạm đất, rồ ga | 0,69 giây |
 | ✅ Đã có | `bike_bail.mp3` | Josuke bỏ xe cho nó tự lao đi | 2 giây |
+
+## Giorno (7/13)
+
+| Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
+|---|---|---|---|
+| ⬜ Chưa có | `stand_out_giorno.mp3` | Gold Experience hiện ra | 0,8 giây |
+| ♻️ Dùng lại punch_swing | `root_wind.mp3` | Root Surge: Gold Experience cúi xuống chạm đất | 0,4 giây |
+| ✅ Đã có | `root_grow.mp3` | Root Surge: rễ cây trồi lên, lao trên mặt đất | 1,72 giây |
+| ⬜ Chưa có | `root_hit.mp3` | Root Surge: rễ quật trúng người | 0,8 giây |
+| ✅ Đã có | `frog_born.mp3` | Life Giver: chạm vào áo, ếch sinh ra | 1,15 giây |
+| ⬜ Chưa có | `frog_hop.mp3` | ếch nhảy | 0,3 giây |
+| ⬜ Chưa có | `frog_land.mp3` | ếch đáp đất | 0,2 giây |
+| ♻️ Dùng lại donut_hit | `frog_squash.mp3` | Giorno đấm nát ếch của mình | 0,9 giây |
+| ⬜ Chưa có | `frog_die.mp3` | ếch chết, trở lại thành vật | 0,6 giây |
+| ♻️ Dùng lại launch | `reflect.mp3` | đánh trúng sinh vật, đòn dội lại người đánh | 0,9 giây |
+| ✅ Đã có | `soul_out.mp3` | Sensory Overload: hồn bị đấm bật khỏi xác | 1,44 giây |
+| ⬜ Chưa có | `soul_back.mp3` | hồn nhập lại vào xác | 0,6 giây |
+| ✅ Đã có | `self_heal.mp3` | Self Heal: đứng yên chữa lành | 2,1 giây |
 
 ## Thời gian (2/3)
 

@@ -34,13 +34,14 @@ Người dùng đã chốt (2026-12-24):
 
 Claude đặt, người dùng đã duyệt 2026-12-24:
 - Lúc dừng: hồi chiêu của Jotaro vẫn chạy, của đối thủ thì đứng. Vật bay, bẫy, cơ chế map đứng yên, chạm vào không sao; thời gian chạy lại mới có tác dụng. 6 giây tua của Ringo không tính quãng dừng.
-- Ora Ora Rush: đi chậm, đối thủ choáng tại chỗ, cú cuối Đánh bay, đòn nhẹ không cắt được (như Sale), nhưng KHÔNG chặn vật bay để giữ điểm yếu.
+- Ora Ora Rush: đi chậm, đối thủ choáng tại chỗ, cú cuối Đánh bay, đòn nhẹ không cắt được (như Sale). (Lúc đầu không chặn vật bay để giữ điểm yếu; đổi 2026-12-26, xem dòng dưới.)
 - Star Finger: đâm một mục tiêu; trúng người vẫn vươn hết chiều dài, xuyên qua bục mỏng (người dùng yêu cầu 2026-12-26; TUNE.finger.pierce, bề dày bục là thick trong plats), đất, vách, đồ dày thì chặn; tầm 450 (lúc đầu 350, sửa trên trang chỉnh số 2026-12-24); hụt thì hở khoảng 0,6 giây.
 - Inhale: tầm khoảng 400; Jotaro đứng yên lúc hít. Kéo đối thủ tới sát (TUNE.inhale.stop) thì tự dừng, không hít hết giờ (người dùng yêu cầu 2026-12-24). Đổi hướng được lúc đang hít, Jotaro được giảm 30% sát thương lúc hít (người dùng yêu cầu 2026-12-24; TUNE.inhale.turn, cut). Đòn nhẹ không cắt được, chỉ đòn mạnh cắt (người dùng chốt 2026-12-24).
 - Đầu Star Platinum to bằng đầu Jotaro (người dùng yêu cầu 2026-12-24; headScale 0.93).
 
 Thêm lúc viết mã, người dùng chưa xem:
 - Ora Ora Rush xoay hướng được lúc đang đấm, giống Kinetic Barrage (TUNE.rush.turn).
+- ORA! (đấm thường) và Ora Ora Rush đánh bật vật bay ở phía đang đấm, chúng bay đi hướng ngẫu nhiên nhưng luôn về phía đang đấm, giữ nguyên hiệu ứng bay lúc mới bắn ra, chỉ là hình, không gây sát thương (người dùng yêu cầu 2026-12-26). Áp dụng cho cả DIO và Josuke; Sale giữ nguyên là ghim lại. Vật có hại đang treo lúc dừng thời gian cũng đấm bay được, ai còn cử động thì đấm được. Mã: src/deflect.js.
 - Star Finger đâm trúng thì chỉ bận thêm 0,24 giây, không bị hở 0,6 giây như lúc hụt.
 - Đang bị dừng mà bấm dừng thời gian của mình thì không có động tác lấy đà (người đang đứng yên), sóng đảo màu chạy ngay.
 - Đòn dồn nổ ra: lực văng là TỔNG lực của mọi đòn đã trúng, tối đa 80 (hit.stashMax trong src/rules.js), không có mức tối thiểu (người dùng chốt 2026-12-26); bay theo hướng chung của các lực. DIO cũng vậy.

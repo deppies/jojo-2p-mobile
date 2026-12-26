@@ -136,7 +136,7 @@ export default class Controls {
 
   // Đọc joystick và các nút cảm ứng
   readTouch() {
-    const out = [0, 1].map(() => ({ vx: 0, vy: 0, held: false, btn: false, cyc: false }));
+    const out = [0, 1].map(() => ({ vx: 0, vy: 0, held: false, btn: false, hold: false, cyc: false }));
     for (const s of this.sticks) {
       const ptr = this.findPointer(s.pointerId);
       if (!ptr) {
@@ -160,6 +160,7 @@ export default class Controls {
       const ptr = this.findPointer(b.pointerId);
       if (!ptr) b.pointerId = null;
       out[b.p].btn = !!b.tapped;
+      out[b.p].hold = !!ptr;
       b.tapped = false;
       b.circle.setFillStyle(b.circle.fillColor, ptr ? 0.5 : 0.22);
     }
@@ -174,10 +175,10 @@ export default class Controls {
   }
 
   // Trả về điều khiển của 2 người: { move, jump, drop, basic, special, cycle, aim, dragging }
-  // basic/special/cycle chỉ đúng ở khung vừa kích hoạt.
+  // basic/special/cycle chỉ đúng ở khung vừa kích hoạt. hold: nút chiêu còn đang được giữ (máy không có trường này).
   // aim: hướng đánh (vector dài 1), null thì ra thẳng theo hướng mặt. dragging: đang kéo joystick có hướng (để vẽ mũi tên).
   read(now) {
-    const none = { vx: 0, vy: 0, held: false, btn: false, cyc: false };
+    const none = { vx: 0, vy: 0, held: false, btn: false, hold: false, cyc: false };
     const touch = this.touch ? this.readTouch() : [none, none];
     return [0, 1].map((i) => {
       const k = this.keys[i];
@@ -238,7 +239,7 @@ export default class Controls {
       const special = edge('kAction', k.action.isDown) || t.btn;
       const cycle = edge('kCycle', k.cycle.isDown) || t.cyc;
 
-      return { move, jump, drop, duck, basic, special: !!special, cycle: !!cycle, aim, dragging: !!stick };
+      return { move, jump, drop, duck, basic, special: !!special, hold: k.action.isDown || t.hold, cycle: !!cycle, aim, dragging: !!stick };
     });
   }
 

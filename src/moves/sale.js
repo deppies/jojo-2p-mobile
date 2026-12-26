@@ -15,6 +15,7 @@ import { showReach } from '../reach.js';
 import { flash, starShape } from '../barrage.js';
 import { aiOf } from '../aisense.js';
 import { sureRush } from '../comsharp.js';
+import { punchedAt } from '../deflect.js';
 import { sfx } from '../audio/sfx.js';
 import { flurryLine, gapTo, inFlurry, mix, out3, punchImpact, seg, standLegs, startFlurry, stepFlurry, unit } from '../flurry.js';
 
@@ -42,7 +43,7 @@ export const TUNE = {
   // Vật bị ghim giữa trời (đạn, thiên thạch, vật của map)
   pin: {
     speed: 30, // tốc độ bay đi lúc được thả
-    hold: 10000, // ghim bấy lâu rồi rơi xuống (ms)
+    hold: 10000, // ghim bấy lâu; hết giờ thì vật đã gõ tự bắn đi, chưa gõ thì rơi xuống (ms)
   },
   // Nội tại: đứng gần vật đang bị ghim thì Kraft Work tự gõ, đầy vật này mới sang vật kia. Gõ dở thì thả ra yếu hơn theo tỉ lệ, gõ đầy thì trả đúng sát thương gốc
   tap: {
@@ -192,13 +193,16 @@ function launch(scene, p, f) {
   blast(scene, p, u);
 }
 
+// Một vật hết bị ghim (Release hay hết giờ): đã gõ thì bắn đi, chưa gõ và đá Rubble Lock thì rơi xuống
+export function unpin(scene, p, f) {
+  if (!isRubble(p) && tapped(p)) launch(scene, p, f);
+  else scene.dropProjectile(p);
+}
+
 // Mọi vật đang ghim của f cùng được thả một lúc
 function releaseAll(scene, f) {
   const list = scene.projectiles.filter(mine(f));
-  for (const p of list) {
-    if (!isRubble(p) && tapped(p)) launch(scene, p, f);
-    else scene.dropProjectile(p);
-  }
+  for (const p of list) unpin(scene, p, f);
   scene.cameras.main.shake(190, 0.013);
   scene.hitstop(120); // cả trận khựng theo tiếng búng, rồi mọi thứ cùng bung đi
 }
@@ -447,20 +451,14 @@ function stepTap(f, scene, now, dt) {
 export function stepBarrage(scene, f, now) {
   const { half } = TUNE.barrage;
   const [a, b] = flurryLine(f);
-  const { aim } = f.attack;
-  // Chỉ chặn phía đang đấm: vật bay tới từ sau lưng thì trúng người như thường (người dùng yêu cầu 2026-12-24)
-  const behind = (p) => (p.x - a.x) * aim.x + (p.y - a.y) * aim.y < 0;
-  // Vật bay lọt vào vùng đấm (kể cả ở khung kế tiếp, vì đạn rất nhanh) thì bị ghim
+  // Vật bay lọt vào vùng đấm thì bị ghim
   for (const p of scene.projectiles) {
-    if (p.dead || p.pinned || p.star || isRubble(p) || behind(p) || scene.ownLoose(f, p)) continue;
-    for (const k of [0, 0.25, 0.5, 0.75, 1]) {
-      const q = { x: p.x + p.vx * k, y: p.y + p.vy * k };
-      if (gapTo(q, a, b) > half + p.r + 8) continue;
-      Object.assign(p, q);
-      scene.pinProjectile(p, f, now, TUNE.pin.hold);
-      scene.burst(p.x, p.y, Math.min(p.r, 60) + 6, GREEN);
-      break;
-    }
+    if (p.dead || p.pinned || p.star || isRubble(p) || scene.ownLoose(f, p)) continue;
+    const at = punchedAt(f, p);
+    if (!at) continue;
+    Object.assign(p, at);
+    scene.pinProjectile(p, f, now, TUNE.pin.hold);
+    scene.burst(p.x, p.y, Math.min(p.r, 60) + 6, GREEN);
   }
   stepFlurry(scene, f, now, () => {
     for (const p of scene.projectiles) {
@@ -1177,7 +1175,6 @@ const ai = {
   // Người khác dè chừng Sale
   catchesShots: true,
   // Đang đấm liên hoàn về phía me: đạn bắn tới bị ghim hết. Ở sau lưng hắn thì bắn được
-  blocksShots: (f, me, now) => inFlurry(f, now) && (me.x - f.x) * f.attack.aim.x + (me.torso.position.y - f.torso.position.y) * f.attack.aim.y > 0,
   // Tap Shot chốt hướng đúng lúc bắn: nhảy sát lúc đó (30 ms; 70 ms là quá sớm, đạn chốt theo người đã nhấc lên) thì viên đạn bay dưới chân
   danger(f, now) {
     const tap = tapShotIn(f, now);
