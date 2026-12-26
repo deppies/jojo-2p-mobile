@@ -51,6 +51,7 @@ export const TUNE = {
     lift: 0.55, // đòn chưa đủ mạnh, đánh ngang: hất lên bằng bấy nhiêu phần lực văng (lớn hơn thì bay cao hơn)
     air: 0.996, // đang bị đánh bay: sức cản không khí, mỗi khung hình giữ lại bấy nhiêu đà (gần 1 thì vòng cung đều như ngoài đời; nhỏ thì mất đà ngang rồi rơi thẳng đứng)
     land: 180, // rơi xuống đất sớm thì còn choáng thêm bấy lâu, không quá lock (ms)
+    stashMax: 80, // hết dừng thời gian: lực văng cộng dồn tối đa bấy nhiêu (chặn văng xuyên tường)
     lightMax: 2, // trúng quá bấy nhiêu đòn nhẹ liên tiếp thì đòn sau thành đòn hất văng (chống khoá choáng)
     lightMs: 900, // đòn nhẹ cách nhau dưới bấy lâu thì tính là liên tiếp (ms)
     knockLowHp: 0.45, // càng ít máu càng bay xa: hết máu thì bay xa thêm tỉ lệ này

@@ -27,7 +27,7 @@ Người dùng duyệt thêm (2026-12-24):
 - Tên đấm liên hoàn Muda Muda Rush, dừng thời gian The World. Thứ tự ô: 1 Muda Muda Rush, 2 Checkmate, 3 Blink, 4 The World.
 - Checkmate: The World hiện ra ném (theo ảnh WorldKnives). Lấy đà 0,25 giây, lượt hai cách lượt đầu 0,35 giây, thu tay 0,25 giây; quạt rộng khoảng 30 độ. Chỉ đòn mạnh cắt được. Dao gặp bục, vách thì cắm lại rồi mờ dần. Sale ghim được dao, cột Super Fly dội lại được.
 - Checkmate lúc dừng: đang hồi dở vẫn ném được; hết dừng thì hồi 12 giây tính từ lần ném cuối. Dao bay khoảng 150 rồi treo. Không trúng DIO.
-- Blink: lấy đà 0,2 giây; không đẩy joystick thì đi theo hướng mặt. Chỗ đến nằm trong khối đặc thì lùi về chỗ trống gần nhất trên đường đi. Tới nơi thì vận tốc về 0, rảnh tay ngay. KHÔNG dùng được lúc đang dừng thời gian (của ai cũng vậy).
+- Blink: KHÔNG có động tác tay, chỉ đứng yên rồi dịch chuyển (người dùng chốt 2026-12-26, trước đó khoanh hai tay trước ngực). Lấy đà 0,2 giây; không đẩy joystick thì đi theo hướng mặt. Chỗ đến nằm trong khối đặc thì lùi về chỗ trống gần nhất trên đường đi. Tới nơi thì vận tốc về 0, rảnh tay ngay. KHÔNG dùng được lúc đang dừng thời gian (của ai cũng vậy).
 - The World: lấy đà 0,5 giây, sóng đảo màu 1 giây, không gì cắt được, đầu trận dùng được ngay, như Jotaro.
 
 Donut (người dùng yêu cầu 2026-12-25, thay Breaker): là chiêu 3 trong lúc DIO đang dừng thời gian (Blink vốn không dùng được lúc đó). Đối thủ trong tầm thì The World bay ra sau lưng họ, đấm thủng bụng rồi rụt tay lại. Lúc dừng thời gian đấm thường là MUDA! như mọi khi.
@@ -47,3 +47,7 @@ Chi tiết lúc viết mã (Claude tự chọn, đổi được):
 Máy đấu máy trên CLASSIC 2026-12-24 (thắng – thua – hoà, mỗi cặp 40 trận): DIO – Sale 31 – 9, DIO – Westwood 25 – 15, DIO – Ringo 25 – 14 – 1, DIO – Jotaro 24 – 15 – 1. Cặp Sale lệch quá mức 30 – 70. Chưa chỉnh số, chờ người dùng quyết.
 
 Đo lại sau khi có Breaker và ba mức khó, NORMAL đấu NORMAL trên CLASSIC 2026-12-24 (40 trận mỗi cặp): DIO – Sale 33 – 7, DIO – Westwood 25 – 15, DIO – Ringo 20 – 20, DIO – Jotaro 27 – 13. Máy dùng Breaker 6 lần trong 7 lần dừng thời gian. Cặp Sale vẫn lệch quá mức 30 – 70, chờ người dùng quyết.
+
+## Máy: tính cách (2026-12-26)
+Ung dung, coi thường đối thủ khi đang hơn: ra đòn thong thả, ít né. Còn dưới 35% máu thì dùng mọi thủ đoạn: dồn chiêu, né nhiều.
+Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/dio.js.

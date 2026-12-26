@@ -11,6 +11,7 @@ import { BASE_H, gameWidth, watchScreenSize } from './screen.js';
 import { TUNE as RULES } from './rules.js';
 import { CHARACTERS } from './characters.js';
 import { initAudio } from './audio/engine.js';
+import { initMusic, musicState, nextSong, stepMusic } from './audio/music.js';
 import { loadSettings } from './settings.js';
 
 // Cấu hình game: cao 720, rộng 1280-2000 theo tỉ lệ màn hình để phủ kín, không hở hai bên (xem screen.js).
@@ -44,9 +45,21 @@ const config = {
 const game = new Phaser.Game(config);
 watchScreenSize(game);
 initAudio(loadSettings().volume);
+initMusic(loadSettings().music);
+// Nhạc nền: trong trận thì nhạc trận, còn lại nhạc menu; ngưng lúc tạm dừng và lúc dừng thời gian
+game.events.once('ready', () => {
+  const g = game.scene.getScene('GameScene');
+  g.events.on('create', nextSong);
+  game.events.on('step', () => {
+    const paused = game.scene.isPaused('GameScene');
+    const fight = paused || game.scene.isActive('GameScene');
+    stepMusic(fight ? 'battle' : 'menu', fight && (paused || !!g.stop));
+  });
+});
 if (import.meta.env.DEV) {
   // Chỉ để kiểm tra khi phát triển (không có trong bản game): skill web-game-playtest đọc trạng thái trận ở đây
   window.game = game;
+  window.musicState = musicState;
   // Số liệu từng nhân vật (khối TUNE đầu src/moves/<tên>.js, nhân vật mới có tune là tự vào đây): đổi trong Console là có tác dụng ngay, tải lại trang thì về như cũ
   window.TUNE = Object.fromEntries(CHARACTERS.filter((c) => c.tune).map((c) => [c.id, c.tune]));
   window.TUNE.rules = RULES; // luật chung (src/rules.js)

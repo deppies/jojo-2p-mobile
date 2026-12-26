@@ -61,3 +61,7 @@ Những chỗ Claude tự quyết lúc viết mã, người dùng chưa xác nh�
 - Cú đấm mạnh (DORA! hay cú cuối Dorarara Rush) làm tường vỡ hết ra thành các mảnh to. Tường tự hết giờ hay bị người khác phá: các mảnh đổ xuống, không làm đau ai.
 - Đồ được hồi phục (mảnh tường, xe máy lúc ghép, tim kính) có aura vàng, ghép xong thì tắt dần trong khoảng 1 giây (theo anime, design/ghi-chu/aura.md).
 - Xe máy to gấp 1,4 lần (BIG trong josuke.js), dài hơn chiều cao Josuke như ảnh gốc; tầm đâm tăng theo.
+
+## Máy: tính cách (2026-12-26)
+Vào trận thì bình tĩnh, quan sát, nhiều mưu (wiki: dựng khiên bê tông, đặt bẫy bằng mảnh vỡ): thấy đối thủ chạy vào thì chọn sẵn ô tường, dựng đúng lúc họ tới. Tường 0,5 → 0,8 lần mỗi trận, tỉ lệ thắng không đổi.
+Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/josuke.js.

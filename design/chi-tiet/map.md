@@ -66,7 +66,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 
 ## Quy tắc làm map
 - Bộ chạy map vẫn giữ ở src/stages/index.js để sau này thêm map; mỗi map một file trong src/stages/. Các quy tắc dưới đây dùng khi làm map mới.
-- Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên.
+- Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên. Bục là mặt trên của đồ dày (xe, thùng, nhà) thì khai báo thick (bề dày): dày hơn 60 thì Star Finger không xuyên được.
 - Cơ chế: mọi trạng thái nằm trong s (dữ liệu thuần, đếm bằng dt) để Mandom tua được. s.clock là đồng hồ của StageRunner, cơ chế không được ghi vào; đếm giờ riêng thì dùng tên khác.
   Đòn của map phải báo trước và né được; có advise() để máy biết tránh.
 - Nền vẽ một lần thành texture (src/art.js); phần động vẽ ít hình. src/lightarc.js giảm số đoạn của hình tròn cho nhẹ.

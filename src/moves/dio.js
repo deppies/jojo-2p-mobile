@@ -9,7 +9,7 @@ import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { negFlash } from '../timestop.js';
 import { startCast } from './jotaro.js';
-import { goodStop, sureRush } from '../comsharp.js';
+import { goodStop, leadShot, sureRush } from '../comsharp.js';
 import { sfx } from '../audio/sfx.js';
 import { bleed } from '../blood.js';
 
@@ -86,12 +86,11 @@ export const TUNE = {
   },
   // The World: dừng thời gian. Không gì cắt được. Đòn trúng người đang bị dừng dồn lại, hết giờ nổ cùng lúc
   world: {
-    cooldown: 30000, // hồi chiêu, tính từ lúc tung (ms)
+    cooldown: 45000, // hồi chiêu, tính từ lúc tung (ms)
     range: 2000, // máy chỉ tung khi đối thủ trong tầm này
-    windup: 500, // lấy đà (ms)
+    windup: 1500, // lấy đà (ms)
     wave: 1000, // sóng đảo màu, cả hai đứng yên, chưa tính vào thời gian dừng (ms)
     ms: 5000, // dừng bấy lâu (ms)
-    knock: 20, // lực đánh bay khi các đòn dồn lại nổ (đòn nào mạnh hơn thì lấy theo đòn đó)
   },
 };
 // ======================================================================
@@ -437,7 +436,7 @@ export function drawKnivesInHand(g, f, now, pose) {
   for (const k of [-0.6, -0.3, 0, 0.3, 0.6]) ITEMS.dio.knife(px({ x: h.x + Math.cos(base + k) * 15, y: h.y - Math.sin(base + k) * 15 }, base + k, 1.15));
 }
 
-// DIO: chỉ tay theo hướng ném; lấy đà dừng thời gian thì dang tay trước ra; lấy đà Blink thì khoanh tay trước ngực
+// DIO: chỉ tay theo hướng ném; lấy đà dừng thời gian thì dang tay trước ra. Blink không có động tác tay (người dùng chốt 2026-12-26)
 export function dioHand(f, s, now) {
   if (f.char.id !== 'dio') return null;
   const atk = f.attack;
@@ -452,14 +451,13 @@ export function dioHand(f, s, now) {
     const k = out3(seg(now - (atk.start - atk.windup), 0, 200)) * (1 - seg(now, atk.end - TUNE.donut.back, atk.end));
     return front ? mix({ x: f.x + f.face * 12, y: sh.y + 44 }, { x: sh.x + f.face * 49, y: sh.y - 6 }, k) : null;
   }
-  if (atk?.blink) return { x: sh.x + f.face * (front ? 10 : 22), y: sh.y + (front ? 26 : 18) };
   if (front && throwing(f, now)) return { x: sh.x + atk.aim.x * 50, y: sh.y + atk.aim.y * 50 };
   return null;
 }
 
 // ---------- Máy điều khiển DIO ----------
 // Chọn chiêu: { slot, odds: tỉ lệ tung mỗi khung hình, now: tung ngay }; null: chưa có chiêu nào hợp lúc này
-export function dioPlan(me, foe, gap, now) {
+function dioPlan(me, foe, gap, now) {
   const ready = (i) => me.specialReady(now, i) >= 1;
   const dy = Math.abs(foe.torso.position.y - me.torso.position.y);
   const rush = (me.readyAts[0] || 0) < now + 2500;
@@ -481,7 +479,7 @@ export function dioPlan(me, foe, gap, now) {
 }
 
 // Đang dừng thời gian, đối thủ đứng yên: trong tầm thì Donut, rồi đấm liên hoàn, rồi ném dao liên tục. Trả về chiêu muốn chọn (hoặc -1)
-export function dioStop(me, foe, now, out, scene) {
+function dioStop(me, foe, now, out, scene) {
   const gap = Math.abs(foe.x - me.x);
   const up = me.torso.position.y - foe.torso.position.y; // dương: đối thủ ở trên
   const d = Math.hypot(gap, up);
@@ -510,13 +508,25 @@ export function dioStop(me, foe, now, out, scene) {
   return -1;
 }
 
-// Đang rơi xuống vực mà Blink dùng được: thoắt chéo lên về phía đất liền. Trả về hướng, hoặc null
-export function dioRescue(me, now, scene) {
+// Đang rơi xuống vực mà Blink dùng được: thoắt chéo lên về phía đất liền. Trả về { slot, aim } hay null
+function dioRescue(me, now, scene) {
   const t = scene.terrain;
   const { x, y } = me.torso.position;
   if (scene.stop || me.torso.velocity.y < 3 || y < 480 || !t.isPit(x) || t.platUnder(me, x, y + FEET) || me.isStunned(now) || me.specialReady(now, 2) < 1) return null;
-  return unit(t.safeX(x) - x, -200);
+  return { slot: 2, aim: unit(t.safeX(x) - x, -200) };
 }
+
+// Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
+const ai = {
+  plan: dioPlan,
+  // Ung dung, coi thường đối thủ khi đang hơn; sắp thua thì dùng mọi thủ đoạn, dồn chiêu
+  temper: (me) => (me.hp < me.maxHp * 0.35 ? { wait: 0.6, cast: 1.6, dodge: 1.2 } : { wait: 1.2, think: 1.3, dodge: 0.8 }),
+  stop: dioStop,
+  rescue: dioRescue,
+  aim: (me, foe, now, out) => (throwing(me, now) || (out.special && me.slot === 1) ? leadShot(me, foe, 20, out.special ? 250 : 0) : undefined), // dao còn cầm thì cứ xoay đón đầu
+  // Người khác dè chừng DIO
+  attack: (atk) => (atk.knives ? { touch: false } : atk.blink ? { dodge: 0 } : null),
+};
 
 // ===================== KHAI BÁO NHÂN VẬT =====================
 // ---------- DIO (Phần 3), The World ----------
@@ -531,6 +541,7 @@ const stoppedByMe = (f) => !!f.scene.stop && !f.halted;
 const dio = {
   id: 'dio',
   tune: TUNE, // số liệu ở đầu file; trang design/chinh-so.html đọc và ghi khối này
+  ai,
   name: 'DIO',
   stand: 'The World',
   standColor: 0xffd24a,

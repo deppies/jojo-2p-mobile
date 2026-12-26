@@ -8,7 +8,7 @@ import { bleed } from '../blood.js';
 import { inFlurry, mix, out3, punchImpact, seg, standLegs, startFlurry, turnAim, unit } from '../flurry.js';
 import { castRay } from './sale.js';
 import { openFor } from '../aisense.js';
-import { goodStop, sureRush } from '../comsharp.js';
+import { goodStop, leadShot, sureRush } from '../comsharp.js';
 import { sfx } from '../audio/sfx.js';
 
 const M = Phaser.Physics.Matter.Matter;
@@ -46,7 +46,7 @@ export const TUNE = {
     turn: 400, // đẩy joystick lúc đang đấm: loạt đấm xoay theo nhanh bấy nhiêu (độ mỗi giây); cú cuối thì chốt hướng
     lag: 260, // thu tay (ms)
   },
-  // Star Finger: hai ngón tay vươn dài đâm thẳng, một mục tiêu, không xuyên bục hay vách. Hụt thì hở
+  // Star Finger: hai ngón tay vươn dài đâm thẳng, một mục tiêu. Trúng người vẫn vươn hết chiều dài, xuyên qua bục mỏng; đất, vách, bục dày thì chặn. Hụt thì hở
   finger: {
     cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     range: 410, // máy chỉ tung khi đối thủ trong tầm này
@@ -55,11 +55,12 @@ export const TUNE = {
     knock: 17, // lực đánh bay
     reach: 450, // đầu ngón tay với tới bấy nhiêu, tính từ thân Jotaro
     thick: 10, // bán kính vùng trúng quanh ngón tay
+    pierce: 60, // xuyên qua bục mỏng tới bấy nhiêu, dày hơn thì bị chặn (bề dày bục: thick trong plats của map)
     active: 160, // ngón tay có hiệu lực bấy lâu (ms)
     lag: 600, // đâm hụt: đứng yên, hở bấy lâu (ms)
     recover: 240, // đâm trúng: bận thêm bấy lâu thôi (ms)
   },
-  // Inhale: Star Platinum hít mạnh, kéo đối thủ ở hướng đang hít lại gần, đẩy joystick thì đổi hướng. Không gây sát thương, không kéo vật bay
+  // Inhale: Star Platinum hít mạnh, kéo đối thủ ở hướng đang hít lại gần, đẩy joystick thì đổi hướng. Ai đang bị hút thì chỉ đi, nhảy được, không ra đòn được; hút xong hai bên ra đòn được cùng lúc. Không gây sát thương, không kéo vật bay
   inhale: {
     cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     range: 390, // máy chỉ tung khi đối thủ trong tầm này
@@ -77,10 +78,9 @@ export const TUNE = {
   world: {
     cooldown: 45000, // hồi chiêu, tính từ lúc tung (ms)
     range: 2000, // máy chỉ tung khi đối thủ trong tầm này
-    windup: 500, // lấy đà (ms)
+    windup: 1500, // lấy đà (ms)
     wave: 1000, // sóng đảo màu, cả hai đứng yên, chưa tính vào thời gian dừng (ms)
     ms: 5000, // dừng bấy lâu (ms)
-    knock: 20, // lực đánh bay khi các đòn dồn lại nổ (đòn nào mạnh hơn thì lấy theo đòn đó)
   },
 };
 // ======================================================================
@@ -88,6 +88,7 @@ export const TUNE = {
 // Nhịp động tác (chỉ để vẽ, không ảnh hưởng cân bằng)
 const POKE = 70; // Star Finger: duỗi tay rồi ngón tay vươn hết trong bấy lâu
 const DRAW_BACK = 200; // thu tay, thu ngón tay về
+const HUSH = 60; // Inhale: khoá ra đòn gia hạn mỗi khung, dài hơn một khung hình là đủ
 const OPEN = 110; // dừng thời gian: bung tay ra trong bấy lâu cuối lúc lấy đà
 const CAST_KEEP = 420; // dừng xong Star Platinum còn giữ dáng bấy lâu
 const FISTS = { fist: 0x806ad6, dark: 0x4d3d94, cuff: 0x2f3b39, light: 0xb9aaf6, glow: VIOLET }; // màu nắm đấm Star Platinum
@@ -153,18 +154,17 @@ export function stepFinger(scene, f, now) {
   for (let k = 0; k <= 1; k += 0.1) showReach(scene, { c: [a.x + (tip.x - a.x) * k, a.y + (tip.y - a.y) * k, r], k: 'hit' });
   const touched = o.standTouch(tip.x, tip.y, r, now, a.x, a.y);
   if (!touched && !o.bodyTouch(tip.x, tip.y, r, a.x, a.y)) return;
-  // Ngón tay dừng lại trong người đối thủ
+  // Ngón tay xuyên qua người, vẫn vươn hết chiều dài; at: chỗ đâm vào
   const T = f.torso.position;
   const on = touched || { x: o.x, y: o.torso.position.y - 12 };
   const far = Math.max(60, (on.x - T.x) * atk.aim.x + (on.y - T.y + 28) * atk.aim.y);
   atk.done = true;
-  atk.len = Math.min(atk.len, far + 14);
   const at = { x: T.x + atk.aim.x * far, y: T.y - 28 + atk.aim.y * far };
   if (touched) scene.hitStand(o, touched, now);
   punchImpact(scene, { ...at, from: a }, 1.3, VIOLET);
   sfx(scene, 'bullet_hit', at.x);
   f.busyUntil = f.rootUntil = now + TUNE.finger.recover;
-  atk.end = now + TUNE.finger.recover;
+  atk.end = Math.max(now + TUNE.finger.recover, atk.start + POKE + 60 + DRAW_BACK); // đâm sát người cũng kịp thấy ngón tay dài hết cỡ rồi mới rụt
   const res = scene.applyHit(f, o, { damage: atk.damage, knock: atk.knock, special: true, dir: atk.dir, aim: atk.aim, blood: true }, now);
   if (!res.iframe && !res.stored && !res.redirected) bleed(scene, at.x, at.y, atk.aim.x, atk.aim.y, atk.damage);
 }
@@ -190,6 +190,7 @@ export function stepInhale(scene, f, now) {
   const d = Math.hypot(dx, dy);
   if (along <= 0 || d > B.reach || Math.abs(dy * u.x - dx * u.y) > B.half) return;
   if (d <= B.stop + 8) {
+    o.hushUntil = Math.max(now, start + 1) + B.lag; // hai bên rảnh tay cùng một lúc
     // Đã kéo tới sát (người đang chạy ngược thì còn hở vài điểm): ngừng hít, rảnh tay ngay
     const until = Math.max(now, start + 1);
     f.attack = { ...f.attack, until, end: until + B.lag }; // đổi cả object: bản lưu để tua vẫn giữ giờ cũ
@@ -197,6 +198,7 @@ export function stepInhale(scene, f, now) {
     f.rootUntil = Math.min(f.rootUntil, until);
     return;
   }
+  o.hushUntil = now + HUSH >= f.attack.until ? f.attack.end : now + HUSH; // đang bị hút: không ra đòn được; tuột khỏi luồng gió thì rảnh ngay
   const pull = Math.min(B.pull * Math.min(1, (now - start) / 120), d - B.stop); // luồng gió mạnh dần lúc đầu
   const [vx, vy] = [(-dx / d) * pull, (-dy / d) * pull];
   const ground = o.isGrounded();
@@ -237,8 +239,8 @@ export function fingerTip(f, b, now) {
   if (t < 0 || now >= atk.end) return null;
   const T = f.torso.position;
   if (!atk.len) {
-    // Chạm đất, vách hay bục thì ngón tay chỉ dài tới đó
-    const wall = castRay(f, atk.aim, -28, TUNE.finger.reach);
+    // Chạm đất, vách hay bục dày thì ngón tay chỉ dài tới đó
+    const wall = castRay(f, atk.aim, -28, TUNE.finger.reach, TUNE.finger.pierce);
     const d = wall ? Math.hypot(wall.x - T.x, wall.y - T.y + 28) : Infinity;
     atk.far = wall ? d - TUNE.finger.thick - 6 : TUNE.finger.reach; // đo trúng tới đây
     atk.len = wall ? Math.max(70, d - 4) : TUNE.finger.reach; // vẽ tới đây
@@ -526,7 +528,7 @@ export function castFlash(scene, x, y) {
 
 // ---------- Máy điều khiển Jotaro ----------
 // Chọn chiêu: { slot, odds: tỉ lệ tung mỗi khung hình, now: tung ngay }; null: chưa có chiêu nào hợp lúc này
-export function jotaroPlan(me, foe, gap, now) {
+function jotaroPlan(me, foe, gap, now) {
   const ready = (i) => me.specialReady(now, i) >= 1;
   const soon = (i, ms) => (me.readyAts[i] || 0) < now + ms;
   const dy = Math.abs(foe.torso.position.y - me.torso.position.y);
@@ -558,7 +560,7 @@ export function jotaroPlan(me, foe, gap, now) {
 }
 
 // Đang dừng thời gian, đối thủ đứng yên: chạy lại sát người mà dồn đòn. Trả về chiêu muốn chọn (hoặc -1)
-export function stopSteer(me, foe, now, out) {
+function stopSteer(me, foe, now, out) {
   const gap = Math.abs(foe.x - me.x);
   const dir = Math.sign(foe.x - me.x) || 1;
   const up = me.torso.position.y - foe.torso.position.y; // dương: đối thủ ở trên
@@ -576,6 +578,23 @@ export function stopSteer(me, foe, now, out) {
   return want;
 }
 
+// Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
+const ai = {
+  plan: jotaroPlan,
+  temper: () => ({ think: 1.2, punish: 1.4, wait: 0.9 }), // lạnh, ít đổi ý, đọc đối thủ: chờ họ đánh hụt là phạt
+  stop: stopSteer,
+  aim: (me, foe, now, out) => (out.special && me.slot === 1 ? leadShot(me, foe, 200, 500) : undefined), // Star Finger
+  channeling: inhaling,
+  // Người khác dè chừng Jotaro
+  danger(f, now) {
+    const atk = f.attack;
+    if (atk?.inhale && now < atk.until) return { key: `i${atk.no}`, far: 430 };
+    // Star Finger: đâm một đường thẳng đã chốt, lùi không kịp, phải nhảy qua
+    return atk?.finger && now < atk.start ? { key: `s${atk.no}`, leap: atk.start - 190 } : null;
+  },
+  attack: (atk) => (atk.finger ? { slip: false, dodge: 0, known: 0 } : atk.inhale ? { slip: false, touch: false, dodge: 0 } : null),
+};
+
 // ===================== KHAI BÁO NHÂN VẬT =====================
 // ---------- Jotaro Kujo (Phần 3) — Star Platinum ----------
 // Stand cận chiến mạnh, nhanh, chính xác. Lối chơi: áp sát rồi dồn đòn; sợ kẻ đánh xa.
@@ -589,6 +608,7 @@ const GAIT = {
 const jotaro = {
   id: 'jotaro',
   tune: TUNE, // số liệu ở đầu file; trang design/chinh-so.html đọc và ghi khối này
+  ai,
   name: 'Jotaro Kujo',
   stand: 'Star Platinum',
   standColor: 0xa78bff,

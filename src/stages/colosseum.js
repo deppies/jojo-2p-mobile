@@ -589,7 +589,7 @@ function near(a, w, bottom) {
   for (const [x, y, n, h] of [[545, FLOOR, 9, 24], [1545, FLOOR, 8, 22], [L1.x + 14, L2.y, 7, 20], [1345, FLOOR, 6, 18], [R1.x + 40, R1.y, 6, 20], [940, MID.y, 5, 15]]) weeds(a, rnd, x, y + 2, n, h);
 }
 
-const spot = (o) => ({ x: o.x, y: o.y, w: o.w, draw() {} }); // chỗ đứng đã vẽ sẵn trong cảnh
+const spot = (o) => ({ x: o.x, y: o.y, w: o.w, thick: o.thick, draw() {} }); // chỗ đứng đã vẽ sẵn trong cảnh
 
 export const colosseum = {
   id: 'colosseum',
@@ -603,7 +603,7 @@ export const colosseum = {
   farTop: -200,
   spawns: [540, 1590],
   ground: [[0, L1.y], [L1.x, L1.y], [L1.x, L2.y], [L2.x, L2.y], [L2.x, FLOOR], [R1.x, FLOOR], [R1.x, R1.y], [W, R1.y]],
-  plats: [WALL_L, MID, MID_UP, DRUM, WALL_R].map(spot),
+  plats: [WALL_L, MID, MID_UP, { ...DRUM, thick: 70 }, WALL_R].map(spot),
   far,
   near,
   gimmick: requiem,

@@ -11,27 +11,18 @@
 // - Giữ khoảng cách (spacing): đứng ngoài tầm nhử đối thủ đánh hụt, thấy họ vừa đánh xong thì lao vào phạt. Mặc định chỉ HARD biết.
 // - Mức khó (EASY, NORMAL, HARD): chỉ khác độ nhanh, độ tinh và độ ngắm chuẩn, số ở rules.js (comEasy, comNormal, comHard).
 // - Chiêu đang chọn còn hồi mà chiêu khác đã xong thì bấm đổi chiêu; chọn xong thì ngắm một nhịp rồi tung.
+//
+// KHÔNG nhắc tên nhân vật hay chiêu riêng ở đây: cái gì riêng thì nằm trong khối `ai` của nhân vật (src/moves/<tên>.js, giải nghĩa từng mục ở đầu aisense.js).
 
-import { dodgeMeteor, grabNow, guardStand, shakeFree, westwoodPlan, westwoodSteer } from './moves/westwood.js';
-
-import { saleAdvice, salePlan } from './moves/sale.js';
-
-import { inhaling, jotaroPlan, stopSteer } from './moves/jotaro.js';
-
-import { dioPlan, dioRescue, dioStop } from './moves/dio.js';
-
-import { josukePlan, josukeSteer, josukeTrap, wallAhead } from './moves/josuke.js';
 import { inFlurry } from './flurry.js';
 
-import { barrageBlocks, dangerOf, openFor, underRocks } from './aisense.js';
+import { aiOf, askBoth, dangerOf, kindOf, openFor, shotsBlocked } from './aisense.js';
 
-import { leadShot, slip, sureHit } from './comsharp.js';
+import { slip, sureHit } from './comsharp.js';
 
 import { chance, setFrames } from './chance.js';
 
 import { TUNE as RULES } from './rules.js';
-
-import { deadeyeSoon, ringoMove, ringoPlan, ringoSteer } from './moves/ringo.js';
 
 // Mức khó -> khối số trong TUNE của rules.js (đọc lúc chạy, trang chỉnh số đổi là có ngay)
 const LEVEL_TUNE = { easy: 'comEasy', normal: 'comNormal', hard: 'comHard', expert: 'comExpert' };
@@ -64,14 +55,18 @@ export default class ComAI {
     this.seenDanger = ''; // chiêu nguy hiểm đang thấy, có để ý không, từ lúc nào thì phản ứng
     this.heed = false;
     this.heedAt = 0;
-    this.rewinds = 0; // Ringo: đã tua liền mấy lần, lần cuối lúc nào
+    this.rewinds = 0; // chiêu tua thời gian: đã tua liền mấy lần, lần cuối lúc nào
     this.rewoundAt = -1e9;
     this.knowUntil = 0; // vừa tua xong: đã biết trước chuyện sắp xảy ra
   }
 
   get skill() {
     const t = RULES[LEVEL_TUNE[this.level] || 'comNormal'];
-    return t.sharp && this.habits ? { ...t, ...this.habits } : t; // máy base: mỗi nhân vật một nết (char.habits trong src/moves/<tên>.js)
+    if (t.sharp) return this.habits ? { ...t, ...this.habits } : t; // máy base: mỗi nhân vật một nết (char.habits trong src/moves/<tên>.js)
+    if (!this.temper) return t;
+    const own = { ...t }; // các mức dưới: tính cách nhân lên số của mức khó (ai.temper)
+    for (const k in this.temper) own[k] *= this.temper[k];
+    return own;
   }
 
   // Tay không chuẩn tuyệt đối: hướng ngắm lệch vài độ tuỳ mức khó, đối thủ chạy hay nhảy nhanh thì lệch thêm
@@ -91,40 +86,45 @@ export default class ComAI {
     setFrames(now - this.lastRead);
     this.lastRead = now;
     this.habits = me?.char.habits;
+    this.temper = me && foe ? aiOf(me).temper?.(me, foe) : null;
     if (me) me.sharp = !!this.skill.sharp; // hàm chọn chiêu trong moves/*.js đọc: máy base dùng chiêu khôn hơn
+    const next = this.nextAttack;
     const out = this.think(me, foe, now, scene);
+    if (me && foe && inFlurry(me, now) && (me.attack.caught || me.attack.versus)) this.stick(out, me, foe, scene);
+    if (me && now < me.hushUntil && !me.gunMode) {
+      // Đang bị Inhale hút: bấm cũng không ra đòn, đợi hút xong
+      out.basic = out.special = false;
+      this.nextAttack = next;
+      this.chargeStart = -1;
+    }
     const care = me && foe && me.hp > 0 && !scene.stop ? this.wary(foe, now) : null;
     // Tua liền hai lần thì phải để trận trôi thêm vài giây, không thì cứ quay về đúng một chỗ mãi
-    if (out.special && me.special?.name === 'Six Second Rewind' && me.specialReady(now) >= 1 && now - this.rewoundAt > 1000) {
+    if (out.special && me.special?.rewindsTime && me.specialReady(now) >= 1 && now - this.rewoundAt > 1000) {
       this.rewinds = now - this.rewoundAt < 10000 ? this.rewinds + 1 : 1;
       this.rewoundAt = now;
     }
     if (care?.still && !me.callAt && (me.char.basic.damage || 0) < foe.hp) {
-      out.basic = out.special = false; // True Man's World: đánh vào là ăn đạn, đợi hết giờ chờ rồi mới vào
+      out.basic = out.special = false; // đánh vào là bị phản, đợi hết giờ chờ rồi mới vào
       this.chargeStart = -1;
     }
     if (care?.far && !me.gunMode && !me.callAt) {
-      // Đừng tự bước vào tầm đấm liên hoàn, luồng hút
+      // Đừng tự bước vào tầm chiêu nguy hiểm
       const side = Math.sign(foe.x - me.x) || 1;
       if (out.move === side && Math.abs(foe.x - me.x) < care.far + 40) out.move = 0;
     }
-    if (me?.sharp && foe && !me.halted) this.track(out, me, foe, now);
-    if (!out.aim && me && foe && (out.special || out.basic || inFlurry(me, now) || inhaling(me, now))) out.aim = this.blur(me.aimAt(foe), foe, now); // đang đấm liên hoàn hay đang hít thì xoay theo đối thủ
-    else if (out.aim && (me.gunMode === 'eye' || me.gunMode === 'fan')) out.aim = this.blur(out.aim, foe, now); // Ringo đang ngắm súng
+    if (me?.sharp && foe && !me.halted) out.aim = aiOf(me).aim?.(me, foe, now, out) || out.aim;
+    if (!out.aim && me && foe && (out.special || out.basic || inFlurry(me, now) || aiOf(me).channeling?.(me, now))) out.aim = this.blur(me.aimAt(foe), foe, now); // đang đấm liên hoàn hay giữ chiêu kéo dài thì xoay theo đối thủ
+    else if (out.aim && aiOf(me).shaky?.(me)) out.aim = this.blur(out.aim, foe, now); // đang ngắm súng
     return out;
   }
 
-  // Máy base: súng đang giơ, dao đang cầm thì cứ xoay đón đầu tới lúc rời tay; chiêu có đà dài thì nhắm chỗ đối thủ sắp tới
-  track(out, me, foe, now) {
-    const gun = me.char.gun && me.char.tune;
-    if (gun && (me.gunMode === 'quick' || (out.basic && !me.gunMode))) {
-      const wait = me.gunMode ? Math.max(0, me.drawAt + me.drawUp + me.drawAim - now) : 350;
-      out.aim = leadShot(me, foe, gun.basic.speed, wait);
-    } else if (gun && me.gunMode === 'eye') out.aim = leadShot(me, foe, gun.deadeye.speed, 0);
-    else if (gun && me.gunMode === 'fan') out.aim = leadShot(me, foe, gun.fan.speed, 0);
-    else if ((me.attack?.knives && now < me.attack.end) || (out.special && me.special?.name === 'Checkmate')) out.aim = leadShot(me, foe, 20, out.special ? 250 : 0);
-    else if (out.special && me.special?.name === 'Blood Cutter' && !me.jo.marked) out.aim = me.jo.cut ? leadShot(me, foe, me.char.tune.pebble.speed, me.char.tune.pebble.windup) : leadShot(me, foe, me.char.tune.cutter.speed, me.char.tune.cutter.windup);
-    else if (out.special && me.special?.name === 'Star Finger') out.aim = leadShot(me, foe, 200, 500);
+  // Đấm liên hoàn đang trúng (hay đang đấm chạm nhau): đứng lại, đối thủ sắp tuột khỏi tầm thì bước theo. Không bao giờ lùi
+  stick(out, me, foe, scene) {
+    const gap = Math.abs(foe.x - me.x);
+    const side = Math.sign(foe.x - me.x) || 1;
+    const trap = aiOf(me).pushing?.(me) && out.move === side; // đang ép đối thủ vào tường
+    if (!trap) out.move = gap > me.attack.B.reach - 45 && !this.gapAhead(scene, me, side, 45) ? side : 0;
+    out.jump = out.drop = out.duck = false;
   }
 
   // Đối thủ đang ra chiêu phải dè chừng và máy đã kịp nhận ra (mỗi chiêu chỉ nghĩ một lần)
@@ -187,7 +187,7 @@ export default class ComAI {
     if (scene.stop && (me.halted || foe.halted)) return this.inStop(me, foe, now, out, scene);
     this.stopSeen = null;
 
-    // Ringo vừa tua xong: nhớ đòn vừa ăn nên lùi ra ngay, mấy giây đầu né gần như chắc chắn
+    // Vừa tua thời gian xong: nhớ đòn vừa ăn nên lùi ra ngay, mấy giây đầu né gần như chắc chắn
     if (scene.history.length === 1 && now - this.rewoundAt < 4000) {
       this.knowUntil = now + 3500;
       this.retreatUntil = now + 600;
@@ -196,17 +196,13 @@ export default class ComAI {
       this.nextThink = 0;
     }
     const knows = now < this.knowUntil;
-    const gun = !!me.char.gun; // máy cầm Ringo: giữ khoảng cách mà bắn
-    if (gun && ringoSteer(me, foe, now, out)) return out; // đang gạt búa hay đang ngắm Deadeye
-    if (shakeFree(me, now, out) || westwoodSteer(me, foe, now, out)) return out; // bị khoá thì lắc; đang chọn hướng gọi thiên thạch
-    if (josukeSteer(me, foe, now, out, scene)) return out; // đang lái xe máy
-    const guard = me.char.id === 'westwood';
-    const jo = me.char.id === 'jotaro';
-    const dio = me.char.id === 'dio';
-    const jk = me.char.id === 'josuke';
-    const save = dio && dioRescue(me, now, scene); // đang rơi vực: thoắt lên bờ
+    const ai = aiOf(me); // lối đánh riêng của nhân vật mình cầm
+    const his = aiOf(foe); // phải dè chừng đối thủ này ra sao
+    const gun = !!me.char.gun; // tay súng: giữ khoảng cách mà bắn
+    if (ai.steer?.(me, foe, now, out, scene) || this.shakeFree(me, now, out)) return out; // đang tự lái (súng, xe, chọn hướng); bị khoá thì lắc
+    const save = ai.rescue?.(me, now, scene); // đang rơi vực: tự cứu
     if (save) {
-      if (me.slot === 2) Object.assign(out, { special: true, aim: save });
+      if (me.slot === save.slot) Object.assign(out, { special: true, aim: save.aim });
       else if (now >= this.nextCycle) {
         out.cycle = true;
         this.nextCycle = now + 90;
@@ -214,11 +210,11 @@ export default class ComAI {
       this.travel(out, me, now, scene);
       return out;
     }
-    const planned = gun || guard || jo || dio || jk || !!me.kw; // nhân vật có hàm tự chọn chiêu
+    const planned = !!ai.plan; // nhân vật có hàm tự chọn chiêu
     const gap = Math.abs(foe.x - me.x);
     const open = openFor(foe, now); // đối thủ còn hở bao lâu
-    let plan = gun ? ringoPlan(me, foe, gap, scene, !(this.rewinds >= 2 && now - this.rewoundAt < 10000)) : guard ? westwoodPlan(me, foe, gap, now) : jo ? jotaroPlan(me, foe, gap, now) : dio ? dioPlan(me, foe, gap, now) : jk ? josukePlan(me, foe, gap, now) : me.kw ? salePlan(me, foe, gap, now, scene) : null;
-    const trap = jk ? josukeTrap(me, foe, now) : null; // Josuke đang có tường, hay đang nhốt được đối thủ
+    let plan = ai.plan?.(me, foe, gap, now, scene, this) || null;
+    const trap = ai.trap?.(me, foe, now); // đang có tường, bẫy, hay đang nhốt được đối thủ
     if (trap) plan = null;
     if (plan?.slow && scene.stage.unsteady()) plan = null; // map sắp xoay, sắp ngủ gục: đừng bắt đầu chiêu phải đứng yên lâu
     if (plan && plan.slot !== me.slot && now >= this.nextCycle) {
@@ -243,7 +239,7 @@ export default class ComAI {
     const dy = foe.torso.position.y - me.torso.position.y; // âm: đối thủ ở trên
     const toward = Math.sign(dx) || 1;
     const kind = me.char.basic.kind;
-    const reach = kind === 'shot' ? 460 : kind === 'toss' ? 95 : me.char.standMelee ? 190 : 125; // tay súng (Ringo) đứng xa mà bắn
+    const reach = kind === 'shot' ? 460 : kind === 'toss' ? 95 : me.char.standMelee ? 190 : 125; // tay súng đứng xa mà bắn
     const ready1 = me.basicReady(now) >= 1;
 
     // Cơ chế của màn đang đe dọa: tránh trước đã
@@ -268,8 +264,8 @@ export default class ComAI {
       return out;
     }
 
-    // Thiên thạch của đối thủ đang vụt qua chỗ mình: chạy khỏi đường bay (thường không kịp thấy)
-    const rock = dodgeMeteor(scene, me);
+    // Vật lớn đang vụt qua chỗ mình: chạy khỏi đường bay (thường không kịp thấy)
+    const rock = askBoth(scene, 'incoming', me);
     if (rock && rock.id !== this.seenRock) {
       this.seenRock = rock.id;
       this.sawRock = Math.random() < this.skill.meteor;
@@ -283,8 +279,7 @@ export default class ComAI {
     if (trap) return this.playTrap(out, trap, me, now, scene);
     // Đạn bay ngang tầm đầu, ngực: có lúc kịp cúi (mỗi viên chỉ nghĩ một lần)
     const T = me.torso.position;
-    // (Sale thì không cúi: thân tự ghim đạn, đấm đón còn lời hơn)
-    const shot = !me.kw && scene.projectiles.find((p) => p.owner !== me && !p.pinned && !p.falling && !p.harmless && p.kind !== 'meteor' && Math.sign(p.vx) === Math.sign(me.x - p.x) && Math.abs(p.vx) > 3 && Math.abs(me.x - p.x) < 420 && Math.abs(p.vy) < Math.abs(p.vx) * 0.3 && p.y < T.y - 5 && p.y > T.y - 80);
+    const shot = !ai.noDuck && scene.projectiles.find((p) => p.owner !== me && !p.pinned && !p.falling && !p.harmless && p.kind !== 'meteor' && Math.sign(p.vx) === Math.sign(me.x - p.x) && Math.abs(p.vx) > 3 && Math.abs(me.x - p.x) < 420 && Math.abs(p.vy) < Math.abs(p.vx) * 0.3 && p.y < T.y - 5 && p.y > T.y - 80);
     if (shot && shot.id !== this.seenShot) {
       this.seenShot = shot.id;
       if (Math.random() < this.skill.duck) this.duckUntil = now + 380;
@@ -293,14 +288,14 @@ export default class ComAI {
       out.duck = true;
       return out;
     }
-    // Đang bị đánh mà đã có sẵn vật để thả: máy cầm Sale bấm Release luôn
-    if (me.kw && plan?.now && plan.slot === 1 && me.slot === 1 && (me.isStunned(now) || now < me.staggerUntil) && chance(0.05)) {
+    // Đang bị đánh mà có chiêu bấm được cả lúc đó: tung luôn
+    if (me.special?.anytime && plan?.now && plan.slot === me.slot && (me.isStunned(now) || now < me.staggerUntil) && chance(0.05)) {
       out.special = true;
       return out;
     }
     // Chiêu nguy hiểm của đối thủ: chạy khỏi tầm, hay nhảy qua
     const care = this.wary(foe, now);
-    if (care && !me.isStunned(now) && !me.gripTarget && !me.gunMode && !inFlurry(me, now) && !inhaling(me, now)) {
+    if (care && !me.isStunned(now) && !me.gripTarget && !me.gunMode && !inFlurry(me, now) && !ai.channeling?.(me, now)) {
       if (care.leap && (dist < 480 || care.wide) && now >= care.leap) this.tryJump(out, me, now);
       if (care.far && dist < care.far) {
         this.chargeStart = -1;
@@ -310,17 +305,17 @@ export default class ComAI {
       }
     }
 
-    // Sale: ghim đạn đang lao tới, đặt bẫy, đứng lại bên vật đang bị ghim cho Kraft Work gõ
-    const sale = saleAdvice(me, foe, now, scene);
-    if (sale && sale.basic && this.chargeStart < 0) {
+    // Lời khuyên riêng của nhân vật: đấm đón vật bay, đặt bẫy, đứng lại chỗ nào
+    const tip2 = ai.advice?.(me, foe, now, scene);
+    if (tip2?.basic && this.chargeStart < 0) {
       out.basic = true;
-      out.aim = sale.aim || null;
+      out.aim = tip2.aim || null;
       this.nextAttack = now + 300;
       return out;
     }
 
     // Máy base: thấy đối thủ lấy đà là nhảy ra khỏi tầm tay
-    const stand = gun && plan?.duel && plan.slot === me.slot; // Ringo sắp nhận đòn để bắn trả: đứng lại
+    const stand = plan?.duel && plan.slot === me.slot; // sắp nhận đòn để phản: đứng lại
     const away = me.sharp && !stand && slip(this, me, foe, now, scene);
     if (away) {
       this.chargeStart = -1;
@@ -329,15 +324,18 @@ export default class ComAI {
       return out;
     }
 
-    // Thấy đối thủ vừa ra đòn ở gần (hay sắp ăn Deadeye): sau một nhịp phản ứng, có lúc lùi ra né
+    // Thấy đối thủ vừa ra đòn ở gần (hay sắp ăn phát bắn mạnh): sau một nhịp phản ứng, có lúc lùi ra né
     const atk = foe.attack;
     if (atk && now < atk.until && atk.no !== this.seenAttack) {
       this.seenAttack = atk.no;
       const near = dist < (atk.special ? 420 : 230);
-      if (near && Math.random() < (knows && !atk.finger ? 0.95 : atk.finger || atk.flurry || atk.inhale || atk.blink ? 0 : (atk.special ? 0.6 : me.kw ? 0.55 : 0.42) * this.skill.dodge)) this.dodgeFrom = now + (knows ? 60 : this.skill.react);
+      const kind = kindOf(foe);
+      const odds = kind.dodge ?? (atk.flurry ? 0 : atk.special ? 0.6 : ai.dodge ?? 0.42);
+      if (near && Math.random() < (knows ? kind.known ?? 0.95 : odds * this.skill.dodge)) this.dodgeFrom = now + (knows ? 60 : this.skill.react);
     }
-    if (deadeyeSoon(foe, now) && foe.drawAt !== this.seenDraw) {
-      this.seenDraw = foe.drawAt;
+    const boom = his.shotSoon?.(foe, now);
+    if (boom && boom !== this.seenDraw) {
+      this.seenDraw = boom;
       if (Math.random() < 0.55 * this.skill.dodge) this.dodgeFrom = now + this.skill.react;
     }
     if (this.dodgeFrom && now >= this.dodgeFrom) {
@@ -367,12 +365,12 @@ export default class ComAI {
 
     if (now >= this.nextThink) {
       this.nextThink = now + this.skill.think + Math.random() * 120;
-      const hot = foe.kw && scene.projectiles.some((p) => p.pinned && !p.dead && p.owner === foe && p.kind !== 'rubble'); // Sale đang ghim vật, sắp thả trả
+      const hot = his.loaded?.(foe, scene); // đối thủ có vật treo sẵn, sắp thả tới
       const shove = foe.isStunned(now) && dist > reach * 0.85; // vừa đánh văng được: đuổi theo
       if (now < this.retreatUntil) this.move = -toward;
-      else if (gun) this.move = ringoMove(dist, toward, me, scene);
+      else if (ai.move) this.move = ai.move(dist, toward, me, scene);
       else if ((open > this.skill.open && ready1) || shove) this.move = dist > reach * 0.7 ? toward : 0;
-      else if ((gun || !ready1) && underRocks(scene, me)) this.move = -toward; // đá của Sale treo trên đầu: ra chỗ khác mà chờ
+      else if ((gun || !ready1) && askBoth(scene, 'overhead', me)) this.move = -toward; // đồ của đối thủ treo trên đầu: ra chỗ khác mà chờ
       else if (!ready1 && kind !== 'shot' && me.basicReadyAt - now > 500 && dist < 260) this.move = Math.random() < 0.6 ? -toward : 0;
       else if (dist > reach * 0.85) this.move = toward;
       else if (dist < 60) this.move = -toward;
@@ -387,12 +385,12 @@ export default class ComAI {
       if (hot && dist > 150 && Math.random() < 0.15) this.wantJump = true;
       this.wantDrop = dy > 95 && dist < 300;
     }
-    const spot = guard ? guardStand(me, foe, now) : null; // Westwood: đứng sao cho đối thủ nằm trên đường thiên thạch
-    out.move = sale?.stay ? sale.move : spot ? spot.move : this.move;
-    const lane = gun || sale?.stay || spot ? null : this.spacing(me, foe, dist, toward, now, scene);
+    const spot = ai.stand?.(me, foe, now); // chỗ nên đứng
+    out.move = tip2?.stay ? tip2.move : spot ? spot.move : this.move;
+    const lane = gun || tip2?.stay || spot ? null : this.spacing(me, foe, dist, toward, now, scene);
     if (lane && (lane.rush || now >= this.retreatUntil)) out.move = lane.move;
     if (spot?.jump) this.tryJump(out, me, now);
-    if (sale?.stay) this.wantJump = this.wantDrop = false;
+    if (tip2?.stay) this.wantJump = this.wantDrop = false;
     if (this.wantDrop) out.drop = true;
     if (this.wantJump) {
       this.tryJump(out, me, now);
@@ -413,12 +411,25 @@ export default class ComAI {
       this.chargeStart = now;
       return out;
     }
-    if (gun && barrageBlocks(foe, me, now)) return out; // đấm liên hoàn của Sale ghim hết đạn từ phía trước: đừng cho không
+    if (gun && shotsBlocked(foe, me, now)) return out; // đối thủ đang chặn hết đạn: đừng cho không
     if ((dist < reach || (me.sharp && dist < 260)) && (now >= this.nextAttack || (open > this.skill.open && now >= this.nextAttack - 250)) && (!plan?.close || chance(0.02))) this.attack(out, me, foe, now, dy, false);
     return out;
   }
 
-  // Làm theo josukeTrap; đổi việc thì phải qua một nhịp phản ứng, mức khó thấp thì bấm chậm hơn
+  // Đang bị khoá thì lắc joystick, không đều tay bằng người lắc giỏi
+  shakeFree(me, now, out) {
+    if (!me.heldBy) return false;
+    out.aim = { x: Math.floor(now / 190) % 2 ? 1 : -1, y: 0 };
+    out.dragging = Math.floor(now / 700) % 7 !== 0;
+    return true;
+  }
+
+  // Còn nên tua thời gian không: tua liền hai lần thì để trận trôi thêm đã (plan của nhân vật hỏi)
+  mayRewind(now) {
+    return !(this.rewinds >= 2 && now - this.rewoundAt < 10000);
+  }
+
+  // Làm theo ai.trap; đổi việc thì phải qua một nhịp phản ứng, mức khó thấp thì bấm chậm hơn
   playTrap(out, trap, me, now, scene) {
     this.chargeStart = -1;
     const key = `${trap.slot ?? '-'}${!!trap.basic}`;
@@ -450,7 +461,7 @@ export default class ComAI {
       this.nextCycle = now + 120 + Math.random() * 100;
     };
     if (!me.halted) {
-      cycleTo(me.char.id === 'dio' ? dioStop(me, foe, now, out, scene) : stopSteer(me, foe, now, out));
+      cycleTo((aiOf(me).stop || this.stopPlain)(me, foe, now, out, scene));
       this.travel(out, me, now, scene);
       return out;
     }
@@ -465,12 +476,25 @@ export default class ComAI {
     return out;
   }
 
+  // Mình đang dừng thời gian mà nhân vật không khai ai.stop: chạy lại sát người, chiêu nào sẵn và vừa tầm thì tung, không thì đánh thường
+  stopPlain(me, foe, now, out) {
+    const gap = Math.abs(foe.x - me.x);
+    const d = Math.hypot(gap, foe.torso.position.y - me.torso.position.y);
+    out.move = gap > 96 ? Math.sign(foe.x - me.x) || 1 : 0;
+    if (now < me.busyUntil || inFlurry(me, now)) return -1;
+    const want = me.char.specials.findIndex((sp, i) => !sp.stopsTime && d < (sp.range || 0) * 0.85 && me.specialReady(now, i) >= 1);
+    if (want >= 0 && want === me.slot) out.special = true;
+    else if (want < 0 && d < 145 && me.basicReady(now) >= 1) out.basic = true;
+    if (out.special || out.basic) out.aim = me.aimAt(foe);
+    return want;
+  }
+
   // Dùng chiêu thường (tự nhắm đối thủ), hồi chiêu chưa xong thì thôi
   attack(out, me, foe, now, dy, rush) {
     if (me.basicReady(now) < 1) return;
     if (me.sharp && me.char.basicSpan) {
       const aim = sureHit(me, foe, now); // chưa chắc trúng thì đợi
-      if (!aim || (me.char.id === 'westwood' && !grabNow(me, now))) return;
+      if (!aim || aiOf(me).mayBasic?.(me, now) === false) return;
       out.aim = aim;
     } else if (Math.abs(dy) > 130 && me.char.basic.kind !== 'shot') return;
     out.basic = true;
@@ -504,6 +528,6 @@ export default class ComAI {
     if (!out.move) return;
     if (t.h(me.x + out.move * 48) < feet - 34) this.tryJump(out, me, now);
     if (this.gapAhead(scene, me, out.move, 80)) this.tryJump(out, me, now);
-    if (wallAhead(scene, me, out.move)) this.tryJump(out, me, now); // tường của Josuke: nhảy qua
+    if (askBoth(scene, 'obstacle', me, out.move)) this.tryJump(out, me, now); // tường do chiêu dựng lên: nhảy qua
   }
 }

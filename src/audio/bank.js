@@ -35,6 +35,7 @@ const hit = {
   hit_stash: { vi: 'đòn dồn vào người đang bị dừng thời gian', d: 0.8, v: 0.55 },
   stash_burst: { vi: 'mọi đòn dồn nổ cùng lúc', d: 3.2, v: 1, duck: 0.85 },
   clash: { vi: 'hai cú đấm chạm nhau (CLASH!)', d: 2.4, v: 1, duck: 0.8 },
+  clash_rush: { vi: 'hai loạt đấm liên hoàn chạm nhau, mỗi cú một tiếng', d: 0.3, v: 0.7, gap: 0.05 },
   fly: { vi: 'bị đánh bay, xé gió', d: 0.9, v: 0.42 },
   thud: { vi: 'rơi xuống đất sau khi bị đánh bay', d: 0.8, v: 0.6 },
   slam: { vi: 'đập vào tường, mặt đất, nứt (SLAM!)', d: 2.4, v: 1, duck: 0.7 },

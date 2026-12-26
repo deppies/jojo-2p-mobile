@@ -20,6 +20,7 @@ import { drawCylinder } from './moves/ringo.js';
 import { inhaleGuard, oraImpact, stepFinger, stepInhale } from './moves/jotaro.js';
 import { drawKnifeTrail, stepBlink, stepHung, stepDonut, stepKnives, stickKnife } from './moves/dio.js';
 import { bikeHit, boomLoose, drawJosukeBack, drawJosukeFront, drawJosukeShot, dropBike, jailBlow, rushSeal, rushWall, steerHeart, stepJosuke, stepJosukeMove, stepLoose, strikeWalls, syncWalls, wallCatch } from './moves/josuke.js';
+import { stepClash } from './clash.js';
 import { punchImpact, stepActing, stepFlurry } from './flurry.js';
 import { clearStop, drawStop, haltedInput, newStopArt, stashHit, stepStop } from './timestop.js';
 import { showReach } from './reach.js';
@@ -51,8 +52,6 @@ const CAM_TOP = -1000;
 const HITSTOP_LIGHT = 45;
 const HITSTOP_HEAVY = 85;
 const HITSTOP_PERFECT = 130;
-const CLASH_CD_MS = 4000; // vừa CLASH xong thì bấy lâu sau mới CLASH lại được
-const CLASH_MS = 80; // hai cú đấm ra gần như cùng lúc mà chạm nhau: CLASH
 const EDGE = 24; // đạn và thiên thạch xuất hiện, khựng lại cách rìa map ít nhất bấy nhiêu (ngoài rìa thì camera không thấy)
 const CAM_TURN_MS = 850; // map xoay vì trọng lực đổi chiều trong bao lâu
 
@@ -535,33 +534,9 @@ export default class GameScene extends Phaser.Scene {
     this.applyHit(attacker, target, atk, now);
   }
 
-  // Hai cú đấm ra gần như cùng lúc, mặt đối mặt: CLASH, cả hai bật ra không ai mất máu
-  clash(attacker, target, atk, now) {
-    const o = target.attack;
-    if (now < this.clashAt || !atk.basic || atk.no === undefined || !o || !o.basic || o.until <= now) return false;
-    if (Math.abs((atk.start ?? 0) - o.start) > CLASH_MS || attacker.face !== -target.face) return false;
-    this.clashAt = now + CLASH_CD_MS;
-    for (const f of [attacker, target]) {
-      f.attack = null;
-      f.staggerUntil = now + 160;
-      f.cooldownUntil = now + 160;
-      f.launch(-f.face * 9, -2);
-    }
-    const x = (attacker.x + target.x) / 2;
-    const y = (attacker.torso.position.y + target.torso.position.y) / 2 - 20;
-    this.burst(x, y, 34, 0xffffff);
-    this.burst(x, y, 20, GOLD);
-    this.popText(attacker, 'CLASH!', '#ffffff');
-    sfx(this, 'clash', x);
-    this.cameras.main.shake(140, 0.008);
-    this.hitstop(HITSTOP_PERFECT);
-    return true;
-  }
-
   // Trả về kết quả của takeHit
   applyHit(attacker, target, atk, now) {
     if (target.halted) return stashHit(this, attacker, target, atk); // đang bị dừng thời gian: đòn dồn lại, hết giờ mới nổ
-    if (this.clash(attacker, target, atk, now)) return {};
     if (target.mods.shield && attacker !== target && now >= target.iframeUntil) {
       // Đứng trong ánh sáng Love Train: tai ương bị đẩy ngược về phía kẻ đánh
       if (atk.onHit) atk.onHit(target, now);
@@ -615,12 +590,14 @@ export default class GameScene extends Phaser.Scene {
   // Cú đấm của Stand cận chiến: kiểm tra nắm đấm Stand chạm người hoặc Stand của đối thủ.
   // Người tự đấm: chạm người đã có checkHit lo, ở đây chỉ kiểm tra chạm Stand.
   checkStandHits(now) {
+    if (!this.over) stepClash(this, now); // hai cú đấm, hai loạt đấm chạm nhau
     for (const f of this.fighters) {
       if (this.over) return;
       if (f.halted) continue;
       const atk = f.attack;
       if (!atk || now >= atk.until) continue;
       if (now < atk.start) continue; // còn đang lấy đà
+      if (atk.meet) continue; // nắm đấm đang lao vào nắm đấm đối thủ: không trúng ai
       if (atk.jo) {
         stepJosukeMove(this, f, now); // tường, máu, sỏi, xe máy
         continue;
@@ -851,6 +828,9 @@ export default class GameScene extends Phaser.Scene {
     this.cameras.main.shake(200, 0.012);
     this.hitstop(HITSTOP_PERFECT);
     // Bỏ hết lịch sử trước chỗ vừa tua về: lần sau (của bất kỳ ai) không lùi quá mốc này được
+    const foe = this.fighters.find((f) => f !== owner);
+    foe.dazeUntil = now + owner.char.tune.rewind.daze;
+    foe.basicBuf = foe.specialBuf = foe.jumpBuf = 0;
     h[0].v = now;
     this.history = [h[0]];
     this.syncWorld();

@@ -71,3 +71,4 @@ Xem ngày 2026-12-20. Dùng để soát bản vẽ `src/figures/stick/westwood.j
   - Chỉ tay lên trời `c/cf/latest/20221106002813/Planet_Waves_pointing_at_meteors.png`, hai người `4/45/latest/20221126205929/Ep_16_Viviano_and_planet_waves.png`
   - Thiên thạch tan `f/fd/latest/20220905094509/Viviano%27s_meteor_disappearing.png`, bốt bay `f/fd/latest/20220905094605/Viviano%27s_boot_lands.png`
   - Khung manga đầu tiên `e/e7/latest/20220703005444/Vivianno_first.png`
+- Tính cách (wiki, xem 2026-12-26): lính gác thích trêu chọc, ghét tù nhân. Trúng Survivor thì hoá hung bạo, thích đánh nhau, mở hết phòng giam để thách đấu, tự nhận mạnh nhất, nhưng vẫn khen đòn hay của đối thủ. Thạo đòn khoá cổ, giữ người.

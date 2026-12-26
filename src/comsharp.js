@@ -1,6 +1,7 @@
 // Tài đánh của máy EXPERT (số ở comExpert trong rules.js); chú thích trong mã gọi nó là máy base. ComAI.js gọi; mức khác không dùng.
 // Chỉ nhìn thứ người chơi cũng thấy trên màn hình, và phải qua một nhịp phản ứng (react) mới làm.
 import { TUNE as RULES } from './rules.js';
+import { aiOf, kindOf } from './aisense.js';
 
 const FRAME = 1000 / 60;
 
@@ -31,8 +32,9 @@ export function sureHit(me, foe, now) {
   const at = lead(me, foe, (b.windup || 0) + 50);
   if (at.d > span * 0.93) return null;
   // Người ở trên cao hay dính sát người thì hay hụt: đợi họ rơi xuống, hay lùi ra một bước
-  const [up, down] = b.kind === 'toss' ? [70, 70] : me.kw ? [110, 170] : [45, 190];
-  return at.dy > -up && at.dy < down && (me.kw || b.kind === 'toss' || at.d > 55) ? at.aim : null;
+  const { basicBox, basicClose } = aiOf(me);
+  const [up, down] = basicBox || [45, 190];
+  return at.dy > -up && at.dy < down && (basicClose || at.d > 55) ? at.aim : null;
 }
 
 // Vật bay speed điểm mỗi khung, wait ms nữa mới rời tay: ngắm đón đầu
@@ -49,15 +51,14 @@ export function leadShot(me, foe, speed, wait) {
 export function slip(ai, me, foe, now, scene) {
   const free = now >= me.busyUntil && now >= me.staggerUntil && !me.isStunned(now) && !me.gripTarget && !me.heldBy;
   if (me.char.gun && me.gunMode) return null;
-  // Sale giơ tay sắp búng: vật ghim bay tới đúng chỗ mình vừa đứng, nên bật lên và chạy khỏi chỗ đó
-  const { kw } = foe;
-  const snap = kw?.snapFrom && !kw.snapped && now - kw.snapFrom >= ai.skill.react;
-  if (snap && free && scene.projectiles.some((p) => p.pinned && !p.dead && p.owner === foe)) {
+  // Vật treo sẵn sắp bay tới đúng chỗ mình vừa đứng: bật lên và chạy khỏi chỗ đó
+  const snap = aiOf(foe).snapping?.(foe, now) ?? -1;
+  if (snap >= ai.skill.react && free) {
     const s = Math.sign(foe.x - me.x) || 1;
     return { move: (s > 0 ? me.x < 150 : me.x > scene.worldW - 150) ? s : -s, jump: me.isGrounded() };
   }
   const atk = foe.attack;
-  if (!atk || atk.no === undefined || now >= atk.until || atk.inhale || atk.finger) return null;
+  if (!atk || atk.no === undefined || now >= atk.until || kindOf(foe).slip === false) return null;
   if (ai.slipNo !== atk.no) {
     ai.slipNo = atk.no;
     ai.slipAt = now + ai.skill.react;

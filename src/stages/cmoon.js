@@ -60,7 +60,7 @@ export function setFrame(r, o) {
     const [x, y, w, h] = p.rect;
     const A = T.p(x, y);
     const B = T.p(x + w, y + h);
-    Object.assign(p, { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y), w: Math.abs(A.x - B.x), dx: 0, dy: 0 });
+    Object.assign(p, { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y), w: Math.abs(A.x - B.x), thick: Math.abs(A.y - B.y), dx: 0, dy: 0 });
     p.x0 = p.x;
     p.y0 = p.y;
   }

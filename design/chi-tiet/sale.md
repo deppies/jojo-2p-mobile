@@ -22,3 +22,12 @@ Tách từ CLAUDE.md. Đổi chiêu, số liệu hay ngoại hình thì sửa �
   Đã bỏ: Pebble Throw (bậc thang sỏi), Kinetic Field, nội tại tự bắn, đấm vào vật ghim là bắn. Người dùng không thích các ý: khoá cả người đứng yên, khoá hẹn giờ, tự khoá mình giữa trời.
   Màu khoá: thứ gì bị khoá thì CHÍNH NÓ chuyển xanh lá và có viền xanh ôm sát, không vẽ vòng tròn hay khung quanh. Dính bẫy thì chỉ xanh đúng bàn tay, bàn chân hay đầu bị ghim (tinted trong draw.js).
   Thiên thạch bị thả trả gây sát thương được cho cả Westwood gọi ra nó. Số liệu: khối TUNE đầu src/moves/sale.js.
+
+Người dùng yêu cầu 2026-12-26:
+- Vật gõ đầy thì mỗi vật gây ít nhất 20 (TUNE.tap.min). Đá Rubble Lock không gõ được nên vẫn 12.
+- Máy cầm Sale dùng Tap Shot, mọi mức khó (tapStance trong moves/sale.js): đối thủ bị ghim thì lùi tới 360 rồi gõ, hết giờ lùi thì từ 225 cũng gõ, chừa đủ thời gian gõ xong trước khi họ thoát. Không bị ghim: chỉ gõ khi họ ở xa hơn 620 (tay súng 380).
+  Đang gõ thì Sale bị giữ chân theo luật chiêu nên không lùi được; bị đánh ngắt thì đứng phía bên kia viên đạn, trong tầm gõ.
+
+## Máy: tính cách (2026-12-26)
+Cẩn thận, tính toán: né nhiều, nhử lâu, chờ thời. Đứng dưới đá Rubble Lock nhử tối đa 3,5 giây rồi tự đi tới (trước đó hai Sale đứng chờ nhau mãi).
+Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/sale.js.

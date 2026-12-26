@@ -628,7 +628,8 @@ export function drawSwing(g, f, now) {
 
 // ---------- Máy ----------
 // Đang chọn hướng: giữ joystick về phía đối thủ để thiên thạch bay xuyên qua họ rồi buông. false: không phải lúc đó
-export function westwoodSteer(me, foe, now, out) {
+function westwoodSteer(me, foe, now, out) {
+  if (me.heldBy) return false; // đang bị khoá: lo lắc ra trước
   if (me.gripTarget && me.gripToss) {
     // Guard Toss đang giữ: quăng vào đường thiên thạch sắp tới, không có thì quăng vào tường gần
     const { due, side } = incoming(me, now);
@@ -655,13 +656,13 @@ function incoming(me, now) {
 // Thiên thạch sắp tới: đứng sao cho đối thủ ở đúng phía nó bay tới và không quá xa. null: đi lại bình thường
 // Máy base: có nên vươn tay túm lúc này không. Đang có thiên thạch tới thì canh túm sát giờ, giữ đối thủ lại cho nó đập trúng;
 // thiên thạch gọi được ngay thì gọi trước đã
-export function grabNow(me, now) {
+function grabNow(me, now) {
   const { due } = incoming(me, now);
   if (due > 0) return due > 420 && due < 1250;
   return [TUNE.meteor, TUNE.giant].every((t) => me.specialReady(now, me.char.specials.findIndex((sp) => sp.tune === t)) < 1);
 }
 
-export function guardStand(me, foe, now) {
+function guardStand(me, foe, now) {
   const { due, side } = incoming(me, now);
   if (!(due > 0 && due < (me.sharp ? 2600 : 1500)) || !side) return null;
   const dx = foe.x - me.x;
@@ -673,7 +674,7 @@ export function guardStand(me, foe, now) {
 }
 
 // Nên dùng chiêu nào lúc này: { slot, odds } (odds: tỉ lệ tung mỗi khung hình), null: chưa cần
-export function westwoodPlan(me, foe, dist, now) {
+function westwoodPlan(me, foe, dist, now) {
   const at = (tune) => me.char.specials.findIndex((sp) => sp.tune === tune);
   const ok = (tune) => me.specialReady(now, at(tune)) >= 1;
   const go = (tune, odds) => ({ slot: at(tune), odds });
@@ -705,16 +706,8 @@ export function westwoodPlan(me, foe, dist, now) {
   return null;
 }
 
-// Đang bị khoá thì lắc joystick, không đều tay bằng người lắc giỏi
-export function shakeFree(me, now, out) {
-  if (!me.heldBy) return false;
-  out.aim = { x: Math.floor(now / 190) % 2 ? 1 : -1, y: 0 };
-  out.dragging = Math.floor(now / 700) % 7 !== 0;
-  return true;
-}
-
 // Thiên thạch của đối thủ đang vụt qua chỗ mình: nên chạy về phía nào (null: không sao)
-export function dodgeMeteor(scene, me) {
+function dodgeMeteor(scene, me) {
   const { x, y } = me.torso.position;
   for (const p of scene.projectiles) {
     if (!isCalled(p) || p.star || p.pinned || p.owner === me) continue;
@@ -724,6 +717,20 @@ export function dodgeMeteor(scene, me) {
   }
   return null;
 }
+
+// Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
+const ai = {
+  plan: westwoodPlan,
+  temper: () => ({ wait: 0.6, dodge: 0.6, cast: 1.2, space: 0 }), // hung hăng, say đánh nhau (Survivor): lao vào túm liền tay, ít chịu lùi
+  steer: westwoodSteer, // đang giữ người sắp quăng, đang chọn hướng gọi thiên thạch
+  stand: guardStand, // đứng sao cho đối thủ nằm trên đường thiên thạch
+  mayBasic: grabNow,
+  basicBox: [70, 70],
+  basicClose: true,
+  // Người khác dè chừng Westwood
+  casting: (f) => !!f.callAt,
+  incoming: dodgeMeteor,
+};
 
 // Dáng đi, chạy (src/gait.js): lính gác nặng, chắc, vai lắc nhẹ; chạy thì hơi khom, tay gập vung ít, dậm bước
 const GAIT = {
@@ -738,6 +745,7 @@ const GAIT = {
 const westwood = {
   id: 'westwood',
   tune: TUNE, // số liệu ở đầu file; trang design/chinh-so.html đọc và ghi khối này
+  ai,
   name: 'Viviano Westwood',
   stand: 'Planet Waves',
   standColor: 0x8fa2ff,

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { BASE_W, BASE_H, MAX_W, menuLayout } from './screen.js';
 import { fmtVolume, keyName, loadSettings, saveSettings } from './settings.js';
 import { play } from './audio/engine.js';
-import { askVolume } from './volumebox.js';
+import { LEVELS, askVolume } from './volumebox.js';
 
 const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
 const GOLD = 0xffd84a;
@@ -40,16 +40,16 @@ export default class PauseScene extends Phaser.Scene {
     const defs = [
       ['RESUME', () => this.resume()],
       ['RESTART', () => leave('GameScene', { chars, mode, stage })],
-      [`SOUND: ${fmtVolume(loadSettings().volume)}`, () => this.turnSound()],
+      ...Object.keys(LEVELS).map((k) => [`${LEVELS[k].label}: ${fmtVolume(loadSettings()[k])}`, () => this.turn(k)]),
       ['CHANGE STAGE', () => leave('StageScene', { chars, mode })],
       ['CHANGE CHARACTERS', () => leave('SelectScene', { mode })],
       ['MAIN MENU', () => leave('MenuScene')],
     ];
     this.items = defs.map(([label, go], i) => {
-      const y = 246 + i * 64;
+      const y = 240 + i * 56;
       const g = this.add.graphics({ x: width / 2, y });
-      const text = this.add.text(width / 2, y, label, bold(31, '#ffd84a', 0)).setOrigin(0.5);
-      const zone = this.add.zone(width / 2, y, 430, 62).setInteractive({ useHandCursor: true });
+      const text = this.add.text(width / 2, y, label, bold(28, '#ffd84a', 0)).setOrigin(0.5);
+      const zone = this.add.zone(width / 2, y, 430, 54).setInteractive({ useHandCursor: true });
       zone.on('pointerover', () => i !== this.sel && this.pick(i));
       zone.on('pointerdown', () => {
         this.select(i);
@@ -75,14 +75,14 @@ export default class PauseScene extends Phaser.Scene {
     this.time.delayedCall(120, () => on(['P', 'ESC'], () => this.resume()));
   }
 
-  // Bấm dòng SOUND: mở ô gõ âm lượng, xong thì lưu luôn
-  turnSound() {
+  // Bấm dòng SOUND hay MUSIC: mở ô gõ âm lượng, xong thì lưu luôn
+  turn(k) {
     const { text } = this.items[this.sel];
     const s = loadSettings();
-    askVolume(s.volume, (v) => {
-      saveSettings({ ...s, volume: v });
+    askVolume(k, s[k], (v) => {
+      saveSettings({ ...s, [k]: v });
       play('ui_move');
-      text.setText(`SOUND: ${fmtVolume(v)}`);
+      text.setText(`${LEVELS[k].label}: ${fmtVolume(v)}`);
     });
   }
 
@@ -107,9 +107,9 @@ export default class PauseScene extends Phaser.Scene {
         it.g.fillPoints([{ x: -w / 2 - 8 + dx, y: h / 2 + dy }, { x: w / 2 - 8 + dx, y: h / 2 + dy }, { x: w / 2 + 8 + dx, y: -h / 2 + dy }, { x: -w / 2 + 8 + dx, y: -h / 2 + dy }], true);
       };
       it.g.clear();
-      box(6, 6, 400, 54, PINK);
-      box(0, 0, 410, 62, INK);
-      box(0, 0, 400, 54, on ? GOLD : 0x2a1640);
+      box(6, 6, 400, 46, PINK);
+      box(0, 0, 410, 54, INK);
+      box(0, 0, 400, 46, on ? GOLD : 0x2a1640);
       it.text.setColor(on ? '#14081f' : '#ffd84a');
     });
   }

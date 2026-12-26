@@ -33,8 +33,28 @@ Trang chỉnh số: chạy `npm run dev`, mở http://localhost:5173/design/chin
 ## Tiếng động
 
 Tiếng trong game là các file ở `src/audio/files/`, cắt từ mp3 tự đưa vào; danh sách tên ở `src/audio/bank.js`. Tiếng nào chưa có file thì chỗ đó im. Nghe thử từng tiếng: `npm run dev` rồi mở http://localhost:5173/design/nghe-tieng.html.
-Muốn thêm tiếng: bỏ file vào `src/audio/files/`, đặt tên trùng tên tiếng, như `time_stop.mp3`. Game chưa có nhạc nền.
+Muốn thêm tiếng: bỏ file vào `src/audio/files/`, đặt tên trùng tên tiếng, như `time_stop.mp3`. 
+
+Nhạc nền ở `src/audio/music/`: bài trong `menu/` phát ở các màn menu, bài trong `battle/` phát trong trận, bốc ngẫu nhiên. Bài nào sai chỗ thì kéo file sang thư mục kia. Tải thêm bài vào `tai-ve/music/` rồi chạy `node tools/nen-nhac.mjs` để nén và đưa vào game.
 Danh sách tiếng cần thêm, tiếng nào đã có file thật: [design/tieng-can-them.md](design/tieng-can-them.md) (tự cập nhật khi `npm run dev` đang chạy, hoặc chạy `npm run tieng`).
+
+## Trello
+
+Hai bảng Trello (đã hoàn thiện, chưa hoàn thiện) được chép từ các file trong `design/`: `tien-do.md`, `can-sua.md`, `can-test.md`, `tieng-can-them.md`, `bo-chieu.md`.
+
+Lấy khoá, làm một lần:
+1. Mở https://trello.com/power-ups/admin, tạo một Power-Up mới (tên tuỳ ý, chọn workspace của game, ô Iframe connector URL điền `https://deppies.github.io/jojo-2p-mobile/`, chỉ để Trello cho tạo, script không dùng tới).
+2. Cột bên trái: **Authorization → Trello Auth** (không phải OAuth 2.0), tạo khoá nếu chưa có rồi chép **API key** (không phải Secret).
+3. Bấm link **Token** ở cạnh khoá, bấm cho phép, chép token hiện ra.
+4. Mở file `.env.trello` trong thư mục này, dán vào sau `TRELLO_KEY=` và `TRELLO_TOKEN=` rồi lưu. File này không lên GitHub; ai có token là sửa được Trello của bạn, đừng gửi cho ai.
+
+Dùng:
+- `npm run trello`: đẩy thay đổi lên. Thẻ nào bạn đã sửa trên Trello thì chỉ được liệt kê, chưa bị đụng tới.
+- `npm run trello -- --thu`: xem trước các thẻ, không gọi Trello.
+- `npm run trello -- --xem`: xem bạn đã đổi gì trên Trello.
+- `npm run trello -- --xong`: đã ghi các thay đổi đó vào file rồi, thẻ lấy lại theo file.
+- `npm run trello -- --cong-khai`: mở công khai cả hai bảng. Lúc mới tạo, bảng ở chế độ riêng tư.
+- `node tools/quay-chieu.mjs`: quay lại GIF từng chiêu và hình bìa (cần `npm run dev` đang chạy). GIF nằm ở `design/trello/gif/`, không lên GitHub.
 
 ## Tải mp3 từ YouTube
 
@@ -59,15 +79,15 @@ Lần đầu cần bật một lần: repo → **Settings → Pages** → *Sourc
 ## Cách chơi
 
 Mở game là vào **màn Start**:
-- **VERSUS**: **PLAYER VS PLAYER** (2 người một máy) **PLAYER VS COM** (đấu với máy; người 1 điều khiển, bạn chọn nhân vật cho cả mình lẫn máy) hoặc **COM VS COM** (hai máy tự đấu, bạn chọn nhân vật cho cả hai rồi ngồi xem). **COM LEVEL** ở cùng trang chọn mức khó của máy: **EASY**, **NORMAL**, **HARD**, **EXPERT** (chỉ khác độ nhanh, độ tinh và độ ngắm chuẩn; HARD còn biết đứng ngoài tầm nhử bạn đánh hụt rồi lao vào phạt; EXPERT giỏi nhất: nhảy né lúc bạn lấy đà, bắn đón, chỉ đánh khi chắc trúng, mỗi nhân vật đánh theo tính cách; không thêm máu hay sát thương); được lưu lại, RESET trong Settings đưa về NORMAL.
-- **SETTINGS**: **HEALTH** (hệ số máu tối đa) và **DAMAGE** (hệ số sát thương), mỗi cái chọn ×0.5, ×0.75, ×1, ×1.5, ×2, ×3. **SOUND** là âm lượng: bấm vào số để gõ số bất kỳ từ 0 tới 100, bấm mũi tên thì thêm bớt 5%; gõ được cả trong menu tạm dừng. Cài đặt được lưu lại cho lần sau. **RESET** đưa về mặc định (không đụng tới CONTROLS).
+- **VERSUS**: **PLAYER VS PLAYER** (2 người một máy) **PLAYER VS COM** (đấu với máy; người 1 điều khiển, bạn chọn nhân vật cho cả mình lẫn máy) hoặc **COM VS COM** (hai máy tự đấu, bạn chọn nhân vật cho cả hai rồi ngồi xem). Mỗi nhân vật do máy cầm đánh theo tính cách riêng ở mọi mức. **COM LEVEL** ở cùng trang chọn mức khó của máy: **EASY**, **NORMAL**, **HARD**, **EXPERT** (chỉ khác độ nhanh, độ tinh và độ ngắm chuẩn; HARD còn biết đứng ngoài tầm nhử bạn đánh hụt rồi lao vào phạt; EXPERT giỏi nhất: nhảy né lúc bạn lấy đà, bắn đón, chỉ đánh khi chắc trúng, không thêm máu hay sát thương); được lưu lại, RESET trong Settings đưa về NORMAL.
+- **SETTINGS**: **HEALTH** (hệ số máu tối đa) và **DAMAGE** (hệ số sát thương), mỗi cái chọn ×0.5, ×0.75, ×1, ×1.5, ×2, ×3. **SOUND** là âm lượng: bấm vào số để gõ số bất kỳ từ 0 tới 100, bấm mũi tên thì thêm bớt 5%; gõ được cả trong menu tạm dừng. **MUSIC** là âm lượng nhạc nền, chỉnh y như vậy. Cài đặt được lưu lại cho lần sau. **RESET** đưa về mặc định (không đụng tới CONTROLS).
 - **SETTINGS → CONTROLS**:
   - **TOUCH LAYOUT** (điện thoại): kéo joystick, nút chiêu, nút đổi chiêu tới chỗ muốn; chạm để chọn rồi bấm − / + đổi cỡ (50% đến 160%). Có hai bố cục riêng: **1 PLAYER** (đấu với máy, đặt đâu trên màn cũng được) và **2 PLAYERS** (mỗi người trong nửa màn của mình, **COPY TO** chép sang bên kia). Tự lưu; **RESET** đưa bố cục đang xem về mặc định.
   - **KEYBOARD** (máy tính): chạm vào ô rồi bấm phím mới. Phím đang dùng ở ô khác thì hai ô đổi cho nhau. Không đặt được Esc, P (tạm dừng), Ctrl, Alt, phím Windows, F1–F12. Phím ở các màn menu không đổi theo.
 - Điện thoại: chạm vào nút; ở dòng HEALTH/DAMAGE chạm mũi tên trái/phải để đổi. Bàn phím: W/S hoặc ↑/↓ chọn, Enter chọn, A/D hoặc ←/→ đổi giá trị, Esc quay lại.
 - Màn chọn nhân vật có nút **◀ BACK** (Esc) để về menu. Hết trận có nút chơi lại, đổi nhân vật (Esc), **Main menu** (M).
 - Chọn nhân vật xong thì vào trận luôn.
-- **Tạm dừng**: nút ⏸ giữa phía trên, hoặc phím P / Esc. Có RESUME, RESTART, SOUND, CHANGE STAGE, CHANGE CHARACTERS, MAIN MENU. Chuyển sang ứng dụng khác thì tự tạm dừng.
+- **Tạm dừng**: nút ⏸ giữa phía trên, hoặc phím P / Esc. Có RESUME, RESTART, SOUND, MUSIC, CHANGE STAGE, CHANGE CHARACTERS, MAIN MENU. Chuyển sang ứng dụng khác thì tự tạm dừng.
 
 Máy (COM): đi tới dùng chiêu thường, thỉnh thoảng lùi, có lúc lùi ra hay nhảy né khi thấy bạn ra đòn, chiêu đang chọn còn hồi thì bấm đổi sang chiêu đã xong.
 
@@ -143,7 +163,7 @@ Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand
 ### Sát thương
 
 - Mỗi nhân vật có một **chiêu thường** riêng, hồi khoảng 2–3 giây (xem bảng nhân vật).
-- Hai người đấm cùng lúc vào nhau: **CLASH**, cả hai bật ra, không ai mất máu.
+- Hai người đấm cùng lúc vào nhau: **CLASH**, hai nắm đấm chạm nhau rồi cả hai bật ra, không ai mất máu. Hai loạt đấm liên hoàn cũng CLASH: đấm chạm nhau tới hết loạt, không ai mất máu hay bị đẩy lùi, cũng không ai tiến sát lại được.
 - Đòn mạnh đánh bay theo hướng lực, càng mạnh càng xa. Đập mạnh vào tường hay đất: **SLAM**, tường nứt, dính lại một nhịp, mất thêm 5. Càng ít máu càng bay xa.
 - Bị đánh bay chỉ mất điều khiển tối đa 0,5 giây, sau đó đang trên không vẫn lái và đánh được.
 - Máu dưới 25%: **MENACING**, hồi chiêu nhanh hơn 30%.

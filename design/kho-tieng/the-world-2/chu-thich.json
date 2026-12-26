@@ -23,7 +23,7 @@
     {"file": "tw2-19.mp3", "from": 77.23, "to": 77.95, "note": "xoẹt sáng 0,25 giây có ánh kim, phồng lên rồi tắt; hợp vung dao, ném dao, rút dao", "used": ""},
     {"file": "tw2-20.mp3", "from": 78.44, "to": 79.52, "note": "cú nổ trầm rất nặng, bật ngay từ đầu, tắt dần 1 giây; hợp cú đấm cực mạnh kiểu Breaker", "used": "launch, donut_hit"},
     {"file": "tw2-21.mp3", "from": 79.99, "to": 80.96, "note": "rào va đập dày 0,7 giây, to ở hai đầu, dừng cụt; hợp trúng đòn liên tiếp hay vỡ đá", "used": ""},
-    {"file": "tw2-22.mp3", "from": 81.78, "to": 82.66, "note": "cú đấm nặng, nổ ngay từ đầu, dày và sáng, tắt dần; là cú trúng của MUDA! trong bản phối tw1-04", "used": "muda_punch_hit (MUDA! trúng, cú cuối Muda Muda Rush), ui_lock"},
+    {"file": "tw2-22.mp3", "from": 81.78, "to": 82.66, "note": "cú đấm nặng, nổ ngay từ đầu, dày và sáng, tắt dần; là cú trúng của MUDA! trong bản phối tw1-04", "used": "muda_punch_hit (MUDA! trúng, cú cuối Muda Muda Rush), ui_lock, clash_rush (0,25 giây đầu)"},
     {"file": "tw2-23.mp3", "from": 83.23, "to": 83.71, "note": "cú đấm vừa, gọn, bật ngay từ đầu; giống lớp dưới của tw2-24", "used": "hit_mid"},
     {"file": "tw2-24.mp3", "from": 84.45, "to": 85.33, "note": "cú đấm nặng, bật ngay từ đầu, tắt dần; gần giống tw2-22, dùng làm bản thay phiên", "used": "hit_heavy, donut_hit"},
     {"file": "tw2-25.mp3", "from": 85.9, "to": 86.38, "note": "cú đấm nặng rất ngắn 0,3 giây, dừng cụt; hợp trúng đòn liên tiếp", "used": "trap_catch"},

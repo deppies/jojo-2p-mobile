@@ -26,3 +26,10 @@ Người dùng chọn video này làm mẫu cho MỌI chiêu đấm liên hoàn 
 ## Tự thêm, không có trong video
 - Cú cuối: Stand co tay lấy đà rõ rồi bật thẳng một cú (theo kiểu Kinetic Punch người dùng thích).
 - Màu theo Stand (Kraft Work xanh lá), hình phẳng không viền như phần còn lại của game.
+
+## Hai loạt đấm chạm nhau (ORA ORA với MUDA MUDA), xem 2026-12-26
+Đã xem: https://jojowiki.com/Star_Platinum/Gallery (StarPlatinum&TheWorldClash, StarPlatinumvsTheWorld, StarPlatinumVSTheWorld.gif, StarWorldpunchesOva, S.P & T.W Final Clash OVA), https://jojowiki.com/File:Clash_SPvsTW.png,
+https://www.youtube.com/watch?v=GhmFF4nGKSg (anime, 18 giây, xem 20 khung hình).
+- Manga: nắm đấm vàng và tím đan kín khoảng giữa hai Stand, mỗi chỗ chạm một tia nổ nhỏ, chữ hiệu ứng dày đặc.
+- Anime: nhiều cánh tay nhoè chồng lên nhau, đốm sáng trắng vàng chớp ở chỗ chạm, vạch tốc độ, cảnh rung. Hai Stand đứng sát, chồm vào nhau, không ai lùi.
+- Trong game (src/clash.js): Stand hai bên đứng cách chỗ chạm đúng một tầm tay, mỗi cú một chùm gai hai màu và sóng xung kích, cú cuối nổ to. Tự thêm: vòng khí nở ra, khựng ở cú cuối, hai loạt kết thúc cùng lúc.

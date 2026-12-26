@@ -27,6 +27,8 @@ const last = {}; // tên → lần phát gần nhất
 const loops = new Map(); // khoá → { src, gain }
 
 // ---------- Mở tiếng ----------
+const waiting = []; // nhạc nền (music.js) đợi AudioContext mở ra ở cú chạm đầu tiên
+export const onAudio = (fn) => (ctx ? fn(ctx) : waiting.push(fn));
 // Trình duyệt chỉ cho phát tiếng sau cú chạm hay phím đầu tiên; iPhone còn ngắt tiếng khi có cuộc gọi, nên chạm lần nào cũng thử mở lại
 function unlock() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -59,6 +61,7 @@ function unlock() {
     master.connect(low).connect(comp).connect(half).connect(round).connect(out).connect(ctx.destination);
     bed = ctx.createGain();
     bed.connect(master);
+    for (const fn of waiting) fn(ctx);
   }
   if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {});
 }

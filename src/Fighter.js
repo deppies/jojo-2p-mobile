@@ -11,6 +11,7 @@ import { FLIGHT_STATE, FLIGHT_TIMERS, blowAway, glide, isFlying, newFlight, pose
 import { GAIT_STATE, GAIT_TIMERS, gaitArm, gaitBody, gaitLegs, newGait, stepGait } from './gait.js';
 import { actingHand, bodyStance, drawSwing, gripSpot, guardToss, newGuard, standLift, struggle, throwBlow, tossOut, westwoodTick, WESTWOOD_STATE, WESTWOOD_TIMERS } from './moves/westwood.js';
 import { delaySale, drawPinned, drawPunchTrail, drawSnap, freeLimb, interruptSale, loadSale, newKW, poseSale, punchReach, punchSpot, releasePins, saleBehind, saleOut, saleTick, saveSale, tapBase, touchPlan } from './moves/sale.js';
+import { holdOff, meetPlan } from './clash.js';
 import { drawFlurryBack, drawFlurryFront, flurryBase, flurryFist, flurryHand, flurryOut, flurryStance, flurryWalk, inFlurry, poseFlurry, steerFlurry } from './flurry.js';
 import { JOTARO_TIMERS, drawJotaroBack, drawJotaroFront, fingerTip, inhaling, jotaroBase, jotaroHand, jotaroOut, jotaroStance, newJotaro, poseJotaro, steerInhale } from './moves/jotaro.js';
 import { dioHand, donutBase, donuting, drawKnivesInHand, poseDio, steerKnives, throwing } from './moves/dio.js';
@@ -35,7 +36,7 @@ const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'l
 
 // Trạng thái được lưu lại để Mandom tua ngược thời gian
 const STATE = ['hp', 'face', 'slot', 'nextArm', 'storedKnock', 'frozenColor', 'aimDir', 'gripTarget', 'heldBy', 'frozenHits', 'look', 'lightHits', 'runDir', 'climbTop', 'climbDir', 'duckK', 'acting', ...GAIT_STATE, ...FLIGHT_STATE, ...RINGO_STATE, ...WESTWOOD_STATE];
-const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'windUntil', 'gunUntil', 'heldUntil', 'iframeUntil', 'staggerUntil', 'lightUntil', 'jumpAt', 'basicReadyAt', 'stuckUntil', 'runSince', 'climbUntil', 'clinchUntil', 'drawAt', 'recoilAt', 'throwUntil', 'looseUntil', 'slamFrom', 'slamUntil', ...GAIT_TIMERS, ...FLIGHT_TIMERS, ...RINGO_TIMERS, ...WESTWOOD_TIMERS, ...JOTARO_TIMERS];
+const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'windUntil', 'gunUntil', 'heldUntil', 'iframeUntil', 'staggerUntil', 'hushUntil', 'dazeUntil', 'lightUntil', 'jumpAt', 'basicReadyAt', 'stuckUntil', 'runSince', 'climbUntil', 'clinchUntil', 'drawAt', 'recoilAt', 'throwUntil', 'looseUntil', 'slamFrom', 'slamUntil', ...GAIT_TIMERS, ...FLIGHT_TIMERS, ...RINGO_TIMERS, ...WESTWOOD_TIMERS, ...JOTARO_TIMERS];
 
 // Luật chung (máu, chạy nhảy, trúng đòn...) nằm ở src/rules.js (R). Dưới đây chỉ là số để vẽ và đặt chỗ.
 const RECOIL_MS = 150; // súng giật lên sau mỗi phát
@@ -92,6 +93,8 @@ export default class Fighter {
     this.wolf = null; // đang hoá sói (map Bohemian Rhapsody): dáng để vẽ, map đặt lại mỗi khung; điều khiển thì đọc mods.wolf
     this.mods = { speed: 1, shield: false }; // ảnh hưởng của màn đấu, StageRunner đặt lại mỗi khung
     this.staggerUntil = 0; // trúng đòn nhẹ: khựng, chưa làm gì được
+    this.hushUntil = 0; // đang bị Inhale của Jotaro hút: đi, nhảy, đổi chiêu được, không ra đòn được
+    this.dazeUntil = 0; // Ringo vừa tua xong: không làm được gì
     this.lightHits = 0; // số đòn nhẹ vừa trúng liên tiếp
     this.lightUntil = 0;
     this.jumpAt = 0;
@@ -318,11 +321,13 @@ export default class Fighter {
     this.opponent = opponent;
     if (this.mods.wolf && input) input = { ...input, basic: false, special: false, aim: null }; // sói chỉ di chuyển, cú cắn do stages/fables.js lo
     this.switchInput(input);
+    if (now < this.dazeUntil && input) input = { ...input, move: 0, jump: false, drop: false, duck: false, basic: false, special: false, aim: null };
     if (jailed(this)) return void this.jailedIdle(); // bị nhốt trong tường của Josuke: chỉ đổi chiêu được
     // Đang khựng, bị đẩy lùi: không đi, nhảy, tụt bục được (ra đòn đã bị chặn bằng busy bên dưới)
     const reeling = now < this.staggerUntil;
     if (reeling && input) input = { ...input, move: 0, jump: false, drop: false };
     this.aimInput = (input && input.aim) || null;
+    input = holdOff(this, input, now); // hai loạt đấm đang chạm nhau: không tiến sát được
     steerFlurry(this, now); // đang đấm liên hoàn: xoay theo joystick
     steerInhale(this, now); // đang hít: cũng vậy
     steerKnives(this, now); // giữa hai lượt ném dao: cũng vậy
@@ -330,6 +335,7 @@ export default class Fighter {
     input = ringoTick(this, input, now); // súng của Ringo: bắn, chờ, nạp đạn
     input = westwoodTick(this, input, now); // Westwood đang chọn hướng gọi thiên thạch
     input = saleTick(this, input, now); // Release của Sale: bấm được cả lúc đang bị đánh
+    if (now < this.hushUntil && input && riding(this)) input = { ...input, basic: false, special: false }; // đang bị Inhale hút: trên xe cũng không ra đòn được
     input = josukeTick(this, input, now); // Josuke đang lái xe, hay xe đang vỡ
     // Hướng mặt: đang đánh thì giữ hướng đánh; đang ngắm súng thì theo hướng ngắm; đang đi thì quay theo hướng đi;
     // còn lại (đứng yên, nhảy, bị đánh văng, tung chiêu) giữ nguyên hướng cũ, không tự quay về đối thủ
@@ -429,7 +435,7 @@ export default class Fighter {
         this.dropPlat = this.ride;
         this.dropUntil = now + 320;
       }
-      if (opponent && !busy) {
+      if (opponent && !busy && now >= this.hushUntil) {
         // Đang khóa cổ thì không đánh thường: thả joystick lúc đó không làm tuột tay
         if (now < this.specialBuf && this.specialOpen(now)) {
           this.specialBuf = 0;
@@ -1078,7 +1084,7 @@ export default class Fighter {
     for (const k of TIMERS) if (this[k] && !JOTARO_TIMERS.includes(k)) this[k] += dt;
     this.readyAts = this.readyAts.map((t) => (t ? t + dt : 0));
     this.pending = this.pending.map((p) => ({ ...p, at: p.at + dt }));
-    if (this.attack) for (const k of ['start', 'until', 'end', 'turnAt']) if (this.attack[k]) this.attack[k] += dt;
+    if (this.attack) for (const k of ['start', 'until', 'end', 'turnAt', 'meetAt']) if (this.attack[k]) this.attack[k] += dt;
     delaySale(this, dt);
   }
 
@@ -1093,7 +1099,7 @@ export default class Fighter {
     loadSale(this, s.sale, shift);
     loadJosuke(this, s.jo);
     this.pending = s.pending.map((p) => ({ at: p.at + shift, fn: p.fn }));
-    this.attack = s.attack && { ...s.attack, start: later(s.attack.start), until: later(s.attack.until), end: later(s.attack.end) };
+    this.attack = s.attack && { ...s.attack, start: later(s.attack.start), until: later(s.attack.until), end: later(s.attack.end), meetAt: later(s.attack.meetAt) };
     const frozen = this.frozenUntil > 0;
     this.parts.forEach((b, i) => {
       const [x, y, angle, vx, vy, spin] = s.bodies.slice(i * 6, i * 6 + 6);
@@ -1313,6 +1319,11 @@ export default class Fighter {
     const sh = { x: x + side * 4, y: y + 8 };
     // chiêu đặc biệt vươn xa hơn; cộng thêm cú lao người như trước
     const reach = 26 + (atk.reach ? atk.reach - 26 : atk.special ? 104 : atk.kinetic ? 96 : 74) * ext + (stiff ? 0 : Math.sin((t / 260) * Math.PI) * 22);
+    if (atk.meet) {
+      // Hai nắm đấm sắp chạm nhau (src/clash.js): vươn đúng tới chỗ gặp, chạm rồi thì ghì ở đó
+      this._plan = { now, atk, from: sh, side, ...meetPlan(atk, sh, now, STAND_ARM) };
+      return this._plan;
+    }
     const spot = atk.kinetic && punchSpot(this, atk);
     if (spot) {
       // Kinetic Punch nhắm vào đất, tường, bục: đấm tới đúng chỗ đó

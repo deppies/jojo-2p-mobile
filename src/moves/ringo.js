@@ -4,7 +4,8 @@
 import Phaser from 'phaser';
 import { tuned } from '../specials.js';
 import { chance } from '../chance.js';
-import { barrageBlocks, openFor } from '../aisense.js';
+import { aiOf, farThreat, kindOf, openFor, shotsBlocked } from '../aisense.js';
+import { leadShot } from '../comsharp.js';
 import { sfx } from '../audio/sfx.js';
 
 const M = Phaser.Physics.Matter.Matter;
@@ -23,10 +24,10 @@ export const TUNE = {
   // Quick Draw (chiêu thường): rút súng, duỗi một tay bắn một phát rồi kéo búa. Làm khựng và đẩy lùi. Chỉ đòn mạnh cắt được
   basic: {
     kind: 'shot', name: 'Quick Draw', // kiểu chiêu và tên: đừng đổi
-    cooldown: 2000, // ms hồi giữa hai phát
+    cooldown: 1500, // ms hồi giữa hai phát
     aim: 120, // súng giơ lên xong còn ngắm bấy lâu rồi mới nổ (ms); rút súng mất 230 ms
     damage: 20, // sát thương một phát
-    knock: 9, // lực đẩy lùi
+    knock: 30, // lực đẩy lùi
     speed: 34, // tốc độ đạn
     push: 6, // súng giật, đẩy Ringo lùi lại
     kick: 1.5, // súng và cánh tay giật mạnh cỡ nào (1 là vừa)
@@ -53,7 +54,7 @@ export const TUNE = {
     wait: 1500, // đứng chờ bấy lâu (ms)
     lag: 450, // không ai đánh: đứng hở bấy lâu (ms)
     answer: 110, // ăn đòn xong bấy lâu thì súng nổ (ms)
-    damage: 30, // sát thương phát bắn trả
+    damage: 40, // sát thương phát bắn trả
     knock: 15, // lực hất văng
     speed: 42, // tốc độ đạn
   },
@@ -64,8 +65,8 @@ export const TUNE = {
     range: 900, // máy chỉ tung khi đối thủ trong tầm này
     full: 1500, // ngắm đủ bấy lâu thì đau hết mức (ms)
     hold: 4000, // ngắm quá bấy lâu thì tự bắn (ms)
-    minDamage: 16, // sát thương khi bắn ngay
-    damage: 45, // sát thương khi ngắm đủ
+    minDamage: 20, // sát thương khi bắn ngay
+    damage: 50, // sát thương khi ngắm đủ
     knock: 16, // lực hất văng
     speed: 46, // tốc độ đạn
     miss: 1000, // bắn trượt: đứng hở bấy lâu (ms)
@@ -74,6 +75,7 @@ export const TUNE = {
   rewind: {
     cooldown: 6000, // hồi chiêu, tính từ lúc tua xong (ms). 6 giây là vừa đủ để lần sau vẫn tua trọn 6 giây; ít hơn thì lần sau tua ngắn lại
     duration: 400, // vặn đồng hồ bấy lâu (ms)
+    daze: 200, // tua xong: đối thủ không làm được gì trong bấy lâu (ms), Ringo thì làm được ngay
   },
 };
 // ======================================================================
@@ -519,7 +521,7 @@ const NEAR = 260; // muốn đứng xa ít nhất bấy nhiêu
 const NEAR_MELEE = 330; // đối thủ có Stand cận chiến: xa hơn nữa
 
 // Đi lại: gần quá thì lùi, xa quá thì tới; đang nạp đạn thì tránh ra xa hơn
-export function ringoMove(dist, toward, me, scene) {
+function ringoMove(dist, toward, me, scene) {
   if (dist > 520) return me.reloadAt ? 0 : toward;
   if (dist > (me.reloadAt ? 460 : me.opponent?.char.standMelee ? me.sharp ? 300 : NEAR_MELEE : NEAR)) return 0;
   // Lưng sát mép sàn thì thôi lùi, băng qua phía bên kia
@@ -560,34 +562,36 @@ function worthRewind(me, foe, scene, slot) {
 }
 
 // Nên dùng chiêu nào lúc này: { slot, odds } (odds: tỉ lệ tung mỗi khung hình), null: chưa cần
-export function ringoPlan(me, foe, dist, scene, mayRewind = true) {
+function ringoPlan(me, foe, dist, scene, mayRewind = true) {
   const { now } = scene;
   const at = (tune) => me.char.specials.findIndex((sp) => sp.tune === tune);
   const ok = (tune) => me.specialReady(now, at(tune)) >= 1 && (tune === TUNE.rewind || canShoot(me));
   if (mayRewind && ok(TUNE.rewind) && worthRewind(me, foe, scene, at(TUNE.rewind))) return { slot: at(TUNE.rewind), odds: 0.4, now: true };
-  if (barrageBlocks(foe, me, now)) return null; // đấm liên hoàn của Sale ghim hết đạn từ phía trước
+  if (shotsBlocked(foe, me, now)) return null; // đối thủ đang chặn hết đạn từ phía trước
   const open = openFor(foe, now);
   // Deadeye: một viên mà đau gần bằng cả ổ Fan, đáng dùng nhất. Đứng chờ thì chỉ có lời khi đối thủ sắp đánh: họ ở sát và đòn đã sẵn
-  if (me.sharp && !foe.kw) {
+  const catches = !!aiOf(foe).catchesShots; // thân họ tự bắt đạn (Sale)
+  if (me.sharp && !catches) {
     // Máy base: chọn sẵn chiêu lúc đối thủ tới gần, thấy họ vung tay thì mới đứng ra nhận đòn
     if (ok(TUNE.duel) && dist < 270 && foe.char.basicSpan) {
       const atk = foe.attack;
-      const coming = atk && now < atk.until && !atk.inhale && !atk.knives && dist < (atk.flurry ? 200 : foe.char.basicSpan + 30) && atk.dir !== Math.sign(foe.x - me.x);
+      const coming = atk && now < atk.until && kindOf(foe).touch !== false && dist < (atk.flurry ? 200 : foe.char.basicSpan + 30) && atk.dir !== Math.sign(foe.x - me.x);
       if (coming) return { slot: at(TUNE.duel), odds: 1, now: true, duel: true };
       if (foe.basicReady(now) >= 1 && open < 200) return { slot: at(TUNE.duel), odds: 0, now: true };
     }
-  } else if (dist < TUNE.duel.range && open < 200 && (foe.basicReady(now) >= 1 || (foe.attack && now < foe.attack.until)) && ok(TUNE.duel)) return { slot: at(TUNE.duel), odds: 0.1 };
-  // Fan the Hammer tốn cả ổ rồi phải nạp: chỉ để giết nốt, hay hất kẻ áp sát ra xa. Với Sale thì chỉ khi hắn đang choáng, không thì toàn tặng đạn
+  } else if (dist < TUNE.duel.range && open < 200 && (foe.basicReady(now) >= 1 || (foe.attack && now < foe.attack.until)) && ok(TUNE.duel)) return { slot: at(TUNE.duel), odds: 0.18 };
+  // Fan the Hammer tốn cả ổ rồi phải nạp: chỉ để giết nốt, hay hất kẻ áp sát ra xa. Với kẻ bắt được đạn thì chỉ khi họ đang choáng, không thì toàn tặng đạn
   const kill = me.ammo * TUNE.fan.damage >= foe.hp;
-  const shove = dist < (me.sharp ? 280 : 210) && me.ammo >= 3 && (!foe.kw || foe.isStunned(now));
+  const shove = dist < (me.sharp ? 280 : 210) && me.ammo >= 3 && (!catches || foe.isStunned(now));
   if (dist < TUNE.fan.range && (kill || shove) && ok(TUNE.fan)) return { slot: at(TUNE.fan), odds: 0.05 };
   // Deadeye phải đứng yên lâu: chỉ khi đối thủ ở xa hay đang kẹt
-  if (ok(TUNE.deadeye) && (dist > 340 || (dist > 220 && (foe.pins.length || foe.isStunned(now) || open > 500)))) return { slot: at(TUNE.deadeye), odds: 0.05, slow: true };
+  // Họ đang tung chiêu tầm xa thì đừng bắt đầu ngắm
+  if (ok(TUNE.deadeye) && farThreat(foe, me, now) < 2 && (dist > 340 || (dist > 220 && (foe.pins.length || foe.isStunned(now) || open > 500)))) return { slot: at(TUNE.deadeye), odds: 0.05, slow: true };
   return null;
 }
 
 // Đang gạt búa hay đang ngắm Deadeye thì máy lái súng thế nào. null: không phải lúc đó
-export function ringoSteer(me, foe, now, out) {
+function ringoSteer(me, foe, now, out) {
   if (me.gunMode === 'fan') {
     out.aim = rotate(me.aimAt(foe), Math.sin(now / 90) * 0.08); // tay hơi run, không khéo bằng người giỏi
     return out;
@@ -603,13 +607,42 @@ export function ringoSteer(me, foe, now, out) {
   // Ngắm đủ rồi thì chờ đối thủ đi chậm lại, hay bị áp sát thì bắn luôn
   const E = TUNE.deadeye;
   const kill = t > 0 && E.minDamage + (E.damage - E.minDamage) * Math.min(1, t / E.full) >= foe.hp; // ngắm tới đây đã đủ giết
+  // Đối thủ có chiêu tầm xa phá được Deadeye: đang tung thì bắn ngay, mới chỉ sẵn chiêu thì không ngắm cho đủ
+  const threat = farThreat(foe, me, now);
+  const early = (threat === 2 && t > 60 && chance(0.3)) || (threat === 1 && t > E.full * 0.4 && chance(0.05));
   out.dragging = true;
-  out.basic = (kill && chance(0.2)) || (t > TUNE.deadeye.full && chance(Math.abs(v.x) < 3 ? 0.12 : 0.03)) || (t > 300 && len < 230 && chance(0.12));
+  out.basic = (kill && chance(0.2)) || early || (t > E.full && chance(Math.abs(v.x) < 3 ? 0.12 : 0.06)) || (t > 300 && len < 230 && chance(0.12));
   return out;
 }
 
 // Đang bị Ringo ngắm Deadeye đủ lâu, sắp nổ súng
-export const deadeyeSoon = (foe, now) => foe.gunMode === 'eye' && !foe.drawFired && now - foe.drawAt - foe.drawUp > TUNE.deadeye.full - 500;
+const deadeyeSoon = (foe, now) => foe.gunMode === 'eye' && !foe.drawFired && now - foe.drawAt - foe.drawUp > TUNE.deadeye.full - 500;
+
+// Máy base: súng đang giơ thì cứ xoay đón đầu tới lúc nổ
+function ringoAim(me, foe, now, out) {
+  if (me.gunMode === 'quick' || (out.basic && !me.gunMode)) {
+    const wait = me.gunMode ? Math.max(0, me.drawAt + me.drawUp + me.drawAim - now) : 350;
+    return leadShot(me, foe, TUNE.basic.speed, wait);
+  }
+  if (me.gunMode === 'eye') return leadShot(me, foe, TUNE.deadeye.speed, 0);
+  return me.gunMode === 'fan' ? leadShot(me, foe, TUNE.fan.speed, 0) : undefined;
+}
+
+// Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
+const ai = {
+  plan: (me, foe, gap, now, scene, com) => ringoPlan(me, foe, gap, scene, com.mayRewind(now)),
+  temper: () => ({ think: 1.2, dodge: 0.7, wait: 0.8 }), // điềm tĩnh, trọng đấu tay đôi công bằng: đứng nhận đòn hơn là chạy né, súng sẵn là bắn
+  steer: ringoSteer, // đang gạt búa hay đang ngắm Deadeye
+  move: ringoMove,
+  aim: ringoAim,
+  shaky: (me) => me.gunMode === 'eye' || me.gunMode === 'fan',
+  // Người khác dè chừng Ringo
+  danger: (f) => (f.gunMode === 'duel' ? { key: `d${f.duelAt}`, still: true } : null), // True Man's World: đánh vào là ăn đạn
+  shut: (f) => f.gunMode === 'duel' || f.gunMode === 'answer' || f.gunMode === 'fan',
+  lagUntil: (f) => (f.gunMode === 'eye' && f.drawFired ? f.gunUntil : 0),
+  storm: (f) => f.gunMode === 'fan',
+  shotSoon: (f, now) => (deadeyeSoon(f, now) ? f.drawAt : 0),
+};
 
 // ===================== KHAI BÁO NHÂN VẬT =====================
 // Tên, Stand, hình vẽ, chiêu thường và bộ chiêu đặc biệt. characters.js chỉ gom danh sách các nhân vật.
@@ -625,6 +658,7 @@ const GAIT = {
 const ringo = {
   id: 'ringo',
   tune: TUNE, // số liệu ở đầu file; trang design/chinh-so.html đọc và ghi khối này
+  ai,
   name: 'Ringo Roadagain',
   stand: 'Mandom',
   standColor: 0xe07a9a,
@@ -644,6 +678,7 @@ const ringo = {
     tuned(TUNE.deadeye, { name: 'Deadeye', can, run: (f, opp, now) => startEye(f, now) }),
     tuned(TUNE.rewind, {
       name: 'Six Second Rewind',
+      rewindsTime: true, // máy đếm số lần tua liền nhau (ComAI.mayRewind)
       steadyCooldown: true, // MENACING không rút hồi: luôn đủ 6 giây giữa hai lần tua
       run(f, opp, now, scene) {
         // Vặn đồng hồ, rồi cả trận (máu, vị trí, đạn của hai bên) quay về 6 giây trước. Bị đánh giữa chừng vẫn tua

@@ -1,6 +1,6 @@
 // Dừng thời gian (Star Platinum: The World của Jotaro, The World của DIO). Mẫu hình: design/ghi-chu/dung-thoi-gian.md. Luật: design/chi-tiet/jotaro.md.
 //
-// Nhân vật dừng được thời gian khai báo stopsTime: { ms, wave, windup, knock } (số trong TUNE của họ) và chiêu có stopsTime: true; bấm chiêu thì đặt f.castAt.
+// Nhân vật dừng được thời gian khai báo stopsTime: { ms, wave, windup } (số trong TUNE của họ) và chiêu có stopsTime: true; bấm chiêu thì đặt f.castAt.
 // scene.stop = null | { until: [t1, t2], wave, dirty, cold }
 //   until[i]: người i còn cử động được tới lúc này (0: không phải người dừng); wave: sóng đảo màu đang chạy { t, ms, x, y };
 //   dirty: phải vẽ lại phần đứng yên; cold: các vật đang đổi sang màu lạnh.
@@ -14,6 +14,7 @@ import { castFlash } from './moves/jotaro.js';
 import { drawJosukeBack, drawJosukeFront } from './moves/josuke.js';
 import { donuting, drawHoles } from './moves/dio.js';
 import { sfx } from './audio/sfx.js';
+import { TUNE as RULES } from './rules.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -110,13 +111,21 @@ export function stashHit(scene, attacker, target, atk) {
   return { damage: 0, stored: true };
 }
 
-// Mọi đòn đã dồn nổ cùng lúc: cộng hết sát thương, đánh bay theo hướng đòn nặng cuối cùng
+// Mọi đòn đã dồn nổ cùng lúc: cộng hết sát thương và cộng hết lực văng, tối đa hit.stashMax (người dùng chốt 2026-12-26), bay theo hướng chung của các lực
 function burstStash(scene, f, now) {
   const list = f.stash;
   f.stash = [];
   if (!list.length || f.hp <= 0 || scene.over) return;
   const main = [...list].reverse().find((h) => !h.light) || list[list.length - 1];
-  const aim = main.aim || { x: main.dir, y: 0 };
+  const sum = { x: 0, y: 0 };
+  for (const h of list) {
+    const u = h.aim || { x: h.dir, y: 0 };
+    sum.x += u.x * h.knock;
+    sum.y += u.y * h.knock;
+  }
+  const len = Math.hypot(sum.x, sum.y);
+  // Các lực ngược chiều triệt tiêu nhau (đấm trước mặt rồi đấm sau lưng): vẫn văng đủ tổng lực, theo hướng đòn nặng cuối cùng
+  const aim = len > 1 ? { x: sum.x / len, y: sum.y / len } : main.aim || { x: main.dir, y: 0 };
   const T = f.torso.position;
   list.slice(-14).forEach((h, i) => {
     const at = { x: T.x + (hash(i * 3 + now) - 0.5) * 60, y: T.y - 20 + (hash(i * 7 + now) - 0.5) * 120 };
@@ -124,10 +133,9 @@ function burstStash(scene, f, now) {
     barrageHit(scene, at, u, COLORS, h.light ? 0.8 : 1.6);
     if (h.blood) bleed(scene, at.x, at.y, u.x, u.y, h.damage);
   });
-  const least = main.by.char.stopsTime?.knock ?? 0;
   sfx(scene, 'stash_burst', T.x);
   scene.applyHit(main.by, f, {
-    damage: list.reduce((n, h) => n + h.damage, 0), knock: Math.max(least, ...list.map((h) => h.knock)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood),
+    damage: list.reduce((n, h) => n + h.damage, 0), knock: Math.min(RULES.hit.stashMax, list.reduce((n, h) => n + h.knock, 0)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood),
   }, now);
   scene.hitstop(150);
 }

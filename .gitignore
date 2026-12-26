@@ -5,3 +5,6 @@ design/kho-tieng/**/*.mp3
 .claude/worktrees/
 .DS_Store
 *.log
+.env.trello
+.trello/
+design/trello/gif/

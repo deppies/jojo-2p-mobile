@@ -23,5 +23,10 @@ Máy cầm Ringo (2026-12-24, người dùng yêu cầu dùng rewind đúng các
 - Tua: chấm thế trận lúc này (máu hơn kém, đạn trong ổ, đối thủ có sẵn dừng thời gian không, mình có đang bị đánh không) rồi so với mốc sẽ tua về; chỉ tua khi lời rõ (32 điểm, dưới 33% máu thì 15).
   Mốc tốt hơn sắp tới lượt thì đợi; mốc mà nửa giây sau lại ăn đòn thì tính luôn đòn đó; đối thủ chỉ còn hai phát là chết thì không tua. Vừa tua xong: lùi ra ngay, 3,5 giây né gần như chắc chắn.
 - Fan the Hammer chỉ để giết nốt hay hất kẻ áp sát (Sale thì chỉ lúc choáng). Tap Shot của Sale: nhảy né ngay trước lúc bắn (mọi nhân vật do máy cầm).
+- Deadeye (người dùng yêu cầu 2026-12-26): đối thủ đang tung chiêu tầm xa thì bắn ngay, mới sẵn chiêu tầm xa thì ngắm 0,6 giây là bắn dần, không đợi họ lại gần; họ đang tung thì không bắt đầu ngắm (farThreat trong src/aisense.js).
 - Quick Draw 16 lên 20 (người dùng bảo tăng sức). Nạp đạn giữ 3 giây: thử 2 và 2,5 giây thì gặp Sale lại thua nhiều hơn (nhiều đạn hơn cho hắn trả lại).
 - Máy đấu máy trên CLASSIC, 40 trận mỗi cặp: Jotaro 16 – 23 – 1, Sale 11 – 29, Westwood 29 – 11 (lượt đo trước cùng số: 10 – 20, 16 – 14).
+
+## Máy: tính cách (2026-12-26)
+Điềm tĩnh, trọng đấu tay đôi công bằng: ít đổi ý, ít chạy né, súng sẵn là bắn, dám đứng nhận đòn để bắn trả (True Man's World tung nhiều hơn trước).
+Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/ringo.js.

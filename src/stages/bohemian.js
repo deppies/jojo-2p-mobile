@@ -646,10 +646,10 @@ export const bohemian = {
   plats: [
     span(6, 464, CHOCO.awn),
     span(0, CHOCO.r + 6, CHOCO.roof),
-    spot(DUMP),
+    { ...spot(DUMP), thick: 70 }, // thùng rác, xe: đồ đặc, Star Finger không xuyên được
     spot(ESCAPE),
     span(BOOKS.l - 6, BOOKS.r + 8, BOOKS.roof),
-    spot(CAR),
+    { ...spot(CAR), thick: 70 },
     span(MAST.l, MAST.x + 8, MAST.y),
     span(TV.l - 12, TV.r + 12, TV.led),
     span(TV.l - 10, TV.r + 6, TV.roof),

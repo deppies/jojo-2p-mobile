@@ -18,7 +18,7 @@ import { ITEMS } from '../figures/stick/index.js';
 import { PIECES, bikeDiscs } from '../figures/stick/josuke.js';
 import { FALL_Y } from '../terrain.js';
 import { showReach } from '../reach.js';
-import { sureRush } from '../comsharp.js';
+import { leadShot, sureRush } from '../comsharp.js';
 import { openFor } from '../aisense.js';
 import { sfx } from '../audio/sfx.js';
 import { crumble } from './sale.js';
@@ -163,7 +163,6 @@ export function loadJosuke(f, s) {
 export const riding = (f) => f.jo?.bike?.phase === 'ride';
 // Người này đang bị nhốt trong tường của đối thủ
 export const jailed = (f) => !!f.opponent?.jo?.wall?.jail;
-export const jailLeft = (f) => f.opponent?.jo?.wall?.jail || 0;
 
 // ---------- Tường ----------
 const box = (w, pad = 0) => [w.x - WALL_W / 2 - pad, w.y - WALL_H - pad, w.x + WALL_W / 2 + pad, w.y];
@@ -466,6 +465,9 @@ export function wallCatch(scene, p) {
   }
   return false;
 }
+
+// Có tường chắn giữa hai người không (src/clash.js)
+export const wallBetween = (scene, a, b) => wallsIn(scene).some(({ w }) => segBox(a.x, a.torso.position.y - 10, b.x, b.torso.position.y - 10, box(w)) >= 0);
 
 // Máy: có tường chắn ngay trước mặt không
 export const wallAhead = (scene, me, dir, far = 95) => wallsIn(scene).some(({ w }) => !w.jail && (w.x - me.x) * dir > 0 && Math.abs(w.x - me.x) < far && me.torso.position.y > w.y - WALL_H - 60 && me.torso.position.y < w.y);
@@ -1106,7 +1108,7 @@ const lineCut = (me, foe, w) => {
 const standing = (me) => (me.jo.wall && !me.jo.wall.form && !me.jo.wall.jail ? me.jo.wall : null);
 
 // Lúc đang có tường (hay đang nhốt được đối thủ) thì đi đâu, bấm gì: { move, stay: đừng nhảy qua tường, slot, prep: ô chiêu chọn sẵn, basic, odds: tỉ lệ đấm mỗi khung hình, aim }; null: đánh như thường.
-export function josukeTrap(me, foe, now) {
+function josukeTrap(me, foe, now) {
   const w = me.jo.wall;
   if (!w || foe.hp <= 0 || foe.castAt || me.isStunned(now) || now < me.staggerUntil) return null;
   const ready = (i) => me.specialReady(now, i) >= 1;
@@ -1154,7 +1156,7 @@ export function josukeTrap(me, foe, now) {
 }
 
 // Chọn chiêu: { slot, odds: tỉ lệ tung mỗi khung hình, now: tung ngay }; null: chưa có chiêu nào hợp lúc này
-export function josukePlan(me, foe, gap, now) {
+function josukePlan(me, foe, gap, now) {
   const ready = (i) => me.specialReady(now, i) >= 1;
   const { jo } = me;
   const dy = Math.abs(me.torso.position.y - foe.torso.position.y);
@@ -1175,7 +1177,7 @@ export function josukePlan(me, foe, gap, now) {
     // Đang chạy tới: dựng sao cho tường vừa ghép xong thì họ vừa tới nơi, dính vào giữa hay đứng sát bên kia, rồi Rush xuyên qua
     const v = -foe.torso.velocity.x * side;
     const there = gap - v * (ms / 1000) * 54;
-    if (calm && v > 3 && ready(SLOT.rush) && gap > 270 && there > 20 && there < 170) return { slot: SLOT.wall, odds: 0.25, now: true };
+    if (calm && v > 2.4 && (ready(SLOT.rush) || me.basicReadyAt < now + 1200) && gap > 230 && there > 20 && there < 170) return { slot: SLOT.wall, odds: 0.6, now: true };
   }
   if (ready(SLOT.rush) && gap < 200) {
     if (me.sharp ? sureRush(me, foe, TUNE.rush) : gap < 130 && dy < 80) return { slot: SLOT.rush, odds: me.sharp ? 0.5 : 0.08, now: me.sharp, close: !me.sharp };
@@ -1187,9 +1189,9 @@ export function josukePlan(me, foe, gap, now) {
 }
 
 // Đang lái: chạy tới đâm, quá đà thì vòng lại, gặp vách, vực, tường thì nhảy hay quay đầu; đâm trúng rồi, sắp bị đánh hay gần chết thì bỏ xe cho nó lao đi. Trả về true nếu đang có xe
-export function josukeSteer(me, foe, now, out, scene) {
+function josukeSteer(me, foe, now, out, scene) {
   const b = me.jo?.bike;
-  if (!b) return false;
+  if (!b || me.heldBy) return false;
   const dx = foe.x - me.x;
   const side = Math.sign(dx) || 1;
   if (b.phase === 'air') {
@@ -1216,6 +1218,31 @@ export function josukeSteer(me, foe, now, out, scene) {
   return true;
 }
 
+// Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
+const ai = {
+  plan: josukePlan,
+  temper: () => ({ think: 1.1, space: 1.3, cast: 1.2 }), // vào trận thì bình tĩnh, quan sát, nhiều mưu: nhử đối thủ vào chỗ mọc tường
+  steer: josukeSteer, // đang lái xe
+  trap: josukeTrap,
+  pushing: (me) => !!me.jo.wall, // ép đối thủ vào tường
+  // Blood Cutter: bấm lần 1 là lưỡi máu, lần 2 là sỏi (tim kính tự đuổi theo, khỏi ngắm)
+  aim(me, foe, now, out) {
+    if (!out.special || me.slot !== SLOT.blood || me.jo.marked) return undefined;
+    const B = me.jo.cut ? TUNE.pebble : TUNE.cutter;
+    return leadShot(me, foe, B.speed, B.windup);
+  },
+  // Người khác dè chừng Josuke
+  holdLeft: (f) => f.jo?.wall?.jail || 0,
+  casting: (f, now, gap) => riding(f) && gap < 500,
+  danger(f, now) {
+    if (!riding(f) || Math.abs(f.jo.bike.v) < TUNE.bike.ram) return null;
+    // Xe máy đang lao tới: nhảy qua đầu
+    const gap = ((f.opponent?.x ?? f.x) - f.x) * Math.sign(f.jo.bike.v);
+    return gap > 80 && gap < 285 ? { key: `m${f.jo.bike.no}`, leap: now } : null;
+  },
+  obstacle: wallAhead,
+};
+
 // ===================== KHAI BÁO NHÂN VẬT =====================
 // ---------- Josuke Higashikata (Phần 4), Crazy Diamond ----------
 // Stand cận chiến. Lối chơi: đặt bẫy, đa năng: nhốt vào tường rồi dồn đòn, đánh dấu bằng máu, lái xe đâm. Không bao giờ tự hồi máu. Khắc tinh: kẻ cơ động, khó nhốt.
@@ -1228,6 +1255,7 @@ const GAIT = {
 const josuke = {
   id: 'josuke',
   tune: TUNE, // số liệu ở đầu file; trang design/chinh-so.html đọc và ghi khối này
+  ai,
   name: 'Josuke Higashikata',
   stand: 'Crazy Diamond',
   standColor: PINK,

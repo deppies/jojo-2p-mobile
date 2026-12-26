@@ -11,6 +11,7 @@ const M = Phaser.Physics.Matter.Matter;
 const clamp = Phaser.Math.Clamp;
 const Wrap = Phaser.Math.Angle.Wrap;
 const ARM = 52; // tay Stand dài bấy nhiêu (Fighter.js STAND_ARM)
+const REACH = 66; // từ cổ Stand tới nắm đấm lúc duỗi hết (barrageArm)
 const BACK = 140; // đấm xong thu về trong bấy lâu (chỉ để vẽ)
 
 export const unit = (x, y) => {
@@ -99,6 +100,8 @@ export function flurryLine(f) {
   return [a, { x: a.x + aim.x * B.reach, y: a.y + aim.y * B.reach }];
 }
 
+const beatOf = (atk, now) => Math.min(atk.hits - 1, Math.floor(((now - atk.start) / (atk.until - atk.start)) * atk.hits));
+
 // GameScene.checkStandHits gọi mỗi khung lúc đang đấm: đánh và làm choáng đối thủ. onBeat(a, b, hit): mỗi cú làm thêm gì (Sale gõ vật đang ghim, Josuke đấm tường)
 // onLast(): cú cuối trúng đối thủ, trả về true nếu đã lo thay phần đánh bay (Josuke nhốt họ vào tường)
 export function stepFlurry(scene, f, now, onBeat, onLast) {
@@ -108,6 +111,17 @@ export function stepFlurry(scene, f, now, onBeat, onLast) {
   const [a, b] = flurryLine(f);
   for (const k of [0, 0.33, 0.66, 1]) showReach(scene, { c: [a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, B.half], k: 'hit' });
 
+  if (atk.versus) {
+    // Hai loạt đấm đang chạm nhau (src/clash.js): không ai trúng ai, chỉ nhịp đấm chạy tiếp
+    const n = beatOf(atk, now);
+    if (n > atk.beat) {
+      atk.beat = n;
+      onBeat?.(a, b, false);
+    }
+    atk.caught = false;
+    return;
+  }
+
   // Chạm người hay Stand của đối thủ
   const P = o.pose();
   const onBody = [P.head, P.neck, P.hip, P.kneeL, P.kneeR, o.torso.position].some((q) => gapTo(q, a, b) < B.half);
@@ -115,7 +129,7 @@ export function stepFlurry(scene, f, now, onBeat, onLast) {
   // Đang choáng vì loạt đấm thì người giật qua giật lại, nới vùng một chút để không tuột giữa chừng; ra hẳn ngoài tầm (hay xoay đi hướng khác) thì thôi
   if (atk.caught && !onBody && !touched && gapTo(o.torso.position, a, b) > B.half + 24) atk.caught = false;
 
-  const beat = Math.min(atk.hits - 1, Math.floor(((now - atk.start) / (atk.until - atk.start)) * atk.hits));
+  const beat = beatOf(atk, now);
   if (beat > atk.beat) {
     atk.beat = beat;
     onBeat?.(a, b, !!(atk.caught || onBody || touched));
@@ -185,7 +199,11 @@ export function flurryBase(f, b, now) {
   const atk = f.attack;
   const t = now - atk.start;
   const k = t < 0 ? -0.3 * out3(1 + t / atk.windup) : out3(seg(t, 0, 70)) * (1 - seg(now, atk.until, atk.until + BACK));
-  return { x: b.x + atk.aim.x * 18 * k, y: b.y + atk.aim.y * 18 * k };
+  const at = { x: b.x + atk.aim.x * 18 * k, y: b.y + atk.aim.y * 18 * k };
+  if (!atk.versus) return at;
+  // Đang đấm chạm nhau: Stand đứng cách chỗ chạm đúng một tầm tay, để nắm đấm hai bên gặp nhau ở giữa
+  const { x, y } = atk.versus;
+  return mix(at, { x: x - atk.aim.x * REACH, y: y - 8 - atk.aim.y * REACH }, out3(seg(now, atk.versus.at, atk.versus.at + 120)) * (1 - seg(now, atk.until, atk.until + BACK)));
 }
 
 // Thế đứng của Stand: hông, gối, bàn chân tính từ hông, k: đổi sang thế này bao nhiêu phần

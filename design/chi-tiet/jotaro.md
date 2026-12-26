@@ -19,7 +19,7 @@ Người dùng đã chốt (2026-12-24):
 - Hai người cùng dừng, ví dụ: giây 0 A dừng; giây 2 B dừng, cả hai cùng cử động; giây 5 A hết giờ, đứng yên; giây 7 B hết giờ, thời gian chạy lại.
 - Ringo tua ngay sau đó: giữ luật tua cả trận, trả lại cả máu lẫn lượt dừng thời gian của Jotaro.
 - Hình lúc dừng thời gian: theo video mẫu, xem design/ghi-chu/dung-thoi-gian.md; bắt buộc có vệt khí đông cứng quanh cảnh.
-- Hít mạnh: đi hay chạy ngược lại thì bị kéo chậm hơn, có thể thoát. Hít xong đối thủ rảnh ngay, không Khựng.
+- Hít mạnh: đi hay chạy ngược lại thì bị kéo chậm hơn, có thể thoát. Hít xong đối thủ rảnh ngay, không Khựng. Đang bị hút thì chỉ đi, nhảy, đổi chiêu, không ra đòn; hút xong cả hai ra đòn được cùng lúc (người dùng yêu cầu 2026-12-26; hushUntil).
 - Tên và số tạm (người dùng chơi thử rồi chỉnh):
   | Ô | Tên | Sát thương | Hồi | Lấy đà |
   |---|---|---|---|---|
@@ -35,7 +35,7 @@ Người dùng đã chốt (2026-12-24):
 Claude đặt, người dùng đã duyệt 2026-12-24:
 - Lúc dừng: hồi chiêu của Jotaro vẫn chạy, của đối thủ thì đứng. Vật bay, bẫy, cơ chế map đứng yên, chạm vào không sao; thời gian chạy lại mới có tác dụng. 6 giây tua của Ringo không tính quãng dừng.
 - Ora Ora Rush: đi chậm, đối thủ choáng tại chỗ, cú cuối Đánh bay, đòn nhẹ không cắt được (như Sale), nhưng KHÔNG chặn vật bay để giữ điểm yếu.
-- Star Finger: đâm một mục tiêu, không xuyên bục, vách; tầm 450 (lúc đầu 350, sửa trên trang chỉnh số 2026-12-24); hụt thì hở khoảng 0,6 giây.
+- Star Finger: đâm một mục tiêu; trúng người vẫn vươn hết chiều dài, xuyên qua bục mỏng (người dùng yêu cầu 2026-12-26; TUNE.finger.pierce, bề dày bục là thick trong plats), đất, vách, đồ dày thì chặn; tầm 450 (lúc đầu 350, sửa trên trang chỉnh số 2026-12-24); hụt thì hở khoảng 0,6 giây.
 - Inhale: tầm khoảng 400; Jotaro đứng yên lúc hít. Kéo đối thủ tới sát (TUNE.inhale.stop) thì tự dừng, không hít hết giờ (người dùng yêu cầu 2026-12-24). Đổi hướng được lúc đang hít, Jotaro được giảm 30% sát thương lúc hít (người dùng yêu cầu 2026-12-24; TUNE.inhale.turn, cut). Đòn nhẹ không cắt được, chỉ đòn mạnh cắt (người dùng chốt 2026-12-24).
 - Đầu Star Platinum to bằng đầu Jotaro (người dùng yêu cầu 2026-12-24; headScale 0.93).
 
@@ -43,7 +43,7 @@ Thêm lúc viết mã, người dùng chưa xem:
 - Ora Ora Rush xoay hướng được lúc đang đấm, giống Kinetic Barrage (TUNE.rush.turn).
 - Star Finger đâm trúng thì chỉ bận thêm 0,24 giây, không bị hở 0,6 giây như lúc hụt.
 - Đang bị dừng mà bấm dừng thời gian của mình thì không có động tác lấy đà (người đang đứng yên), sóng đảo màu chạy ngay.
-- Đòn dồn nổ ra bay với lực 20, đòn nào mạnh hơn thì theo đòn đó (TUNE.world.knock).
+- Đòn dồn nổ ra: lực văng là TỔNG lực của mọi đòn đã trúng, tối đa 80 (hit.stashMax trong src/rules.js), không có mức tối thiểu (người dùng chốt 2026-12-26); bay theo hướng chung của các lực. DIO cũng vậy.
 - Inhale: lực kéo là TUNE.inhale.pull; chạy ngược lại thì nhích ra được, chạy tăng tốc hay nhảy ra xa thì thoát.
 - Dáng đi: sải bước dài, chậm, lưng thẳng, tay vung rất ít.
 
@@ -52,3 +52,7 @@ Super Fly: ORA! dội như cú đấm thường, Ora Ora Rush dội như Kinetic
 Máy đấu máy trên CLASSIC 2026-12-24, sau khi nâng máy (thắng – thua – hoà, mỗi cặp 40 trận): Jotaro – Sale 30 – 10, Jotaro – Ringo 23 – 16 – 1 (sau khi tăng sức Ringo), Jotaro – Westwood khoảng 40 – 60 (đo hai lần).
 Các cặp khác: Sale – Ringo và Westwood – Ringo xem chi-tiet/ringo.md, Sale – Westwood 24 – 16. Trước khi nâng máy (50 trận): Jotaro thắng Sale 43 – 7, Ringo 36 – 11 – 3, Westwood 33 – 17.
 Chưa chỉnh số của Jotaro, chờ người dùng quyết.
+
+## Máy: tính cách (2026-12-26)
+Lạnh, đọc đối thủ: ít đổi ý, chờ họ đánh hụt là phạt, áp sát dồn đòn, để dành dừng thời gian.
+Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/jotaro.js.

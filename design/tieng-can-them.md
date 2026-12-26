@@ -2,7 +2,7 @@
 
 <!-- File này do tools/sound-list.js tự viết, đừng sửa tay: chạy lại là mất. -->
 
-**Đã có tiếng: 109/171** (nhóm nên thêm trước: 7/13)
+**Đã có tiếng: 111/172** (nhóm nên thêm trước: 7/13)
 
 - ✅ **Đã có**: có file thật trong `src/audio/files/`, game đang dùng file đó.
 - ♻️ **Dùng lại**: chưa có file riêng, đang mượn file của tiếng khác; bỏ file riêng vào là tự thay.
@@ -63,7 +63,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `falling.mp3` | rơi xuống vực | 1,3 giây |
 | ⬜ Chưa có | `fall_out.mp3` | rớt khỏi map (OUT!) | 3 giây |
 
-## Trúng đòn (7/13)
+## Trúng đòn (9/14)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -75,7 +75,8 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ♻️ Dùng lại hit_mid | `bullet_hit.mp3` | đạn, dao găm vào người | 0,4 giây |
 | ⬜ Chưa có | `hit_stash.mp3` | đòn dồn vào người đang bị dừng thời gian | 0,8 giây |
 | ⬜ Chưa có | `stash_burst.mp3` | mọi đòn dồn nổ cùng lúc | 3,2 giây |
-| ⬜ Chưa có | `clash.mp3` | hai cú đấm chạm nhau (CLASH!) | 2,4 giây |
+| ✅ Đã có | `clash.mp3` | hai cú đấm chạm nhau (CLASH!) | 2,4 giây |
+| ✅ Đã có | `clash_rush.mp3` | hai loạt đấm liên hoàn chạm nhau, mỗi cú một tiếng | 0,3 giây |
 | ⬜ Chưa có | `fly.mp3` | bị đánh bay, xé gió | 0,9 giây |
 | ⬜ Chưa có | `thud.mp3` | rơi xuống đất sau khi bị đánh bay | 0,8 giây |
 | ✅ Đã có | `slam.mp3` | đập vào tường, mặt đất, nứt (SLAM!) | 2,4 giây |

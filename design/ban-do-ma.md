@@ -17,12 +17,13 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/rules.js | TUNE luật chung: life, move, input (buffer, aimKeep, holdUp), special (cooldown), hit (stagger, lightMax) | – |
 | src/specials.js | `BASIC` (cú đấm chung, hiện không ai dùng), `tuned()` nối TUNE vào chiêu | – |
 | src/Controls.js | joystick, nút chiêu, nút đổi chiêu, bàn phím; thả joystick = đánh thường | `read`, `readTouch`, `layout`, vẽ: `drawState`, `showCycle` |
-| src/ComAI.js | máy, mức khó ở `skill` (số: `comEasy`, `comNormal`, `comHard`, `comExpert` trong rules.js), `blur` ngắm lệch, `spacing` nhử đòn hụt rồi phạt (tầm đánh thường: `basicSpan` ở khai báo nhân vật); chỗ quay ngẫu nhiên mỗi khung hình thì dùng `chance` (src/chance.js), đừng dùng Math.random: `read` (tự đưa hướng nhắm khi ra đòn) → `think` (quyết đi, nhảy, đánh); `attack`; `wary` (dè chừng chiêu nguy hiểm), `flee`. src/aisense.js: `openFor` (đối thủ còn hở bao lâu), `dangerOf`, `underRocks`. Map cho biết `unsteady` (sắp xoay, sắp ngủ) | gọi riêng từng nhân vật: `salePlan`/`saleAdvice`, `jotaroPlan`/`stopSteer`, `dioPlan`/`dioStop`/`dioRescue`, `ringoMove`/`ringoPlan`/`ringoSteer`, `westwoodPlan`/`westwoodSteer`/`guardStand`/`shakeFree`/`dodgeMeteor` |
+| src/ComAI.js | máy, mức khó ở `skill` (số: `comEasy`, `comNormal`, `comHard`, `comExpert` trong rules.js), `blur` ngắm lệch, tính cách nhân lên mức khó: `ai.temper` (EXPERT: `habits`), `spacing` nhử đòn hụt rồi phạt (tầm đánh thường: `basicSpan` ở khai báo nhân vật); chỗ quay ngẫu nhiên mỗi khung hình thì dùng `chance` (src/chance.js), đừng dùng Math.random: `read` (tự đưa hướng nhắm khi ra đòn) → `think` (quyết đi, nhảy, đánh); `attack`; `wary` (dè chừng chiêu nguy hiểm), `flee`. src/aisense.js: `openFor` (đối thủ còn hở bao lâu), `dangerOf`, `farThreat` (chiêu tầm xa của đối thủ), `kindOf` (loại đòn đang ra), `shotsBlocked`; `stick`: đang đấm liên hoàn trúng thì không lùi. Map cho biết `unsteady` (sắp xoay, sắp ngủ) | KHÔNG nhắc tên nhân vật: hỏi khối `ai` ở cuối moves/<tên>.js qua `aiOf`, `askBoth` (nghĩa từng mục ở đầu aisense.js); thiếu mục nào thì đánh theo lối chung |
 | src/Fighter.js | thân ragdoll, di chuyển, ra đòn, trúng đòn, vẽ | `update`, `useBasic`, `rushLock`, `punch`, `useSpecial`, `switchInput` (nút đổi chiêu, bấm được mọi lúc), `takeHit`, cúi `duckK` (trong `update`), `holdShape`, `shoot`, `gunDir`/`gunHand`, `bodyTouch`, `standTouch`, `standPunch`, `snapshot`/`restore`, `pose`, `draw` |
-| src/GameScene.js | trận: camera, máu, ô chiêu, vật bay, va chạm, tua thời gian, kết trận | `update`, `applyHit`, `checkHit`, `checkStandHits`, `clash`, `spawnProjectile`, `updateProjectiles`, `pinProjectile`/`dropProjectile`, `drawSlots`, `drawHealth`, `endMatch` |
+| src/GameScene.js | trận: camera, máu, ô chiêu, vật bay, va chạm, tua thời gian, kết trận | `update`, `applyHit`, `checkHit`, `checkStandHits`, `spawnProjectile`, `updateProjectiles`, `pinProjectile`/`dropProjectile`, `drawSlots`, `drawHealth`, `endMatch` |
 | src/blood.js | máu tóe khi trúng đạn (`scene.blood`, dữ liệu thuần nên tua được) | `bleed`, `bulletWound` (`updateProjectiles` gọi), `stepBlood`, `drawBlood` |
 | src/flight.js | bị đánh bay, dính tường, vết nứt (`scene.cracks`), dải máu; số ở rules.js `hit`, `life.slamSpeed` | `blowAway` (bắt đầu bay), `stepFlight`, `coast` (sức cản không khí lúc bay), `glide` (hết choáng vẫn bay nốt vòng cung), `poseFlight` (dáng), `stickTo`, `drawRibbons`, `addCrack`/`drawCracks` (vết nứt chỉ nằm trong mặt bị đập, tìm mặt bằng `surfaceAt`); xét đập tường: `GameScene.checkSlam` → `smash` |
 | src/barrage.js | đấm liên hoàn dùng chung (Kraft Work, cánh tay thép Super Fly; Stand mới cũng dùng), chỉ có hình và nhịp, không có số cân bằng | `barrageArm` (hai tay), `poseBarrage` (dáng Stand), `drawBarrageBack`/`drawBarrageFront` (nắm đấm nhoè, vệt chấn động), `barrageHit` (chớp trúng đòn), `finishAt` (cú cuối), `flash`, `starShape`, `hash`, `stillWild` (cú cuối chưa co tay) |
+| src/clash.js | CLASH: đấm thường (`attack.meet`, `meetAt`) và đấm liên hoàn (`attack.versus`) | `stepClash` (đầu checkStandHits gọi), `meetPlan` (Fighter.standPunch: nắm đấm vươn tới chỗ gặp), không cho tiến sát lúc hai loạt đấm chạm nhau: `holdOff` (Fighter.update gọi), `brake`; chỗ Stand đứng lúc đấm chạm nhau: `flurryBase` (flurry.js); hình `boom` |
 | src/flurry.js | đấm liên hoàn dùng chung, phần luật (Kinetic Barrage, Ora Ora Rush); số truyền vào từ TUNE của chiêu (`attack.B`), màu `attack.colors` | `startFlurry`, `steerFlurry` (xoay theo joystick, phần xoay chung `turnAim`), `stepFlurry` (xét trúng, choáng; `onBeat`: việc thêm mỗi cú), `inFlurry`, `flurryWalk`, `flurryLine`, `flurryStance`/`flurryHand`, `flurryBase`, `poseFlurry`, `drawFlurryBack`/`drawFlurryFront`, `standLegs`, `punchImpact`; `stepActing` (chiêu kéo dài `f.acting` bị cắt thì hết bận) |
 | src/timestop.js | dừng thời gian: `scene.stop`, người bị dừng `f.halted`, đòn dồn `f.stash`; màu lạnh, sóng đảo màu, vệt khí | `stepStop` (đầu mỗi khung), `begin`, `halt`/`release`, `haltedInput`, `stashHit` (applyHit gọi), `burstStash`, `clearStop`, `drawStop` (thay phần vẽ thường của `drawAll`), `drawWave`, `paintAir`, `coldPipe`; mốc giờ của người bị dừng: `Fighter.delay` |
 | src/gait.js | bước chân lúc đi, chạy, dừng; dáng từng người ở khối `GAIT` trong moves/<tên>.js | `stepGait` (nhịp bước), `gaitLegs`, `gaitBody`, `gaitArm`; gọi trong `Fighter.update` |
@@ -36,6 +37,7 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/menuui.js | nút nghiêng, kiểu chữ chung cho hai màn trên | `slantButton` |
 | src/audio/bank.js | danh sách mọi tiếng (`BANK`: `v` độ to, `d` nên dài bao lâu, `duck` đè tiếng khác xuống, `loop` kéo dài, `vi` tả tiếng); tiếng thật là file cùng tên trong src/audio/files/, chưa có thì im. Nghe thử: design/nghe-tieng.html | – |
 | src/audio/engine.js | nạp file trong src/audio/files/ lúc mở game rồi phát; mở tiếng sau cú chạm đầu; nâng trầm, nén, gọt đỉnh | `play`, `hold` (tiếng kéo dài, gọi mỗi khung), `track` (bản thu dài chạy theo chiêu), `isReal` (có file chưa), `setVolume`, `setQuiet`, `initAudio` |
+| src/audio/music.js | nhạc nền: bốc bài trong music/menu/ hay music/battle/, nhỏ dần lúc đổi bài, ngưng lúc tạm dừng và dừng thời gian; main.js gọi mỗi khung | `initMusic`, `stepMusic`, `nextSong`, `setMusicVolume` |
 | src/audio/sfx.js | gọi tiếng trong trận, tự nghiêng trái phải theo chỗ xảy ra | `sfx(scene, tên, x)`, `drone` |
 | src/audio/watch.js | tiếng theo trạng thái: so với khung trước (bước chân, nhảy, vung đòn, rút súng, nạp đạn, gõ, ghim, Stand hiện, tiếng nền map...) | `look` (ghi gì), `hear` (đổi thì kêu), `hearShots` (vật bay), `stepSounds` |
 | design/chinh-so.html + .js, tools/tune-server.js | trang chỉnh số | xem mục Trang chỉnh số bên dưới |
@@ -62,7 +64,7 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 | Meteor Call, Giant Meteor | `call` (chung), `meteor`, `giant` | chọn hướng: `startCall`, `westwoodTick` (đầu Fighter.update), `release` → `spawnMeteor`; bay: `stepMeteor`, `follow`, `blocked`, `isCalled`; trúng: `meteorBlow`, `meteorHit`; hết đường: `endMeteor`; vẽ `drawCalled`. Bị Sale ghim hay cột Super Fly dội thì thành vật bay thường, vẽ bằng `GameScene.drawMeteor` |
 | Trạng thái | – | `WESTWOOD_STATE`, `WESTWOOD_TIMERS`, `newGuard` (Mandom tua lại được) |
 | Stand | – | `standLift` (tay Planet Waves) |
-| Máy | – | `westwoodPlan`, `westwoodSteer`, `shakeFree`, `dodgeMeteor` |
+| Máy | – | khối `ai`: `westwoodPlan`, `westwoodSteer`, `guardStand`, `grabNow`, `dodgeMeteor` (bị khoá thì lắc: `ComAI.shakeFree`) |
 
 ### Sale — src/moves/sale.js
 | Chiêu | TUNE | Mã |
@@ -75,7 +77,7 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 | Tap Shot | `tapShot` | `startTapShot`, `stepShot`; viên đạn là vật bị ghim có `p.shot` |
 | Rubble Lock | `rubble` | `startRubble`, `raiseRubble`, chỗ khựng ngẫu nhiên `rubbleSpot`; hình 4 mảnh `SHARDS` trong figures/stick/sale.js; chặn vật bay `hitRubble`, vỡ `crumble`; đá không có thân rắn, ai cũng đi xuyên qua |
 | Chung | – | `newKW` (trạng thái `f.kw`), `stepSale` (GameScene gọi mỗi khung), `interruptSale`, `saveSale`/`loadSale` (tua thời gian), chỗ Stand đứng `tapBase`, khi nào Stand hiện `saleOut`, dáng `poseSale`; bị dừng thời gian `delaySale` |
-| Máy | – | `salePlan` (chọn chiêu), `saleAdvice` (đấm chặn đạn, đặt bẫy, đứng gõ) |
+| Máy | – | khối `ai`: `tapStance` (lùi xa rồi mới gõ Tap Shot), `salePlan` (chọn chiêu), `saleAdvice` (đấm chặn đạn, đặt bẫy, đứng gõ) |
 
 ### Jotaro — src/moves/jotaro.js
 | Chiêu | TUNE | Mã |
@@ -83,10 +85,10 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 | ORA! (thường, `ora: true`) | `basic` | qua `Fighter.punch`, đường đấm `Fighter.standPunch` + `punchReach` (sale.js), dáng `poseOra`, vệt `drawJotaroBack`, chỗ chạm `oraImpact` (checkStandHits gọi) |
 | Ora Ora Rush | `rush` | src/flurry.js |
 | Star Finger (`attack.finger`) | `finger` | `startFinger`, `stepFinger` (checkStandHits gọi), đầu ngón `fingerTip`, vẽ `drawFinger` |
-| Inhale (`attack.inhale`) | `inhale` | `startInhale`, `steerInhale` (xoay hướng), `stepInhale` (checkStandHits gọi), giảm sát thương `inhaleGuard` (applyHit, hazard gọi), vẽ `drawInhale` |
+| Inhale (`attack.inhale`) | `inhale` | `startInhale`, `steerInhale` (xoay hướng), `stepInhale` (checkStandHits gọi), khoá ra đòn người bị hút: `hushUntil` (Fighter.update), giảm sát thương `inhaleGuard` (applyHit, hazard gọi), vẽ `drawInhale` |
 | Star Platinum: The World | `world` | `startCast` đặt `f.castAt`, phần còn lại ở src/timestop.js; loé sao `castFlash` |
 | Chung | – | `newJotaro`, `JOTARO_TIMERS`, `jotaroOut` (Stand hiện lúc nào), `jotaroBase`, `poseJotaro`, `jotaroStance`/`jotaroHand` |
-| Máy | – | `jotaroPlan` (chọn chiêu), `stopSteer` (đối thủ đang bị dừng); mình bị dừng: `ComAI.inStop` |
+| Máy | – | khối `ai`: `jotaroPlan` (chọn chiêu), `stopSteer` (đối thủ đang bị dừng); mình bị dừng: `ComAI.inStop` |
 
 ### DIO — src/moves/dio.js
 | Chiêu | TUNE | Mã |
@@ -98,7 +100,7 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 | Blink (`attack.blink`) | `blink` | `startBlink`, `stepBlink` (checkStandHits gọi), chỗ đến `freeSpot`, chớp đảo màu `negFlash` (timestop.js) |
 | The World | `world` | `startCast` (jotaro.js), src/timestop.js |
 | Chung | – | `gate` của chiêu (true: dùng ngay, false: không dùng được, undefined: theo hồi chiêu), đọc ở `Fighter.specialOpen`/`specialReady`; `throwing`, `dioHand` |
-| Máy | – | `dioPlan`, `dioStop` (đối thủ đang bị dừng), `dioRescue` (rơi vực) |
+| Máy | – | khối `ai`: `dioPlan`, `dioStop` (đối thủ đang bị dừng), `dioRescue` (rơi vực) |
 
 ### Josuke — src/moves/josuke.js
 Trạng thái nằm trong `f.jo` (wall, cut, marked, bike, loose), mọi khoảng thời gian là số ms còn lại; lưu và tua bằng `saveJosuke`, `loadJosuke`. Đòn đang ra: `attack.jo` ('wall', 'cut', 'heart', 'pebble', 'bike'), lấy đà xong thì `stepJosukeMove` (checkStandHits gọi).
@@ -112,7 +114,7 @@ Trạng thái nằm trong `f.jo` (wall, cut, marked, bike, loose), mọi khoản
 | Motorcycle Rush | `bike` | `mount`, lái mỗi khung `ride` (Fighter.update gọi thay phần đi đứng), nhảy `smashBike`, ghép lại `josukeTick`, bỏ xe `bail`, xe không người lái `stepLoose` + `boomLoose`, nổ `blast`, bị đánh `bikeHit`, mất xe `dropBike` |
 | Lửa vàng hồi phục | – | `flames` + `RESTORE` (src/aura.js), aura người và Stand cũng ở đó (`Fighter.drawAura`) |
 | Chung | – | `stepJosuke` (mỗi khung, không chạy lúc dừng thời gian), `clearJosuke` (map cắt ngang), dáng `poseJosuke`, `josukeStance`, `josukeHand`, vẽ `drawJosukeBack`, `drawJosukeFront` |
-| Máy | – | `josukePlan`, `josukeTrap` (đang có tường hay đang nhốt được: đứng đâu, bấm gì; ComAI.playTrap làm theo), `josukeSteer` (đang lái), `wallAhead` (mọi máy: nhảy qua tường) |
+| Máy | – | khối `ai`: `josukePlan`, `josukeTrap` (đang có tường hay đang nhốt được: đứng đâu, bấm gì; ComAI.playTrap làm theo), `josukeSteer` (đang lái), `wallAhead` (mọi máy: nhảy qua tường) |
 | Map | – | Super Fly: xe tông cột ở `catchBlows`, `catchShots`; Bohemian Rhapsody: `struck`; Cape Canaveral: `turnWorld` gọi `clearJosuke` |
 
 ### Ringo — src/moves/ringo.js
@@ -128,7 +130,7 @@ Trạng thái chính là `f.gunMode` (quick, fan, duel, whiff, answer, eye), `f.
 | Dáng | – | `ringoPose` (`poseShot`, `poseDuel`, `poseReload`), `cockTilt`; Fighter `gunDir`, `gunHand`, `shoot`, `cancelDraw`, `drawGun` |
 | Hiệu ứng | – | `muzzle`, `heavyHit`, `dropCasing` |
 | Chung | – | `newGun`, `draw`, `drawTimes`, `ringoTick` (Fighter gọi mỗi khung), `RINGO_STATE`/`RINGO_TIMERS` (thêm trạng thái mới vào đây để tua lại được) |
-| Máy | – | `ringoMove`, `ringoPlan` (chọn chiêu), `worthRewind` (lúc nào nên tua), `ringoSteer` (lái súng), `deadeyeSoon` |
+| Máy | – | khối `ai`: `ringoMove`, `ringoPlan` (chọn chiêu), `worthRewind` (lúc nào nên tua), `ringoSteer` (lái súng), `deadeyeSoon` |
 
 ## Map
 | Map | Cảnh | Cơ chế |
@@ -173,17 +175,22 @@ Luồng số: `CHARACTERS[].tune` là chính object `TUNE` mà trận đang đ�
 Trang chỉ hiện số viết thẳng kiểu `khoá: số` trong TUNE (nhóm lồng nhau được); chữ, true/false, mảng, phép tính thì không hiện hoặc không lưu được.
 Nhân vật và chiêu mới tự hiện, không phải sửa trang.
 
+## Trello
+tools/trello.mjs: `wanted` đọc các file theo dõi thành danh sách thẻ, `movesOnWeb` lấy bộ chiêu của bản đang trên web (git origin/main), `changes` tìm chỗ người dùng sửa trên Trello, `push` gửi một thẻ. Nhớ thẻ đã tạo ở .trello/trang-thai.json (không lên GitHub, mất là tạo bảng mới).
+tools/quay-chieu.mjs: `CLIPS` là kịch bản từng chiêu, `record` chạy trận từng khung rồi ghép GIF bằng ffmpeg, `covers` chụp hình bìa.
+
 ## Thêm hay sửa một chiêu thì phải sửa theo
 1. `TUNE` trong moves/<tên>.js (chiêu đặc biệt phải có `cooldown` và bọc bằng `tuned`; mỗi số một khoá, chú thích tiếng Việt có đơn vị), mã đọc TUNE lúc chạy.
 2. `showReach` ở chỗ đo trúng.
 3. Trạng thái mới trên Fighter: thêm vào `RINGO_STATE`/`RINGO_TIMERS`, `saveSale`/`loadSale`, hoặc `TIMERS` / `snapshot` trong Fighter.js, để tua thời gian không làm hỏng. Mốc giờ mới không nằm trong TIMERS thì phải cộng thêm trong `Fighter.delay` (dừng thời gian).
-4. Máy: ComAI.js và hàm máy riêng của nhân vật. Máy phải tự đưa `out.aim` (game không tự nhắm).
+4. Máy: khối `ai` ở cuối file nhân vật, KHÔNG sửa ComAI.js. Chiêu mới nguy hiểm với người khác thì khai thêm ở `danger`, `attack`, `casting`... trong chính khối đó (nghĩa từng mục: đầu src/aisense.js). Máy phải tự đưa `out.aim` (game không tự nhắm).
 5. Super Fly: stages/towerecho.js (`catchShots` chép trường trong `COPY`; đòn tay mới thêm vào `ARM` và `tipOf`).
 6. Bohemian Rhapsody: `strikes()` trong stages/fables.js (đòn tay kiểu mới), `aimHit` (tầm của máy).
 7. Vật nằm trên map hay nhớ toạ độ: thêm vào phần xoay của stages/cmoon.js.
 8. Tài liệu: design/bo-chieu.md, design/chi-tiet/<tên>.md, README.
 9. Tiếng: thêm vào `BANK` (src/audio/bank.js); chưa có đoạn riêng thì khai `use: '<tiếng khác>'` (thêm `rate` để đổi cao độ) để dùng lại, không bao giờ trỏ vào tiếng có giọng; việc xảy ra đúng một chỗ (nổ, vỡ, trúng) thì gọi `sfx` ngay tại đó, việc suy ra được từ trạng thái (lấy đà, vung đòn, kéo dài) thì thêm vào src/audio/watch.js. Lúc trúng đòn `applyHit` và `hazard` đã tự kêu. Nhân vật có tiếng hô: đặt `voice` trong `strike`, thêm tiếng <voice> và <voice>_big. Có tiếng thật theo đòn thì thêm `<voice>_punch`, `<voice>_rush` (giọng hô, có `lead`) và bản `_hit` (tiếng va chạm khi trúng), đều `fileOnly`; `cry` và `hear` trong watch.js phát. Tiếng riêng của một nhân vật: `<tên tiếng>_<id>`.
-10. Thử trên design/chinh-so.html: tự cầm nhân vật tung chiêu, No cooldown, Tầm đánh, Dừng, +1 khung.
+10. GIF trên thẻ Trello: thêm một dòng vào `CLIPS` (tools/quay-chieu.mjs), quay sau khi đã lên web.
+11. Thử trên design/chinh-so.html: tự cầm nhân vật tung chiêu, No cooldown, Tầm đánh, Dừng, +1 khung.
 
 ## Mẹo thử bằng script (khung trình duyệt ẩn thì trận không tự chạy)
 - Lấy trận: `game.scene.getScene('GameScene')`; tắt máy: `gs.ais = [null, null]`.

@@ -81,3 +81,6 @@ Xe của Rohan, Josuke lái để chạy Highway Star. Trang Highway_Star/Galler
 - Hình dáng: mô tô cổ điển, một đèn pha tròn to mạ crôm, hai gương tròn trên cần dài, ghi đông bạc tay nắm đen, phuộc trước bạc dài, máy bạc nhiều gờ, ống xả crôm, hai bánh to, yên đen.
 - Màu: anime bình xăng đỏ sẫm, bản manga tô xanh lam. Chọn theo ANIME.
 - Tự vẽ thêm: vành năm nan, đuôi xe, đèn hậu; chỉ vẽ một gương vì nhìn nghiêng. Tường bê tông, sỏi tự vẽ. Lưỡi máu theo ảnh (liềm đỏ sẫm viền hồng, giọt văng). Vết ghép tường phát sáng vàng theo ảnh sửa tường.
+
+## Tính cách khi đánh (wiki, xem 2026-12-26)
+Ngoài đời cởi mở, dễ bộc lộ cảm xúc; vào trận thì bình tĩnh và quan sát hơn hẳn. Hay phá đồ rồi sửa lại để giành thế: đục tường thoát, dựng khiên bê tông, rải mảnh vỡ rồi ghép lại quanh kẻ địch, kéo mảnh vỡ bay ngược về đánh từ sau lưng. Không ngại chơi bẩn.

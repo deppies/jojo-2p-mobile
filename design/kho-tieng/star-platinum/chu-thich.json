@@ -21,7 +21,7 @@
     {"file": "sp-17.mp3", "from": 32.5, "to": 36.1, "note": "va chạm mạnh rồi tắt, đuôi rất nhỏ", "used": ""},
     {"file": "sp-19.mp3", "from": 38.88, "to": 41, "note": "va chạm vừa, đuôi vang ngắn", "used": "slam"},
     {"file": "sp-20.mp3", "from": 44.68, "to": 48.2, "note": "va chạm rất mạnh, đuôi vang dài", "used": ""},
-    {"file": "sp-21.mp3", "from": 51.12, "to": 53.8, "note": "hai cú va chạm rất mạnh liền nhau, đuôi vang", "used": ""},
+    {"file": "sp-21.mp3", "from": 51.12, "to": 53.8, "note": "hai cú va chạm rất mạnh liền nhau, đuôi vang", "used": "clash"},
     {"file": "sp-22.mp3", "from": 55.89, "to": 58.2, "note": "va chạm rất mạnh, dồn vài cú, đuôi vang", "used": ""},
     {"file": "sp-23.mp3", "from": 60.87, "to": 62.31, "note": "ào rất dày, phồng lên rồi tắt", "used": ""},
     {"file": "sp-24.mp3", "from": 62.96, "to": 65.17, "note": "ầm vừa, tắt dần; gần giống lớp nền của loạt đấm", "used": ""},

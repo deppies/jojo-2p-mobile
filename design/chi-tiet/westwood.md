@@ -15,3 +15,7 @@ Tách từ CLAUDE.md. Đổi chiêu, số liệu hay ngoại hình thì sửa �
   Bay: tới nơi sau 3 giây kể từ lúc buông, bám theo Westwood, khoá đường bay ở 0,5 giây cuối. Tới sát Westwood thì tan; đâm đất thì nổ nhỏ cho đẹp, không sát thương. Hai viên cùng lúc trên trời được. Đang khoá mà gọi từ sau lưng thì viên đá tan trước khi tới đối thủ.
   Dấu hiệu: Planet Waves LUÔN chỉ thẳng lên trời, không mũi tên, không để lộ hướng. Khoảng 1 giây trước khi tới có đốm sáng nhỏ mờ ở xa, rồi vụt tới thành vệt trắng cực nhanh; trúng người mới bùng thành lửa (người dùng muốn như gốc: thường trúng rồi mới nhận ra).
   Hai Westwood đấu nhau thì trúng thiên thạch của nhau. Sale ghim được, cột Super Fly dội được; từ lúc đó nó là vật bay thường.
+
+## Máy: tính cách (2026-12-26)
+Trúng Survivor nên hung hăng, say đánh nhau, tự nhận mình mạnh nhất (wiki): lao vào túm liền tay, ít né, không đứng ngoài nhử. Bài đánh: gọi thiên thạch, áp vào khoá, đứng sao cho đối thủ nằm trên đường bay.
+Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/westwood.js.

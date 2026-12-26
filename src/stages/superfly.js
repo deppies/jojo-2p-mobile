@@ -611,8 +611,8 @@ export const superfly = {
   ground: [[0, BANK], [BL, BANK], [BL, FLOOR], [BR, FLOOR], [BR, BANK], [W, BANK]],
   plats: [
     ...DECKS.map((y) => spot(CX, y, half(y) * 2 - 16)),
-    spot(SHED.x, SHED.y, SHED.w),
-    spot(TRUCK.x, TRUCK.y, TRUCK.w),
+    { ...spot(SHED.x, SHED.y, SHED.w), thick: 150 }, // cả cái nhà, cả cái xe: Star Finger không xuyên từ trên xuống được
+    { ...spot(TRUCK.x, TRUCK.y, TRUCK.w), thick: 150 },
   ],
   far,
   near,

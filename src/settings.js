@@ -2,7 +2,7 @@
 // hpMul: nhân máu tối đa (life.hp trong src/rules.js x hpMul). dmgMul: nhân mọi sát thương.
 // stage: map chọn lần trước ('random' thì mỗi trận bốc một map). gimmicks: bật tắt cơ chế của map.
 // level: mức khó của máy (số ở comEasy, comNormal, comHard, comExpert trong src/rules.js).
-// volume: âm lượng, 0 (tắt) tới 1, số nào cũng được (gõ vào ở volumebox.js).
+// volume: âm lượng, 0 (tắt) tới 1, số nào cũng được (gõ vào ở volumebox.js). music: nhạc nền, cũng vậy.
 // layout: chỗ và cỡ joystick, nút trên điện thoại (LayoutScene). keys: phím của hai người (KeysScene).
 
 export const MULTIPLIERS = [0.5, 0.75, 1, 1.5, 2, 3];
@@ -55,7 +55,7 @@ export function bindKey(keys, p, action, code) {
 }
 
 // ---------- Đọc, ghi ----------
-export const DEFAULTS = { hpMul: 1, dmgMul: 1, stage: 'canaveral', gimmicks: true, level: 'normal', volume: 1 };
+export const DEFAULTS = { hpMul: 1, dmgMul: 1, stage: 'canaveral', gimmicks: true, level: 'normal', volume: 1, music: 1 };
 
 const num = (v, lo, hi, or) => (Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : or);
 function cleanLayout(saved) {
@@ -82,7 +82,7 @@ export function loadSettings() {
   const s = { ...DEFAULTS, ...saved, layout: cleanLayout(saved.layout), keys: cleanKeys(saved.keys) };
   for (const k of ['hpMul', 'dmgMul']) if (!MULTIPLIERS.includes(s[k])) s[k] = DEFAULTS[k];
   if (!LEVELS.includes(s.level)) s.level = DEFAULTS.level;
-  s.volume = num(s.volume, 0, 1, DEFAULTS.volume);
+  for (const k of ['volume', 'music']) s[k] = num(s[k], 0, 1, DEFAULTS[k]);
   return s;
 }
 
