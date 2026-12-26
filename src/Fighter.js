@@ -350,7 +350,7 @@ export default class Fighter {
     this.opponent = opponent;
     if (this.mods.wolf && input) input = { ...input, basic: false, special: false, aim: null }; // sói chỉ di chuyển, cú cắn do stages/fables.js lo
     this.switchInput(input);
-    if (now < this.dazeUntil && input) input = { ...input, move: 0, jump: false, drop: false, duck: false, basic: false, special: false, aim: null };
+    if (now < this.dazeUntil && input) input = { ...input, move: 0, jump: false, drop: false, duck: false, basic: false, special: !!this.special?.anytime && input.special, aim: null }; // Release của Sale vẫn bấm được (saleTick)
     if (soulOut(this)) input = driveSoul(this, input); // hồn bị Giorno đấm tách ra: xác đứng im, chỉ lái được hồn
     if (jailed(this)) return void this.jailedIdle(); // bị nhốt trong tường của Josuke: chỉ đổi chiêu được
     // Đang khựng, bị đẩy lùi: không đi, nhảy, tụt bục được (ra đòn đã bị chặn bằng busy bên dưới)
@@ -1131,7 +1131,8 @@ export default class Fighter {
     loadSale(this, s.sale, shift);
     loadJosuke(this, s.jo);
     loadGiorno(this, s.gio);
-    this.pending = s.pending.map((p) => ({ at: p.at + shift, fn: p.fn }));
+    // Lần vặn đồng hồ dở trong bản lưu thì bỏ: để lại là tua về đúng lúc đang vặn, tua lại mãi không thoát
+    this.pending = s.pending.filter((p) => !p.fn.rewinds).map((p) => ({ at: p.at + shift, fn: p.fn }));
     this.attack = s.attack && { ...s.attack, start: later(s.attack.start), until: later(s.attack.until), end: later(s.attack.end), meetAt: later(s.attack.meetAt) };
     const frozen = this.frozenUntil > 0;
     this.parts.forEach((b, i) => {

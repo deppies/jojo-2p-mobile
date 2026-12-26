@@ -37,7 +37,7 @@ Chiêu tối thượng: người dùng đưa ý tưởng, đừng đề xuất.
 7. Ringo tua: ếch, rễ, linh hồn, máu đã hồi đều về như 6 giây trước.
 8. Sale không ghim được ếch, rễ.
 9. Tráo xác ở Colosseum: ếch, rễ vẫn còn tới hết thời gian của chúng; hồn về xác ngay.
-10. Xe của Josuke đâm trúng ếch: xe nổ, Josuke chịu.
+10. Xe của Josuke đâm trúng ếch hay rễ (kể cả xe không người lái): xe nổ, Josuke chịu cú tông 20 và bị đánh bay ngược lại (rễ: người dùng yêu cầu 2026-12-26).
 
 ## Truyện và phần tự thêm
 - Theo truyện: đấm MUDA MUDA vào Cioccolata; ếch dội đòn lại Luca; Bucciarati bị đấm thì ý thức tách ra, thân không theo kịp; tự chữa thương; cây mọc cực nhanh và mạnh (giữ trực thăng).
@@ -64,7 +64,7 @@ Tính cách: bình tĩnh, quan sát rồi mới đánh, bày kế, dùng đòn c
 - **Không do dự:** tách hồn xong thì chạy tới xác, Useless Rush trước, Rush chưa hồi thì USELESS!.
 - **Self Heal** khi dưới 70% máu và đối thủ ở xa hoặc đang bị đánh văng.
 - Người khác dè chừng: nhảy qua rễ đang lao, không đánh vào ếch đang che trước mặt (`danger`).
-- `basicSpan` 210 lấy theo ORA!, chưa đo riêng.
+- `basicSpan` 210: đo trong trận 2026-12-26 ra khoảng 205, bằng ORA!, MUDA!, DORA!.
 
 Đo 2026-12-26, máy đấu máy, chủ yếu NORMAL trên CLASSIC, ít trận nên chỉ xem cho biết, Giorno thắng: Westwood 18% (40 trận), Sale 95% (20), Ringo 33% (40), Jotaro 30% (20), DIO 55% (20), Josuke 50% (20).
 

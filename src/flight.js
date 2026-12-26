@@ -221,6 +221,7 @@ export function drawRibbons(g, f, now) {
 // ---------- Vết nứt trên tường, mặt đất: scene.cracks, dữ liệu thuần nên tua được ----------
 // Vết nứt chỉ nằm trên đúng bề mặt bị đập: ăn từ mặt đó vào trong, không lan ra không trung (người dùng chốt 2026-12-24).
 // x, y: điểm nằm đúng trên mặt; nx, ny: từ mặt hướng ra ngoài; lo, hi: mặt đó còn dài tới đâu về hai phía (dọc theo mặt);
+// on: tường của người chơi thứ mấy (tường Josuke dựng), vẽ đè lên tường đó và mất theo nó; bỏ trống: địa hình.
 // deep: ăn sâu được bao nhiêu; rim: mép map, phần trong tường nằm ngoài màn hình nên chỉ rạn một dải mỏng sát mép.
 const RIM = 13;
 const DEEP = 74;
@@ -230,6 +231,17 @@ function surfaceAt(scene, x, y, nx, ny) {
   const T = scene.terrain;
   const far = 9999;
   if (nx) {
+    // Tường Josuke dựng
+    for (const [on, f] of scene.fighters.entries()) {
+      const p = f.joPlat;
+      const w = f.jo?.wall;
+      if (!p?.active || !w) continue;
+      const face = w.x + (nx * p.w) / 2;
+      if (Math.abs(face - x) > p.w * 0.8 || y < p.y - 40 || y > w.y + 20) continue;
+      const cy = Clamp(y, p.y + 20, w.y - 20);
+      const [a, b] = [p.y - cy, w.y - cy];
+      return { x: face, y: cy, lo: nx > 0 ? a : -b, hi: nx > 0 ? b : -a, deep: p.w - 4, rim: false, on };
+    }
     // Vách đứng của địa hình, hoặc hai mép map
     let best = { x: nx > 0 ? 0 : T.w, top: -far, bottom: T.h(nx > 0 ? 1 : T.w - 1), rim: true };
     let d = Math.abs(best.x - x);
@@ -251,7 +263,8 @@ function surfaceAt(scene, x, y, nx, ny) {
   const plat = T.platUnder(null, x, y - 30);
   if (plat && plat.y < solid) {
     if (Math.abs(plat.y - y) > 60) return null;
-    return { x, y: plat.y, lo: plat.x - plat.w / 2 - x, hi: plat.x + plat.w / 2 - x, deep: 15, rim: false };
+    const on = scene.fighters.findIndex((f) => f.joPlat === plat); // đỉnh tường Josuke dựng
+    return { x, y: plat.y, lo: plat.x - plat.w / 2 - x, hi: plat.x + plat.w / 2 - x, deep: on < 0 ? 15 : 60, rim: false, ...(on < 0 ? {} : { on }) };
   }
   if (Math.abs(solid - y) > 60) return null;
   let [lo, hi] = [0, T.w];
@@ -272,7 +285,7 @@ export function addCrack(scene, x, y, nx, ny, speed) {
 
 export function stepCracks(scene, dt) {
   for (const c of scene.cracks) c.age += dt;
-  scene.cracks = scene.cracks.filter((c) => c.age < R.hit.crackMs);
+  scene.cracks = scene.cracks.filter((c) => c.age < R.hit.crackMs && (c.on === undefined || scene.fighters[c.on].jo?.wall));
 }
 
 const rnd = (seed, i) => {
@@ -280,8 +293,9 @@ const rnd = (seed, i) => {
   return n - Math.floor(n);
 };
 
-export function drawCracks(g, scene) {
+export function drawCracks(g, scene, on) {
   for (const c of scene.cracks) {
+    if (c.on !== on) continue;
     const alpha = Math.min(1, (1 - c.age / R.hit.crackMs) * 2);
     const grow = Math.min(1, 0.35 + c.age / 90);
     const flat = c.rim ? 0.16 : 0.75; // sát mép map: ép mỏng lại, chạy dọc theo mép

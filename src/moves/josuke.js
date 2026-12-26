@@ -10,6 +10,7 @@ import { tuned } from '../specials.js';
 import { bleed } from '../blood.js';
 import { barrageHit, drawBarrageBack, drawBarrageFront, hash, poseBarrage } from '../barrage.js';
 import { RESTORE, flames } from '../aura.js';
+import { tinted } from '../draw.js';
 import { chance } from '../chance.js';
 import { flurryLine, mix, out3, punchImpact, seg, standLegs, startFlurry, unit } from '../flurry.js';
 import { begin, flip } from '../figures/core.js';
@@ -21,6 +22,7 @@ import { showReach } from '../reach.js';
 import { leadShot, sureRush } from '../comsharp.js';
 import { openFor } from '../aisense.js';
 import { sfx } from '../audio/sfx.js';
+import { drawCracks } from '../flight.js';
 import { crumble } from './sale.js';
 
 const M = Phaser.Physics.Matter.Matter;
@@ -43,7 +45,7 @@ export const TUNE = {
     active: 200, // nắm đấm có hiệu lực bấy lâu (ms)
     lag: 400, // thu tay (ms)
     cooldown: 2500, // hồi chiêu (ms)
-    chunkDamage: 8, // đấm vỡ tường: sát thương mỗi mảnh (tường vỡ thành 8 mảnh là 16); người đang bị nhốt trong tường ăn đủ cả 8 mảnh
+    chunkDamage: 8, // đấm vỡ tường: sát thương mỗi mảnh, tường vỡ thành 8 mảnh; người đang bị nhốt thì tường chỉ vỡ, không bắn mảnh
   },
   // Dorarara Rush: đấm liên hoàn. Trúng tường thì tường vỡ ở cú cuối, mảnh văng theo hướng đấm. Trúng cả đối thủ lẫn tường thì đối thủ bị Nhốt
   rush: {
@@ -59,7 +61,7 @@ export const TUNE = {
     walk: 0.3, // lúc đấm: tốc độ đi nhân với số này
     turn: 400, // đẩy joystick lúc đang đấm: loạt đấm xoay theo nhanh bấy nhiêu (độ mỗi giây); cú cuối thì chốt hướng
     lag: 260, // thu tay (ms)
-    chunkDamage: 2, // tường vỡ ở cú cuối: sát thương mỗi mảnh (tường vỡ thành 8 mảnh là 16); người đang bị nhốt trong tường ăn đủ cả 8 mảnh
+    chunkDamage: 2, // tường vỡ ở cú cuối: sát thương mỗi mảnh, tường vỡ thành 8 mảnh; người đang bị nhốt thì tường chỉ vỡ, không bắn mảnh
   },
   // Concrete Wall: đấm liên hoàn xuống đất, các mảnh bắn lên rồi ghép lại thành tường ngay trước mặt. Ghép trúng đối thủ thì Nhốt họ trong tường
   wall: {
@@ -246,7 +248,7 @@ function breakWall(f, aim = null, B = null) {
   if (w.form) return crumble(scene, w.x, w.y, 24); // chưa ghép xong
   sfx(scene, 'wall_break', w.x);
   for (const k of [0.15, 0.5, 0.85]) scene.puff(w.x, w.y - WALL_H * k);
-  scene.shards(w.x, w.y - WALL_H * 0.5, aim ? aim.x : 0, aim ? aim.y : -1);
+  if (!w.jail) scene.shards(w.x, w.y - WALL_H * 0.5, aim ? aim.x : 0, aim ? aim.y : -1);
   scene.cameras.main.shake(aim ? 200 : 130, aim ? 0.012 : 0.007);
   if (aim && B) throwChunks(f, w, aim, B);
   else dropPieces(scene, w);
@@ -274,7 +276,7 @@ function dropPieces(scene, w) {
     begin(c, 0, 1);
     ITEMS.josuke.piece(px({ x: 0, y: 0 }), i);
     const ms = 340 + q.y * 1.6;
-    const dx = Math.sign(q.x || 1) * (24 + 70 * hash(i + w.x));
+    const dx = Math.sign(q.x || 1) * (w.jail ? 6 + 14 * hash(i + w.x) : 24 + 70 * hash(i + w.x)); // đang nhốt người: sụp xuống tại chỗ
     scene.tweens.add({ targets: c, x: c.x + dx, angle: dx * 1.6, duration: ms });
     scene.tweens.add({ targets: c, y: w.y - 10, duration: ms, ease: 'Back.easeIn', easeParams: [1.2] });
     scene.tweens.add({ targets: c, alpha: 0, delay: ms + 120, duration: 260, onComplete: () => c.destroy() });
@@ -365,13 +367,12 @@ export function jailBlow(attacker, target, atk) {
   const owner = target.opponent;
   const w = owner.jo.wall;
   const rush = attacker === owner && !!attacker.attack?.flurry;
-  // Cú đấm mạnh của Josuke (cú cuối của Dorarara Rush, hay DORA!): tường vỡ tung, người bên trong ăn đủ các mảnh
-  const B = rush && !atk.flurry ? TUNE.rush : attacker === owner && attacker.attack?.ora && atk.blood ? TUNE.basic : null;
-  const last = !!B;
+  // Cú đấm mạnh của Josuke (cú cuối của Dorarara Rush, hay DORA!): tường chỉ vỡ, không bắn mảnh, người bên trong bị đánh bay (người dùng chốt 2026-12-26)
+  const last = attacker === owner && (rush ? !atk.flurry : !!atk.ora);
   hurtWall(owner, atk.damage, rush && !last ? 1 : 0);
   if (last || w.hp <= 0 || atk.damage >= target.hp) {
     breakWall(owner);
-    return last ? { ...atk, damage: atk.damage + PIECES.length * B.chunkDamage } : atk;
+    return atk;
   }
   return { ...atk, jailed: true }; // chỉ mất máu, không bị đẩy đi (Fighter.takeHit)
 }
@@ -809,8 +810,20 @@ function bail(f, now) {
   sfx(scene, 'bike_bail', f.x);
 }
 
+// Xe thép cột Super Fly phóng ngược lại: lăn theo mặt đất, còn đi tới, trúng ai, vỡ ở đâu thì như vật bay thường
+function rollSteel(scene, p) {
+  p.spin = (p.spin || 0) + Math.abs(p.vx) / (24 * BIG);
+  p.vy += 0.8;
+  const top = scene.terrain.topUnder(null, p.x, p.y + BIKE_MID - 6, Math.max(0, p.vy)) - BIKE_MID;
+  if (p.y + p.vy >= top) p.vy = Math.max(-6, top - p.y);
+}
+// Bản sao để cột Super Fly phóng ngược (stages/towerecho.js). v: tốc độ xe lúc chạm cột
+export const steelBike = (v) => ({ vx: -Math.sign(v) * Math.max(Math.abs(v), TUNE.bike.looseSpeed), vy: 0, copy: { kind: 'bike', damage: TUNE.bike.damage, knock: TUNE.bike.knock, special: true, rFull: 44 } });
+export const bikeMid = (f) => f.jo.bike.y - BIKE_MID;
+
 // Xe không người lái (GameScene.updateProjectiles gọi). Trả về true nếu xe đang tự chạy; false: đang bị ghim, bị trả lại... thì bay như vật thường
 export function stepLoose(scene, p, now) {
+  if (p.kind === 'bike' && p.echoed && !p.falling) rollSteel(scene, p);
   if (p.kind !== 'bike' || p.falling || p.echoed || p.owner !== p.maker) return false;
   const B = TUNE.bike;
   const { terrain: t } = scene;
@@ -845,6 +858,10 @@ export function boomLoose(scene, now) {
   for (const p of scene.projectiles) {
     if (!p.dead || p.kind !== 'bike' || p.boomed) continue;
     p.boomed = true;
+    if (p.echoed) {
+      scrap(scene, p.x, p.y); // xe thép dội lại chỉ húc một cú rồi vỡ, không nổ
+      continue;
+    }
     blast(p.maker || p.owner, p.x, p.y, now);
   }
 }
@@ -1034,6 +1051,7 @@ export function drawJosukeBack(g, f, now) {
       if (glow > 0) flames(g, { segs: [-16, 16].map((x) => ({ a: { x: p.x + x, y: p.y - 8 }, b: { x: p.x + x, y: p.y - WALL_H + 12 }, r: 14 })) }, now, RESTORE, glow, 40);
       begin(g, p.x, 1, 1, w.hit > 90 ? 0xffffff : null);
       it.wall(m, crackOf(w));
+      drawCracks(g, f.scene, f.scene.fighters.indexOf(f)); // có người bị đánh văng đập vào
       if (glow > 0) {
         begin(g, p.x, 1, glow);
         it.wallGlow(m);
@@ -1120,7 +1138,9 @@ export function drawJosukeShot(g, p, now, body, aim) {
     const face = p.lookDir || p.dir || 1;
     const blink = p.boomAt && !p.pinned && p.boomAt - now < 1200 && Math.floor(now / 90) % 2; // sắp nổ: chớp đỏ
     begin(g, p.x, face, 1, p.pinned ? p.owner.char.standColor : blink ? 0xff5a3a : null);
-    it.bike(px({ x: p.x, y: p.y + BIKE_MID }, 0, BIG), 0, p.spin || 0);
+    const draw = () => it.bike(px({ x: p.x, y: p.y + BIKE_MID }, 0, BIG * (p.echoed ? Math.min(1, p.r / p.rFull) : 1)), 0, p.spin || 0);
+    if (p.echoed && !p.pinned) tinted(g, 0xaab4ca, draw);
+    else draw();
     return true;
   }
   if (p.kind === 'cutter' || p.kind === 'heart') {
@@ -1316,7 +1336,7 @@ const josuke = {
   look: { sn: 'josuke' }, // hình vẽ trong src/figures/stick/josuke.js
   standLook: { sn: 'cd', aura: [0xb646f2, 0xf8d2ff, 0xdf8cff] },
   basic: TUNE.basic,
-  basicSpan: 210, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (lấy theo MUDA! vì cùng số tầm, chưa đo riêng); chỉ để máy biết giữ khoảng cách
+  basicSpan: 210, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
   habits: { space: 0.6, wait: 0.7, punish: 1 }, // nết của máy base: nhử cho đối thủ vào đúng chỗ mọc tường
   specials: [
     tuned(TUNE.rush, {

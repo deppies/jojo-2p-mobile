@@ -5,7 +5,7 @@
 //   root { no, dir, pts [{ x, y }] các điểm trên mặt đất, plat đứng trên bục nào, grow còn đang lao, t, left còn nằm bấy lâu, sent đã đánh trúng, hit, key }
 //   husk: xác rễ đang héo, như root và dry đã héo bấy lâu, x héo lan từ chỗ nào
 //   soul { t, left, x, y, vx, vy, push hướng đối thủ đang lái, face }: linh hồn của ĐỐI THỦ, đang ở ngoài xác
-//   press đang giữ nút ở ô 4 bấy lâu (ms), -1: không giữ; want 'sense' | 'heal': bấm hay giữ; healed: Self Heal đã hồi được bao nhiêu
+//   press đang giữ nút ở ô 4 bấy lâu (ms), -1: không giữ; want 'sense' | 'heal': bấm hay giữ; healed: Self Heal đã hồi được bao nhiêu, healing: đang hồi dở
 // Đòn đang ra nằm trong f.attack.gio: 'root' | 'frog' | 'heal'; cú đấm tách hồn là f.attack.sense.
 import Phaser from 'phaser';
 import { tuned } from '../specials.js';
@@ -83,7 +83,7 @@ export const TUNE = {
     cling: 2000, // bám trước ngực bấy lâu (ms)
     ms: 20000, // sống bấy lâu tính từ lúc nhảy xuống (ms)
     size: 22, // bán kính vùng bị đánh trúng của ếch
-    hop: 12, // lực nhảy lên
+    hop: 18, // lực nhảy lên
     far: 6, // mỗi khung hình bay ngang tối đa bấy nhiêu điểm lúc nhảy
     lag: 160, // thu tay (ms)
   },
@@ -102,7 +102,7 @@ export const TUNE = {
   // Self Heal (giữ nút ở cùng ô): đứng yên chữa lành. Thả tay vẫn chữa tới hết, bị đánh thì dừng
   heal: {
     hold: 260, // giữ nút bấy lâu thì thành Self Heal, thả sớm hơn là Sensory Overload (ms)
-    hp: 30, // hồi tổng cộng bấy nhiêu máu
+    hp: 50, // hồi tổng cộng bấy nhiêu máu
     windup: 200, // lấy đà (ms)
     ms: 2000, // đứng yên chữa bấy lâu (ms)
     lag: 160, // thu tay (ms)
@@ -122,7 +122,7 @@ const FRAME = 1000 / 60;
 
 // ---------- Trạng thái ----------
 export function newGiorno(f) {
-  f.gio = f.char.id === 'giorno' ? { frog: null, root: null, husk: null, soul: null, press: -1, want: '', healed: 0, no: 0 } : null;
+  f.gio = f.char.id === 'giorno' ? { frog: null, root: null, husk: null, soul: null, press: -1, want: '', healed: 0, healing: false, no: 0 } : null;
 }
 export const saveGiorno = (f) => (f.gio ? structuredClone(f.gio) : null);
 export function loadGiorno(f, s) {
@@ -517,11 +517,10 @@ export function lifeCatch(scene, p, now) {
   for (const g of scene.fighters) {
     if (!g.gio || p.owner === g) continue;
     const a = { x: p.fromX ?? p.x, y: p.fromY ?? p.y };
-    const bike = p.kind === 'bike';
     const { frog, root } = g.gio;
     let q = null;
     if (frog?.phase === 'loose' && gapTo(frog, a, p) < p.r + TUNE.frog.size) q = frog;
-    else if (!bike && root) for (const s of root.pts) if (gapTo({ x: s.x, y: s.y - 17 }, a, p) < p.r + 15) q = root;
+    else if (root) for (const s of root.pts) if (gapTo({ x: s.x, y: s.y - 17 }, a, p) < p.r + 15) q = root;
     if (!q) continue;
     q.hit = 160;
     const v = Math.hypot(p.vx, p.vy) || 1;
@@ -533,15 +532,19 @@ export function lifeCatch(scene, p, now) {
   return false;
 }
 
-// Xe máy của Josuke tông trúng ếch đang ở dưới đất: Josuke chịu cú tông, xe nổ
-function bikeFrog(f, now) {
+// Xe máy của Josuke tông trúng ếch đang ở dưới đất, hay rễ: Josuke chịu cú tông, xe nổ
+function bikeLife(f, now) {
   const o = f.opponent;
-  const q = f.gio.frog;
-  if (q?.phase !== 'loose' || !riding(o) || Math.abs(o.jo.bike.v) < JOSUKE.bike.ram) return;
-  const x = o.x + o.face * 56;
-  if (Math.abs(q.x - x) > 48 || q.y < o.jo.bike.y - 100 || q.y > o.jo.bike.y + 10) return;
-  q.hit = 160;
-  payBack(f.scene, o, f, { damage: JOSUKE.bike.damage, knock: JOSUKE.bike.knock, special: true, dir: o.face, aim: unit(o.face, 0.3) }, q, now);
+  if (!riding(o) || Math.abs(o.jo.bike.v) < JOSUKE.bike.ram) return;
+  const { frog, root } = f.gio;
+  const { y, v } = o.jo.bike;
+  const x = o.x + o.face * 56; // bánh trước
+  let q = null;
+  if (frog?.phase === 'loose' && Math.abs(frog.x - x) <= 48 && frog.y >= y - 100 && frog.y <= y + 10) q = frog;
+  else if (root) q = root.pts.find((p) => Math.abs(p.x - x) <= 26 + Math.abs(v) / 2 && Math.abs(p.y - y) < 40);
+  if (!q) return;
+  (q === frog ? frog : root).hit = 160;
+  payBack(f.scene, o, f, { damage: JOSUKE.bike.damage, knock: JOSUKE.bike.knock, special: true, dir: o.face, aim: unit(o.face, 0.3) }, { x: q.x, y: q.y - 12 }, now);
 }
 
 // ---------- Mỗi khung (GameScene.update gọi, lúc thời gian không bị dừng) ----------
@@ -558,11 +561,16 @@ export function stepGiorno(scene, now, dt) {
         else giveLife(f);
       }
     }
+    if (gio.healing && !(atk?.gio === 'heal' && now < atk.until)) {
+      // Bị ngắt giữa chừng: phần máu đã hồi vẫn giữ, hiện ra cho thấy
+      gio.healing = false;
+      if (f.hp > 0 && gio.healed >= 1) scene.popText(f, `+${Math.floor(gio.healed)} HP`, '#8aff9a');
+    }
     if (gio.frog) stepFrog(f, now, dt);
     if (gio.husk) stepHusk(f, dt);
     if (gio.root) stepRoot(f, now, dt);
     if (gio.soul) stepSoul(f, dt);
-    if (gio.frog && !scene.over) bikeFrog(f, now);
+    if ((gio.frog || gio.root) && !scene.over) bikeLife(f, now);
   }
 }
 function stepHeal(f, now, dt) {
@@ -570,10 +578,12 @@ function stepHeal(f, now, dt) {
   const { gio, scene } = f;
   const n = Math.min(B.hp - gio.healed, (B.hp * dt) / B.ms);
   if (n <= 0 || scene.over || now >= f.attack.until) return;
+  gio.healing = true;
   gio.healed += n;
   f.hp = Math.min(f.maxHp, f.hp + n);
   if (gio.healed >= B.hp - 0.01) {
     gio.healed = B.hp;
+    gio.healing = false;
     scene.popText(f, `+${Math.round(B.hp)} HP`, '#8aff9a');
   }
 }
@@ -1059,7 +1069,7 @@ const giorno = {
   look: { sn: 'giorno' }, // hình vẽ trong src/figures/stick/giorno.js
   standLook: { sn: 'ge', aura: [0xffb81e, 0xfff6c0, 0xffe05a] },
   basic: TUNE.basic,
-  basicSpan: 210, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (lấy theo ORA! vì cùng số tầm, chưa đo riêng); chỉ để máy biết giữ khoảng cách
+  basicSpan: 210, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
   habits: { space: 1, bait: 1900, punish: 1, dodge: 1.5 }, // nết của máy base: đứng ngoài dụ đối thủ ra đòn trước rồi phạt
   specials: [
     tuned(TUNE.rush, {

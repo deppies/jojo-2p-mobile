@@ -4,6 +4,7 @@
 // - f.pins (ai cũng có): các bộ phận đang bị bẫy ghim chặt;
 // - trên vật bay đang ghim: p.tapMs đã gõ được bao lâu, p.ox / p.oy hướng sẽ bay, p.turned hướng do cú đấm chỉnh, p.shot viên đạn Tap Shot, p.full sát thương gốc.
 
+import { TUNE as RULES } from '../rules.js';
 import Phaser from 'phaser';
 import { S, begin, drawBody, rigOf } from '../figures/core.js';
 import { LOOKS } from '../figures/index.js';
@@ -90,7 +91,7 @@ export const TUNE = {
   tapShot: {
     cooldown: 15000, // hồi chiêu, tính từ lúc tung (ms)
     range: 1400, // máy chỉ tung khi đối thủ trong tầm này
-    tap: 3000, // gõ bấy lâu thì bắn (ms)
+    tap: 2500, // gõ bấy lâu thì bắn (ms)
     damage: 50, // sát thương khi gõ đủ
     knock: 17, // lực hất văng
     speed: 48, // tốc độ đạn
@@ -228,12 +229,14 @@ export function startRelease(f, now) {
 }
 const hasPinned = (f) => f.scene.projectiles.some(mine(f));
 
-// Release bấm được cả lúc đang khựng, bị đánh bay hay bị khoá (lúc rảnh tay thì đi đường thường: Fighter.useSpecial)
+// Release bấm được cả lúc đang choáng, khựng, bị đánh bay hay bị khoá, kể cả choáng sau khi Ringo tua; bấm đúng lúc cả trận khựng hay bấm sớm một chút thì nhớ lại (specialBuf) (lúc rảnh tay thì đi đường thường: Fighter.useSpecial)
 export function saleTick(f, input, now) {
   const sp = f.special;
-  if (!f.kw || !input?.special || !sp?.anytime || f.hp <= 0 || f.mods.sleep) return input;
-  if (now < f.hushUntil || (!f.isStunned(now) && now >= f.staggerUntil && !f.heldBy)) return input;
-  if (now >= f.specialReadyAt) {
+  if (!f.kw || !input || !sp?.anytime || f.hp <= 0 || f.mods.sleep || (!input.special && now >= f.specialBuf)) return input;
+  if (now < f.hushUntil || (!f.isStunned(now) && now >= f.staggerUntil && now >= f.dazeUntil && !f.heldBy)) return input;
+  if (input.special) f.specialBuf = now + RULES.input.buffer;
+  if (f.specialOpen(now)) {
+    f.specialBuf = 0;
     if (hasPinned(f)) {
       f.startCooldown(now, f.slot);
       sp.run(f, f.opponent, now, f.scene);

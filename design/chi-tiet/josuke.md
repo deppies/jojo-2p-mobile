@@ -14,9 +14,9 @@ Người dùng đã chốt:
 - Dorarara Rush trúng CẢ đối thủ lẫn tường: đối thủ bị Nhốt, cú cuối không đánh bay nữa. Chỉ khi họ đang tự do; đang bị Nhốt sẵn thì cú cuối đánh bay như thường.
 - Chiêu thứ 4, xe máy (ô 4, không phải chiêu tối thượng): lái xe đâm đối thủ, lái được sang trái và phải. Bị đánh trúng lúc lái thì xe nổ.
   Nhảy: Crazy Diamond đấm liên hoàn xuống xe (SMASH: 0,46 giây, 9 cú, chỉ để nhìn; người dùng yêu cầu 2026-12-26), xe vỡ ngay từ cú đầu, Josuke bay lên, rơi xuống thì Crazy Diamond hồi lại xe và lái tiếp.
-  Bấm lại chiêu: Josuke bỏ tay lái, xuống xe, xe tự lao vào đối thủ, 3 giây sau nổ.
+  Bấm lại chiêu: Josuke bỏ tay lái, xuống xe, xe tự lao vào đối thủ, 2 giây sau nổ.
   Lái không giới hạn thời gian. Đâm trúng: đối thủ bị đánh bay, Josuke lái tiếp, đâm lại được. Xe nổ làm đau mọi người đứng gần, kể cả Josuke.
-  Xe không người lái chạy thẳng, đâm trúng thì đánh bay, đủ 3 giây mới nổ. Xe đâm vào tường, vách (kể cả tường của Josuke) là nổ.
+  Xe không người lái chạy thẳng, đâm trúng thì đánh bay, đủ 2 giây mới nổ. Xe đâm vào tường, vách (kể cả tường của Josuke) là nổ.
   Đang lái không đánh được; thả joystick thì xe chậm lại rồi dừng.
 - Luật chung đã đồng ý: Crazy Diamond chỉ hiện khi ra đòn; tường chỉ dựng khi đứng trên đất hay bục, mỗi lúc một tường; thiên thạch thường nổ và phá tường, thiên thạch khổng lồ phá rồi đi tiếp;
   Sale ghim và trả được sỏi, lưỡi máu, mảnh trái tim; Ringo tua thì trả lại vết máu, tường, lượt bấm 2; dừng thời gian thì mảnh trái tim và tường đứng yên.
@@ -26,13 +26,13 @@ Số tạm (người dùng giao Claude đặt, chơi thử rồi chỉnh):
 |---|---|---|---|
 | thường | DORA! | 15 | 2,5 giây |
 | 1 | Dorarara Rush | 45 trong 2 giây, mảnh tường văng 16 (8 mảnh, mỗi mảnh 2) | 8 giây |
-| 2 | Concrete Wall | 0; đấm đất rồi ghép khoảng 1,4 giây, đứng 6 giây, 40 máu, nhốt 3 giây | 12 giây |
+| 2 | Concrete Wall | 0; đấm đất rồi ghép khoảng 1,2 giây, đứng 12 giây, 40 máu, nhốt 3 giây | 12 giây |
 | 3 | Blood Cutter (lần 1) | 15, Josuke mất 8 | – |
 | 3 | Glass Heart (lần 2, có Vết máu) | 25 | 8 giây |
 | 3 | Pebble Shot (lần 2, lần 1 trượt) | 10 | 8 giây |
 | 4 | Motorcycle Rush: đâm | 20 | 15 giây, tính từ lúc hết xe |
 | 4 | Xe nổ | 30, Josuke đang lái mất 15 | – |
-| – | Mảnh đá khi DORA! vào tường | 16 (8 mảnh, mỗi mảnh 2) | – |
+| – | Mảnh đá khi DORA! vào tường | 64 (8 mảnh, mỗi mảnh 8) | – |
 
 Chiêu 3 (người dùng chốt 2026-12-26): từ lần bấm 1 phải ít nhất 2 giây mới bấm 2 được (TUNE.cutter.wait); 3 giây mà lưỡi máu chưa trúng thì bấm 2 chuyển hẳn sang Pebble Shot, trúng muộn cũng không dính Vết máu (TUNE.cutter.turn). Đã dính Vết máu thì vẫn giữ Glass Heart.
 
@@ -45,12 +45,12 @@ Claude đặt, chờ người dùng xác nhận:
 ## Đã làm (2026-12-25), chờ chơi thử
 Mã: src/moves/josuke.js (đầu file có giải thích trạng thái). Bản đồ hàm: design/ban-do-ma.md.
 Những chỗ Claude tự quyết lúc viết mã, người dùng chưa xác nhận:
-- Tường vỡ thành đúng 8 mảnh ghép nên nó, mỗi mảnh 2 (chung cho DORA! và cú cuối Dorarara Rush). Người đang bị nhốt mà trúng cú đấm mạnh: tường vỡ, ăn thẳng 16 cộng sát thương cú đấm, bị đánh bay.
+- Tường vỡ thành đúng 8 mảnh ghép nên nó, mỗi mảnh 8 với DORA!, 2 với cú cuối Dorarara Rush (người dùng tự chỉnh). Người đang bị nhốt mà trúng cú đấm mạnh: tường chỉ vỡ và sụp xuống tại chỗ, không bắn mảnh, không ăn thêm máu, người bị đánh bay (người dùng chốt 2026-12-26).
 - Bị đánh lúc đang vẩy máu (lần 1) thì mất chiêu và phải hồi như thường. Bị đánh lúc bắn tim thì Vết máu vẫn còn.
 - Trái tim bị Sale ghim rồi trả, hay cột Super Fly dội lại, thì chỉ bay thẳng, không đuổi nữa.
 - Không đủ chỗ dựng tường (vực, vách, sát mép sân): hiện NO ROOM, không mất hồi chiêu.
 - Cape Canaveral xoay trọng lực: tường vỡ, xe đang lái khựng lại rồi rơi theo Josuke. Colosseum ngủ gục, tráo xác: mất tường và xe.
-- Super Fly: xe tông qua chân cột thì cột trả lại một cú đấm thép 20; xe không người lái đâm cột thì nổ. Bohemian Rhapsody: xe đâm được nhân vật truyện.
+- Super Fly: xe chạy qua được chân cột, 2 giây sau cột phóng ngược một chiếc xe thép về phía xe đã tới, húc 20, trúng ai (kể cả Josuke) thì vỡ, không nổ (người dùng yêu cầu 2026-12-26; trước đó chỉ là cú đấm thép ngắn, không tới ai). Xe không người lái đâm cột thì nổ, cột cũng phóng ngược xe thép. Bohemian Rhapsody: xe đâm được nhân vật truyện.
 - Máy (viết lại 2026-12-25, người dùng yêu cầu dùng tường và bộ chiêu cho đúng):
   - Tường: dựng khi đối thủ đang chạy tới, sao cho ghép xong thì họ vừa tới nơi, hoặc khi họ còn đứng hở lâu đúng chỗ tường mọc. Họ đứng sát bên kia thì Rush xuyên qua để nhốt; hết Rush thì DORA! cho mảnh văng (chỉ khi gần, từ xa mảnh trượt gần hết).
   - Đang Rush trúng mà tường ở sau lưng họ: vừa đấm vừa bước ép tới để cú cuối nhốt họ.

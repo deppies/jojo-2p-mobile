@@ -978,7 +978,11 @@ export default class GameScene extends Phaser.Scene {
         else continue;
       }
 
-      if (stepLoose(this, p, now)) continue; // xe máy không người lái
+      if (stepLoose(this, p, now)) {
+        // Xe máy không người lái; tông vào ếch, rễ của Giorno thì nổ, Josuke chịu cú tông
+        if (lifeCatch(this, p, now)) p.dead = true;
+        continue;
+      }
       steerHeart(p, target);
       const called = isCalled(p); // thiên thạch Westwood vừa gọi: đường bay riêng (moves/westwood.js)
       if (called) {

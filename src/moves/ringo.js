@@ -684,7 +684,7 @@ const ringo = {
         // Vặn đồng hồ, rồi cả trận (máu, vị trí, đạn của hai bên) quay về 6 giây trước. Bị đánh giữa chừng vẫn tua
         const ms = TUNE.rewind.duration;
         f.windWatch(now, ms);
-        f.later(now + ms, (t) => scene.startRewind(f, t));
+        f.later(now + ms, Object.assign((t) => scene.startRewind(f, t), { rewinds: true }));
       },
     }),
   ],

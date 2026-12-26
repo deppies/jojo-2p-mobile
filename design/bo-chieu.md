@@ -56,7 +56,7 @@ Stand cận chiến: Kraft Work đứng trước đánh thay Sale. Kẻ phản �
 |---|---|---|---|---|
 | – | **Kinetic Punch** (thường) | 10 | 2,4 giây | Đấm thẳng, gọn, tầm khoảng 180, một cú một tác dụng. Trúng người: hất văng. Trúng vật bay: ghim lại, kể cả thiên thạch khổng lồ. Trúng vật đang ghim: tính một cú gõ và đổi hướng bay theo hướng đấm. Trúng đất, tường, bục: đặt bẫy vô hình 4 giây, tối đa 1 bẫy. |
 | 1 | **Kinetic Barrage** | 30 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 2), đi chậm, đẩy joystick thì loạt đấm xoay theo (cú cuối thì chốt hướng). Trúng thì đối thủ choáng tại chỗ (không bị kéo theo), cú cuối hất văng. Chặn mọi vật bay ở phía đang đấm (từ sau lưng thì vẫn trúng Sale) và gõ nhanh vật đang ghim. Chỉ đòn mạnh cắt được. |
-| 2 | **Release** | theo vật | 1 giây | Kraft Work đứng sau lưng búng tay: mọi vật đang ghim trên cả map cùng bay đi, chưa gõ thì rơi xuống. Đang bị đánh hay bị khoá vẫn dùng được, lúc đó vẫn đổi sang ô này được. Không có gì để thả thì không mất hồi chiêu. |
+| 2 | **Release** | theo vật | 1 giây | Kraft Work đứng sau lưng búng tay: mọi vật đang ghim trên cả map cùng bay đi, chưa gõ thì rơi xuống. Đang choáng, bị đánh hay bị khoá vẫn dùng được, lúc đó vẫn đổi sang ô này được. Không có gì để thả thì không mất hồi chiêu. |
 | 3 | **Tap Shot** | 50 | 15 giây | Đứng yên gõ nhẹ 3 giây, rồi đạn nổ và bay rất nhanh. Tự nhắm, chốt hướng đúng lúc bắn. Bị đánh giữa chừng thì viên đạn vẫn đứng đó, giữ lực đã gõ. |
 | 4 | **Rubble Lock** | 12 mỗi viên | 8 giây | Đấm đất, 8 mảnh đá to nhỏ khác nhau bật lên, đứng ở chỗ và độ cao ngẫu nhiên quanh Sale 20 giây. Ai cũng đi xuyên qua đá, đá chỉ cản vật bay của đối thủ. Release hay hết giờ thì rơi xuống, chạm vào đâu trên người đối thủ cũng gây sát thương. Không trúng Sale. |
 
@@ -134,15 +134,15 @@ Stand cận chiến: Crazy Diamond hiện ra đánh thay Josuke rồi biến m�
 
 | Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
 |---|---|---|---|---|
-| – | **DORA!** (thường) | 15 | 2,5 giây | Giống ORA! của Jotaro, cũng đánh bật vật bay. Đấm vào tường của mình: tường vỡ tung thành 8 mảnh văng theo hướng đấm, mỗi mảnh 2. |
+| – | **DORA!** (thường) | 15 | 2,5 giây | Giống ORA! của Jotaro, cũng đánh bật vật bay. Đấm vào tường của mình: tường vỡ tung thành 8 mảnh văng theo hướng đấm, mỗi mảnh 8. |
 | 1 | **Dorarara Rush** | 45 | 8 giây | Đấm liên hoàn 2 giây, đánh bật vật bay như Ora Ora Rush. Trúng tường: tường vỡ ở cú cuối, 8 mảnh văng theo hướng đấm, mỗi mảnh 2. Trúng cả đối thủ lẫn tường: cú cuối nhốt đối thủ vào tường thay vì đánh bay. |
-| 2 | **Concrete Wall** | 0 | 12 giây | Đấm liên hoàn xuống đất, các mảnh văng xa ra bốn phía rồi bay về ghép thành tường ngay trước mặt (khoảng 1,4 giây). Đứng 6 giây, 40 máu, chặn mọi thứ kể cả Josuke, nhảy qua hay đứng lên được. Ghép trúng đối thủ thì nhốt 3 giây. |
+| 2 | **Concrete Wall** | 0 | 12 giây | Đấm liên hoàn xuống đất, các mảnh văng xa ra bốn phía rồi bay về ghép thành tường ngay trước mặt (khoảng 1,2 giây). Đứng 12 giây, 40 máu, chặn mọi thứ kể cả Josuke, nhảy qua hay đứng lên được. Ghép trúng đối thủ thì nhốt 3 giây. |
 | 3 | **Blood Cutter** (bấm 1) | 15 | – | Josuke mất 8 máu (luôn còn ít nhất 1), lưỡi liềm máu bay thẳng. Trúng thì đối thủ dính Vết máu. Ít nhất 2 giây sau lần bấm 1 mới bấm 2 được; 3 giây mà chưa trúng thì bấm 2 chuyển hẳn sang Pebble Shot. |
 | 3 | **Glass Heart** (bấm 2, có Vết máu) | 25 | 8 giây | Mảnh kính hình trái tim đuổi theo, chỉ vật cản mới chặn được. |
 | 3 | **Pebble Shot** (bấm 2, lần 1 trượt) | 10 | 8 giây | Búng viên sỏi bay thẳng, rất nhanh. |
-| 4 | **Motorcycle Rush** | đâm 20, nổ 30 | 15 giây, tính từ lúc hết xe | Ghép xe 1 giây rồi lái không giới hạn. Bị đánh trúng hay đâm vách thì nổ, Josuke mất 15. Nhảy: Crazy Diamond đấm liên hoàn vỡ xe, rơi xuống thì ghép lại. Bấm lại chiêu: bỏ xe, xe tự lao thẳng, 3 giây sau nổ. |
+| 4 | **Motorcycle Rush** | đâm 20, nổ 30 | 15 giây, tính từ lúc hết xe | Ghép xe 1 giây rồi lái không giới hạn. Bị đánh trúng hay đâm vách thì nổ, Josuke mất 15. Nhảy: Crazy Diamond đấm liên hoàn vỡ xe, rơi xuống thì ghép lại. Bấm lại chiêu: bỏ xe, xe tự lao thẳng, 2 giây sau nổ. |
 
-Bị nhốt trong tường: chỉ đổi chiêu được, không tự thoát. Mỗi đòn trúng người bị nhốt cũng trừ máu tường, tường vỡ thì được thả. Trúng DORA! hay cú cuối Dorarara Rush của Josuke thì tường vỡ luôn, ăn thêm 16 và bị đánh bay.
+Bị nhốt trong tường: chỉ đổi chiêu được, không tự thoát. Mỗi đòn trúng người bị nhốt cũng trừ máu tường, tường vỡ thì được thả. Trúng DORA! hay cú cuối Dorarara Rush của Josuke thì tường vỡ luôn (không bắn mảnh, không ăn thêm máu) và bị đánh bay.
 
 ## Giorno Giovanna, Phần 5 (Gold Experience)
 Stand cận chiến: Gold Experience hiện ra đánh thay Giorno rồi biến mất. Đòn tay yếu hơn Jotaro, DIO. Khắc tinh: kẻ túm quăng, đánh từ sau lưng.
@@ -154,6 +154,6 @@ Stand cận chiến: Gold Experience hiện ra đánh thay Giorno rồi biến m
 | 2 | **Root Surge** | 20 | 6 giây, tính từ lúc rễ mất | Lấy đà 0,4 giây, chạm đất, rễ lao trên mặt đất sang trái hoặc phải, dài 450, trúng thì đánh bay. Nhảy là né được, gặp vực thì dừng. Rễ nằm lại tới hết 10 giây, chạm vào không sao, đánh vào thì bị dội. |
 | 3 | **Life Giver** | dội đủ đòn | 5 giây, tính từ lúc ếch chết | Ếch bám trước ngực 2 giây, che mọi đòn từ phía trước, rồi nhảy xuống đất nhảy lung tung 20 giây. Mỗi lúc một con. |
 | 4 | **Sensory Overload** (bấm rồi thả) | 8 | 12 giây | Đấm tách hồn 2 giây: xác đứng im cho đánh, đối thủ chỉ lái được linh hồn (nhanh hơn người, không ra đòn được). Hết giờ hồn về xác. |
-| 4 | **Self Heal** (giữ nút 0,26 giây) | hồi 30 máu | chung với trên | Đứng yên 2 giây. Thả tay vẫn chữa tiếp, bị đánh thì dừng, giữ phần đã hồi. |
+| 4 | **Self Heal** (giữ nút 0,26 giây) | hồi 30 máu | chung với trên | Đứng yên 2 giây. Thả tay vẫn chữa tiếp, bị đánh thì dừng, giữ phần đã hồi (hiện số máu đã hồi). |
 
-Dội đòn: ai đánh vào ếch hay rễ thì tự chịu đủ sát thương và bị đánh bay; vật bay trúng thì vỡ, người bắn chịu. Giorno đánh trúng ếch của mình thì ếch nát bét, trúng rễ thì rễ héo úa dần (đang héo thì không còn dội đòn, hồi chiêu đã bắt đầu tính). Không cản được: túm của Westwood, vụ nổ, bẫy map.
+Dội đòn: ai đánh vào ếch hay rễ thì tự chịu đủ sát thương và bị đánh bay; vật bay trúng thì vỡ, người bắn chịu; xe máy của Josuke tông vào thì nổ, Josuke chịu. Giorno đánh trúng ếch của mình thì ếch nát bét, trúng rễ thì rễ héo úa dần (đang héo thì không còn dội đòn, hồi chiêu đã bắt đầu tính). Không cản được: túm của Westwood, vụ nổ, bẫy map.

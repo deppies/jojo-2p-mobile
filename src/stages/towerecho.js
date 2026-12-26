@@ -11,7 +11,7 @@ import { ITEMS } from '../figures/stick/index.js';
 import { tinted } from '../draw.js';
 import { barrageArm, drawBarrageFront } from '../barrage.js';
 import { rootTip, stopRoot, TUNE as GIORNO } from '../moves/giorno.js';
-import { TUNE as JOSUKE, riding } from '../moves/josuke.js';
+import { TUNE as JOSUKE, bikeMid, riding, steelBike } from '../moves/josuke.js';
 import { sfx } from '../audio/sfx.js';
 
 const ECHO_MS = 2000;
@@ -82,8 +82,9 @@ function catchShots(r, s, dt) {
     const n = (p.bounces || 0) + 1;
     if (n > BOUNCES) continue;
     if (p.kind === 'bike') {
-      // Xe máy không người lái: nổ ngay tại cột (moves/josuke.js boomLoose), cột trả lại một cú đấm thép
-      s.echo.push({ ...at, ux: -Math.sign(p.vx) || 1, uy: 0, ms: ECHO_MS, damage: p.damage, move: 'punch', hits: 1 });
+      // Xe máy không người lái: nổ ngay tại cột (moves/josuke.js boomLoose), cột phóng ngược một chiếc xe thép
+      const back = steelBike(p.vx);
+      s.echo.push({ x: at.x, y: p.y, ms: ECHO_MS, ...back, copy: { ...back.copy, bounces: n }, who: r.fighters.indexOf(p.owner) });
       continue;
     }
     const copy = Object.fromEntries(COPY.filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
@@ -125,7 +126,7 @@ function catchBlows(r, s, dt) {
   r.fighters.forEach((f, i) => {
     const a = f.attack;
     const foe = r.fighters[1 - i];
-    // Josuke lái xe tông qua chân cột: cột trả lại một cú đấm thép ngược hướng xe
+    // Josuke lái xe tông qua chân cột: cột phóng ngược một chiếc xe thép về phía xe đã tới
     const fast = riding(f) && Math.abs(f.jo.bike.v) >= JOSUKE.bike.ram;
     const y = f.torso.position.y + 20;
     const bump = fast && s.bikeX[i] !== null && crossLeg(s.bikeX[i], y, f.x, y);
@@ -133,7 +134,8 @@ function catchBlows(r, s, dt) {
     if (bump) {
       sfx(scene, 'steel_hit', bump.x);
       scene.burst(bump.x, bump.y, 16, 0xffffff);
-      s.echo.push({ ...bump, ux: -f.face, uy: 0, ms: ECHO_MS, damage: JOSUKE.bike.damage, move: 'punch', hits: 1 });
+      const back = steelBike(f.jo.bike.v);
+      s.echo.push({ x: bump.x, y: bikeMid(f), ms: ECHO_MS, ...back, copy: { ...back.copy, bounces: 1 }, who: i });
     }
     // Rễ của Giorno đâm vào chân cột: rễ dừng, cột trả lại một cú đấm thép
     const tip0 = rootTip(f);
