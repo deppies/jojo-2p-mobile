@@ -704,11 +704,14 @@ export function tapBase(f, b, now) {
   if (kw.slamFrom) {
     const t = now - kw.slamFrom;
     const down = seg(t, SLAM_AT - 60, SLAM_AT) * (1 - seg(t, 400, TUNE.rubble.duration));
-    return { x: b.x, y: b.y - 16 * out3(seg(t, 0, SLAM_AT - 60)) * (1 - down) + 34 * down };
+    // Lao xuống sát chỗ đập, đủ gần để nắm đấm chạm đất mà tay vẫn đúng chiều dài
+    const spot = slamSpot(f);
+    return mix({ x: b.x, y: b.y - 16 * out3(seg(t, 0, SLAM_AT - 60)) }, { x: spot.x - f.face * 32, y: spot.y - 60 }, down);
   }
   if (kw.k < 0.02) return b;
-  const x = o.x + clamp(kw.cx - kw.side * 48 - o.x, -135, 135);
-  const y = clamp(kw.cy - 12, o.y - 130, o.y - 10);
+  const far = TUNE.tap.range + 40; // với tới được mọi vật nội tại gõ được
+  const x = o.x + clamp(kw.cx - kw.side * 48 - o.x, -far, far);
+  const y = clamp(kw.cy - 12, o.y - far - 30, o.y - 10);
   return mix(b, { x, y }, kw.k);
 }
 

@@ -52,7 +52,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Bản cài Android** [Bản 1.0, Hệ thống]: Đóng gói bằng Capacitor, chạy mượt trên máy tầm trung.
 
 ## Đang làm
-- **Giorno Giovanna** [Nhân vật]: Stand Gold Experience. Đã làm xong bộ chiêu (USELESS!, Useless Rush, Root Surge, Life Giver, Sensory Overload, Self Heal), chưa lên web, chờ chơi thử.
+- **Giorno Giovanna** [Nhân vật]: Stand Gold Experience. Đã làm xong bộ chiêu (USELESS!, Useless Rush, Root Surge, Life Giver, Sensory Overload, Self Heal), đã lên web, chờ test xong.
 - **Nhạc nền** [Tiếng]: Nhạc riêng cho menu và trận đấu. Mã và các bài nhạc đã lên web, chờ test xong.
 - **CLASH** [Nhân vật]: Hai Stand đấm vào nhau thì nắm đấm chạm nhau ở giữa, không ai mất máu. Đã lên web, chờ test xong.
 - **Máy đánh theo tính cách** [Máy]: Mỗi nhân vật do máy cầm có lối đánh riêng. Đã lên web, chờ test xong.

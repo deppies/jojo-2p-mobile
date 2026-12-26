@@ -56,6 +56,33 @@ function punchExt(t, snap = 0.35) {
   return 1 - (t - 0.7) / 0.3;
 }
 
+// Tay Stand không bao giờ dài quá cỡ: đích ở xa thì cả người nhoài theo, vẫn không tới thì bàn tay dừng ở hết tầm
+const ARM_MAX = STAND_ARM + 5;
+const LEAN_MAX = 40;
+function fitArms(pose, f) {
+  const at = () => ({ x: pose.neck.x + f * 4, y: pose.neck.y + 8 });
+  let sh = at();
+  const over = (s) => Math.hypot(pose['hand' + s].x - sh.x, pose['hand' + s].y - sh.y) - ARM_MAX;
+  const far = pose['hand' + (over('L') > over('R') ? 'L' : 'R')];
+  const need = Math.max(over('L'), over('R'));
+  if (need > 0) {
+    const d = need + ARM_MAX;
+    const k = Math.min(need, LEAN_MAX) / d;
+    const [dx, dy] = [(far.x - sh.x) * k, (far.y - sh.y) * k];
+    for (const [part, w] of [['neck', 1], ['head', 1], ['hip', 0.45]]) pose[part] = { x: pose[part].x + dx * w, y: pose[part].y + dy * w };
+    sh = at();
+  }
+  for (const s of ['L', 'R']) {
+    const h = pose['hand' + s];
+    const e = pose['elbow' + s];
+    const d = Math.hypot(h.x - sh.x, h.y - sh.y);
+    if (d > ARM_MAX) pose['hand' + s] = { x: sh.x + ((h.x - sh.x) * ARM_MAX) / d, y: sh.y + ((h.y - sh.y) * ARM_MAX) / d };
+    if (need > 0 || Math.hypot(e.x - sh.x, e.y - sh.y) > ARM_MAX / 2 + 8 || Math.hypot(e.x - h.x, e.y - h.y) > ARM_MAX / 2 + 8) {
+      pose['elbow' + s] = elbowAt(sh, pose['hand' + s], ARM_MAX / 2, ARM_MAX / 2, f);
+    }
+  }
+}
+
 // Khuỷu tay khi vai ở sh, nắm đấm ở hand, cánh tay trên dài a, cẳng tay dài b; khuỷu gập về phía dưới/sau (side: hướng đấm)
 function elbowAt(sh, hand, a, b, side) {
   const dx = hand.x - sh.x;
@@ -1462,6 +1489,8 @@ export default class Fighter {
       pose['hand' + other] = { x: x + f * 22, y: y + 8 };
     }
     if (!poseFlurry(this, pose, x, y, now, elbowAt) && !poseJosuke(this, pose, x, y, f, now, elbowAt) && !poseGiorno(this, pose, x, y, f, now, elbowAt) && !poseDio(this, pose, x, y, f, now, elbowAt) && !poseJotaro(this, pose, x, y, f, now, elbowAt)) poseSale(this, pose, x, y, f, now, elbowAt);
+    // Đang đấm liên hoàn thì nắm đấm do src/barrage.js vẽ riêng, có dáng riêng
+    if (!(atk?.flurry && now < atk.until)) fitArms(pose, f);
     return pose;
   }
 

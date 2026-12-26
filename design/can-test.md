@@ -4,6 +4,9 @@ Lỗi và thay đổi người dùng muốn nhưng chưa làm: design/can-sua.md
 Làm xong mỗi việc thì ghi vào đây những gì cần test, KHÔNG tự test; hỏi người dùng muốn test luôn hay giao việc khác. Test xong mục nào thì xoá mục đó.
 Khi người dùng bảo test thì test hết mọi mục, TRỪ mục có dấu 📱: cần điện thoại thật, người dùng tự thử, đừng test và đừng xoá.
 
+## Tay Stand đúng chiều dài, 2026-12-26
+- [ ] Tay Kraft Work không còn bị kéo dãn: Rubble Lock (cả khi đang trên không, trên bục, sát vực), gõ vật ở xa, kẹp đạn Tap Shot rồi chạy đi. Đấm thường, chiêu của Stand cận chiến khác vẫn đúng dáng.
+
 ## Trello, 2026-12-26
 Đã thử với Trello giả: tạo bảng, chạy lại, người dùng sửa trên bảng, khớp lại. Chưa thử với Trello thật.
 - [ ] Tạo bảng thật: GIF có tự chạy ngay trong mô tả thẻ không, hình bìa, nhãn màu, ô tick.
