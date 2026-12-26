@@ -124,7 +124,7 @@ function login() {
   const env = fs.existsSync(KEY_FILE) ? fs.readFileSync(KEY_FILE, 'utf8') : '';
   const get = (n) => env.match(new RegExp(`^\\s*${n}\\s*=\\s*["']?([^\\s"']+)`, 'm'))?.[1];
   const [key, token] = [get('TRELLO_KEY'), get('TRELLO_TOKEN')];
-  if (!key || !token) throw new Error('Chưa có khoá: điền TRELLO_KEY và TRELLO_TOKEN vào file .env.trello (cách lấy: README, mục Trello)');
+  if (!key || !token) throw new Error('Chưa có khoá: điền TRELLO_KEY và TRELLO_TOKEN vào file .env.trello (cách lấy: design/huong-dan.md, mục Trello)');
   auth = `OAuth oauth_consumer_key="${key}", oauth_token="${token}"`;
 }
 

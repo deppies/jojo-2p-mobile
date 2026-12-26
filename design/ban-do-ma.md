@@ -187,7 +187,7 @@ tools/quay-chieu.mjs: `CLIPS` là kịch bản từng chiêu, `record` chạy tr
 5. Super Fly: stages/towerecho.js (`catchShots` chép trường trong `COPY`; đòn tay mới thêm vào `ARM` và `tipOf`).
 6. Bohemian Rhapsody: `strikes()` trong stages/fables.js (đòn tay kiểu mới), `aimHit` (tầm của máy).
 7. Vật nằm trên map hay nhớ toạ độ: thêm vào phần xoay của stages/cmoon.js.
-8. Tài liệu: design/bo-chieu.md, design/chi-tiet/<tên>.md, README.
+8. Tài liệu: design/bo-chieu.md, design/chi-tiet/<tên>.md, design/huong-dan.md (cách chơi, bảng nhân vật).
 9. Tiếng: thêm vào `BANK` (src/audio/bank.js); chưa có đoạn riêng thì khai `use: '<tiếng khác>'` (thêm `rate` để đổi cao độ) để dùng lại, không bao giờ trỏ vào tiếng có giọng; việc xảy ra đúng một chỗ (nổ, vỡ, trúng) thì gọi `sfx` ngay tại đó, việc suy ra được từ trạng thái (lấy đà, vung đòn, kéo dài) thì thêm vào src/audio/watch.js. Lúc trúng đòn `applyHit` và `hazard` đã tự kêu. Nhân vật có tiếng hô: đặt `voice` trong `strike`, thêm tiếng <voice> và <voice>_big. Có tiếng thật theo đòn thì thêm `<voice>_punch`, `<voice>_rush` (giọng hô, có `lead`) và bản `_hit` (tiếng va chạm khi trúng), đều `fileOnly`; `cry` và `hear` trong watch.js phát. Tiếng riêng của một nhân vật: `<tên tiếng>_<id>`.
 10. GIF trên thẻ Trello: thêm một dòng vào `CLIPS` (tools/quay-chieu.mjs), quay sau khi đã lên web.
 11. Thử trên design/chinh-so.html: tự cầm nhân vật tung chiêu, No cooldown, Tầm đánh, Dừng, +1 khung.

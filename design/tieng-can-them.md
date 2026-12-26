@@ -10,14 +10,13 @@
 
 ## Cách thêm một tiếng
 
-1. Tải mp3 bằng trang tải (README, mục Tải mp3 từ YouTube). Ở ô Tên file gõ đúng tên trong bảng, bỏ đuôi, ví dụ `time_stop`.
+1. Tải mp3 bằng trang tải (design/huong-dan.md, mục Tải mp3 từ YouTube). Ở ô Tên file gõ đúng tên trong bảng, bỏ đuôi, ví dụ `time_stop`.
 2. Cắt cho gần bằng độ dài trong bảng, bỏ khoảng lặng ở đầu để tiếng không bị trễ. Game phát nguyên cả file, không tự cắt.
 3. Chép file từ `tai-ve/` vào `src/audio/files/`. Tên phải đúng từng chữ, chữ thường; đuôi mp3, ogg, wav hay m4a đều được.
 4. Nghe thử ở http://localhost:5173/design/nghe-tieng.html (ô mờ là chưa có tiếng). To nhỏ thì chỉnh `v` của tiếng đó trong `src/audio/bank.js`.
 5. Trạng thái ở đây tự đổi khi `npm run dev` đang chạy, hoặc chạy `npm run tieng`.
 
 Tiếng ghi "lặp" được phát nối đuôi liên tục, nên chọn đoạn đều, đầu và cuối giống nhau.
-File trong `src/audio/files/` sẽ lên web công khai cùng game, nhớ để ý bản quyền.
 
 ## Nên thêm trước (7/13)
 

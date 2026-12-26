@@ -1,5 +1,5 @@
 // Chỉ chạy trong `npm run dev`: cho trang design/tai-mp3.html tải tiếng từ link YouTube về thư mục tai-ve/ (không đưa lên git).
-// Cần yt-dlp và ffmpeg cài sẵn trên máy (cách cài: README, mục Tải mp3 từ YouTube).
+// Cần yt-dlp và ffmpeg cài sẵn trên máy (cách cài: design/huong-dan.md, mục Tải mp3 từ YouTube).
 // Tải được nhiều file cùng lúc: mỗi lệnh /get là một yt-dlp riêng, trang tự xếp hàng (design/tai-mp3.js).
 // GET  /__mp3/list  -> { ready, missing: ['yt-dlp'], files: [{ name, size }] }
 // Tên file ở mọi lệnh: 'bài.mp3', hay 'thư mục/bài.mp3' nếu nằm trong thư mục con của tai-ve (chỉ một tầng)
