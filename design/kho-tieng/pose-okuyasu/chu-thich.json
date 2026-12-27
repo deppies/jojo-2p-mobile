@@ -1,0 +1,30 @@
+{
+ "source": "tai-ve/okuyasu pose.mp3",
+ "about": "Người dùng đưa 2026-12-27 cho lúc tạo dáng, dặn chỉ lấy phần nói. 0,5 giây đầu là khoảng lặng, đã bỏ. Chia theo hình phổ, chưa nghe bằng tai.",
+ "clips": [
+  {
+   "file": "ps-okuyasu-001.mp3",
+   "from": 0.5,
+   "to": 5.07,
+   "note": "GIỌNG nhân vật, chưa rõ lời; câu nói lúc tạo dáng",
+   "used": "pose_okuyasu"
+  },
+  {
+   "file": "ps-okuyasu-002.mp3",
+   "from": 5.07,
+   "to": 5.9,
+   "note": "một tiếng đùng trầm rồi ngân, không có giọng",
+   "used": ""
+  }
+ ],
+ "game": [
+  {
+   "name": "pose_okuyasu",
+   "from": 0.5,
+   "to": 5.07,
+   "level": -7,
+   "in": 0.02,
+   "out": 0.04
+  }
+ ]
+}

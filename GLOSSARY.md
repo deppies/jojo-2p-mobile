@@ -63,3 +63,20 @@ _Tránh dùng_: phản đòn, dội đòn
 **Tách hồn**:
 Trúng cú đấm truyền sự sống của Gold Experience: xác đứng im tại chỗ, linh hồn rời ra và vẫn do người chơi đó điều khiển, tới khi hết giờ thì về xác. Khác với tráo xác ở Colosseum: không ai đổi cơ thể với ai.
 _Tránh dùng_: làm chậm, choáng
+
+**Xoá**:
+Bàn tay phải của The Hand quẹt qua thứ gì thì phần đó biến mất khỏi **Trận** tới hết trận: tay chân, vật bay, một mảng đất, một phần bục hay đồ vật.
+_Tránh dùng_: phá, làm vỡ
+
+**Mất tay chân**:
+Một tay hay một chân bị **Xoá**. Kéo dài tới hết **Trận**, trừ khi được chữa hoặc **Tua**. Khác với bị ghim (tay chân còn đó, chỉ kẹt tại chỗ một lúc).
+
+**Kéo**:
+The Hand **Xoá** khoảng trống ở giữa nên đối thủ hiện ra ngay gần Okuyasu. Khác với **Dịch chuyển**: người đổi chỗ là đối thủ, không phải người tung chiêu.
+_Tránh dùng_: hút
+
+**Nằm đất**:
+Ngã xuống và nằm trên mặt đất, chưa đứng dậy được. Khác với **Đánh bay**: rơi xuống là đứng dậy ngay.
+
+**Tạo dáng**:
+Tư thế đặc trưng của nhân vật và Stand, tự hiện khi đứng yên 3 giây không làm gì, hoặc khi thắng trận. Chỉ để nhìn, Stand lúc đó không đánh và không bị đánh trúng.

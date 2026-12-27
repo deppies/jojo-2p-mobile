@@ -1,0 +1,23 @@
+{
+ "source": "tai-ve/giorno pose.mp3",
+ "about": "Người dùng đưa 2026-12-27 cho lúc tạo dáng. Chia theo hình phổ, chưa nghe bằng tai.",
+ "clips": [
+  {
+   "file": "ps-giorno-001.mp3",
+   "from": 0,
+   "to": 2.48,
+   "note": "GIỌNG nhân vật, chưa rõ lời; câu nói lúc tạo dáng",
+   "used": "pose_giorno"
+  }
+ ],
+ "game": [
+  {
+   "name": "pose_giorno",
+   "from": 0,
+   "to": 2.48,
+   "level": -7,
+   "in": 0.01,
+   "out": 0.05
+  }
+ ]
+}

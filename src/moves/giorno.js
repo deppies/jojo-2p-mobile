@@ -5,7 +5,7 @@
 //   root { no, dir, pts [{ x, y }] các điểm trên mặt đất, plat đứng trên bục nào, grow còn đang lao, t, left còn nằm bấy lâu, sent đã đánh trúng, hit, key }
 //   husk: xác rễ đang héo, như root và dry đã héo bấy lâu, x héo lan từ chỗ nào
 //   soul { t, left, x, y, vx, vy, push hướng đối thủ đang lái, face }: linh hồn của ĐỐI THỦ, đang ở ngoài xác
-//   press đang giữ nút ở ô 4 bấy lâu (ms), -1: không giữ; want 'sense' | 'heal': bấm hay giữ; healed: Self Heal đã hồi được bao nhiêu, healing: đang hồi dở
+//   press đang giữ nút ở ô 4 bấy lâu (ms), -1: không giữ; want 'sense' | 'heal': bấm hay giữ; healed: Self Heal đã hồi được bao nhiêu, healing: đang hồi dở; limbs: lúc bắt đầu hồi thiếu mấy tay chân
 // Đòn đang ra nằm trong f.attack.gio: 'root' | 'frog' | 'heal'; cú đấm tách hồn là f.attack.sense.
 import Phaser from 'phaser';
 import { tuned } from '../specials.js';
@@ -14,7 +14,7 @@ import { hash } from '../barrage.js';
 import { squash } from '../blood.js';
 import { bodyShape, flames } from '../aura.js';
 import { chance } from '../chance.js';
-import { flurryLine, gapTo, mix, out3, seg, standLegs, startFlurry, unit } from '../flurry.js';
+import { flurryZone, gapTo, mix, out3, seg, standLegs, startFlurry, unit } from '../flurry.js';
 import { begin } from '../figures/core.js';
 import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
@@ -22,8 +22,9 @@ import { drawFigure, standingPose } from '../render.js';
 import { FALL_Y } from '../terrain.js';
 import { stashHit } from '../timestop.js';
 import { openFor } from '../aisense.js';
-import { sureHit, sureRush } from '../comsharp.js';
+import { lead, sureRush } from '../comsharp.js';
 import { sfx } from '../audio/sfx.js';
+import { armsOf, growLimb } from '../limbs.js';
 import { isCalled, meteorBlow } from './westwood.js';
 import { TUNE as JOSUKE, riding, wallAhead } from './josuke.js';
 
@@ -56,8 +57,8 @@ export const TUNE = {
     hits: 15, // số cú tính sát thương
     damage: 2.5, // sát thương mỗi cú (15 cú là 37,5)
     knock: 18, // lực hất văng của cú cuối
-    reach: 150, // với tới bấy nhiêu, tính từ thân Giorno
-    half: 46, // vùng đấm rộng mỗi bên
+    reach: 176, // nắm đấm xa nhất với tới bấy nhiêu, tính từ người dùng Stand; bằng hình loạt đấm
+    half: 58, // nửa bề rộng mảng nắm đấm ở trước mặt Stand; bằng hình loạt đấm
     walk: 0.3, // lúc đấm: tốc độ đi nhân với số này
     turn: 400, // đẩy joystick lúc đang đấm: loạt đấm xoay theo nhanh bấy nhiêu (độ mỗi giây); cú cuối thì chốt hướng
     lag: 260, // thu tay (ms)
@@ -89,7 +90,7 @@ export const TUNE = {
   },
   // Sensory Overload (bấm rồi thả nút): cú đấm tách hồn. Xác đứng im cho tới lúc hồn về, đối thủ chỉ lái được linh hồn
   sense: {
-    cooldown: 12000, // hồi chiêu, tính từ lúc tung; chung với Self Heal (ms)
+    cooldown: 12000, // hồi chiêu của ô 4 sau khi tung Sensory Overload, tính từ lúc tung (ms)
     range: 170, // máy chỉ tung khi đối thủ trong tầm này
     windup: 500, // lấy đà (ms)
     damage: 8, // sát thương
@@ -102,6 +103,7 @@ export const TUNE = {
   // Self Heal (giữ nút ở cùng ô): đứng yên chữa lành. Thả tay vẫn chữa tới hết, bị đánh thì dừng
   heal: {
     hold: 260, // giữ nút bấy lâu thì thành Self Heal, thả sớm hơn là Sensory Overload (ms)
+    cooldown: 15000, // hồi chiêu của ô 4 sau khi tung Self Heal, tính từ lúc tung (ms)
     hp: 50, // hồi tổng cộng bấy nhiêu máu
     windup: 200, // lấy đà (ms)
     ms: 2000, // đứng yên chữa bấy lâu (ms)
@@ -122,7 +124,7 @@ const FRAME = 1000 / 60;
 
 // ---------- Trạng thái ----------
 export function newGiorno(f) {
-  f.gio = f.char.id === 'giorno' ? { frog: null, root: null, husk: null, soul: null, press: -1, want: '', healed: 0, healing: false, no: 0 } : null;
+  f.gio = f.char.id === 'giorno' ? { frog: null, root: null, husk: null, soul: null, press: -1, want: '', healed: 0, healing: false, limbs: 0, no: 0 } : null;
 }
 export const saveGiorno = (f) => (f.gio ? structuredClone(f.gio) : null);
 export function loadGiorno(f, s) {
@@ -200,6 +202,7 @@ function startHand(f, now) {
   f.gio.want = '';
   if (heal) {
     f.gio.healed = 0;
+    f.startCooldown(now, SLOT.hand, TUNE.heal.cooldown);
     return act(f, now, 'heal', TUNE.heal, true);
   }
   const B = TUNE.sense;
@@ -398,8 +401,7 @@ function stepRoot(f, now, dt) {
   if (!ridePlat(scene, r) || r.left <= 0) return killRoot(f, now);
   const [r0, r1] = [r.pts[0], tipOfRoot(r)];
   showReach(scene, { box: [Math.min(r0.x, r1.x), Math.min(r0.y, r1.y) - 34, Math.max(r0.x, r1.x), Math.max(r0.y, r1.y)], k: 'trap' });
-  if (!r.grow) return undefined;
-  const from = r.pts.length - 1;
+  if (!r.grow) return rootHit(scene, f, r, now); // khúc ngọn còn đang trồi lên
   const far = Math.min(B.length, (r.t / FRAME) * B.speed);
   while ((r.pts.length - 1) * STEP < far) {
     const q = tipOfRoot(r);
@@ -413,12 +415,26 @@ function stepRoot(f, now, dt) {
     if (r.pts.length % 4 === 0) scene.puff(x, y - 2, 1);
   }
   if (far >= B.length) r.grow = false;
+  return rootHit(scene, f, r, now);
+}
+// Rễ cao bao nhiêu so với mặt đất ở chỗ cách gốc d, theo đúng hình (drawRoot): vừa mọc thì còn dưới đất, trồi dần lên
+function rootTop(r, d) {
+  const long = (r.pts.length - 1) * STEP;
+  const end = Math.min(1, d / 46) * Math.min(1, Math.max(0, long - d) / 62);
+  const v = clamp((r.t - (d / TUNE.root.speed) * FRAME) / RISE, 0, 1) - 1;
+  return Math.min(TUNE.root.high, 43 * Math.sin((end * Math.PI) / 2) - 4 - DEEP * -(2.4 * v * v * v + 1.4 * v * v));
+}
+// Chỉ khúc ngọn đang trồi lên mới đánh trúng; rễ đã nằm yên thì không
+function rootHit(scene, f, r, now) {
+  const B = TUNE.root;
+  const o = f.opponent;
   if (r.sent || scene.over || o.hp <= 0) return undefined;
-  // Xét cả đoạn vừa mọc ra
-  for (const p of r.pts.slice(Math.max(0, from - 1))) {
-    showReach(scene, { box: [p.x - 12, p.y - B.high, p.x + 12, p.y], k: 'hit' });
+  for (const [i, p] of r.pts.entries()) {
+    const top = rootTop(r, i * STEP);
+    if (top < 14 || r.t - ((i * STEP) / B.speed) * FRAME > RISE + 60) continue;
+    showReach(scene, { seg: [p.x, p.y - top + 8, p.x, p.y, 8], k: 'hit' });
     const bike = riding(o) && Math.abs(o.x - p.x) < 60 && Math.abs(o.jo.bike.y - p.y) < 30;
-    if (!bike && !o.bodyTouch(p.x, p.y - B.high / 2, B.high / 2 - 6)) continue;
+    if (!bike && !o.bodyTouch(p.x, p.y, 8, p.x, p.y - top + 8)) continue;
     r.sent = true;
     sfx(scene, 'root_hit', p.x);
     scene.burst(p.x, p.y - 30, 24, 0xb98a5c);
@@ -439,7 +455,7 @@ export const stopRoot = (f) => {
 function payBack(scene, by, g, atk, at, now) {
   if (scene.over || by.hp <= 0) return;
   const u = atk.aim || { x: atk.dir ?? by.face, y: 0 };
-  const back = { damage: atk.damage, knock: atk.knock || 0, special: atk.special ?? true, light: atk.light, chain: atk.chain, flurry: atk.flurry, dir: -(atk.dir ?? (Math.sign(u.x) || by.face)), aim: { x: -u.x, y: -u.y }, noEcho: true };
+  const back = { damage: atk.damage, knock: atk.knock || 0, special: atk.special ?? true, light: atk.light, chain: atk.chain, flurry: atk.flurry, dir: -(atk.dir ?? (Math.sign(u.x) || by.face)), aim: { x: -u.x, y: -u.y }, noEcho: true, erase: atk.erase };
   sfx(scene, 'reflect', at.x);
   scene.burst(at.x, at.y, atk.light ? 16 : 34, 0x9dff8a);
   scene.burst(by.x, by.torso.position.y - 14, atk.light ? 14 : 30, GOLD);
@@ -466,13 +482,13 @@ function sweep(f, now) {
   if (!a || now < a.start || now >= a.until || a.rush || a.jo || a.gio || a.donut || a.knives || a.blink || a.inhale || a.meet || a.spent) return null;
   const T = f.torso.position;
   if (a.flurry) {
-    const [p, q] = flurryLine(f);
-    return { a: p, b: q, r: a.B.half, beat: Math.min(a.hits - 1, Math.floor(((now - a.start) / (a.until - a.start)) * a.hits)) };
+    const [p, q] = flurryZone(f)[0];
+    return { a: p, b: q, r: 32, beat: Math.min(a.hits - 1, Math.floor(((now - a.start) / (a.until - a.start)) * a.hits)) };
   }
   if (a.kick) return { a: { x: f.x + f.face * 24, y: T.y + 20 }, b: { x: f.x + f.face * 84, y: T.y - 14 }, r: 20, beat: 0 };
   if (a.melee) {
     const q = f.standFist(now);
-    return q && q.ext >= 0.5 ? { a: { x: f.x, y: q.shoulder.y }, b: q, r: a.finger ? 12 : 26, beat: 0 } : null;
+    return q && q.ext >= 0.5 ? { a: q.start || (a.finger ? q.shoulder : q.from), b: q, r: a.finger ? 12 : a.oku ? 26 : 14, beat: 0 } : null;
   }
   return a.arm ? { a: { x: f.x, y: T.y - 20 }, b: f.pose()['hand' + a.arm], r: 16, beat: 0 } : null;
 }
@@ -578,6 +594,7 @@ function stepHeal(f, now, dt) {
   const { gio, scene } = f;
   const n = Math.min(B.hp - gio.healed, (B.hp * dt) / B.ms);
   if (n <= 0 || scene.over || now >= f.attack.until) return;
+  if (!gio.healing) gio.limbs = f.lost.length;
   gio.healing = true;
   gio.healed += n;
   f.hp = Math.min(f.maxHp, f.hp + n);
@@ -586,6 +603,9 @@ function stepHeal(f, now, dt) {
     gio.healing = false;
     scene.popText(f, `+${Math.round(B.hp)} HP`, '#8aff9a');
   }
+  // Tay chân bị Erase của Okuyasu quẹt mất mọc lại lần lượt, chia đều cả lượt chữa; bị ngắt thì cái đã mọc vẫn giữ
+  const due = Math.floor((gio.healed / B.hp) * gio.limbs + 1e-6);
+  while (f.lost.length > gio.limbs - due && growLimb(f));
 }
 
 // Map cắt ngang mọi việc (Fighter.calm: Chariot Requiem ngủ gục, tráo xác...): hồn về xác ngay, thôi giữ nút. Ếch và rễ vẫn còn
@@ -990,9 +1010,12 @@ function giornoPlan(me, foe, gap, now, scene) {
   }
   const rush = ready(SLOT.rush);
   if (ready(SLOT.hand) && gap < 200 && dy < 90 && (rush || me.basicReadyAt < now + 700)) {
-    if (me.sharp ? sureHit(me, foe, now) : gap < 160) return { slot: SLOT.hand, odds: me.sharp ? 0.5 : 0.09, now: true };
+    // Lấy đà nửa giây: đấm lúc họ còn hở, hay ít nhất là lúc họ vừa đánh xong, chưa cắt ngang được
+    const at = lead(me, foe, TUNE.sense.windup + 60);
+    if (openFor(foe, now) > TUNE.sense.windup * 0.6 && at.d < 185) return { slot: SLOT.hand, odds: me.sharp ? 0.6 : 0.3, now: true };
+    if (foe.basicReadyAt > now + TUNE.sense.windup && (me.sharp ? at.d < 150 && Math.abs(at.dy) < 90 : gap < 160)) return { slot: SLOT.hand, odds: me.sharp ? 0.04 : 0.07, now: true };
   }
-  if (rush && gap < 200 && !ready(SLOT.hand)) {
+  if (rush && gap < 200 && (me.sharp || !ready(SLOT.hand))) {
     if (me.sharp ? sureRush(me, foe, TUNE.rush) : gap < 130 && dy < 80) return { slot: SLOT.rush, odds: me.sharp ? 0.5 : 0.08, now: me.sharp, close: !me.sharp };
   }
   // Ếch: gọi đúng lúc họ sắp vào tầm đánh, hay lúc rảnh ở xa để có con nhảy sẵn quanh map
@@ -1107,6 +1130,7 @@ const giorno = {
       },
       run(f, opp, now) {
         const B = TUNE.heal;
+        if (armsOf(f) === 0) f.gio.want = 'heal'; // mất cả hai tay: chỉ còn chữa lành được
         if (f.gio.want === 'heal') f.busyUntil = f.standUntil = now + B.windup + B.ms + B.lag;
         startHand(f, now);
       },

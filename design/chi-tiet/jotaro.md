@@ -46,6 +46,7 @@ Thêm lúc viết mã, người dùng chưa xem:
 - Đang bị dừng mà bấm dừng thời gian của mình thì không có động tác lấy đà (người đang đứng yên), sóng đảo màu chạy ngay.
 - Đòn dồn nổ ra: lực văng là TỔNG lực của mọi đòn đã trúng, tối đa 80 (hit.stashMax trong src/rules.js), không có mức tối thiểu (người dùng chốt 2026-12-26); bay theo hướng chung của các lực. DIO cũng vậy.
 - Inhale: lực kéo là TUNE.inhale.pull; chạy ngược lại thì nhích ra được, chạy tăng tốc hay nhảy ra xa thì thoát.
+- Inhale hút xong (tới sát hay hết giờ) mà đối thủ còn trong luồng gió: họ choáng 0,5 giây (người dùng yêu cầu 2026-12-27; TUNE.inhale.daze). Claude tự chọn: Jotaro bị cắt ngang thì không có choáng, chiêu không gì cắt được thì không bị choáng, chữ STUNNED!.
 - Dáng đi: sải bước dài, chậm, lưng thẳng, tay vung rất ít.
 
 Super Fly: ORA! dội như cú đấm thường, Ora Ora Rush dội như Kinetic Barrage, Star Finger dội bằng bàn tay thép vươn hai ngón (kiểu finger trong ARM). Inhale và dừng thời gian không phải cú đánh nên không dội.
@@ -58,9 +59,13 @@ Chưa chỉnh số của Jotaro, chờ người dùng quyết.
 Giữ nút ở ô 1. Người dùng nêu: Star Platinum lao tới một đoạn rồi tóm cổ, trúng thì một tay giữ, một tay đấm liên hoàn, Jotaro nói "the one to judge... is my Stand" rồi đấm mạnh; không phá được nhưng hơi chậm.
 Lấy từ trận với Kakyoin (chương 119): Star Platinum bóp cổ Hierophant Green, đấm liên tục rồi kết bằng cú móc mạnh.
 Claude tự chọn: tên Judge, giữ nút 0,26 giây, lấy đà 0,55 giây, tầm 330, 55 sát thương (2 + 14 cú 2 + 25), hồi 14 giây chung ô 1, hụt thì hở 0,7 giây. "Không phá được" = từ lúc lấy đà tới cú đấm cuối vẫn mất máu nhưng không bị cắt, không bị túm; hết máu thì vẫn thua. Loạt đấm không kết liễu, để dành cho cú cuối. Đối thủ đang bị nhốt trong tường, bị ghim cứng hay đang là sói thì không tóm mà ăn luôn cú đấm mạnh. Map xoay (Cape Canaveral) thì buông ra.
+- Tiếng Star Platinum hiện ra ở Judge KHÔNG kêu hai lần: máy test từng báo vậy là đo nhầm (người dùng nghe và chốt 2026-12-27), đừng sửa, đừng ghi lại thành lỗi.
 Máy: chờ đối thủ hở (`openFor`) rồi mới chộp, hợp tính lạnh, đợi sơ hở; lâu lâu liều chộp người đang đứng ngoài tầm đấm. Người khác thấy Star Platinum lấy đà thì chạy khỏi tầm.
 Super Fly: cú lao tới dội như cú đấm; lúc đang giữ cổ thì không dội.
 
 ## Máy: tính cách (2026-12-26)
 Lạnh, đọc đối thủ: ít đổi ý, chờ họ đánh hụt là phạt, áp sát dồn đòn, để dành dừng thời gian.
 Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/jotaro.js.
+
+## Máy: Star Finger (sửa 2026-12-27)
+Mọi mức khó chỉ đâm khi đối thủ còn hở hơn 0,3 giây hay đang bị đánh văng. Trước đó NORMAL đâm cả người đang rảnh: ngoài lúc dừng thời gian chỉ trúng 5 trong 35 lần, 10 lần bị cắt ngang; giờ 7 trong 21, không bị cắt.

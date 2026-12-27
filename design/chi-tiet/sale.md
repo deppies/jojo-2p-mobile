@@ -31,3 +31,6 @@ Người dùng yêu cầu 2026-12-26:
 ## Máy: tính cách (2026-12-26)
 Cẩn thận, tính toán: né nhiều, nhử lâu, chờ thời. Đứng dưới đá Rubble Lock nhử tối đa 3,5 giây rồi tự đi tới (trước đó hai Sale đứng chờ nhau mãi).
 Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/sale.js.
+
+## Máy: Kinetic Barrage (sửa 2026-12-27)
+Cách dưới 190 là chọn rồi tự bước vào cho vừa tầm (trước là 135): đấu với máy cũ thắng 32 lên 41%. Đã thử mà không hơn: bỏ bẫy, chỉ đặt bẫy khi họ chạy tới, lùi xa hơn mới gõ Tap Shot (đều yếu đi), ra đòn dày hơn (gộp vào không thêm gì).

@@ -502,7 +502,7 @@ export default class ComAI {
       const aim = sureHit(me, foe, now); // chưa chắc trúng thì đợi
       if (!aim || aiOf(me).mayBasic?.(me, now) === false) return;
       out.aim = aim;
-    } else if (Math.abs(dy) > 130 && me.char.basic.kind !== 'shot') return;
+    } else if (Math.abs(dy) > 130 && !foe.perch && me.char.basic.kind !== 'shot') return;
     out.basic = true;
     this.nextAttack = now + (250 + Math.random() * 450) * this.skill.wait + (rush ? 200 : 0);
   }

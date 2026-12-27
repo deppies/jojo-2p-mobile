@@ -14,7 +14,7 @@ import { px } from './figures/props.js';
 import { ITEMS } from './figures/stick/index.js';
 import { PIT, FALL_Y } from './terrain.js';
 import { newSplit, placeCameras, turnSplit } from './splitview.js';
-import { drawCalled, endMeteor, hitGrab, hitKick, isCalled, meteorBlow, meteorHit, stepMeteor } from './moves/westwood.js';
+import { drawCalled, drawLoose, endMeteor, hitGrab, hitKick, isCalled, isHurled, keepStreak, meteorBlow, meteorHit, stepMeteor } from './moves/westwood.js';
 import { deflectShots, driftScraps, stepScraps } from './deflect.js';
 import { bulletWound, drawBlood, stepBlood } from './blood.js';
 import { TUNE as SALE, catchOnBody, claim, crumble, drawLaunched, placeTrap, punchPinned, stepBarrage, stepSale, unpin } from './moves/sale.js';
@@ -23,13 +23,16 @@ import { inhaleGuard, oraImpact, stepFinger, stepInhale, stepJudge } from './mov
 import { drawKnifeTrail, stepBlink, stepHung, stepDonut, stepKnives, stickKnife } from './moves/dio.js';
 import { bikeHit, boomLoose, drawJosukeBack, drawJosukeFront, drawJosukeShot, dropBike, jailBlow, rushSeal, rushWall, steerHeart, stepJosuke, stepJosukeMove, stepLoose, strikeWalls, syncWalls, wallCatch } from './moves/josuke.js';
 import { drawGiornoBack, drawGiornoFront, frogGuard, lifeCatch, stepGiorno, strikeLife } from './moves/giorno.js';
+import { stepOku } from './moves/okuyasu.js';
+import { loseLimb, weaken } from './limbs.js';
 import { stepClash } from './clash.js';
 import { punchImpact, stepActing, stepFlurry } from './flurry.js';
 import { rainOwner } from './stages/kniferain.js';
 import { clearStop, drawStop, haltedInput, newStopArt, stashHit, stepStop } from './timestop.js';
-import { showReach } from './reach.js';
+import { showReach, strike } from './reach.js';
 import { addCrack, drawCracks, drawRibbons, facingEdge, stepCracks, stickTo } from './flight.js';
 import { TUNE as RULES } from './rules.js';
+import { idleMid } from './idlepose.js';
 import { sfx } from './audio/sfx.js';
 import { play } from './audio/engine.js';
 import { rushHit, stepSounds } from './audio/watch.js';
@@ -51,10 +54,16 @@ const SLANT = 16; // độ nghiêng khung
 // Camera đi theo hai người, xa nhau thì lùi ra
 const ZOOM_MAX = 0.95;
 const CAM_BOTTOM = 860;
+const WIN_ZOOM = 1.1; // thắng trận, đang tạo dáng: camera lại gần cỡ này
+const WIN_SIDE = 0.27; // người thắng lệch khỏi giữa màn hình bấy nhiêu phần bề ngang, để bảng nút không che
+const WIN_DROP = 90; // và thấp hơn giữa màn hình bấy nhiêu, để dòng chữ WINS không che
+const WIN_GLIDE = 320; // camera lướt sang nhanh cỡ nào (ms, lớn là chậm hơn)
 const CAM_TOP = -1000;
 // Cảm giác trúng đòn: cả trận khựng lại một nhịp
 const HITSTOP_LIGHT = 45;
 const HITSTOP_HEAVY = 85;
+const BLADE = 20; // lưỡi dao dài bấy nhiêu, tính từ chỗ cán
+const FIST_R = 14; // bán kính nắm đấm Stand khi xét trúng, bằng nắm đấm được vẽ
 const HITSTOP_PERFECT = 130;
 const EDGE = 24; // đạn và thiên thạch xuất hiện, khựng lại cách rìa map ít nhất bấy nhiêu (ngoài rìa thì camera không thấy)
 const CAM_FOLLOW = 130; // camera bám theo hai người nhanh cỡ nào (ms, lớn là chậm hơn)
@@ -318,6 +327,18 @@ export default class GameScene extends Phaser.Scene {
     const min = Phaser.Math.Clamp(width / viewW, 0.25, ZOOM_MAX); // map hẹp hơn màn hình thì lộ phần ngoài sân (stages/index.js)
     const zoom = Phaser.Math.Clamp(Math.min(width / dx, height / dy), min, ZOOM_MAX);
     const want = this.stage.camera ?? { x: (a.x + b.x) / 2, y: (Math.max(a.y, b.y) + top) / 2 - 20, zoom };
+    // Người thắng đang tạo dáng: lướt sang, để người và Stand nằm cạnh bảng nút, dưới dòng chữ WINS
+    const star = this.fighters.find((f) => f.wonAt && f.poseAt);
+    if (star && !this.stage.camera) {
+      want.zoom = Math.max(min, WIN_ZOOM);
+      const mid = star.x + idleMid(star);
+      const off = (width * WIN_SIDE) / want.zoom;
+      const half = width / 2 / want.zoom;
+      const fits = (s) => mid + s * off >= half && mid + s * off <= this.worldW - half;
+      const side = star.x < star.opponent.x ? 1 : -1; // người thua ở phía nào thì camera lệch phía đó
+      want.x = mid + (fits(side) || !fits(-side) ? side : -side) * off;
+      want.y = star.torso.position.y - WIN_DROP / want.zoom;
+    }
     // Có người sắp đập vào mép màn hình: khung hình đứng yên theo chiều ngang cho tới lúc đập xong
     if (this.fighters.filter((f) => facingEdge(f, this.now)).length && this.cam) Object.assign(want, { x: this.cam.x, zoom: this.cam.zoom });
     if (!this.cam || want.cut) this.cam = { x: want.x, y: want.y, zoom: want.zoom };
@@ -326,7 +347,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.rewind || this.camTurn || this.stage.camera) this.camSlow = 0;
     else this.camSlow = stuck ? 1 : Math.max(0, this.camSlow - dt / CAM_SLOW_MS);
     const lost = [a, b].some((p) => Math.abs(p.x - this.cam.x) > width / 2 / this.cam.zoom || Math.abs(p.y - this.cam.y) > height / 2 / this.cam.zoom - 60);
-    const k = this.camSlow === 1 ? 0 : 1 - Math.exp(-dt / (lost ? CAM_FOLLOW : Phaser.Math.Linear(CAM_FOLLOW, CAM_SLOW, this.camSlow)));
+    const k = this.camSlow === 1 ? 0 : 1 - Math.exp(-dt / (star ? WIN_GLIDE : lost ? CAM_FOLLOW : Phaser.Math.Linear(CAM_FOLLOW, CAM_SLOW, this.camSlow)));
     for (const q of ['x', 'y', 'zoom']) this.cam[q] += (want[q] - this.cam[q]) * k;
     const c = this.cam;
     const hw = width / 2 / c.zoom;
@@ -415,6 +436,7 @@ export default class GameScene extends Phaser.Scene {
     if (now < f.iframeUntil && !o.force) return false;
     let damage = inhaleGuard(f, this.now, Math.max(1, Math.round(o.damage * this.settings.dmgMul)));
     f.hurt(damage, o.vx, o.vy, now, o);
+    if (o.erase) loseLimb(f, now); // cột Super Fly trả lại Erase
     sfx(this, o.sfx || (o.big ? 'hit_heavy' : 'hit_mid'), f.x);
     if (o.text) this.popText(f, o.text, o.color || '#ffffff');
     this.burst(f.x, f.torso.position.y, o.big ? 30 : 18, 0xffffff);
@@ -563,6 +585,7 @@ export default class GameScene extends Phaser.Scene {
 
   // Trả về kết quả của takeHit
   applyHit(attacker, target, atk, now) {
+    atk = weaken(attacker, atk); // người đánh đã mất một tay (src/limbs.js)
     if (frogGuard(this, attacker, target, atk, now)) return { damage: 0, redirected: true }; // ếch của Giorno đang bám ngực: dội lại người đánh
     if (this.stage.ward(attacker, target, atk, now)) return { damage: 0, redirected: true }; // khoang sáng Love Train: đòn chuyển sang người khác, kể cả lúc dừng thời gian (stages/lovetrain.js)
     if (target.halted) return stashHit(this, attacker, target, atk); // đang bị dừng thời gian: đòn dồn lại, hết giờ mới nổ
@@ -574,6 +597,7 @@ export default class GameScene extends Phaser.Scene {
     if (now >= target.iframeUntil) atk = jailBlow(attacker, target, atk); // đang bị nhốt trong tường của Josuke
     const res = target.takeHit(attacker, atk, now);
     if (res.iframe) return res; // đang trong cảnh Chariot Requiem: miễn đòn
+    if (atk.erase) loseLimb(target, now); // Erase của Okuyasu: mất một tay hay một chân
     if (atk.sound) sfx(this, atk.sound, target.x); // chiêu có tiếng trúng riêng
     else if (!atk.quiet && !(atk.flurry && rushHit(attacker))) sfx(this, atk.flurry ? 'flurry_hit' : atk.light ? 'hit_light' : atk.knock >= RULES.hit.strong ? 'hit_heavy' : 'hit_mid', target.x);
     {
@@ -626,6 +650,10 @@ export default class GameScene extends Phaser.Scene {
         continue;
       }
       if (atk.gio) continue; // rễ, ếch, chữa lành (stepGiorno lo)
+      if (atk.oku) {
+        stepOku(this, f, now); // quẹt, giẫm: tường, ếch, rễ tự xét trong đó
+        continue;
+      }
       if (atk.donut) {
         stepDonut(this, f, now);
         continue;
@@ -686,29 +714,15 @@ export default class GameScene extends Phaser.Scene {
       if (atk.ora) deflectShots(this, f, fist); // ORA!, MUDA!, DORA!: đánh bật vật bay, cú đấm vẫn đi tiếp
       if (atk.spent) continue; // Kinetic Punch: đã chặn vật bay hay đặt bẫy rồi, một cú một tác dụng
       const target = f.opponent;
-      // Xét cả cánh tay từ vai tới nắm đấm: đứng quá gần thì nắm đấm vươn qua khỏi người vẫn tính trúng
-      const arm = [0.4, 0.6, 0.8, 1].map((t) => ({
-        x: fist.shoulder.x + (fist.x - fist.shoulder.x) * t,
-        y: fist.shoulder.y + (fist.y - fist.shoulder.y) * t,
-      }));
-      // Đánh ngang thì tính cả khoảng giữa người dùng và Stand, để đối thủ áp sát không lọt vào đó
-      if (!atk.aim || Math.abs(atk.aim.x) > 0.5) {
-        for (const t of [0.5, 1]) arm.push({ x: f.x + (fist.shoulder.x - f.x) * t, y: fist.shoulder.y });
-      }
-      // Cả đoạn Stand vừa lao qua, để cú đấm xa không vọt qua người đứng gần
-      for (const t of [0, 0.5]) arm.push({ x: fist.from.x + (fist.shoulder.x - fist.from.x) * t, y: fist.from.y + (fist.shoulder.y - fist.from.y) * t });
-      for (const a of arm) showReach(this, { c: [a.x, a.y, 28], k: 'hit' });
+      // Đường nắm đấm vừa đi qua: từ vai Stand lúc chưa lao tới đầu nắm đấm (đứng sát Stand vẫn trúng, đứng sau lưng Stand thì không)
+      const arm = [fist.from, fist];
       if (atk.kinetic && this.punchShots(f, arm, atk, now)) {
         punchImpact(this, fist, 1.1);
         this.hitstop(70);
         continue;
       }
-      const touched = arm.map((a) => target.standTouch(a.x, a.y, 10, now)).find(Boolean);
-      const body = [target.head, target.torso, target.uArmL, target.uArmR, target.uLegL, target.uLegR].map((b) => b.position);
-      body.push(target.pose().neck);
-      const hit = touched || body.some(
-        (b) => arm.some((a) => Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y) < 28),
-      );
+      const { touched, body } = strike(this, target, ...arm, FIST_R, now);
+      const hit = touched || body;
       if (atk.ora && hit) atk.sent = true; // tiếng trúng riêng (src/audio/watch.js)
       if (atk.ora && !atk.boom && (hit || fist.ext >= 0.95)) {
         atk.boom = true;
@@ -745,13 +759,13 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // Kinetic Punch trúng vật đang bay thì ghim nó lại; trúng vật đang ghim thì tính một cú gõ và đổi hướng bay theo hướng đấm
-  // arm: các điểm dọc cánh tay đang đấm; xét cả đoạn vật vừa bay trong khung này. Trả về true nếu cú đấm trúng một vật
+  // arm: [đầu, cuối] đường nắm đấm vừa đi qua; xét cả đoạn vật vừa bay trong khung này. Trả về true nếu cú đấm trúng một vật
   punchShots(f, arm, atk, now) {
     let p = null;
     let best = Infinity;
     for (const q of this.projectiles) {
       if (q.dead || q.kind === 'rubble' || (q.pinned && q.owner !== f) || this.ownLoose(f, q)) continue;
-      const d = Math.min(...arm.map((a) => segDist(q.fromX ?? q.x, q.fromY ?? q.y, q.x, q.y, a.x, a.y, a.x, a.y))) - q.r;
+      const d = segDist(q.fromX ?? q.x, q.fromY ?? q.y, q.x, q.y, arm[0].x, arm[0].y, arm[1].x, arm[1].y) - q.r;
       if (d <= 22 && d < best) {
         best = d;
         p = q;
@@ -779,6 +793,7 @@ export default class GameScene extends Phaser.Scene {
     p.call = false; // thiên thạch của Westwood từ đây là vật bay thường
     p.end = '';
     p.pinUntil = now + ms;
+    if (p.kind === 'meteor') keepStreak(p);
     p.vx = p.vy = p.gravity = 0;
   }
 
@@ -960,6 +975,12 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
+  // Thiên thạch không còn bay theo đường gọi đâm vào đất, vật cản: viên Sale thả ra thì nổ lửa lớn, viên rơi hay bị cột dội thì chỉ có vòng sóng
+  rockBoom(p, x, y) {
+    if (!isHurled(p)) return this.impact(x, p.falling ? p.r * 0.6 : p.r, y);
+    if (y <= FALL_Y && x > -50 && x < this.worldW + 50) endMeteor(this, Object.assign(p, { x, y, end: 'boom' }));
+  }
+
   burst(x, y, r, color) {
     const c = this.add.circle(x, y, r, color, 0.6).setDepth(6);
     this.tweens.add({ targets: c, scale: 1.8, alpha: 0, duration: 300, onComplete: () => c.destroy() });
@@ -971,7 +992,7 @@ export default class GameScene extends Phaser.Scene {
     const floor = this.terrain.h(p.x);
     if (p.y <= floor - p.r * 0.5) return false;
     if (isCalled(p)) endMeteor(this, Object.assign(p, { end: 'boom' }));
-    else if (p.kind === 'meteor') this.impact(p.x, p.falling ? p.r * 0.6 : p.r);
+    else if (p.kind === 'meteor') this.rockBoom(p, p.x, floor);
     else if (p.kind === 'rubble' || p.kind === 'chunk') crumble(this, p.x, floor, p.r);
     return true;
   }
@@ -1033,7 +1054,7 @@ export default class GameScene extends Phaser.Scene {
       }
       if (!called && (p.y > this.terrain.h(p.x) - p.r * 0.5 || p.x < -50 || p.x > this.worldW + 50)) {
         p.dead = true;
-        if (p.kind === 'meteor') this.impact(p.x, p.falling ? p.r * 0.6 : p.r);
+        if (p.kind === 'meteor') this.rockBoom(p, p.x, this.terrain.h(p.x));
         if (p.kind === 'rubble' || p.kind === 'chunk') crumble(this, p.x, this.terrain.h(p.x), p.r);
         continue;
       }
@@ -1043,7 +1064,7 @@ export default class GameScene extends Phaser.Scene {
         if (called) {
           p.end = 'boom';
           endMeteor(this, p);
-        } else if (p.kind === 'meteor') this.impact(p.x, p.r, p.y);
+        } else if (p.kind === 'meteor') this.rockBoom(p, p.x, p.y);
         continue;
       }
 
@@ -1051,7 +1072,7 @@ export default class GameScene extends Phaser.Scene {
       const wall = !called && !p.harmless && !p.stopAt && this.terrain.solidHit(p.fromX, p.fromY, p.x, p.y);
       if (wall) {
         p.dead = true;
-        if (p.kind === 'meteor') this.impact(wall.x, p.falling ? p.r * 0.6 : p.r, wall.y);
+        if (p.kind === 'meteor') this.rockBoom(p, wall.x, wall.y);
         else if (p.kind === 'rubble' || p.kind === 'chunk') crumble(this, wall.x, wall.y, p.r);
         else this.burst(wall.x, wall.y, p.r, 0xd8ccb0);
         continue;
@@ -1069,9 +1090,12 @@ export default class GameScene extends Phaser.Scene {
       } // đá Rubble Lock đang bật lên: chưa trúng ai
       const hitR = p.r + (p.echoed ? 14 : 0);
       // (echoed: đạn cột Super Fly dội về bay ngang nòng súng, lọt giữa đầu và thân, nên nới ra cho trúng)
-      showReach(this, { c: [p.x, p.y, hitR + 18], k: 'hit' });
-      const touched = target.standTouch(p.x, p.y, hitR, now, p.fromX, p.fromY);
-      const hit = touched || target.bodyTouch(p.x, p.y, hitR, p.fromX, p.fromY);
+      // Dao: p.x, p.y là chỗ chuôi, lưỡi dao còn thò ra trước
+      const v0 = p.kind === 'knife' && !p.falling ? Math.hypot(p.vx, p.vy) : 0;
+      const [tx, ty] = v0 ? [p.x + (p.vx / v0) * BLADE, p.y + (p.vy / v0) * BLADE] : [p.x, p.y];
+      showReach(this, { seg: [p.fromX, p.fromY, tx, ty, hitR], k: 'hit' });
+      const touched = target.standTouch(tx, ty, hitR, now, p.fromX, p.fromY);
+      const hit = touched || target.bodyTouch(tx, ty, hitR, p.fromX, p.fromY);
       if (!hit) {
         finish();
         continue;
@@ -1090,7 +1114,7 @@ export default class GameScene extends Phaser.Scene {
           p.dead = false;
           if (gun) bulletWound(this, p, target, touched);
           catchOnBody(this, p, target, now);
-        } else if (called) meteorHit(this, p);
+        } else if (called || isHurled(p)) meteorHit(this, p);
         else if (gun && !res.iframe) bulletWound(this, p, target, touched);
         continue;
       }
@@ -1099,7 +1123,8 @@ export default class GameScene extends Phaser.Scene {
         meteorHit(this, p);
         continue;
       }
-      this.burst(p.x, p.y, p.r, p.kind === 'meteor' ? 0xffa24a : p.owner.char.standColor);
+      if (isHurled(p)) meteorHit(this, p);
+      else this.burst(p.x, p.y, p.r, p.kind === 'meteor' ? 0xffa24a : p.owner.char.standColor);
       const dir = p.dir || Math.sign(target.x - p.x) || p.owner.face;
       if (p.kind === 'rubble') {
         crumble(this, p.x, p.y, p.r);
@@ -1173,7 +1198,7 @@ export default class GameScene extends Phaser.Scene {
     if (isCalled(p) && !p.pinned) {
       drawCalled(g, this, p, now);
     } else if (p.kind === 'meteor') {
-      this.drawMeteor(g, p, now, body);
+      drawLoose(g, p); // bị Kraft Work ghim, thả ra, rơi xuống, hay cột Super Fly dội lại: vẫn là vệt sáng đó
     } else if (p.kind === 'shot') {
       g.lineStyle(5, 0xffd84a, 0.5);
       g.lineBetween(p.x, p.y, p.x - p.vx * 2, p.y - p.vy * 2);
@@ -1195,51 +1220,11 @@ export default class GameScene extends Phaser.Scene {
     }
   }
 
-  // Thiên thạch bị Kraft Work ghim hay cột Super Fly dội lại: hòn đá lởm chởm xoay tròn, mép phía trước nóng đỏ, đuôi lửa ba lớp thon dần và tàn lửa bay sau
-  drawMeteor(g, p, now, body) {
-    const r = p.r;
-    const seed = p.seed || 0;
-    const hash = (i) => {
-      const v = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453;
-      return v - Math.floor(v);
-    };
-    const s = Math.hypot(p.vx, p.vy);
-    if (s > 0.5) {
-      p.ux = p.vx / s;
-      p.uy = p.vy / s;
-    }
-    const u = { x: p.ux ?? 0, y: p.uy ?? 1 }; // hướng bay (đang bị ghim thì giữ hướng cũ)
-    const n = { x: -u.y, y: u.x };
-    const at = (f, k) => ({ x: p.x + u.x * f + n.x * k, y: p.y + u.y * f + n.y * k });
-
-    // Lửa bọc quanh đá, đuôi kéo về sau: bay nhanh thì dài ra, ngọn lắc nhẹ như lửa cháy
-    const k = r / 10;
-    const L = r * (3.2 + Math.min(s, 30) * 0.16);
-    const long = Phaser.Math.Clamp(L / (42 * k), 0.8, 1.6); // hình gốc đuôi dài 42
-    const wob = (Math.sin(now / 45 + seed) * 2.5) / 42;
-    begin(g, p.x, 1);
-    ITEMS.westwood.fire((x, y) => at((x * long + 12.6 * (1 - long)) * k, (y + x * wob) * k)); // đầu lửa giữ nguyên chỗ
-
-    // Tàn lửa bay lại phía sau
-    for (let i = 0; i < 5; i++) {
-      const life = (now / 260 + i * 0.37 + seed) % 1;
-      const side = (hash(i + 20) - 0.5) * r * 1.6 + Math.sin(now / 70 + i) * 3;
-      const q = at(-r - life * L * 1.1, side);
-      g.fillStyle(i % 2 ? 0xffd06a : 0xff7a3a, 1 - life);
-      g.fillCircle(q.x, q.y, Math.max(1, (r / 6) * (1 - life * 0.7)));
-    }
-
-    // Hòn đá lởm chởm, xoay chậm
-    const rot = seed + (now / 260) * (hash(9) < 0.5 ? -1 : 1);
-    const m = px(p, -rot, k);
-    const hot = px(p, Math.atan2(-u.y, u.x), k);
-    body(4, () => ITEMS.westwood.meteor(m, hot));
-  }
-
   // ---------- Kết thúc trận ----------
   endMatch(winner) {
     if (this.over || this.rewind) return;
     this.over = true;
+    winner.wonAt = this.now; // tạo dáng ăn mừng (src/idlepose.js)
     clearStop(this);
     sfx(this, 'ko');
     // Cú hạ gục: khựng một nhịp rồi quay chậm
@@ -1395,8 +1380,10 @@ export default class GameScene extends Phaser.Scene {
       for (const f of this.fighters) f.drawAura(this.gfx, now); // aura vẽ dưới cùng, chỉ lộ viền quanh người
       for (const f of this.fighters) drawJosukeBack(this.gfx, f, now); // tường, xe máy
       for (const f of this.fighters) drawGiornoBack(this.gfx, f, now); // rễ
+      for (const f of this.fighters) f.drawIdleStand(this.gfx, now, false);
       for (const f of this.fighters) if (!f.standInFront) f.drawStand(this.gfx, now);
       for (const f of this.fighters) f.draw(this.gfx, now);
+      for (const f of this.fighters) f.drawIdleStand(this.gfx, now, true);
       for (const f of this.fighters) drawJosukeFront(this.gfx, f);
       for (const f of this.fighters) drawGiornoFront(this.gfx, f, now); // ếch, linh hồn
       for (const f of this.fighters) drawRibbons(this.gfx, f, now);

@@ -15,14 +15,14 @@ Chiêu tối thượng: người dùng đưa ý tưởng, đừng đề xuất.
 | 2 | Root Surge | Gold Experience chạm đất trước mặt Giorno, rễ mọc ra từ đó, lao trên mặt đất sang trái hoặc phải theo joystick; trúng thì đánh bay | 20, dài khoảng 450, rễ tồn tại 10 giây | 6 giây sau khi rễ mất |
 | 3 | Life Giver | ếch bám trước ngực Giorno, rồi nhảy xuống, nhảy lung tung | bám 2 giây, sống 20 giây tính từ lúc nhảy xuống | 5 giây sau khi ếch chết |
 | 4, bấm | Sensory Overload | cú đấm tách hồn | 8, tách hồn 2 giây | 12 giây |
-| 4, giữ | Self Heal | đứng yên chữa lành | 30 máu trong 2 giây | 12 giây |
+| 4, giữ | Self Heal | đứng yên chữa lành | 30 máu trong 2 giây | 15 giây |
 
 ## Luật từng chiêu
 - **Dội đòn** (nội tại, mọi sinh vật): người đánh chịu đủ sát thương và bị đánh bay như trúng đòn của chính mình. Không có mức tối đa (thiên thạch khổng lồ 60, Deadeye 50 vẫn dội đủ).
   Vật bay trúng sinh vật thì vỡ, người bắn chịu ngay dù đứng xa. Đấm liên hoàn: từng cú đều dội, đấm trọn loạt là tự ăn trọn loạt.
 - **Life Giver:** lúc bám chỉ che phía trước, dội được nhiều đòn tới hết 2 giây; đánh từ sau lưng thì Giorno trúng. Chạm vào ếch không sao, đánh mới bị dội. Mỗi lúc một con. Giorno không điều khiển được nó.
 - **Root Surge:** nhảy là né được, gặp vực thì dừng. Chỉ là rễ, không thành cây đứng lại; rễ nằm lại trên đất tới hết 10 giây, đánh vào thì bị dội. Đối thủ chạm vào rễ đang nằm yên thì không sao (người dùng chốt).
-- **Ô 4:** bấm rồi thả nút là Sensory Overload (ra đòn lúc thả), giữ nút là Self Heal. Hai thứ hồi chung.
+- **Ô 4:** bấm rồi thả nút là Sensory Overload (ra đòn lúc thả), giữ nút là Self Heal. Hai thứ hồi chung ô nhưng số khác nhau: 12 và 15 giây.
 - **Sensory Overload:** xác đứng im, linh hồn tách ra; đối thủ lái được linh hồn, nhanh hơn người, không dùng được chiêu. Linh hồn giống xác, hơi trong suốt, có aura vàng; chỉ để nhìn, mọi thứ xuyên qua nó.
   Xác bị đánh thoải mái tới hết giờ. Hết giờ thì hồn về xác, xác vẫn ở chỗ cũ.
 - **Self Heal:** giữ nút chỉ để bắt đầu, thả tay vẫn chữa tới hết. Bị đánh giữa chừng thì dừng, giữ phần đã hồi, chiêu vẫn phải hồi lại.
@@ -71,3 +71,6 @@ Tính cách: bình tĩnh, quan sát rồi mới đánh, bày kế, dùng đòn c
 
 ## Còn lại
 Tiếng còn thiếu (design/tieng-can-them.md); quay GIF sau khi lên web (kịch bản đã có trong tools/quay-chieu.mjs).
+
+## Máy: Sensory Overload (sửa 2026-12-27)
+Lấy đà nửa giây nên chỉ đấm khi đối thủ còn hở, hay vừa đánh thường xong. EXPERT trước đó tính theo lấy đà của USELESS! (0,2 giây) nên hay hụt; giờ cũng dùng Useless Rush riêng được, không phải đợi Sensory Overload.

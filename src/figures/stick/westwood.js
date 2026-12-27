@@ -178,9 +178,13 @@ function plate(m, x, y, kx, ky, far) {
   F(q, '0,-1.1! -1,-0.5! -0.9,0.62! 0.1,1.1! -0.36,0.5! -0.4,-0.46!', V.goldD);
   F(q, '0,-0.7! 0.6,-0.4! 0.66,0.3! 0.2,0.1!', V.goldH);
 }
-function pArm({ U, L: B }, far) {
+function pArm({ U, L: B }, far, point) {
   const c = far ? V.redB : V.red;
   const f = far ? V.fibB : V.fib;
+  if (point) { // một ngón chỉ thẳng (dáng lúc đứng yên, pose.point)
+    P(B, '6.7,104! 2.2,108! 2.5,142 4.4,147 6.3,142', c); // ngón trỏ ở mép bàn tay, không ở giữa
+    F(B, '2.2,108! 3.7,108! 3.6,145 2.5,142', V.redD);
+  }
   P(B, ARM, c);
   if (!far) F(B, '-7.6,0 -5.4,-19 -2,-24 -2.4,60 -2,100 -2.6,122 -5,118 -7,100!', V.redD);
   P(U, '-8.6,0 -6.6,-20 0,-29 6.6,-20 8.6,0! 8,30 7,100! 5,118 0,126 -5,118 -7,100! -8,30', c); // cơ vai hơi tròn
@@ -283,7 +287,7 @@ function planetWaves(R) {
   L(H, '5.8,5 9.6,3.8 14.2,5.4', 0.7, V.line);
   for (const [a, b] of [['6.2,9.6', '8.4,10.4'], ['5,11.8', '7,13.2']]) L(H, `${a}! ${b}!`, 1.1, V.line); // khấc bên thân ống
   L(H, '-3.2,14! -3.6,18.4!', 0.7, V.line);
-  pArm(R.armF, false);
+  pArm(R.armF, false, R.pose.point);
 }
 
 // ---------- Đồ vật ----------

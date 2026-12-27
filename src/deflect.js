@@ -2,7 +2,7 @@
 // Vật bị đánh bật rời khỏi scene.projectiles ngay, nên không trúng ai, không nổ, không ghim hay dội lại được nữa.
 // Phần bay đi chỉ để nhìn, giữ nguyên hình, vệt và tốc độ lúc mới bắn ra (người dùng chốt 2026-12-26), chỉ đổi hướng: scene.scraps, dữ liệu thuần nên Mandom tua được. Đang dừng thời gian thì vật treo cũng đánh bật được: văng ra một đoạn rồi treo lại, chạy lại mới văng tiếp.
 import { barrageHit } from './barrage.js';
-import { flurryLine, gapTo } from './flurry.js';
+import { flurryZone, gapTo } from './flurry.js';
 import { sfx } from './audio/sfx.js';
 
 const LIFE = 4000; // bay tối đa bấy lâu (thường đã ra khỏi map hay chạm đất từ trước)
@@ -16,13 +16,19 @@ const PAD = 8; // vùng đấm nới thêm bấy nhiêu cho vật bay
 // Vật bay sắp lọt vào loạt đấm của f (xét tới khung kế tiếp, vì đạn rất nhanh): trả về chỗ nó chạm loạt đấm, hoặc null.
 // Chỉ chặn phía đang đấm: vật bay tới từ sau lưng thì trúng người như thường (người dùng yêu cầu 2026-12-24)
 // Đang dừng thời gian thì vật đứng yên: chỉ xét đúng chỗ nó đang treo
-export function punchedAt(f, p) {
-  const [a, b] = flurryLine(f);
-  return onLine(f, p, a, b, f.attack.B.half + PAD);
+export const punchedAt = (f, p) => blockedAt(f, p, flurryZone(f));
+// Như trên với vùng đòn bất kỳ (danh sách ống tròn [đầu, cuối, bán kính], ống đầu bắt đầu từ vai Stand): Erase Rush của Okuyasu cũng dùng
+export function blockedAt(f, p, zone) {
+  for (const [a, b, r] of zone) {
+    const at = onLine(f, p, a, b, r + PAD, zone[0][0]);
+    if (at) return at;
+  }
+  return null;
 }
-function onLine(f, p, a, b, half) {
+// from: vật ở sau chỗ này (so với hướng đấm) thì không chặn
+function onLine(f, p, a, b, half, from = a) {
   const { aim } = f.attack;
-  if ((p.x - a.x) * aim.x + (p.y - a.y) * aim.y < 0) return null;
+  if ((p.x - from.x) * aim.x + (p.y - from.y) * aim.y < 0) return null;
   for (const k of f.scene.stop ? [0] : [0, 0.25, 0.5, 0.75, 1]) {
     const q = { x: p.x + p.vx * k, y: p.y + p.vy * k };
     if (gapTo(q, a, b) <= half + p.r) return q;
@@ -34,7 +40,7 @@ function onLine(f, p, a, b, half) {
 export function deflectShots(scene, f, fist = null) {
   const { aim } = f.attack;
   const colors = f.attack.colors || { glow: f.char.strike.tint, light: 0xffffff };
-  const from = fist && { x: f.x, y: fist.shoulder.y };
+  const from = fist && fist.from;
   let any = false;
   for (const p of scene.projectiles) {
     if (p.dead || (p.owner === f && !p.rain) || p.pinned || p.harmless) continue;

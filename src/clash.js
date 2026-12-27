@@ -111,7 +111,7 @@ function rushes(scene, a, b, now) {
   const live = (f) => !f.halted && !!f.attack?.flurry && now >= f.attack.start && now < f.attack.until;
   // Loạt kia sắp ra tay (lấy đà gần xong): vào CLASH luôn, không thì bên ra sau một khung hình cũng ăn một cú trước
   const soon = (f) => live(f) || (!f.halted && !!f.attack?.flurry && now >= f.attack.start - EARLY_MS && now < f.attack.until);
-  const at = (live(a) && soon(b)) || (live(b) && soon(a)) ? faceOff(scene, a, b, p.B.reach + q.B.reach) : null;
+  const at = (live(a) && soon(b)) || (live(b) && soon(a)) ? faceOff(scene, a, b, (p.B.reach + q.B.reach) * 0.85) : null;
   if (!at) {
     for (const k of [p, q]) if (k?.versus && now < k.until && k.beat < k.hits - 1) k.versus = null; // hết loạt (hay cú cuối vừa bật nhau ra) thì giữ lại cho Stand rút về êm
     return;

@@ -13,6 +13,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 ## Cape Canaveral (đã làm)
 - Cape Canaveral: cảnh ở src/stages/canaveral.js, cơ chế ở src/stages/cmoon.js (số liệu TẠM ở đầu file, người dùng chơi thử rồi chỉnh).
   Pucci và C-MOON đi vòng trong lòng hộp 4800 x 1350, 170 px/giây, dừng 1,5–3 giây giữa mỗi mặt, 30% quay đầu. Còn cách góc 260 px thì C-MOON giơ tay lên, KHÔNG hiện chữ hay mũi tên báo trước (người dùng chọn), rồi bước lên mặt kế: mặt đó thành sàn cho cả hai.
+  Dáng đi (chỉ để nhìn): `walkPose`, `legAt`, `moonPose` trong cmoon.js, ảnh gốc ghi ở design/ghi-chu/canaveral.md. Đổi độ dài bước thì đổi luôn STRIDE, không thì chân trượt trên sàn.
   Không gây sát thương, đánh vào Pucci không có tác dụng. Vật lý luôn kéo xuống: lúc đổi mặt thì xoay 90 độ mọi thứ trong trận (người, đạn, bẫy, chỗ bị ghim, đường bay thiên thạch) rồi camera xoay bù về trong 0,85 giây.
   Địa hình là ĐỒ VẬT trong cảnh (người dùng chọn, không dùng bục trơn): PROPS trong canaveral.js (quầy vé, bồn cây, tàu Explorer, dù, ban công, cục điều hoà, biển MOON CAFE, hộp chảo thu, xe thang, sàn ngắm cảnh trên cột, tên lửa, máy bay T-38, vệ tinh, bảng tên, biểu ngữ, giàn đèn; người dùng không thích thùng hàng).
   Mỗi đồ là hình chữ nhật [x, y, rộng, cao]; map xoay thì cạnh quay lên trên thành bục một chiều. Nhảy cao tối đa khoảng 230 (với mép thêm 70): đặt đồ mới thì hai bậc cách nhau không quá 220, tốt nhất dưới 190, theo hướng của mặt đang làm sàn.
@@ -182,3 +183,13 @@ Camera nhìn sâu tới đâu: map rộng tới khoảng 3300 thì không quá y
 - Làm nhân vật mới, thêm hay sửa chiêu: BẮT BUỘC làm cho cột Super Fly phản lại được đòn đó (src/stages/towerecho.js) và thử trong trận. Cách làm: mục Super Fly trong design/chi-tiet/map.md. Đòn tay kiểu mới còn phải thêm vào strikes() trong src/stages/fables.js (map Bohemian Rhapsody), và catchBlows, catchShots trong src/stages/lovetrain.js (map Philadelphia Seaside); chiêu sinh ra sinh vật sống thì thêm vào LIVING ở file đó.
 - Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.
 - Bẫy map chạm liên tục thì tự nhớ đã trúng, một đòn chỉ trừ máu một lần.
+
+## Chỗ bị Erase của Okuyasu quẹt mất (viết mã 2026-12-27, đã test)
+Mã: src/terrain.js (`erase`, `canDig`, `setMarks`), src/erased.js (hình hố, cắt bục), `showHoles` trong src/stages/index.js (khoét hình cảnh gần).
+- Mặc định mọi bục và mặt đất đều xoá được, giữ tới hết trận; Ringo tua thì trở lại. Map mới không phải làm gì thêm.
+- Bục không cho xoá thì khai `hard: true` trong plats (sàn trong cột Super Fly: người dùng chốt chỉ xoá được đất dưới cột).
+- Hố đặc biệt (như hố chông của Air Supplena Island) khai `def.pit: { x0, x1 }` để không bị khoét ở trong và sát đó. Vực (đất thấp hơn 900) và sát mép map tự không khoét được.
+- Map hộp xoay: hố ghi theo mặt (`o`), đồ vật cắt theo toạ độ lúc chưa xoay. Đổi mặt sàn thì gọi `terrain.turn(o, base)`, đừng gán thẳng `terrain.ground`, rồi gọi `showHoles`.
+- Cơ chế map nhớ mặt đất hay bục thì đọc `terrain.h`, `terrain.plats` lúc chạy, đừng chép ra từ đầu trận.
+- Cơ chế map chuyển hay dội đòn thì phải mang theo `erase` để người trúng cũng mất tay chân (đã làm: towerecho.js, lovetrain.js, timestop.js).
+- Bục tự di chuyển bị cắt thì đoạn mất trôi theo bục, nhưng hình chưa được khoét (`showHoles` bỏ qua bục có `move`, `want`).

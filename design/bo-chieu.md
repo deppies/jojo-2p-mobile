@@ -1,7 +1,7 @@
 # Bộ chiêu các nhân vật
 
 Bản tóm tắt để tra nhanh. Số liệu gốc nằm trong khối `TUNE` đầu mỗi file `src/moves/<tên>.js`; đổi chiêu thì sửa cả file này.
-Cập nhật lần cuối: 2026-12-26.
+Cập nhật lần cuối: 2026-12-27.
 
 | Nhân vật | Stand | Lối đánh | Tình trạng |
 |---|---|---|---|
@@ -12,6 +12,7 @@ Cập nhật lần cuối: 2026-12-26.
 | DIO (Phần 3) | The World | Áp sát, dịch chuyển, ném dao, dừng thời gian; sợ kẻ đánh xa | Chờ chơi thử |
 | Josuke Higashikata (Phần 4) | Crazy Diamond | Đặt bẫy, đa năng: nhốt vào tường, đánh dấu bằng máu, lái xe đâm; sợ kẻ cơ động | Chờ chơi thử |
 | Giorno Giovanna (Phần 5) | Gold Experience | Gài sinh vật cho đối thủ đánh nhầm, tách hồn rồi dồn đòn; sợ kẻ túm quăng, đánh từ sau lưng | Chờ chơi thử |
+| Okuyasu Nijimura (Phần 4) | The Hand | Ít đòn nhưng rất nặng: quẹt trúng thì đối thủ mất tay, chân tới hết trận; kéo đối thủ lại hay tự dịch chuyển tới; sợ kẻ nhanh, cắt được lúc lấy đà | Chờ test |
 
 Chiêu tối thượng: chưa nhân vật nào có.
 
@@ -28,7 +29,8 @@ Chiêu tối thượng: chưa nhân vật nào có.
 - **Bị đẩy lùi, khựng (đòn nhẹ):** không đi, nhảy hay ra đòn được (vẫn đổi chiêu được) cho tới khi hết khựng (đòn nhẹ 0,29 giây).
 - **CLASH, đấm thường:** hai Stand đấm thẳng vào nhau, ra tay cách nhau không quá 0,08 giây: hai nắm đấm chạm nhau ở giữa, cả hai bật lùi, không ai mất máu.
 - **CLASH, đấm liên hoàn:** hai loạt đấm hướng vào nhau và đủ gần: đấm chạm nhau liên tục, không ai mất máu. Đứng gần quá thì cả hai bị đẩy ra (tới cách nhau khoảng 240) và không tiến sát lại được, chỉ lùi hay nhảy tại chỗ được; cú cuối cả hai bật lùi như CLASH đấm thường. Hai loạt cùng kết thúc theo loạt ra trước. Quay đi hướng khác hay ra xa thì hết CLASH.
-- **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây; Giorno 8, 6 (tính từ lúc rễ mất), 5 (tính từ lúc ếch chết), 12 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung, chỉ theo thời gian.
+- **Hai chiêu chung một ô (bấm / giữ):** mỗi chiêu một số hồi khác nhau, nhưng hồi chung: tung chiêu nào thì cả ô hồi theo số của chiêu đó. Ora Ora Rush 8, Judge 14; Checkmate 12, Muda Knife 14; Sensory Overload 12, Self Heal 15; Hand Rush 8, Erase Rush 14; Space Pull 8, Teleport 6 giây.
+- **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây; Okuyasu 8, 8, 8, 12 giây; Giorno 8, 6 (tính từ lúc rễ mất), 5 (tính từ lúc ếch chết), 12 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung, chỉ theo thời gian.
 
 ## Viviano Westwood (Planet Waves)
 Tự đánh. Stand chỉ hiện khi gọi thiên thạch. Tay để giữ, quăng, đá đối thủ; sát thương chính là vài viên thiên thạch nặng. Khắc tinh: kẻ nhanh, khó giữ.
@@ -69,7 +71,7 @@ Luật ghim:
 - Bay về phía đối thủ đứng lúc gõ cú cuối, nên đối thủ chạy đi thì có thể trượt. Đã đấm chỉnh hướng thì giữ hướng đấm.
 - Đối thủ chỉ thấy vật xanh lên, không thấy lực hay hướng.
 - Hết 10 giây: vật đã gõ tự bắn đi như lúc Release, vật chưa gõ thì rơi. Đá Rubble Lock hết 20 giây thì luôn rơi. Rơi trúng người đau nhẹ (đá thì đủ 12).
-- Thiên thạch bị trả gây sát thương được cho cả Westwood.
+- Thiên thạch bị trả gây sát thương được cho cả Westwood, nổ lửa lớn khi trúng người, chạm đất hay vật cản. Chưa gõ mà hết giờ thì rơi xuống, không nổ lớn.
 
 Bẫy Kinetic Punch:
 - Không có dấu hiệu gì. Đối thủ chạm phần nào vào bẫy (một bàn chân, một bàn tay, hoặc đầu) thì chỉ đúng phần đó bị ghim 2 giây (LOCKED!) và chuyển xanh.
@@ -86,7 +88,7 @@ Stand cận chiến: Star Platinum hiện ra đánh thay Jotaro rồi biến m�
 | 1 | **Ora Ora Rush** | 45 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 3), đi chậm, đẩy joystick thì loạt đấm xoay theo. Trúng thì đối thủ choáng tại chỗ, cú cuối đánh bay. Đánh bật mọi vật bay của đối thủ ở phía đang đấm (kể cả thiên thạch, xe không người lái): chúng bay đi hướng ngẫu nhiên về phía đang đấm, với đúng hình, vệt và tốc độ lúc mới bắn ra, không gây sát thương cho ai; từ sau lưng thì vẫn trúng. Chỉ đòn mạnh cắt được. |
 | 1 (giữ nút 0,26 giây) | **Judge** | 55 | 14 giây, chung ô 1 | Lấy đà 0,55 giây rồi Star Platinum lao tới (tầm 330) tóm cổ. Trúng thì một tay giữ cổ, tay kia đấm 14 cú trong 2,3 giây (mỗi cú 2, không kết liễu), Jotaro nói một câu, rồi đấm mạnh 25, đánh bay. Từ lúc lấy đà tới cú đấm cuối vẫn mất máu nhưng không gì cắt được, trừ khi hết máu. Chộp hụt thì đứng hở 0,7 giây. |
 | 2 | **Star Finger** | 35 | 8 giây | Lấy đà 0,5 giây rồi hai ngón tay vươn dài đâm thẳng, tầm 450, chảy máu, đánh bay. Một mục tiêu, trúng rồi ngón tay vẫn vươn hết chiều dài. Xuyên qua bục mỏng (dưới 60); đất, vách, đồ dày thì chặn. Hụt thì đứng hở 0,6 giây. |
-| 3 | **Inhale** | 0 | 8 giây | Đứng yên hít tối đa 1 giây (đối thủ tới sát là tự dừng, đánh tiếp được ngay), kéo đối thủ ở hướng đang hít (tầm 400) lại gần; đẩy joystick thì xoay hướng, chéo hay ra sau đều được. Từ lúc lấy đà tới lúc hít xong Jotaro được giảm 30% sát thương. Chỉ đòn mạnh cắt được. Chạy ngược lại thì bị kéo chậm hơn, có thể thoát. Ai đang bị hút thì chỉ đi, nhảy, đổi chiêu được, không ra đòn được; hút xong hai bên ra đòn được cùng lúc. Không kéo vật bay. |
+| 3 | **Inhale** | 0 | 8 giây | Đứng yên hít tối đa 1 giây (đối thủ tới sát là tự dừng, đánh tiếp được ngay), kéo đối thủ ở hướng đang hít (tầm 400) lại gần; đẩy joystick thì xoay hướng, chéo hay ra sau đều được. Từ lúc lấy đà tới lúc hít xong Jotaro được giảm 30% sát thương. Chỉ đòn mạnh cắt được. Chạy ngược lại thì bị kéo chậm hơn, có thể thoát. Ai đang bị hút thì chỉ đi, nhảy, đổi chiêu được, không ra đòn được; hút xong mà họ còn trong luồng gió thì họ choáng 0,5 giây (không đi, nhảy, ra đòn được; bỏ dở đòn đang ra), trừ lúc đang True Man's World, Judge, Erase. Không kéo vật bay. |
 | 4 | **Star Platinum: The World** | – | 45 giây | Lấy đà 0,5 giây (bị đánh cũng không mất), sóng đảo màu 1 giây, rồi thời gian dừng 5 giây. Jotaro đi lại và tung mọi chiêu theo hồi chiêu bình thường. |
 
 Luật dừng thời gian:
@@ -124,7 +126,7 @@ Stand cận chiến: The World hiện ra đánh thay DIO rồi biến mất. Kh�
 | 3 (lúc DIO đang dừng thời gian) | **Donut** | 50 | mỗi lần dừng một lần | Thay Blink. Đối thủ cách tối đa 380: DIO nói một câu (0,7 giây; bấm lúc chưa hô xong "Toki yo tomare" thì hô hết câu đó đã, tối đa 1,8 giây), The World bay ra sau lưng họ, đấm thủng bụng, giữ 0,8 giây rồi rụt tay về. Sát thương dồn tới lúc hết dừng. Phá được: ai tự dừng thời gian để cử động lại (Jotaro, DIO) mà đánh trúng DIO hay The World trước cú đấm thì Donut mất, không trả lại lượt. Ô 3 tối là ngoài tầm, đã dùng, hoặc không còn đủ 2,75 giây. |
 | 1 | **Muda Muda Rush** | 45 | 8 giây | Giống hệt Ora Ora Rush của Jotaro, cũng đánh bật vật bay. |
 | 2 | **Checkmate** | 5 mỗi con, tối đa 50 | 12 giây | Đứng yên, The World ném 2 lượt, mỗi lượt 5 con dao xoè quạt 30 độ; giữa hai lượt đẩy joystick thì đổi hướng. Mỗi con chỉ làm khựng, đẩy lùi nhẹ, chảy máu. Dao cắm vào đất, vật đặc, vách rồi mờ dần; bục mỏng thì xuyên qua. Chỉ đòn mạnh cắt được. Sale ghim được, cột Super Fly dội lại được. |
-| 2 (giữ nút 0,26 giây) | **Muda Knife** | 50 | 12 giây, chung ô 2 | DIO hô MUDA liên tục 2,55 giây rồi tự tay ném một con dao thật mạnh (The World không hiện ra), chảy máu, đánh bay. Đang hô thì đẩy joystick để ngắm lại. Chỉ đòn mạnh cắt được. Sale ghim được, cột Super Fly dội lại được. Lúc dừng thời gian: mỗi lần dừng một lần. |
+| 2 (giữ nút 0,26 giây) | **Muda Knife** | 50 | 14 giây, chung ô 2 | DIO hô MUDA liên tục 2,55 giây rồi tự tay ném một con dao thật mạnh (The World không hiện ra), chảy máu, đánh bay. Đang hô thì đẩy joystick để ngắm lại. Chỉ đòn mạnh cắt được. Sale ghim được, cột Super Fly dội lại được. Lúc dừng thời gian: mỗi lần dừng một lần. |
 | 3 | **Blink** | – | 5 giây | Lấy đà 0,2 giây rồi dịch chuyển khoảng 250 theo joystick (không đẩy thì theo hướng mặt), xuyên người, bục, vách; dùng được trên không. Bị đánh lúc lấy đà thì mất chiêu. Không dùng được lúc đang dừng thời gian. |
 | 4 | **The World** | – | 45 giây | Dừng thời gian 5 giây, cùng luật với Jotaro (xem Luật dừng thời gian ở trên). |
 
@@ -155,6 +157,42 @@ Stand cận chiến: Gold Experience hiện ra đánh thay Giorno rồi biến m
 | 2 | **Root Surge** | 20 | 6 giây, tính từ lúc rễ mất | Lấy đà 0,4 giây, chạm đất, rễ lao trên mặt đất sang trái hoặc phải, dài 450, trúng thì đánh bay. Nhảy là né được, gặp vực thì dừng. Rễ nằm lại tới hết 10 giây, chạm vào không sao, đánh vào thì bị dội. |
 | 3 | **Life Giver** | dội đủ đòn | 5 giây, tính từ lúc ếch chết | Ếch bám trước ngực 2 giây, che mọi đòn từ phía trước, rồi nhảy xuống đất nhảy lung tung 20 giây. Mỗi lúc một con. |
 | 4 | **Sensory Overload** (bấm rồi thả) | 8 | 12 giây | Đấm tách hồn 2 giây: xác đứng im cho đánh, đối thủ chỉ lái được linh hồn (nhanh hơn người, không ra đòn được). Hết giờ hồn về xác. |
-| 4 | **Self Heal** (giữ nút 0,26 giây) | hồi 30 máu | chung với trên | Đứng yên 2 giây. Thả tay vẫn chữa tiếp, bị đánh thì dừng, giữ phần đã hồi (hiện số máu đã hồi). |
+| 4 | **Self Heal** (giữ nút 0,26 giây) | hồi 30 máu | 15 giây, chung ô 4 | Đứng yên 2 giây. Thả tay vẫn chữa tiếp, bị đánh thì dừng, giữ phần đã hồi (hiện số máu đã hồi). |
 
 Dội đòn: ai đánh vào ếch hay rễ thì tự chịu đủ sát thương và bị đánh bay; vật bay trúng thì vỡ, người bắn chịu; xe máy của Josuke tông vào thì nổ, Josuke chịu. Giorno đánh trúng ếch của mình thì ếch nát bét, trúng rễ thì rễ héo úa dần (đang héo thì không còn dội đòn, hồi chiêu đã bắt đầu tính). Không cản được: túm của Westwood, vụ nổ, bẫy map.
+
+## Okuyasu Nijimura, Phần 4 (The Hand)
+Stand cận chiến: The Hand hiện ra đánh thay Okuyasu rồi biến mất. Ít đòn nhưng rất nặng: quẹt trúng thì đau lớn, hụt thì hở lâu. Khắc tinh: kẻ nhanh, kẻ cắt được đòn lúc đang lấy đà.
+
+| Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
+|---|---|---|---|---|
+| – | **Heavy Knuckle** (thường) | 15 | 2,5 giây | Giống ORA! của Jotaro, cũng đánh bật vật bay. |
+| 1 | **Hand Rush** | 45 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 3), đánh bật vật bay như Ora Ora Rush. |
+| 1 (giữ nút 0,26 giây) | **Erase Rush** | 40, mất nhiều nhất một tay hay một chân | 14 giây, chung ô 1 | Lấy đà 0,5 giây rồi tay phải The Hand quẹt xoá liên tục 10 cú trong 1,2 giây (người và đồ vật chỉ bị xoá lúc quẹt xuống; vật bay từ phía trước bị xoá suốt 1,2 giây), mỗi cú 4, tầm 160; đi chậm và xoay hướng được. Trúng người tới cú thứ 5 thì mất ngẫu nhiên một tay hay một chân (một lần mỗi chiêu), cú cuối hất văng. Xoá đồ vật như Erase, mỗi cú một mẩu nhỏ (hố rộng 80 sâu 35, bục mất 60). Chỉ đòn mạnh cắt được. Quẹt xong đứng hở 0,6 giây. Mất tay phải thì giữ nút vẫn ra Hand Rush. |
+| 2 | **Erase** | 50, mất ngẫu nhiên một tay hay một chân | 8 giây | Lấy đà 1,5 giây (đi chậm được, đẩy joystick thì xoay hướng, chốt hướng 0,12 giây trước lúc quẹt), rồi tay phải The Hand quẹt một cú, tầm 190. Trúng thì đánh bay. Không phá được: bị đánh từ lúc lấy đà tới lúc quẹt vẫn mất máu nhưng không gì cắt được, không bị túm (hết máu thì vẫn thua). Quẹt xong đứng hở 0,6 giây. |
+| 3 (bấm) | **Space Pull** | 0 | 8 giây | Lấy đà 0,4 giây, quẹt mất khoảng trống trước mặt, tầm 600: đối thủ hiện ra cách khoảng 110, khựng 0,5 giây. |
+| 3 (giữ nút 0,2 giây) | **Teleport** | 0 | 6 giây, chung ô 3 | Lấy đà 0,4 giây rồi tự hiện ra phía trước, xa tối đa 600, theo joystick. |
+| 4 | **Stomp Rush** | 10 + 20 + 15 = 45 | 12 giây | Okuyasu tự đấm (tầm 92) cho đối thủ bay ra. Họ rơi xuống nằm đất thì The Hand lao tới giẫm 10 cú trong 1,5 giây (mỗi cú 2) rồi đá bay. Đấm trúng rồi thì đòn nhẹ không cắt được, đòn mạnh thì cắt được. Họ bay quá 2,6 giây chưa nằm xuống thì thôi. |
+
+Erase xoá những gì nằm trong đường quẹt:
+- **Người:** 50 máu và mất một tay hay một chân. Chạm vào Stand của họ cũng tính.
+- **Vật bay:** biến mất, kể cả vật đang bị Sale ghim.
+- **Mặt đất:** để lại hố nông rộng 160, sâu 70, quẹt lại chỗ cũ không sâu thêm. Vết máu và bẫy của Sale ở đó mất theo.
+- **Bục, đồ vật trên map:** mất đúng đoạn 120, phần còn lại vẫn đứng được. Hố và đoạn mất giữ tới hết trận.
+- **Tường của Josuke:** mất cả bức; người đang bị nhốt dính đủ Erase rồi được thả. Xe máy đang lái: Josuke bị quẹt trúng thì xe biến mất, không nổ.
+- **Ếch, rễ của Giorno:** Okuyasu bị dội đủ, mất máu và mất luôn tay hay chân; ếch, rễ còn nguyên.
+- Không xoá được: sàn trong cột Super Fly, đất sát mép map, vực, hố chông của AIR SUPPLENA ISLAND.
+
+Space Pull và Teleport:
+- Dừng ngay trước vật đặc (đồ vật, tường, vách, mép map).
+- Vật đang bay trên đường quẹt lao vào chính Okuyasu, đau thêm 50% (OH NO!). Xe máy không người lái cũng quay đầu lăn về phía Okuyasu.
+- Không kéo được người đang bị nhốt hay đang bị ghim cứng. Ringo đang chờ True Man's World thì bị kéo nhưng không khựng.
+
+Mất tay chân (tới hết trận, có thể mất cả bốn; số ở Luật chung, nhóm limbs):
+- **Một tay:** đòn dùng tay còn 70% sát thương (làm tròn).
+- **Hai tay:** chỉ còn chiêu không cần tay: Boot Kick, Meteor Call, Giant Meteor của Westwood; Inhale, Star Platinum: The World của Jotaro; Blink, The World của DIO; Self Heal của Giorno (ô 4 luôn ra Self Heal); Stomp Rush của Okuyasu (mở đầu bằng cú húc vai). Sale, Ringo, Josuke không ra đòn được nữa; Ringo cũng không tua được.
+- **Một chân:** nhảy lò cò, tốc độ còn một nửa, vẫn nhảy được, không tăng tốc.
+- **Hai chân:** bò, tốc độ còn một phần tư, không nhảy, không cúi; mất Boot Kick và Stomp Rush.
+- **Okuyasu mất tay phải:** mất cả Erase, Erase Rush, Space Pull và Teleport.
+- **Lấy lại:** Self Heal của Giorno mọc lại lần lượt, chia đều cả lượt chữa, bị ngắt thì cái đã mọc vẫn giữ; hay Ringo tua về trước lúc bị quẹt.
+- Tráo xác ở COLOSSEUM: tay chân mất đi theo cơ thể.

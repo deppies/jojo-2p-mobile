@@ -8,6 +8,7 @@ import { LOAD, TUNE as RINGO, loaded } from '../moves/ringo.js';
 import { riding } from '../moves/josuke.js';
 import { TUNE as DIO } from '../moves/dio.js';
 import { TUNE as JOTARO } from '../moves/jotaro.js';
+import { TUNE as OKUYASU } from '../moves/okuyasu.js';
 import { tapCharge } from '../moves/sale.js';
 
 const BEAT = 560; // tim đập một nhịp (ms)
@@ -35,8 +36,8 @@ function look(f, now) {
     at: now, halted: !!f.halted, slot: f.slot, castAt: f.castAt,
     jumpAt: f.jumpAt, ground: f.isGrounded(), vy: f.torso.velocity.y, y: f.torso.position.y, climb: now < f.climbUntil, dropUntil: f.dropUntil, duck: f.duckK > 0.5,
     step: f.wolf ? Math.floor((f.wolf.run || 0) * 2) : f.gaitK > 0.5 ? Math.floor(f.gaitP * 2) : -1,
-    no: a ? a.no : 0, live: !!a && now >= a.start, thrown: a?.thrown || 0, beat: a?.flurry ? a.beat : -1, sent: !!a?.sent, stand: f.standVisible(now),
-    callAt: f.callAt, grip: f.gripTarget, lockEnd: !!f.gripTarget && !f.gripToss && f.clinchUntil - now < 500, tug: f.tugUntil, flyFrom: f.flyFrom, landAt: f.landAt, pins: f.pins.length,
+    no: a ? a.no : 0, live: !!a && now >= a.start, thrown: a?.thrown || 0, beat: a?.flurry ? a.beat : -1, sent: !!a?.sent, stomp: a?.oku === 'stomp' ? a.phase : '', stand: f.standVisible(now),
+    posing: !!f.poseAt, callAt: f.callAt, grip: f.gripTarget, lockEnd: !!f.gripTarget && !f.gripToss && f.clinchUntil - now < 500, tug: f.tugUntil, flyFrom: f.flyFrom, landAt: f.landAt, pins: f.pins.length,
     recoilAt: f.recoilAt, drawAt: f.drawAt, gunMode: f.gunMode, windUntil: f.windUntil, heart: aiming ? Math.floor(now / BEAT) : -1,
     reloadAt: f.reloadAt, reloadN: f.reloadN, load: f.reloadAt ? Math.floor(((loaded(f, now) - LOAD[0]) / (LOAD[1] - LOAD[0])) * RINGO.gun.rounds) : -1,
     phase: kw ? kw.phase : -1, tapId: p?.id, charge: p ? tapCharge(p) : 0, shotTap: !!p?.shot, snapped: !!kw?.snapped, snapFrom: kw?.snapFrom || 0, shotFrom: kw?.shotFrom || 0,
@@ -44,6 +45,7 @@ function look(f, now) {
   };
 }
 
+const PALM = 20; // erase_rush.mp3: tiếng xoẹt đầu nằm sau bấy lâu (ms). Đã cắt bỏ giọng ở đầu (người dùng chốt 2026-12-27)
 // Tiếng thật của đòn đang ra (<voice>_punch, <voice>_rush, có hay không có đuôi _hit), không có file nào thì null
 export function cryOf(f) {
   const a = f.attack;
@@ -115,6 +117,10 @@ function hear(scene, f, i, was, is, now) {
   const judge = fresh && a?.judge; // hô Star Platinum!: trong tiếng hô đã có tiếng Stand hiện ra
   if (judge) say('judge_call');
   if (is.stand && !was.stand && !((judge || (is.castAt && !was.castAt)) && f.char.id === 'jotaro' && isReal('stop_cast_jotaro'))) say(own('stand_out', f));
+  // Tạo dáng: câu nói riêng của nhân vật, bấm gì hay bị đánh thì tắt theo dáng
+  const line = own('pose', f);
+  if (is.posing && line !== 'pose') tape(scene, 'pose' + i, line, x, { at: (now - f.poseAt) / 1000 });
+  else if (is.posing && !was.posing) say('pose');
   // Muda Knife: dao rời tay rồi thì hô cho hết câu, kể cả khi đòn đã xong
   const chants = (scene.chants ||= []);
   if (a?.one) chants[i] = a.start;
@@ -143,8 +149,22 @@ function hear(scene, f, i, was, is, now) {
     if (fresh && a.kick) say('westwood_kick');
     if (fresh && a.gio) say('gold_call'); // ba chiêu không có tiếng MUDA: Giorno gọi tên Stand
     if (fresh && a.gio === 'root') say('root_wind');
+    if (fresh && a.oku) {
+      say(a.oku === 'erase' || a.oku === 'scrub' ? 'erase_wind' : a.oku === 'stomp' ? 'stomp_wind' : 'space_wind');
+      if (a.oku !== 'stomp') say('hand_call');
+    }
+    if (a.oku === 'scrub' && now >= a.start - PALM && now < a.end) tape(scene, 'erase_rush' + i, 'erase_rush', x, { at: (now - a.start + PALM) / 1000 }); // Erase Rush: tiếng chạy cùng loạt quẹt; bị cắt ngang thì tắt theo
+    if (is.stomp) {
+      // Bản thu chạy theo chiêu, bị cắt ngang thì tắt theo
+      const { ms, hits } = OKUYASU.stomp;
+      const u = now - a.start - a.t0; // từ đầu nhịp này
+      const last = ms * (1 - 0.45 / hits); // cú giẫm cuối rơi vào đây, rồi co chân đá
+      tape(scene, 'stomp_shout' + i, 'stomp_shout', x, { at: (now - a.start + a.windup) / 1000 });
+      if (is.stomp === 'stomp' || is.stomp === 'kick') tape(scene, 'stomp_rush' + i, 'stomp_rush', f.opponent.x, { at: (u + (is.stomp === 'kick' ? last : -0.4 * (ms / hits))) / 1000 });
+    }
+    if (is.stomp === 'kick' && was.stomp !== 'kick') say('hand_kick', { delay: 90 });
     if (a.gio === 'heal' && now >= a.start) tape(scene, 'heal' + i, 'self_heal', x, { at: (now - a.start) / 1000 }); // bị đánh ngắt thì tắt theo
-    if (is.live && (fresh || !was.live) && !a.flurry && !a.inhale && !a.knives && !a.blink && !a.donut && !a.jo && !a.gio) {
+    if (is.live && (fresh || !was.live) && !a.flurry && !a.inhale && !a.knives && !a.blink && !a.donut && !a.jo && !a.gio && !a.oku) {
       say(a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'grab_swing' : 'punch_swing');
       if (voice && a.ora) say(voice + '_big');
     }

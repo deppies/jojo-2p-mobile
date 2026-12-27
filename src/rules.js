@@ -58,6 +58,26 @@ export const TUNE = {
     lightMs: 900, // đòn nhẹ cách nhau dưới bấy lâu thì tính là liên tiếp (ms)
     knockLowHp: 0.45, // càng ít máu càng bay xa: hết máu thì bay xa thêm tỉ lệ này
   },
+  // Mất tay chân (Erase của Okuyasu quẹt trúng): giữ tới hết trận
+  limbs: {
+    arm: 0.7, // mất một tay: sát thương đòn dùng tay nhân với số này
+    hop: 0.5, // mất một chân, nhảy lò cò: tốc độ đi nhân với số này
+    crawl: 0.25, // mất hai chân, phải bò: tốc độ đi nhân với số này
+    hopMs: 380, // mỗi bước lò cò dài bấy lâu (ms)
+    blood: 40, // máu toé ra lúc mất: như trúng đòn mất bấy nhiêu máu (chỉ để nhìn)
+  },
+  // Chỗ đặt chân: đứng trên đầu người khác, đứng ở mép đất, mép bục
+  footing: {
+    head: 30, // đứng được trên đầu khi lệch khỏi đầu họ không quá bấy nhiêu px
+    hang: 10, // ở mép: thân ra khỏi mép quá bấy nhiêu px thì trượt xuống
+    slip: 3, // tốc độ trượt ra khỏi mép, khỏi người khác
+    snag: 120, // mắc lơ lửng bấy lâu mà chân không chạm gì thì tự trượt ra (ms)
+  },
+  // Tạo dáng: đứng yên không bấm gì thì người và Stand cùng tạo dáng (chỉ để nhìn, Stand lúc đó không đánh, không trúng đòn)
+  pose: {
+    after: 3000, // đứng yên bấy lâu thì tạo dáng (ms)
+    win: 600, // thắng trận xong bấy lâu thì tạo dáng (ms)
+  },
   // CLASH đấm liên hoàn: hai loạt đấm chạm nhau thì đẩy hai người ra
   clash: {
     gap: 240, // đứng gần nhau hơn bấy nhiêu thì bị đẩy ra tới khoảng này (px; quá 300 là ngoài tầm CLASH)

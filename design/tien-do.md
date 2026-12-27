@@ -23,6 +23,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **SUPER FLY** [Phần 4]: Cột điện giữa map. Có người trong cột thì Toyohiro trèo dần lên rồi thoát ra; từ lúc đó ai rời cột sau cùng thì hoá thép dần, kín người là chết. Đánh vào cột thì 2 giây sau đòn dội ngược lại.
 - **COLOSSEUM** [Phần 5]: Mỗi trận Chariot Requiem hiện ra một lần: hai người ngủ gục rồi bị tráo xác. Máu đi theo cơ thể, Stand và chiêu đi theo người chơi, tới khi Requiem biến mất.
 - **BOHEMIAN RHAPSODY** [Phần 6]: Ba nhóm nhân vật thay phiên chui ra từ cuốn sách. Chạm Van Gogh thì tự bắn mình, chạm Pinocchio thì bị mũi đâm, tới gần đàn dê thì hoá sói. Đánh hạ họ thì bùa tan.
+- **CAIRO BRIDGE** [Phần 3]: Cầu trên sông Nile, trận cuối của Jotaro và DIO. Có lúc thời gian tự dừng, cả hai đứng yên; dao hiện ra treo trên đầu ở nhiều chỗ, hết dừng thì rơi xuống.
 
 ## Đã hoàn thiện: Chế độ, hệ thống
 - **2 người chung một máy**: Mỗi người một joystick, một nút chiêu, một nút đổi chiêu.
@@ -60,20 +61,22 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
   - [ ] Hình chính thức của Gyro, Lucy, Johnny và hai con ngựa (làm sau)
   - [ ] Cơ chế Love Train (đã làm, chờ duyệt)
   - [ ] Sửa lỗi: dừng thời gian đánh vào vách không bị chuyển đòn, người trong khoang bị đòn chuyển trúng (đã sửa, đã lên web, chờ chơi thử)
-- **Map cầu trên sông Nile** [Bản 1.0, Map]: Trận cuối của Jotaro và DIO. Có lúc thời gian tự dừng, cả hai đứng yên; dao hiện ra treo trên đầu ở nhiều chỗ, hết dừng thì rơi xuống.
-  - [x] Cảnh
-  - [ ] Cơ chế dừng thời gian và dao (đã làm, chờ duyệt)
-- **Judge** [Nhân vật]: Chiêu giữ nút ở ô 1 của Jotaro: Star Platinum tóm cổ, đấm liên hoàn, rồi đấm mạnh. Đã làm, chờ duyệt.
-- **Muda Knife** [Nhân vật]: Chiêu giữ nút ở ô 2 của DIO: hô MUDA liên tục rồi tự tay ném một con dao 50 sát thương. Đã làm, chờ duyệt.
-- **Tiếng mới cho Donut và Inhale** [Tiếng]: DIO nói trước khi The World ra sau lưng đấm; Inhale có tiếng hút mới. Đã làm, chờ duyệt.
-- **Tiếng gọi Gold Experience** [Tiếng]: Giorno gọi tên Stand ở Root Surge, Life Giver, Self Heal. Đã làm, chờ duyệt.
 - **Tiếng gọi Star Platinum** [Tiếng]: Jotaro hô "Star Platinum!" ở Judge và Star Platinum: The World. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
+- **Dáng đi của Pucci và C-MOON** [Map]: Cape Canaveral: Pucci bước dài, thẳng lưng, tay để thấp; C-MOON lướt theo sau, một tay giơ xoè, chân thõng, theo ảnh anime. Làm xong 2026-12-27, người dùng xem GIF, tạm duyệt, chờ chơi thử, đã lên web 2026-12-27.
 - **Aura của Pucci** [Map]: Pucci và C-MOON trên Cape Canaveral có lửa aura xanh lá. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
 - **Tiếng đổi trọng lực** [Tiếng]: Cape Canaveral: Pucci gọi C-MOON, tiếng nổ rền trúng lúc map xoay. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
 - **Tiếng Love Train** [Tiếng]: Philadelphia Seaside: tiếng rền từ lúc vách sáng to hiện ra tới lúc tắt, không có giọng gọi. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
 - **Đập vào mép màn hình** [Hệ thống]: Bị đánh văng đủ nhanh thì mép trái, mép phải màn hình cũng đập vào được như tường: dính lại, nứt, mất 5 máu. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
 
 ## Xong chờ test
+- **Tạo dáng lúc đứng yên** [Hệ thống]: Đứng yên 3 giây không làm gì, hoặc thắng trận, thì nhân vật tạo dáng theo ảnh gốc, Stand hiện ra tạo dáng cùng. Làm xong 2026-12-27, chờ người dùng duyệt hình, đã test, đã lên web 2026-12-27. Tiếng: xem việc "Câu nói lúc tạo dáng".
+- **Câu nói lúc tạo dáng** [Tiếng]: Cả 8 nhân vật nói một câu lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận), bấm phím thì câu nói tắt theo. Làm xong 2026-12-27, chưa test, chờ người dùng nghe, đã lên web 2026-12-27.
+- **Okuyasu Nijimura** [Phần 4, Nhân vật]: Stand The Hand. Đã duyệt hình và bộ chiêu (Heavy Knuckle, Hand Rush, Erase Rush, Erase, Space Pull, Teleport, Stomp Rush), viết mã xong 2026-12-27, đã test (máy cầm thắng khoảng 35%: xem can-sua.md), đã lên web 2026-12-27. Còn thiếu tiếng hô: xem design/tieng-can-them.md.
+  - [x] Bộ chiêu
+  - [x] Hình
+  - [x] Mã chiêu, máy, mất tay chân, xoá đất và bục
+  - [ ] Tiếng hô của Okuyasu, tiếng The Hand hiện ra
+  - [ ] Test
 - **AIR SUPPLENA ISLAND** [Bản 1.0, Map]: Đảo hố chông nơi Joseph đấu Esidisi (Phần 2). Đứng trên chông mất 5 máu mỗi giây, máu toé liên tục, hết máu là thua; mỗi bước có tiếng đâm xuyên. Làm xong 2026-12-27, người dùng đã duyệt, đã lên web. Còn thiếu tiếng máu phun và tiếng gió biển.
 - **Tiếng của Westwood làm lại** [Tiếng]: Westwood hét khi đánh thường và đá, nói khi khoá, hét khi quật ra; tiếng chỉ lên trời và tiếng thiên thạch cắt lại theo mốc người dùng đưa. Làm xong 2026-12-27, người dùng đã duyệt, đã lên web.
 - **Josuke gọi Crazy Diamond ở chiêu 2** [Tiếng]: Josuke gọi "Crazy Diamond!" lúc bắt đầu Concrete Wall. Làm xong 2026-12-27, người dùng đã duyệt, đã lên web.
@@ -95,3 +98,4 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Nhạc nền** [Tiếng]: Nhạc riêng cho menu và trận đấu. Mã và các bài nhạc đã lên web, chờ test xong.
 - **CLASH** [Nhân vật]: Hai Stand đấm vào nhau thì nắm đấm chạm nhau ở giữa, không ai mất máu. Đã lên web, chờ test xong.
 - **Máy đánh theo tính cách** [Máy]: Mỗi nhân vật do máy cầm có lối đánh riêng. Đã lên web, chờ test xong.
+- **Sửa máy đánh dở** [Máy]: DIO dừng thời gian thì chạy lại gần mà đánh, không đứng im; Muda Knife, Star Finger, Sensory Overload, Stomp Rush, đấm liên hoàn chọn lúc hợp lý hơn; máy biết nhảy qua lưỡi máu của Josuke. Làm xong 2026-12-27, chờ người dùng duyệt, đã lên web 2026-12-27.

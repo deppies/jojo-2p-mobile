@@ -67,3 +67,6 @@ Những chỗ Claude tự quyết lúc viết mã, người dùng chưa xác nh�
 ## Máy: tính cách (2026-12-26)
 Vào trận thì bình tĩnh, quan sát, nhiều mưu (wiki: dựng khiên bê tông, đặt bẫy bằng mảnh vỡ): thấy đối thủ chạy vào thì chọn sẵn ô tường, dựng đúng lúc họ tới. Tường 0,5 → 0,8 lần mỗi trận, tỉ lệ thắng không đổi.
 Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/josuke.js.
+
+## Máy (sửa 2026-12-27)
+Dorarara Rush: cách dưới 190 là chọn rồi tự bước vào (trước là 130). Máy của người khác thấy lưỡi máu bay tới thì nhảy qua (`cutterDanger`).

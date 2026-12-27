@@ -37,6 +37,7 @@ const COLORS = { glow: VIOLET, light: 0xe6dcff };
 export function stepStop(scene, now, dt) {
   const fs = scene.fighters;
   if (scene.over) {
+    for (const f of fs) f.castAt = 0; // thắng giữa lúc lấy đà: thôi, không dừng nữa
     clearStop(scene);
     return false;
   }
@@ -134,8 +135,8 @@ function release(f) {
 
 // Đòn trúng người đang bị dừng: chưa mất máu, dồn lại (GameScene.applyHit gọi)
 export function stashHit(scene, attacker, target, atk) {
-  const { damage, knock = 0, light, dir, aim, blood, sound } = atk;
-  target.stash.push({ by: attacker, damage, knock, light: !!light, dir: dir ?? attacker.face, aim, blood: !!blood, sound });
+  const { damage, knock = 0, light, dir, aim, blood, sound, erase } = atk;
+  target.stash.push({ by: attacker, damage, knock, light: !!light, dir: dir ?? attacker.face, aim, blood: !!blood, sound, erase: !!erase }); // erase: Erase của Okuyasu, mất tay chân
   if (!light) {
     scene.cameras.main.shake(90, 0.006);
     scene.hitstop(70);
@@ -169,7 +170,7 @@ function burstStash(scene, f, now) {
   const sound = list.find((h) => h.sound)?.sound; // Donut, Muda Knife có tiếng nổ riêng
   if (!sound) sfx(scene, 'stash_burst', T.x);
   scene.applyHit(main.by, f, {
-    damage: list.reduce((n, h) => n + h.damage, 0), knock: Math.min(RULES.hit.stashMax, list.reduce((n, h) => n + h.knock, 0)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood), noEcho: true, sound,
+    damage: list.reduce((n, h) => n + h.damage, 0), knock: Math.min(RULES.hit.stashMax, list.reduce((n, h) => n + h.knock, 0)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood), noEcho: true, sound, erase: list.some((h) => h.erase),
   }, now);
   scene.hitstop(150);
 }
@@ -302,8 +303,10 @@ function drawPeople(scene, g, now, pick) {
   for (const f of list) f.drawAura(g === scene.gfx ? scene.art.behind : g, now);
   for (const f of list) drawJosukeBack(g, f, now);
   for (const f of list) drawGiornoBack(g, f, now);
+  for (const f of list) f.drawIdleStand(g, now, false);
   for (const f of list) if (!f.standInFront) f.drawStand(g, now);
   for (const f of list) f.draw(g, now);
+  for (const f of list) f.drawIdleStand(g, now, true);
   for (const f of list) drawJosukeFront(g, f);
   for (const f of list) drawGiornoFront(g, f, now);
   for (const f of list) scene.drawTrail(g, f, now);

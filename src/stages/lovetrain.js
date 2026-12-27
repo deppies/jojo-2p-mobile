@@ -9,7 +9,7 @@ import { drawGyro } from '../figures/stick/gyro.js';
 import { drawJohnny } from '../figures/stick/johnny.js';
 import { STRIDE } from '../figures/stick/horse.js';
 import { bleed } from '../blood.js';
-import { flurryLine } from '../flurry.js';
+import { flurryPath } from '../flurry.js';
 import { showReach } from '../reach.js';
 import { stashHit } from '../timestop.js';
 import { sfx, tape } from '../audio/sfx.js';
@@ -232,7 +232,7 @@ const shielded = (r, s, i, at) => {
   return s.side[1 - i] === s.side[i] && o.hp > 0 && (o.x - r.fighters[i].x) * (at.x - o.x) > 0 && Math.abs(o.torso.position.y - at.y) < 80;
 };
 
-const blowOf = (a, f) => ({ damage: a.damage, knock: a.knock || 0, special: a.special, light: a.light, chain: a.chain, dir: a.dir ?? f.face, aim: a.aim, blood: a.blood });
+const blowOf = (a, f) => ({ damage: a.damage, knock: a.knock || 0, special: a.special, light: a.light, chain: a.chain, dir: a.dir ?? f.face, aim: a.aim, blood: a.blood, erase: a.erase });
 
 // Đòn tay của người ngoài chạm vách
 function catchBlows(r, s) {
@@ -264,7 +264,7 @@ function catchBlows(r, s) {
     }
     if (s.open) return;
     if (a.flurry) {
-      const [p, q] = flurryLine(f);
+      const [p, q] = flurryPath(f);
       const at = cross(s, p, q);
       if (!at || shielded(r, s, i, at)) return;
       const beat = Math.min(a.hits - 1, Math.floor(((now - a.start) / (a.until - a.start)) * a.hits));
@@ -272,6 +272,16 @@ function catchBlows(r, s) {
       if (beat <= a.beat) return;
       a.beat = beat; // cú này đã đập vào vách: stepFlurry không xét nữa
       const last = beat === a.hits - 1;
+      shift(scene, s, f, { damage: a.damage, knock: last ? a.knock : 0, special: true, light: !last, chain: !last, flurry: !last, dir: a.dir, aim: { ...a.aim } }, at, now);
+      return;
+    }
+    if (a.oku === 'scrub') {
+      // Erase Rush của Okuyasu: từng cú quẹt vào vách, như đấm liên hoàn
+      const q = f.standFist(now);
+      const at = q && q.beat > a.beat && cross(s, from, q);
+      if (!at || shielded(r, s, i, at)) return;
+      a.beat = q.beat;
+      const last = q.beat === a.hits - 1;
       shift(scene, s, f, { damage: a.damage, knock: last ? a.knock : 0, special: true, light: !last, chain: !last, flurry: !last, dir: a.dir, aim: { ...a.aim } }, at, now);
       return;
     }

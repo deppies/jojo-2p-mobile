@@ -14,7 +14,7 @@ Tách từ CLAUDE.md. Đổi chiêu, số liệu hay ngoại hình thì sửa �
   Cách gọi: bấm nút, giữ joystick xoay hướng thiên thạch TỚI TỪ đâu, buông ra là gọi (không thành đánh thường). Không đẩy thì từ thẳng trên đầu. Đứng yên lúc chọn (trên không thì trôi theo đà), giữ bao lâu cũng được. Chỉ CHẾT mới cản được. Hướng luôn chếch xuống ít nhất 15 độ.
   Bay: tới nơi sau 3 giây kể từ lúc buông, bám theo Westwood, khoá đường bay ở 0,5 giây cuối. Tới sát Westwood thì tan; đâm đất thì nổ nhỏ cho đẹp, không sát thương. Hai viên cùng lúc trên trời được. Đang khoá mà gọi từ sau lưng thì viên đá tan trước khi tới đối thủ.
   Dấu hiệu: Planet Waves LUÔN chỉ thẳng lên trời, không mũi tên, không để lộ hướng. Khoảng 1 giây trước khi tới có đốm sáng nhỏ mờ ở xa, rồi vụt tới thành vệt trắng cực nhanh; trúng người mới bùng thành lửa (người dùng muốn như gốc: thường trúng rồi mới nhận ra).
-  Hai Westwood đấu nhau thì trúng thiên thạch của nhau. Sale ghim được, cột Super Fly dội được; từ lúc đó nó là vật bay thường.
+  Hai Westwood đấu nhau thì trúng thiên thạch của nhau. Sale ghim được, cột Super Fly dội được; từ lúc đó nó là vật bay thường, nhưng hình vẫn là vệt sáng (người dùng yêu cầu 2026-12-27): bị ghim thì đứng im đúng dáng đang bay, phủ xanh; thả ra thì bay bằng vệt đó và nổ lửa lớn như lúc Westwood gọi (người dùng yêu cầu 2026-12-27). Chưa gõ, hết giờ rơi xuống thì chỉ có vòng sóng nhỏ.
 
 ## Máy: tính cách (2026-12-26)
 Trúng Survivor nên hung hăng, say đánh nhau, tự nhận mình mạnh nhất (wiki): lao vào túm liền tay, ít né, không đứng ngoài nhử. Bài đánh: gọi thiên thạch, áp vào khoá, đứng sao cho đối thủ nằm trên đường bay.

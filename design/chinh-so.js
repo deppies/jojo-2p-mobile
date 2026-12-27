@@ -522,14 +522,24 @@ function toggleReach() {
 }
 
 // Tầm đánh: đỏ là đòn đang có hiệu lực, cam là tầm chờ hay tầm khoá, hồng là bẫy Kinetic Punch.
-// Chấm xanh dương là điểm đo trên người (đầu, thân, bắp tay, đùi, cổ); vòng xanh dương là Stand đang hiện ra.
+// Xanh dương là phần thân bị đánh trúng được (đầu, thân, đùi, cẳng chân; tay không tính) và Stand đang hiện ra.
+// Ống tròn từ (x0, y0) tới (x1, y1), bán kính r
+function drawSeg(x0, y0, x1, y1, r) {
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  const pts = [];
+  for (let k = 0; k <= 10; k++) pts.push({ x: x1 + Math.cos(a - Math.PI / 2 + (k * Math.PI) / 10) * r, y: y1 + Math.sin(a - Math.PI / 2 + (k * Math.PI) / 10) * r });
+  for (let k = 0; k <= 10; k++) pts.push({ x: x0 + Math.cos(a + Math.PI / 2 + (k * Math.PI) / 10) * r, y: y0 + Math.sin(a + Math.PI / 2 + (k * Math.PI) / 10) * r });
+  hb.fillPoints(pts, true);
+  hb.strokePoints(pts, true);
+}
 const REACH_COLOR = { hit: 0xff3b3b, range: 0xffa030, trap: 0xff5ad8 };
 function drawReach(g) {
   for (const s of g.reachShapes || []) {
     const col = REACH_COLOR[s.k] || 0xff3b3b;
     hb.lineStyle(2, col, 0.95);
     hb.fillStyle(col, s.k === 'range' ? 0.06 : 0.2);
-    if (s.c) {
+    if (s.seg) drawSeg(...s.seg);
+    else if (s.c) {
       hb.fillCircle(s.c[0], s.c[1], s.c[2]);
       hb.strokeCircle(s.c[0], s.c[1], s.c[2]);
     } else if (s.box) {
@@ -550,13 +560,9 @@ function drawReach(g) {
   }
   const now = g.now;
   for (const f of g.fighters || []) {
-    const n = f.pose().neck;
-    const pts = [f.head, f.torso, f.uArmL, f.uArmR, f.uLegL, f.uLegR].map((b) => b.position).concat(n);
-    hb.fillStyle(0xffffff, 1);
-    for (const q of pts) hb.fillCircle(q.x, q.y, 7);
-    hb.fillStyle(0x2b7bff, 1);
-    for (const q of pts) hb.fillCircle(q.x, q.y, 5);
     hb.lineStyle(2, 0x4aa8ff, 0.9);
+    hb.fillStyle(0x2b7bff, 0.12);
+    for (const s of f.bodyShape()) drawSeg(...s);
     for (const q of f.standBody(now)) hb.strokeCircle(q.x, q.y, 18);
   }
 }

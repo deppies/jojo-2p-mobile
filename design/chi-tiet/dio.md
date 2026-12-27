@@ -42,7 +42,7 @@ Chi tiết lúc viết mã (Claude tự chọn, đổi được):
 - Dao cắm trên bục trôi thì đi theo bục. Map xoay (Cape Canaveral) thì dao đã cắm biến mất.
 - Blink bị đánh trúng lúc lấy đà thì mất chiêu, vẫn mất hồi. Tới nơi thì 0,25 giây chưa va vào người đối thủ. Cả trận khựng 0,1 giây lúc màn hình đảo màu.
 - Đẩy joystick chéo xuống khi đang đứng trên đất thì Blink gần như đứng yên, vì đường đi vướng đất.
-- Máy: rơi vực thì Blink lên bờ; dừng thời gian thì đấm liên hoàn trước rồi ném dao liên tục.
+- Máy: rơi vực thì Blink lên bờ; lúc dừng thời gian xem mục Máy lúc dừng thời gian ở cuối.
 - Máy ném Checkmate khi đối thủ ở ngoài tầm đấm, kể cả đứng bục trên hay dưới sát bên.
 
 Máy đấu máy trên CLASSIC 2026-12-24 (thắng – thua – hoà, mỗi cặp 40 trận): DIO – Sale 31 – 9, DIO – Westwood 25 – 15, DIO – Ringo 25 – 14 – 1, DIO – Jotaro 24 – 15 – 1. Cặp Sale lệch quá mức 30 – 70. Chưa chỉnh số, chờ người dùng quyết.
@@ -51,11 +51,17 @@ Máy đấu máy trên CLASSIC 2026-12-24 (thắng – thua – hoà, mỗi cặ
 
 ## Muda Knife, Donut nói trước (người dùng yêu cầu trên Trello 2026-12-26)
 Muda Knife: giữ nút ở ô 2. Người dùng nêu: hô muda muda muda rồi ném một con dao 50 sát thương. Ném một con dao có trong truyện (vào cổ Joseph); vừa ném vừa hô MUDA là ý người dùng.
-Claude tự chọn: tên Muda Knife, hô 2,55 giây (bằng tiếng), hồi 12 giây chung ô 2, đẩy joystick thì ngắm lại được tới sát lúc ném, đòn nhẹ không cắt được. Đang dừng thời gian thì vẫn 50 nhưng mỗi lần dừng một lần (Checkmate lúc dừng thì mỗi con còn 2).
+Claude tự chọn: tên Muda Knife, hô 2,55 giây (bằng tiếng), hồi 14 giây (đổi từ 12 ngày 2026-12-27, để khác Checkmate) chung ô 2, đẩy joystick thì ngắm lại được tới sát lúc ném, đòn nhẹ không cắt được. Đang dừng thời gian thì vẫn 50 nhưng mỗi lần dừng một lần (Checkmate lúc dừng thì mỗi con còn 2).
 Người dùng sửa 2026-12-26: DIO phải hô muda liền một mạch tới lúc ném (bỏ quãng nghỉ trong bản thu), và chính DIO ném chứ không phải The World. The World không hiện suốt chiêu.
-Máy: đứng xa (hơn 330), không trong lúc dừng, thì một nửa số lần ném là Muda Knife, hợp tính ung dung, coi thường. Người khác thấy sắp ném thì nhảy qua.
+Máy (sửa 2026-12-27): chỉ hô khi đối thủ ở xa hơn 900, ở xa hơn 600 mà không chạy lại, hay còn đứng hở gần hết quãng hô; họ đang tung chiêu tầm xa thì không. Trước đó hô từ 330: đối thủ chạy tới cắt ngang, lần nào cũng mất chiêu. Người khác thấy sắp ném thì nhảy qua.
 Donut: DIO nói "kore ga The World da", 0,7 giây sau, The World mới bay ra sau lưng. Lúc nói The World quay cùng hướng DIO, tới sau lưng đối thủ mới quay về phía lưng họ (người dùng yêu cầu 2026-12-26); cả chiêu 2,75 giây trong 5 giây dừng nên phải tung sớm. (Người dùng rút từ 1,7 xuống 0,7 giây, 2026-12-27.) Tiếng đấm lúc xuyên bụng, tiếng nổ riêng lúc hết dừng.
 
 ## Máy: tính cách (2026-12-26)
 Ung dung, coi thường đối thủ khi đang hơn: ra đòn thong thả, ít né. Còn dưới 35% máu thì dùng mọi thủ đoạn: dồn chiêu, né nhiều.
 Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/dio.js.
+
+## Máy lúc dừng thời gian (viết lại 2026-12-27, người dùng báo máy đứng im khi đối thủ ở xa)
+Đang lấy đà thì chọn sẵn ô Donut. Dừng xong: Donut nếu trong tầm, còn kịp thì chạy lại cho vào tầm; rồi Muda Muda Rush nếu đủ giờ; MUDA! khi đứng sát; hết thì chạy tới còn 260 rồi ném dao liên tục. Không có gì để tung thì vẫn chạy lại gần.
+Đo trên CLASSIC: số lần đứng im hơn 1 giây từ khoảng 30% xuống 0%, lần dừng không gây được máu nào từ 11% xuống 2%, máu trung bình mỗi lần dừng 50 lên 58.
+Muda Muda Rush: cách dưới 190 là chọn rồi tự bước vào (trước là 130).
+Trọn loạt Muda Muda Rush (2,46 giây) rồi Donut (2,75 giây) KHÔNG vừa 5 giây dừng: người dùng chốt giữ nguyên 2026-12-27 vì thấy cân bằng. Đừng rút Donut hay tăng giờ dừng để nối được.

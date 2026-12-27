@@ -1,0 +1,104 @@
+{
+ "source": "tai-ve/the hand skill 4.mp3",
+ "about": "Người dùng đưa 2026-12-27 cho Stomp Rush (chiêu 4 của Okuyasu). Chia theo hình phổ, chưa nghe bằng tai.",
+ "clips": [
+  {
+   "file": "t4-001.mp3",
+   "from": 0,
+   "to": 1.55,
+   "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền",
+   "used": "stomp_shout"
+  },
+  {
+   "file": "t4-002.mp3",
+   "from": 1.55,
+   "to": 3.13,
+   "note": "một cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,11",
+   "used": "stomp_punch_hit"
+  },
+  {
+   "file": "t4-003.mp3",
+   "from": 3.13,
+   "to": 3.9,
+   "note": "một cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,02",
+   "used": "hand_kick"
+  },
+  {
+   "file": "t4-004.mp3",
+   "from": 3.9,
+   "to": 4.22,
+   "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền",
+   "used": ""
+  },
+  {
+   "file": "t4-005.mp3",
+   "from": 4.22,
+   "to": 7.01,
+   "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền",
+   "used": "stomp_rush"
+  },
+  {
+   "file": "t4-006.mp3",
+   "from": 7.01,
+   "to": 7.45,
+   "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền",
+   "used": ""
+  },
+  {
+   "file": "t4-007.mp3",
+   "from": 7.45,
+   "to": 10.01,
+   "note": "tiếng nền, ầm hay gió; vừa, ít nhạc nền",
+   "used": ""
+  },
+  {
+   "file": "t4-008.mp3",
+   "from": 10.01,
+   "to": 14.04,
+   "note": "2 cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,02, 1,20",
+   "used": "stomp_kick_hit"
+  }
+ ],
+ "game": [
+  {
+   "name": "stomp_shout",
+   "from": 0.0,
+   "to": 1.63,
+   "level": -9,
+   "in": 0.01,
+   "out": 0.05
+  },
+  {
+   "name": "stomp_punch_hit",
+   "from": 1.63,
+   "to": 3.05,
+   "level": -7,
+   "in": 0.003,
+   "out": 0.4
+  },
+  {
+   "name": "stomp_rush",
+   "from": 4.31,
+   "to": 6.3,
+   "level": -7,
+   "in": 0.003,
+   "out": 0.15
+  },
+  {
+   "name": "hand_kick",
+   "from": 3.68,
+   "to": 3.9,
+   "level": -11,
+   "in": 0.003,
+   "out": 0.06
+  },
+  {
+   "name": "stomp_kick_hit",
+   "from": 10.02,
+   "to": 11.18,
+   "level": -6,
+   "in": 0.003,
+   "out": 0.35
+  }
+ ]
+}

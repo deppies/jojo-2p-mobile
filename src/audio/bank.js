@@ -3,7 +3,7 @@
 // Nghe thử: design/nghe-tieng.html (npm run dev). Tiếng nào còn thiếu: design/tieng-can-them.md.
 // Mỗi tiếng: vi (tả tiếng, chỉ để xem), d: nên dài khoảng bao nhiêu giây, v: độ to 0..1, loop: tiếng kéo dài, duck: lúc kêu thì đè tiếng khác nhỏ đi bao nhiêu phần,
 //   gap: cùng tiếng này cách nhau ít nhất bấy nhiêu giây, lead: giọng hô vào trước cú đấm bao nhiêu giây.
-export const GROUPS = { ui: 'Menu', move: 'Di chuyển', hit: 'Trúng đòn', blow: 'Ra đòn, Stand', voice: 'Tiếng hô', sale: 'Sale', ringo: 'Ringo', westwood: 'Westwood', jotaro: 'Jotaro', dio: 'DIO', josuke: 'Josuke', giorno: 'Giorno', time: 'Thời gian', match: 'Trận', map: 'Map' };
+export const GROUPS = { ui: 'Menu', move: 'Di chuyển', hit: 'Trúng đòn', blow: 'Ra đòn, Stand', voice: 'Tiếng hô', sale: 'Sale', ringo: 'Ringo', westwood: 'Westwood', jotaro: 'Jotaro', dio: 'DIO', josuke: 'Josuke', giorno: 'Giorno', okuyasu: 'Okuyasu', time: 'Thời gian', match: 'Trận', map: 'Map' };
 
 const ui = {
   ui_move: { vi: 'chuyển ô chọn', d: 0.16, v: 0.16 },
@@ -51,6 +51,7 @@ const blow = {
 };
 
 const sale = {
+  pose_sale: { vi: 'Sale nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 5.5, v: 0.9 },
   kraft_call: { vi: 'Sale gọi "Kraft Work!": Kinetic Barrage, Release', d: 1.18, v: 0.9, duck: 0.2, gap: 1.2 },
   stand_out_sale: { vi: 'Kraft Work hiện ra', d: 1.2, v: 0.5, gap: 0.25 },
   pin: { vi: 'Kraft Work ghim vật bay (LOCK!)', d: 1, v: 0.62 },
@@ -68,6 +69,7 @@ const sale = {
 };
 
 const ringo = {
+  pose_ringo: { vi: 'Ringo nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 5, v: 0.9 },
   gun: { vi: 'súng Colt: Quick Draw', d: 1.2, v: 0.95, duck: 0.5 },
   gun_fan: { vi: 'súng Colt: Fan the Hammer', d: 0.8, v: 0.85, duck: 0.35 },
   gun_heavy: { vi: 'súng Colt: Deadeye, bắn trả', d: 3.2, v: 1, duck: 0.85 },
@@ -86,6 +88,7 @@ const ringo = {
 };
 
 const westwood = {
+  pose_westwood: { vi: 'Westwood nói rồi hét lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 4.7, v: 0.9 },
   stand_out_westwood: { vi: 'Planet Waves hiện ra', d: 0.78, v: 0.5, gap: 0.25 },
   grab_swing: { vi: 'lao tới chộp', d: 0.5, v: 0.45, use: 'punch_swing', rate: 0.85 },
   grab: { vi: 'túm được', d: 0.4, v: 0.62, use: 'hit_mid', rate: 1.1 },
@@ -106,6 +109,7 @@ const westwood = {
 };
 
 const jotaro = {
+  pose_jotaro: { vi: 'Jotaro nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 1.13, v: 0.9 },
   // <tên tiếng>_<id nhân vật>: thay tiếng chung cho riêng người đó, chỉ chạy khi có file (watch.js)
   stand_out_jotaro: { vi: 'Star Platinum hiện ra', d: 1.4, v: 0.8, gap: 0.25 },
   stop_cast_jotaro: { vi: 'hô Star Platinum! lúc lấy đà dừng thời gian', d: 1.2, v: 0.9, duck: 0.3 },
@@ -119,6 +123,7 @@ const jotaro = {
 };
 
 const dio = {
+  pose_dio: { vi: 'DIO nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 3.81, v: 0.9 },
   stand_out_dio: { vi: 'The World hiện ra', d: 1.07, v: 0.5, gap: 0.25 },
   stop_call_dio: { vi: 'DIO hô câu thứ hai, lúc thời gian vừa dừng', d: 1.67, v: 0.9, duck: 0.3 },
   stop_cast_dio: { vi: 'DIO hô The World lúc lấy đà dừng thời gian', d: 1.5, v: 0.9, duck: 0.3 },
@@ -136,6 +141,7 @@ const dio = {
 };
 
 const josuke = {
+  pose_josuke: { vi: 'Josuke nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 1.8, v: 0.9 },
   stand_out_josuke: { vi: 'Crazy Diamond hiện ra', d: 0.62, v: 0.5, gap: 0.25 },
   restore: { vi: 'Crazy Diamond chữa lành: mảnh tường, mảnh xe bay về ghép lại', d: 1.75, v: 0.85 },
   restore_quick: { vi: 'Crazy Diamond chữa lành, bản ngắn: ghép xe lúc chạm đất, tim kính bị kéo về vết máu', d: 0.92, v: 0.75 },
@@ -162,6 +168,7 @@ const josuke = {
 };
 
 const giorno = {
+  pose_giorno: { vi: 'Giorno nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 2.48, v: 0.9 },
   stand_out_giorno: { vi: 'Gold Experience hiện ra', d: 0.8, v: 0.5, gap: 0.25 },
   gold_call: { vi: 'Giorno gọi "Gold Experience!": Root Surge, Life Giver, Self Heal', d: 1.77, v: 0.9, duck: 0.2 },
   root_wind: { vi: 'Root Surge: Gold Experience cúi xuống chạm đất', d: 0.4, v: 0.5, use: 'punch_swing', rate: 0.75 },
@@ -199,6 +206,12 @@ const voice = {
   useless_rush_hit: { vi: 'Useless Rush: loạt đấm trúng', d: 2.3, v: 0.95 },
   useless: { vi: 'MUDA của Giorno: mỗi cú trong Useless Rush', d: 0.19, v: 0.42 },
   useless_big: { vi: 'MUDAAA! của Giorno: cú đấm nặng, cú cuối của Useless Rush', d: 0.95, v: 0.62 },
+  oku_punch: { vi: 'Heavy Knuckle: Okuyasu hét cả câu', d: 0.9, v: 0.9, lead: 0.2 },
+  oku_punch_hit: { vi: 'Heavy Knuckle trúng, cú cuối của Hand Rush trúng', d: 1.2, v: 0.85, duck: 0.3 },
+  oku_rush: { vi: 'Hand Rush: Okuyasu hét cả tràng', d: 2.5, v: 0.85, lead: 0.2 },
+  oku_rush_hit: { vi: 'Hand Rush: loạt đấm trúng', d: 2.2, v: 0.95 },
+  oku: { vi: 'Okuyasu hét: mỗi cú trong Hand Rush', d: 0.19, v: 0.42 },
+  oku_big: { vi: 'Okuyasu hét to: cú đấm nặng, cú cuối của Hand Rush', d: 0.9, v: 0.62 },
   muda: { vi: 'MUDA: mỗi cú trong Muda Muda Rush', d: 0.19, v: 0.42 },
   muda_big: { vi: 'MUDAAA!: cú đấm nặng, cú cuối của Muda Muda Rush', d: 0.95, v: 0.62 },
 };
@@ -217,6 +230,7 @@ const match = {
   match_start: { vi: 'vào trận', d: 4, v: 0.95, duck: 0.6 },
   swap: { vi: 'đổi chiêu', d: 0.3, v: 0.3 },
   ready: { vi: 'chiêu đã hồi', d: 0.7, v: 0.2 },
+  pose: { vi: 'tạo dáng, cho nhân vật chưa có câu nói riêng pose_<id>', d: 1.5, v: 0.5, gap: 1 },
   menacing: { vi: 'sắp hết máu (MENACING!)', d: 3.4, v: 0.9, duck: 0.4 },
   heal: { vi: 'hồi máu', d: 1.3, v: 0.42 },
   win: { vi: 'chữ WINS! hiện ra', d: 5, v: 0.95, duck: 0.6 },
@@ -274,8 +288,30 @@ const map = {
   bite: { vi: 'sói đớp', d: 0.6, v: 0.78 },
 };
 
+const okuyasu = {
+  pose_okuyasu: { vi: 'Okuyasu nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 4.57, v: 0.9 },
+  stand_out_okuyasu: { vi: 'The Hand hiện ra', d: 0.8, v: 0.5, gap: 0.25 },
+  hand_call: { vi: 'Okuyasu gọi "The Hand!": Erase, Space Pull, Teleport', d: 1, v: 0.9, duck: 0.2, gap: 1.2 },
+  erase_wind: { vi: 'Erase: The Hand giơ tay phải lên lấy đà', d: 1.4, v: 0.55, use: 'punch_swing', rate: 0.6 },
+  erase: { vi: 'Erase: tay phải quẹt mất một khoảng không gian', d: 0.9, v: 1, duck: 0.5, use: 'launch', rate: 0.75 },
+  erase_rush: { vi: 'Erase Rush: tay phải quẹt xoá liên tục, chỉ tiếng xoẹt, cả loạt', d: 1.5, v: 0.95, duck: 0.4 },
+  erase_hit: { vi: 'Erase quẹt trúng người', d: 1.5, v: 1, duck: 0.7, use: 'hit_heavy', rate: 0.8 },
+  erase_ground: { vi: 'Erase: đất, bục, đồ vật bị khoét mất', d: 0.9, v: 0.8, use: 'rubble_break', rate: 0.75 },
+  space_wind: { vi: 'Space Pull, Teleport: giơ tay lấy đà', d: 0.4, v: 0.45, use: 'punch_swing', rate: 0.8 },
+  space_swipe: { vi: 'Space Pull, Teleport: quẹt mất khoảng trống, hai đầu khép lại', d: 0.7, v: 0.9, duck: 0.4, use: 'blink' },
+  stomp_wind: { vi: 'Stomp Rush: Okuyasu co tay sắp đấm', d: 0.35, v: 0.4, use: 'punch_swing', rate: 0.9 },
+  stomp_shout: { vi: 'Stomp Rush: Okuyasu hét lúc đấm, chạy theo chiêu', d: 1.63, v: 0.9 },
+  stomp_punch_hit: { vi: 'Stomp Rush: cú đấm mở đầu trúng', d: 1.4, v: 0.95, duck: 0.4, use: 'hit_heavy' },
+  stomp_rush: { vi: 'Stomp Rush: cả loạt giẫm kèm tiếng hét, chạy theo chiêu; có file này thì từng cú giẫm không kêu riêng', d: 2, v: 0.95 },
+  stomp_kick_hit: { vi: 'Stomp Rush: cú đá cuối trúng', d: 1.16, v: 1, duck: 0.6, use: 'hit_heavy', rate: 0.85 },
+  stomp: { vi: 'Stomp Rush: mỗi cú giẫm', d: 0.4, v: 0.8, gap: 0.05, use: 'hit_mid', rate: 0.8 },
+  hand_kick: { vi: 'Stomp Rush: The Hand vung chân đá', d: 0.5, v: 0.7, use: 'punch_swing', rate: 0.75 },
+  limb_lost: { vi: 'bị xoá mất một tay hay một chân', d: 0.9, v: 0.7, use: 'donut_hit', rate: 1.15 },
+  limb_back: { vi: 'tay, chân mọc lại (Self Heal)', d: 0.9, v: 0.7, use: 'restore_quick', rate: 1.1 },
+};
+
 const tag = (group, list) => Object.fromEntries(Object.entries(list).map(([name, def]) => [name, { group, ...def }]));
 export const BANK = {
   ...tag('ui', ui), ...tag('move', move), ...tag('hit', hit), ...tag('blow', blow), ...tag('voice', voice), ...tag('sale', sale), ...tag('ringo', ringo), ...tag('westwood', westwood),
-  ...tag('jotaro', jotaro), ...tag('dio', dio), ...tag('josuke', josuke), ...tag('giorno', giorno), ...tag('time', time), ...tag('match', match), ...tag('map', map),
+  ...tag('jotaro', jotaro), ...tag('dio', dio), ...tag('josuke', josuke), ...tag('giorno', giorno), ...tag('okuyasu', okuyasu), ...tag('time', time), ...tag('match', match), ...tag('map', map),
 };

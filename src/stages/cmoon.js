@@ -65,10 +65,17 @@ export function setFrame(r, o) {
   const f = frameOf(r.def.box, o);
   r.o = o;
   r.w = scene.worldW = terrain.w = f.w;
-  terrain.ground = [[0, FLOOR], [f.w, FLOOR]];
-  // Đồ vật trong sân: cạnh đang quay lên trên là chỗ đứng
+  terrain.turn(o, [[0, FLOOR], [f.w, FLOOR]]);
+  terrain.unturn = turnOf(r.def.box, o, 0).p; // về toạ độ lúc chưa xoay (Erase của Okuyasu cắt đồ vật)
+  terrain.onTurn = () => fitProps(r, o);
+  fitProps(r, o);
+  scene.matter.world.setBounds(0, FLOOR - f.h, f.w, f.h + PIT + 300 - FLOOR, 100);
+}
+
+// Đồ vật trong sân: cạnh đang quay lên trên là chỗ đứng
+function fitProps(r, o) {
   const T = turnOf(r.def.box, 0, o);
-  for (const p of terrain.plats) {
+  for (const p of r.terrain.plats) {
     if (!p.rect) continue; // đầu tường của Josuke
     const [x, y, w, h] = p.rect;
     const A = T.p(x, y);
@@ -77,7 +84,6 @@ export function setFrame(r, o) {
     p.x0 = p.x;
     p.y0 = p.y;
   }
-  scene.matter.world.setBounds(0, FLOOR - f.h, f.w, f.h + PIT + 300 - FLOOR, 100);
 }
 
 // ---------- Xoay mọi thứ đang có trong trận ----------
@@ -115,7 +121,7 @@ function turnFighter(f, T) {
     const n = T.v(spot.nx, spot.ny);
     f.attack = { ...f.attack, spot: { ...at({ ...spot }), nx: n.x, ny: n.y } };
   }
-  if (f.attack?.judge) f.attack = null; // Judge nhớ chỗ đang giữ đối thủ: map xoay thì buông tay
+  if (f.attack?.judge || f.attack?.oku === 'stomp') f.attack = null; // Judge, Stomp Rush nhớ chỗ đang giữ đối thủ: map xoay thì buông tay
   f.climbUntil = 0;
   if (f.flyFrom) {
     const u = T.v(f.flyX, f.flyY);
@@ -159,6 +165,7 @@ function turnWorld(r, s, o) {
     Object.assign(c, T.p(c.x, c.y), { nx: n.x, ny: n.y });
   }
   setFrame(r, o);
+  r.showHoles();
   scene.turnCamera(T);
   // Nhích khỏi mặt vừa rời để không cọ vào nó suốt lúc rơi
   const away = T.v(0, -1.6);
@@ -226,23 +233,42 @@ function figure(dir, { lean = 0, armF, armB, legF, legB, float = false }) {
   return p;
 }
 
-function walkPose(dir, t, k) {
-  const w = Math.sin(t) * k;
-  const c = Math.cos(t) * k;
+// Dáng đi theo ảnh anime, manga (design/ghi-chu/canaveral.md): thẳng lưng ưỡn ngực, bước dài, tay gần như duỗi thẳng để thấp cạnh hông, chỉ đưa nhẹ
+const STRIDE = 134; // đi bấy nhiêu px thì trọn hai bước: khớp với độ dài bước bên dưới để chân chạm đất không bị trượt
+const DOWN = 0.52; // phần của một vòng mà bàn chân còn đạp đất
+// Một chân ở phần u (0..1) của vòng bước: [đùi, cẳng chân]
+function legAt(u) {
+  if (u < DOWN) {
+    const q = u / DOWN;
+    const a = 30 - 56 * q;
+    return [a, a - 2 - 14 * clamp((q - 0.7) / 0.3, 0, 1)]; // cuối bước thì nhấc gót
+  }
+  const q = (u - DOWN) / (1 - DOWN);
+  const a = -26 + 56 * ease(q);
+  return [a, a - 2 - 14 * (1 - q) - 34 * Math.sin(Math.PI * q)];
+}
+const blend = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+
+// walk: đã đi bao nhiêu px; k: 0 đứng yên, 1 đang đi
+function walkPose(dir, walk, k) {
+  const u = (walk / STRIDE) % 1;
+  const swing = Math.cos(u * Math.PI * 2);
   return figure(dir, {
-    lean: 3 * k,
-    armF: [-6 - 18 * w, 10 - 14 * w], armB: [10 + 18 * w, 24 + 14 * w],
-    legF: [24 * w - 3, 24 * w - 5 - 26 * Math.max(0, c)], legB: [-24 * w + 4, -24 * w + 2 - 26 * Math.max(0, -c)],
+    lean: -3 - k * (1 + Math.sin(u * Math.PI * 4)),
+    armF: blend([-10, 2], [-8 - 15 * swing, 3 - 17 * swing], k), armB: blend([8, 20], [-4 + 15 * swing, 9 + 17 * swing], k),
+    legF: blend([-3, -5], legAt(u), k), legB: blend([5, 3], legAt((u + 0.5) % 1), k),
   });
 }
 
-// lift: 0 bay lơ lửng khoanh tay, 1 giơ tay trước lên lúc sắp đổi trọng lực
-function moonPose(dir, now, lift) {
+// C-MOON không bước mà lướt trên không. k: 1 đang lướt theo Pucci (chúi tới, tay phía xa giơ lên xoè, tay phía gần dang thấp ra sau, chân thõng ra sau), 0 đứng lơ lửng, hai tay dang thấp
+// lift: 1 giơ tay trước lên lúc sắp đổi trọng lực
+function moonPose(dir, now, lift, k) {
   const b = Math.sin(now / 420) * 3;
+  const armF = blend([-26 + b, 8 + b], [-66 + b, -38 + b * 2], k);
   return figure(dir, {
-    lean: 6, float: true,
-    armF: [22 + b + 100 * lift, 78 + b + 85 * lift], armB: [30 - b, 92 - b * 2],
-    legF: [-14 + b, -38 + b], legB: [16 - b, -18 - b],
+    lean: 2 + 6 * k, float: true,
+    armF: blend(armF, [122 + b, 163 + b], lift), armB: blend([26 - b, 58 - b], [34 - b, 150 - b], k),
+    legF: blend([4 + b, -8 + b], [-14 + b, -52 + b], k), legB: blend([-6 - b, -20 - b], [-20 - b, -34 - b], k),
   });
 }
 
@@ -273,8 +299,9 @@ function drawPair(g, r, s, now) {
   // C-MOON bay sau lưng Pucci; vừa qua góc thì chưa có chỗ nên bay trên đầu
   const room = dir > 0 ? s.x - 30 : r.w - 30 - s.x;
   const back = clamp(s.phase === 'step' ? 62 - (62 - (TUNE.pucci.corner - 30)) * k : room, 0, 62);
-  const moon = put(moonPose(dir, now, ease(s.lift)), -dir * back, -26 - (62 - back) * 0.9 + Math.sin(now / 500) * 5);
-  const pucci = put(walkPose(dir, s.walk / 15, s.phase === 'pause' ? s.gait : 1), 0, 0);
+  const gait = s.phase === 'pause' ? ease(s.gait) : 1;
+  const moon = put(moonPose(dir, now, ease(s.lift), gait), -dir * back, -26 - (62 - back) * 0.9 + Math.sin(now / 500) * 5);
+  const pucci = put(walkPose(dir, s.walk, gait), 0, 0);
   // Aura vẽ trước cả hai hình để chỉ lộ viền
   const aura = (p, t, foot) => {
     const shape = bodyShape(p);

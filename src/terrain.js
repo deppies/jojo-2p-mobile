@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { digGround, heightOn, piecesOf } from './erased.js';
 
 const M = Phaser.Physics.Matter.Matter;
 
@@ -16,8 +17,22 @@ export default class Terrain {
   constructor(scene, def) {
     this.scene = scene;
     this.w = def.w;
+    this.def = def;
+    this.base = def.ground; // mặt đất gốc; ground là mặt đất lúc này, có hố của Erase
     this.ground = def.ground;
+    this.o = 0; // map hình hộp: mặt nào đang làm sàn (stages/cmoon.js)
+    this.marks = []; // chỗ bị quẹt mất, xem erased.js. Mỗi lần thêm là một mảng mới
+    this.pitKey = '';
+    this.bodies = [];
     this.plats = (def.plats || []).map((p) => ({ active: true, dx: 0, dy: 0, x0: p.x, y0: p.y, ...p }));
+    this.build();
+  }
+
+  // Thân vật lý của mặt đất
+  build() {
+    const { scene } = this;
+    for (const b of this.bodies) scene.matter.world.remove(b);
+    this.bodies = [];
     for (let i = 0; i < this.ground.length - 1; i++) {
       const [x0, y0] = this.ground[i];
       const [x1, y1] = this.ground[i + 1];
@@ -29,7 +44,84 @@ export default class Terrain {
       const b = M.Body.create({ position: c, vertices: v.map((p) => ({ ...p })), isStatic: true, friction: 0.8, label: 'terrain' });
       b.terrain = true;
       scene.matter.world.add(b);
+      this.bodies.push(b);
     }
+  }
+
+  // ---------- Erase của Okuyasu: khoét đất, cắt bục ----------
+  // Quẹt đoạn a → b, B: { pit, deep, plat }. Trả về chỗ trúng { x, y }, không trúng gì thì null
+  erase(a, b, B) {
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    const path = [];
+    for (let d = 20; d <= len; d += 6) path.push({ x: a.x + ((b.x - a.x) * d) / len, y: a.y + ((b.y - a.y) * d) / len });
+    const add = [];
+    let at = null;
+    for (const p of this.plats) {
+      if (!p.active || p.hard || p.solid || p.w < 1) continue; // hard: không xoá được (cột Super Fly); solid: đầu tường Josuke, moves/josuke.js lo
+      const on = path.filter((q) => Math.abs(q.x - p.x) < p.w / 2 + 20 && q.y > p.y - 34 && q.y < p.y + Math.max(p.thick || 0, 14) + 20);
+      if (!on.length) continue;
+      const x = Math.max(p.x - p.w / 2, Math.min(p.x + p.w / 2, (on[0].x + on[on.length - 1].x) / 2));
+      add.push(this.cutOf(p, x - B.plat / 2, x + B.plat / 2));
+      at ??= { x, y: p.y };
+    }
+    const g = path.find((q) => q.y + 30 >= this.h(q.x));
+    if (g && this.canDig(g.x, B.pit / 2)) {
+      const same = this.marks.some((m) => m.kind === 'pit' && m.o === this.o && Math.abs(m.x - g.x) < 6);
+      if (!same) add.push({ kind: 'pit', x: g.x, o: this.o, w: B.pit, deep: B.deep });
+      at ??= { x: g.x, y: this.h(g.x) };
+    }
+    if (add.length) this.setMarks([...this.marks, ...add]);
+    return at;
+  }
+
+  // Khoét hố ở x được không: không sát mép map, không phải vực, không phải hố chông (def.pit)
+  canDig(x, half) {
+    const { pit } = this.def;
+    if (x < half + 30 || x > this.w - half - 30) return false;
+    if (pit && x > pit.x0 - half && x < pit.x1 + half) return false;
+    return [-half, 0, half].every((d) => heightOn(this.base, x + d) < FALL_Y);
+  }
+
+  // Nhát cắt bục p từ x = l tới r, ghi theo bục gốc
+  cutOf(p, l, r) {
+    const root = p.from || p;
+    const i = this.plats.indexOf(root);
+    if (!p.rect) return { kind: 'cut', i, a: l - p.x + p.x0 - (root.whole?.x0 ?? root.x0), b: r - p.x + p.x0 - (root.whole?.x0 ?? root.x0) };
+    const A = this.unturn(l, p.y - 10);
+    const C = this.unturn(r, p.y + p.thick + 10);
+    return { kind: 'cut', i, axis: this.o % 2 ? 'y' : 'x', box: [Math.min(A.x, C.x), Math.min(A.y, C.y), Math.max(A.x, C.x), Math.max(A.y, C.y)] };
+  }
+
+  // Đổi danh sách chỗ bị quẹt (thêm mới, hay Mandom tua) rồi tính lại đất và bục
+  setMarks(marks) {
+    if (marks === this.marks) return;
+    this.marks = marks;
+    this.plats = this.plats.filter((p) => !p.from); // bỏ các mẩu đã cắt ra, làm lại từ bục gốc
+    const cuts = marks.filter((m) => m.kind === 'cut');
+    this.plats.slice().forEach((p, i) => {
+      const mine = cuts.filter((m) => m.i === i);
+      if (!mine.length && !p.whole) return;
+      p.whole ??= { x0: p.x0, w: p.w, rect: p.rect };
+      const drift = { x: p.x - p.x0, y: p.y - p.y0 }; // bục đang trôi khỏi chỗ gốc bấy nhiêu
+      const list = piecesOf(p, mine);
+      const fit = (q, s) => Object.assign(q, s, s.rect ? {} : { x: s.x0 + drift.x });
+      fit(p, list[0]);
+      for (const s of list.slice(1)) this.plats.push(fit({ ...p, from: p, whole: undefined }, s));
+    });
+    this.turn(this.o, this.base);
+    this.onTurn?.(); // map hộp: tính lại chỗ đứng của đồ vật theo mặt đang làm sàn
+  }
+
+  // Mặt đất lúc này: mặt gốc base của mặt o, khoét các hố nằm trên mặt đó
+  turn(o, base) {
+    this.o = o;
+    this.base = base;
+    const pits = this.marks.filter((m) => m.kind === 'pit' && m.o === o);
+    this.ground = digGround(base, pits);
+    const key = pits.length ? `${o}:${pits.map((m) => Math.round(m.x)).join()}` : '';
+    if (key === this.pitKey) return;
+    this.pitKey = key;
+    this.build();
   }
 
   // Độ cao mặt đất đặc tại x
@@ -104,6 +196,11 @@ export default class Terrain {
       }
     }
     return null;
+  }
+
+  // x nằm trong hố Erase đã khoét ở mặt đang làm sàn
+  inDug(x) {
+    return this.marks.some((m) => m.kind === 'pit' && m.o === this.o && Math.abs(x - m.x) < m.w / 2);
   }
 
   isPit(x) {

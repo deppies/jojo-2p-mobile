@@ -1,0 +1,23 @@
+{
+ "source": "tai-ve/sale pose.mp3",
+ "about": "Người dùng đưa 2026-12-27 cho lúc tạo dáng, chỉ định 2:46 tới 2:52, sau chữ \"Mista\" và trước các tiếng sound effect. File dài 6 phút 33, mới cắt đoạn này, phần còn lại CHƯA chia. Cắt theo hình phổ, chưa nghe bằng tai.",
+ "clips": [
+  {
+   "file": "ps-sale-001.mp3",
+   "from": 166.48,
+   "to": 171.98,
+   "note": "GIỌNG Sale, chưa rõ lời; câu nói lúc tạo dáng",
+   "used": "pose_sale"
+  }
+ ],
+ "game": [
+  {
+   "name": "pose_sale",
+   "from": 166.48,
+   "to": 171.98,
+   "level": -7,
+   "in": 0.02,
+   "out": 0.06
+  }
+ ]
+}

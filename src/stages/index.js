@@ -23,6 +23,8 @@ import { castle } from './castle.js';
 import { supplena } from './supplena.js';
 import { frameOf, setFrame, turnOf } from './cmoon.js';
 import { useMesh } from '../gfxmesh.js';
+import { FLOOR as BOX_FLOOR } from './towerman.js';
+import { SKIN, heightOn, pitDepth } from '../erased.js';
 
 // Các map JoJo cũ nằm trong lịch sử git, trước commit bỏ map.
 export const STAGES = [classic, canaveral, superfly, colosseum, bohemian, cairo, philadelphia, castle, supplena];
@@ -125,6 +127,7 @@ export class StageRunner {
       this.far.setOrigin(0.5);
       setFrame(this, 0);
     }
+    this.gHole = scene.add.graphics().setDepth(-8.5); // viền tối trong chỗ bị Erase quẹt mất
     this.gBack = scene.add.graphics().setDepth(-5);
     if (this.gimmick) [this.gBack, this.under].forEach(useMesh); // có nhân vật phụ đi trên map
     this.gFront = scene.add.graphics().setDepth(3);
@@ -213,6 +216,59 @@ export class StageRunner {
     }
   }
 
+  // Khoét hình cảnh gần ở những chỗ Erase đã quẹt mất: nhìn xuyên ra nền xa. Gọi mỗi khi terrain.marks đổi hay map xoay
+  showHoles() {
+    const { terrain, gHole, def, scene } = this;
+    const { marks } = terrain;
+    gHole.clear();
+    if (!marks.length || !scene.sys.renderer.gl) {
+      for (const { img } of this.sheets) img.clearMask();
+      return;
+    }
+    if (!this.holes) {
+      this.holes = scene.make.graphics({}, false);
+      this.holeMask = this.holes.createGeometryMask().setInvertAlpha(true);
+    }
+    const g = this.holes.clear();
+    g.fillStyle(0xffffff, 1);
+    // Hố: các hố chồng nhau trên cùng một mặt gộp thành một đường viền
+    const groups = [];
+    for (const m of marks.filter((q) => q.kind === 'pit').sort((a, b) => a.o - b.o || a.x - b.x)) {
+      const last = groups[groups.length - 1];
+      if (last && last.o === m.o && m.x - m.w / 2 < last.r) {
+        last.list.push(m);
+        last.r = Math.max(last.r, m.x + m.w / 2);
+      } else groups.push({ o: m.o, l: m.x - m.w / 2, r: m.x + m.w / 2, list: [m] });
+    }
+    for (const { o, l, r, list } of groups) {
+      const T = def.box ? turnOf(def.box, o, this.o).p : (x, y) => ({ x, y }); // từ toạ độ lúc khoét ra toạ độ sân lúc này
+      const top = (x) => (def.box ? BOX_FLOOR : heightOn(def.ground, x));
+      const n = Math.ceil((r - l) / 7);
+      const rim = Array.from({ length: n + 1 }, (_, k) => l + ((r - l) * k) / n).map((x) => [x, top(x), Math.max(...list.map((m) => pitDepth(m, x)))]);
+      const up = rim.map(([x, y]) => T(x, y - 5));
+      const low = rim.map(([x, y, d]) => T(x, y + d)).reverse();
+      g.fillPoints([...up, ...low], true);
+      gHole.fillStyle(0x0b1024, 0.5).fillPoints([...rim.map(([x, y]) => T(x, y)), ...low], true); // lòng hố tối
+      gHole.fillStyle(0x0b1024, 0.4).fillPoints([...rim.map(([x, y, d]) => T(x, y + d * 0.78)), ...low], true); // vách sát đất tối hơn: hai tông
+    }
+    const T = def.box ? turnOf(def.box, 0, this.o).p : null;
+    for (const m of marks) {
+      if (m.kind !== 'cut') continue;
+      const p = terrain.plats[m.i];
+      if (m.box) {
+        const A = T(m.box[0], m.box[1]);
+        const B = T(m.box[2], m.box[3]);
+        g.fillRoundedRect(Math.min(A.x, B.x), Math.min(A.y, B.y), Math.abs(A.x - B.x), Math.abs(A.y - B.y), 14);
+      } else if (!p.move && !p.want) {
+        const c = p.whole.x0;
+        const l = Math.max(m.a, -p.whole.w / 2 - 8);
+        const r = Math.min(m.b, p.whole.w / 2 + 8);
+        g.fillRoundedRect(c + l, p.y0 - 7, r - l, (p.thick || SKIN) + 7, 14);
+      }
+    }
+    for (const { img } of this.sheets) img.setMask(this.holeMask);
+  }
+
   update(dt) {
     this.s.clock += dt;
     this.updatePlats();
@@ -259,7 +315,7 @@ export class StageRunner {
   }
 
   save() {
-    return { s: structuredClone(this.s), active: this.terrain.plats.map((p) => p.active) };
+    return { s: structuredClone(this.s), active: this.terrain.plats.map((p) => p.active), marks: this.terrain.marks };
   }
 
   load(d) {
@@ -270,6 +326,10 @@ export class StageRunner {
       setFrame(this, this.s.o);
       this.scene.turnCamera(T);
     }
+    if (d.marks !== this.terrain.marks) {
+      this.terrain.setMarks(d.marks); // chỗ bị Erase quẹt mất cũng trở lại
+      this.showHoles();
+    } else if (d.marks.length && this.def.box) this.showHoles(); // sân vừa xoay lại
     d.active.forEach((v, i) => (this.terrain.plats[i].active = v));
     this.updatePlats();
   }

@@ -3,7 +3,7 @@
 //   B = { windup, ms, hits, damage, knock, reach, half, walk, lag, turn }
 // Trạng thái nằm trong f.attack (flurry: true) nên Mandom tua được; f.acting: đang làm một chiêu kéo dài, bị cắt thì hết bận ngay (stepActing).
 import Phaser from 'phaser';
-import { showReach } from './reach.js';
+import { strike } from './reach.js';
 import { sfx } from './audio/sfx.js';
 import { barrageArm, barrageHit, drawBarrageBack, drawBarrageFront, flash, poseBarrage, stillWild } from './barrage.js';
 
@@ -12,6 +12,7 @@ const clamp = Phaser.Math.Clamp;
 const Wrap = Phaser.Math.Angle.Wrap;
 const ARM = 52; // tay Stand dài bấy nhiêu (Fighter.js STAND_ARM)
 const REACH = 66; // từ cổ Stand tới nắm đấm lúc duỗi hết (barrageArm)
+const HOME = 62; // lúc đấm, cổ Stand cách người dùng bấy nhiêu (đứng cách 44, chồm tới 18)
 const BACK = 140; // đấm xong thu về trong bấy lâu (chỉ để vẽ)
 
 export const unit = (x, y) => {
@@ -92,12 +93,27 @@ function jolt(o, dir, up) {
   }
 }
 
-// Vùng đấm: ống tròn từ thân người dùng theo hướng đấm
-export function flurryLine(f) {
-  const { aim, B } = f.attack;
+// Vùng đấm phủ đúng loạt nắm đấm đang vẽ (drawFists trong barrage.js): cánh tay từ vai Stand ra, rồi mảng nắm đấm nhoè xoè rộng ở trước mặt Stand.
+// Giữa người dùng và Stand KHÔNG có vùng trúng (người dùng chốt 2026-12-27). B.reach: mép ngoài cùng, tính từ người dùng; B.half: nửa bề rộng mảng nắm đấm
+// Trả về [đầu, cuối, bán kính] của từng ống tròn
+const SHOULDER = 13; // từ cổ Stand tới vai đang đấm, dọc theo hướng đấm (barrageArm)
+const [ARM_R, FISTS_R] = [16, 32]; // nửa bề dày cánh tay, mảng nắm đấm
+export function flurryZone(f) {
+  const { aim: u, dir, B } = f.attack;
+  const b = f.standBase(f.scene.now);
+  const at = (d, o) => ({ x: b.x + u.x * d - u.y * (8 + o) * dir, y: b.y + u.y * d + u.x * (8 + o) * dir });
+  const mid = Math.max(SHOULDER + 1, B.reach - HOME - FISTS_R);
+  const wide = Math.max(1, B.half - FISTS_R);
+  return [[at(SHOULDER, 0), at(mid, 0), ARM_R], [at(mid, -wide), at(mid, wide), FISTS_R]];
+}
+// Điểm p (bán kính r) có nằm trong vùng đấm không
+export const inZone = (p, zone, r = 0) => zone.some(([a, b, w]) => gapTo(p, a, b) <= w + r);
+// Đường chắn: từ thân người dùng tới nắm đấm. Chỉ để tường, vách Love Train đứng giữa hai người chặn được loạt đấm
+export function flurryPath(f) {
   const T = f.torso.position;
-  const a = { x: T.x, y: T.y - 16 };
-  return [a, { x: a.x + aim.x * B.reach, y: a.y + aim.y * B.reach }];
+  const tip = flurryZone(f)[0][1];
+  const { aim: u } = f.attack;
+  return [{ x: T.x, y: T.y - 16 }, { x: tip.x + u.x * FISTS_R, y: tip.y + u.y * FISTS_R }];
 }
 
 const beatOf = (atk, now) => Math.min(atk.hits - 1, Math.floor(((now - atk.start) / (atk.until - atk.start)) * atk.hits));
@@ -106,33 +122,32 @@ const beatOf = (atk, now) => Math.min(atk.hits - 1, Math.floor(((now - atk.start
 // onLast(): cú cuối trúng đối thủ, trả về true nếu đã lo thay phần đánh bay (Josuke nhốt họ vào tường)
 export function stepFlurry(scene, f, now, onBeat, onLast) {
   const atk = f.attack;
-  const { B } = atk;
   const o = f.opponent;
-  const [a, b] = flurryLine(f);
-  for (const k of [0, 0.33, 0.66, 1]) showReach(scene, { c: [a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, B.half], k: 'hit' });
+  const zone = flurryZone(f);
+  const [a] = zone[0];
 
   if (atk.versus) {
     // Hai loạt đấm đang chạm nhau (src/clash.js): không ai trúng ai, chỉ nhịp đấm chạy tiếp
     const n = beatOf(atk, now);
     if (n > atk.beat) {
       atk.beat = n;
-      onBeat?.(a, b, false);
+      onBeat?.(...flurryPath(f), false);
     }
     atk.caught = false;
     return;
   }
 
   // Chạm người hay Stand của đối thủ
-  const P = o.pose();
-  const onBody = [P.head, P.neck, P.hip, P.kneeL, P.kneeR, o.torso.position].some((q) => gapTo(q, a, b) < B.half);
-  const touched = !onBody && [0.35, 0.7, 1].map((k) => o.standTouch(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, B.half - 18, now)).find(Boolean);
+  const hits = zone.map(([p, q, r]) => strike(scene, o, p, q, r, now));
+  const onBody = hits.some((h) => h.body);
+  const touched = !onBody && hits.map((h) => h.touched).find(Boolean);
   // Đang choáng vì loạt đấm thì người giật qua giật lại, nới vùng một chút để không tuột giữa chừng; ra hẳn ngoài tầm (hay xoay đi hướng khác) thì thôi
-  if (atk.caught && !onBody && !touched && gapTo(o.torso.position, a, b) > B.half + 24) atk.caught = false;
+  if (atk.caught && !onBody && !touched && !zone.some(([p, q, r]) => o.bodyTouch(q.x, q.y, r + 24, p.x, p.y))) atk.caught = false;
 
   const beat = beatOf(atk, now);
   if (beat > atk.beat) {
     atk.beat = beat;
-    onBeat?.(a, b, !!(atk.caught || onBody || touched));
+    onBeat?.(...flurryPath(f), !!(atk.caught || onBody || touched));
     if ((atk.caught || onBody || touched) && o.hp > 0) {
       const last = beat === atk.hits - 1;
       if (last) atk.sent = true; // trúng cú cuối (tiếng trúng riêng: src/audio/watch.js)

@@ -5,6 +5,7 @@ Tách từ CLAUDE.md 2026-12-27. Có luật mới thuộc loại việc này th�
 ## Quy tắc Stand
 - Nhân vật có Stand thì Stand là "linh thể", dùng để tung chiêu đặc biệt. Nhân vật không có Stand thì dùng sức mạnh của chính họ (ví dụ Hamon).
 - Stand cận chiến (ví dụ Kraft Work, Star Platinum): Stand đứng chắn trước mặt và ra đánh thay người dùng. Ngoại lệ: Release của Sale thì Kraft Work đứng sau lưng búng tay.
+- Stand cận chiến đấm thường gần thẳng lên hay thẳng xuống (chếch quá khoảng 53 độ thì bắt đầu, quá 72 độ thì vào hẳn): lúc lấy đà Stand lướt vào ngay chỗ người dùng rồi đấm, xong lại lướt về trước mặt, để trúng người đang đứng chồng lên đầu (2026-12-27; `standOver` ở Fighter.js). Đứng trên đầu đối thủ mà đấm xuống thì Stand còn hạ thấp thêm (`STAND_DIP`).
 - Stand tầm xa/đặc biệt (ví dụ Planet Waves): người dùng tự đánh; Stand chỉ hiện sau lưng khi tung chiêu đặc biệt.
 - Stand bám người (Mandom) vẽ đè lên người dùng; Stand mặc trên người (Oasis) vẽ chung với người dùng. Cả hai: người dùng tự đánh.
 - Đánh trúng Stand đang hiện ra thì người dùng mất máu như trúng người (Mandom, Oasis không có thân riêng).
@@ -24,14 +25,17 @@ Tách từ CLAUDE.md 2026-12-27. Có luật mới thuộc loại việc này th�
     Hướng vừa thả giữ cho đòn đó input.aimKeep ms (src/rules.js). Mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js); vòng vàng quanh joystick là đang hồi. Không có chuỗi đòn.
   - Nút chiêu (nút ✊, KHÔNG hiện số chiêu; chiêu đang chọn xem ở ô dưới tên): bấm là tung chiêu đặc biệt đang chọn, theo hướng đang đẩy joystick; không đẩy thì ra thẳng theo hướng mặt. KHÔNG có tự nhắm (aim assist, người dùng bỏ 2026-12-22) cho đánh thường lẫn chiêu đặc biệt: đang ngắm súng không tự xoay theo đối thủ; máy tự đưa hướng joystick như người chơi (ComAI.read). Đang bận thì nhớ 0,18 giây (input.buffer).
     Ngoại lệ (bản chất chiêu): thiên thạch chỉ chọn được hướng nó tới, luôn bay về Westwood; phát bắn trả True Man's World của Ringo tự nhắm; Tap Shot của Sale tự nhắm; nội tại của Sale tự gõ vật bị ghim về hướng đối thủ.
-    Một ô có thể có hai chiêu, bấm hay GIỮ nút (src/holdkey.js; ô có bản giữ thì chiêu bấm ra lúc thả): ô 1 của Jotaro giữ là Judge, ô 2 của DIO giữ là Muda Knife, ô 4 của Giorno giữ là Self Heal.
+    Một ô có thể có hai chiêu, bấm hay GIỮ nút (src/holdkey.js; ô có bản giữ thì chiêu bấm ra lúc thả): ô 1 của Jotaro giữ là Judge, ô 2 của DIO giữ là Muda Knife, ô 4 của Giorno giữ là Self Heal, ô 1 của Okuyasu giữ là Erase Rush, ô 3 giữ là Teleport.
   - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Đổi được cả lúc đang choáng, khựng, bị đánh bay, bị khoá (người dùng chốt 2026-12-24). Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).
   - Ô chiêu 1 2 3... dưới tên (drawSlots trong GameScene.js): viền trắng là chiêu đang chọn, vàng là dùng được, tối là đang hồi. KHÔNG còn chữ "Special:" hay thanh tích tụ, KHÔNG bốc chiêu ngẫu nhiên.
-  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Jotaro 8 (Judge 14), 8, 8, 45 giây; DIO 8, 12, 5, 45 giây; Josuke 8, 12, 8 (tính từ lần bấm 2), 15 giây (tính từ lúc hết xe); Giorno 8, 6 (tính từ lúc rễ mất), 5 (tính từ lúc ếch chết), 12 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
+  - HAI CHIÊU CHUNG MỘT NÚT (bấm / giữ; người dùng chốt 2026-12-27): mỗi chiêu phải có số hồi RIÊNG và KHÁC nhau, nhưng vẫn hồi CHUNG cả ô: tung chiêu nào thì cả ô khoá theo số của chiêu đó. Bản bấm lấy `cooldown` của ô, bản giữ gọi `f.startCooldown(now, ô, số riêng)` ngay lúc tung.
+  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây; Okuyasu 8, 8, 8, 12 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Jotaro 8 (Judge 14), 8, 8, 45 giây; DIO 8, 12, 5, 45 giây; Josuke 8, 12, 8 (tính từ lần bấm 2), 15 giây (tính từ lúc hết xe); Giorno 8, 6 (tính từ lúc rễ mất), 5 (tính từ lúc ếch chết), 12 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
   - Chiêu tối thượng (ultimate): chỉ dùng được khi đạt điều kiện đặc biệt. Điều kiện và cách hiện trong ô chiêu chưa chốt.
   - Không có nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Người chơi tự chỉnh được (SETTINGS → CONTROLS, lưu trong máy, src/settings.js): chỗ và cỡ joystick, nút (src/LayoutScene.js, bố cục riêng cho 1 người và 2 người), phím bàn phím (src/KeysScene.js). Thêm nút hay phím mới thì phải thêm vào TOUCH / ACTIONS trong settings.js và hai màn này; đừng viết cứng tên phím trong chữ hiển thị (dùng keyName).
 - Máy tính (bàn phím): phím hướng là joystick (người 1 WASD, người 2 bốn mũi tên): nhả hết phím hướng là đánh thường về hướng vừa giữ, KHÔNG có phím đánh thường riêng (người dùng chốt). F / L tung chiêu, R / O đổi chiêu.
+- Đáp lên đầu người khác thì ĐỨNG VỮNG trên đó (người dùng chốt 2026-12-27): đi, nhảy, ra đòn được; người dưới đi, cúi, nhảy thì người trên đi theo; gạt xuống thì tụt sang bên cạnh. Người dưới đang nằm, bò, bị đánh bay thì không đứng lên được, đi xuyên qua.
+- Ở mép đất, mép bục: thân còn trên mép thì đứng vững, chân hụt không thõng xuống; thân đã ra ngoài thì trượt hẳn xuống (dưới là vực thì kéo vào lại). Mã: src/footing.js, số: khối footing trong src/rules.js.
 - Ragdoll mềm kiểu Supreme Duelist: lắc lư khi đi.
   Bị đánh bay (người dùng chốt 2026-12-24, mẫu là cảnh Kakyoin bị The World đấm, design/ghi-chu/bi-danh-bay.md; mã ở src/flight.js, số ở rules.js hit): lưng và bụng bị kéo đi trước, đầu gục, tay chân duỗi lại về phía kẻ đánh, không lộn vòng; mọi đòn chung một dáng.
   Mất điều khiển tối đa 0,5 giây, sau đó đang trên không vẫn lái, đánh, tung chiêu được. Đường bay như ngoài đời (người dùng chốt 2026-12-24): đòn chỉ cho tốc độ ban đầu (knock nhân hit.power), sau đó chỉ còn trọng lực, luôn thành vòng cung, KHÔNG bay thẳng rồi mới rơi. Đòn mạnh (knock từ hit.strong) đánh ngang thì văng chếch lên khoảng 35 độ (hit.rise); đòn yếu hơn bay vòng cung ngắn. Đòn nhẹ trúng người trên không không làm nảy lên.
@@ -49,3 +53,19 @@ Tách từ CLAUDE.md 2026-12-27. Có luật mới thuộc loại việc này th�
 - Chạy mượt 60fps trên điện thoại tầm trung.
 - Màn hình ngang, luôn phủ kín: khung game cao 720, rộng 1280–2000 theo tỉ lệ máy (src/screen.js). Không viết cứng 1280: trong trận dùng this.scale.width và pin() (GameScene.js) cho vật bám mép;
   màn menu xếp trong khung 1280x720 nằm giữa (menuLayout). Tai thỏ: safePad.
+
+## Mất tay chân, nằm đất (Okuyasu, 2026-12-27, đã test)
+Mã: src/limbs.js, hình mỏm cụt src/cutrig.js, số ở khối limbs trong src/rules.js. Luật đầy đủ: design/chi-tiet/okuyasu.md.
+- Mất một chân: nhảy lò cò, tốc độ x0,5, vẫn nhảy được, không tự tăng tốc. Mất hai chân: bò, tốc độ x0,25, không nhảy, không cúi.
+- Mất một tay: đánh bằng tay còn lại, đòn dùng tay x0,7 sát thương. Mất hai tay: chiêu cần tay không ra được (bảng `NEED`), vẫn đổi ô được. Stand mất theo chủ.
+- Nằm đất (`f.downUntil`): chỉ do Stomp Rush, đang nằm thì không điều khiển được; trúng đòn khác thì hết nằm.
+
+## Tạo dáng lúc đứng yên (người dùng yêu cầu 2026-12-27, đã test)
+Mã: src/idlepose.js, số ở khối pose trong src/rules.js, dáng gốc của từng người: design/ghi-chu/tao-dang.md, xem hình: design/thu-tao-dang.html.
+- Đứng yên trên đất 3 giây không bấm gì (cả nút đổi chiêu) và không bị đánh, không bị map điều khiển: người vào dáng, Stand hiện ra tạo dáng cùng, có aura. Máy đứng yên cũng vậy.
+- Bấm gì, mất máu, hay rơi khỏi đất thì thôi ngay, đếm lại từ đầu; dáng không làm chậm phím nào.
+- Thắng trận (người dùng yêu cầu 2026-12-27): người thắng làm nốt đòn đang dở, đứng trên đất, 0,6 giây sau thì tạo dáng cùng Stand như trên (đang lái xe máy thì xe dừng hẳn, tháo rời rồi mới tạo dáng; `pose.win`; `wonAt` ghi ở GameScene.endMatch). Camera lướt lại gần, đặt người thắng cạnh bảng nút, dưới dòng chữ WINS (các số WIN_ ở đầu GameScene.js).
+- Stand đứng sau lưng, trừ Gold Experience đứng TRƯỚC MẶT Giorno (người dùng chốt) và Kraft Work trước mặt Sale (theo ảnh anime); Mandom bám trên người Ringo.
+- Stand lúc này chỉ để nhìn: không đánh, không cản, đánh vào nó không trúng. Người thì vùng trúng theo đúng dáng.
+- Tiếng: vào dáng thì nói câu riêng `pose_<id>` (watch.js, chạy theo dáng nên thôi dáng là tắt). Đủ cả 8 nhân vật; nhân vật mới chưa có file thì im.
+- Mất chân thì không tạo dáng; mất tay vẫn tạo dáng, Stand mất theo.

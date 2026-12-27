@@ -1,0 +1,30 @@
+{
+ "source": "tai-ve/ringo win.mp3",
+ "about": "Người dùng đưa 2026-12-27 cho lúc tạo dáng. Người dùng dặn chỉ lấy đoạn nói 0:00 tới 0:05. Chia theo hình phổ, chưa nghe bằng tai.",
+ "clips": [
+  {
+   "file": "ps-ringo-001.mp3",
+   "from": 0,
+   "to": 5,
+   "note": "GIỌNG nhân vật, chưa rõ lời; câu nói lúc tạo dáng",
+   "used": "pose_ringo"
+  },
+  {
+   "file": "ps-ringo-002.mp3",
+   "from": 5,
+   "to": 24.69,
+   "note": "nhạc nền; người dùng bảo không lấy cho tiếng tạo dáng",
+   "used": ""
+  }
+ ],
+ "game": [
+  {
+   "name": "pose_ringo",
+   "from": 0,
+   "to": 5,
+   "level": -7,
+   "in": 0.01,
+   "out": 0.12
+  }
+ ]
+}

@@ -2,13 +2,15 @@
 // Trạng thái là dữ liệu thuần: đòn đang ra nằm trong f.attack (ora, flurry, finger, inhale), f.castFrom / f.castAt là lúc bấm và lúc thời gian dừng, nên Mandom tua lại được.
 import Phaser from 'phaser';
 import { tuned } from '../specials.js';
-import { showReach } from '../reach.js';
+import { showReach, strike } from '../reach.js';
 import { barrageHit, drawBarrageBack, drawBarrageFront, flash, hash } from '../barrage.js';
 import { takeHold } from '../holdkey.js';
 import { bleed } from '../blood.js';
 import { inFlurry, mix, out3, punchImpact, seg, standLegs, startFlurry, turnAim, unit } from '../flurry.js';
 import { castRay } from './sale.js';
 import { jailed } from './josuke.js';
+import { erasing } from './okuyasu.js';
+import { standsFirm } from './ringo.js';
 import { openFor } from '../aisense.js';
 import { goodStop, leadShot, sureRush } from '../comsharp.js';
 import { sfx } from '../audio/sfx.js';
@@ -42,8 +44,8 @@ export const TUNE = {
     hits: 15, // số cú tính sát thương
     damage: 3, // sát thương mỗi cú (15 cú là 45)
     knock: 18, // lực hất văng của cú cuối
-    reach: 150, // với tới bấy nhiêu, tính từ thân Jotaro
-    half: 46, // vùng đấm rộng mỗi bên
+    reach: 176, // nắm đấm xa nhất với tới bấy nhiêu, tính từ người dùng Stand; bằng hình loạt đấm
+    half: 58, // nửa bề rộng mảng nắm đấm ở trước mặt Stand; bằng hình loạt đấm
     walk: 0.3, // lúc đấm: tốc độ đi nhân với số này
     turn: 400, // đẩy joystick lúc đang đấm: loạt đấm xoay theo nhanh bấy nhiêu (độ mỗi giây); cú cuối thì chốt hướng
     lag: 260, // thu tay (ms)
@@ -56,7 +58,7 @@ export const TUNE = {
     windup: 550, // lấy đà (ms)
     reach: 330, // bàn tay Star Platinum với tới bấy nhiêu, tính từ thân Jotaro
     dash: 260, // lao hết tầm trong bấy lâu (ms)
-    size: 24, // bán kính vùng chộp quanh bàn tay
+    size: 16, // bán kính vùng chộp quanh bàn tay
     grab: 2, // sát thương lúc tóm được
     ms: 2300, // đấm liên hoàn bấy lâu (ms); tiếng dài 2,4 giây
     hits: 14, // số cú tính sát thương
@@ -94,6 +96,7 @@ export const TUNE = {
     pull: 8.4, // kéo mỗi khung hình bấy nhiêu điểm (tốc độ chạy là move.run trong Luật chung: chạy ngược lại thì nhích ra được chút ít, tăng tốc hay nhảy ra xa thì thoát)
     stop: 78, // kéo tới sát bấy nhiêu thì chiêu tự dừng, Jotaro rảnh tay ngay
     lag: 90, // thu về (ms)
+    daze: 500, // hút xong mà đối thủ còn trong luồng gió: họ choáng bấy lâu, không đi, nhảy, ra đòn được (ms)
   },
   // Star Platinum: The World: dừng thời gian. Không gì cắt được, kể cả bị đánh bay lúc lấy đà. Đòn trúng người đang bị dừng dồn lại, hết giờ nổ cùng lúc
   world: {
@@ -198,12 +201,10 @@ export function stepJudge(scene, f, now) {
   const atk = f.attack;
   const o = f.opponent;
   const h = judgeHand(f, now);
-  const T = f.torso.position;
-  const from = { x: T.x, y: T.y - 28 };
-  for (const k of [0, 0.25, 0.5, 0.75, 1]) showReach(scene, { c: [from.x + (h.x - from.x) * k, from.y + (h.y - from.y) * k, B.size], k: 'hit' });
-  // Xét cả đoạn từ Jotaro tới bàn tay: đứng sát quá cũng bị tóm
-  const touched = o.standTouch(h.x, h.y, B.size - 10, now, from.x, from.y);
-  if (o.hp <= 0 || (!touched && !o.bodyTouch(h.x, h.y, B.size, from.x, from.y))) return;
+  // Cánh tay đang vươn: từ vai Star Platinum tới bàn tay (mỗi khung lao chưa tới một cánh tay nên không ai lọt qua)
+  const s = f.standBase(now);
+  const { touched, body } = strike(scene, o, { x: s.x + atk.dir * 4, y: s.y + 8 }, h, B.size, now);
+  if (o.hp <= 0 || (!touched && !body)) return;
   if (touched) scene.hitStand(o, touched, now);
   const stuck = jailed(o) || o.mods.wolf || o.isFrozen(now); // không nhấc lên được: đấm luôn cú mạnh
   const S = f.standBase(now);
@@ -389,11 +390,9 @@ export function stepFinger(scene, f, now) {
   // Sát bục hay vách thì bàn tay Stand có thể thò qua, nhưng chỉ đo tới chỗ ngón tay bị chặn
   const over = Math.max(0, (hand.x - O.x) * atk.aim.x + (hand.y - O.y) * atk.aim.y - atk.far);
   const tip = { x: hand.x - atk.aim.x * over, y: hand.y - atk.aim.y * over };
-  const a = O;
-  const r = TUNE.finger.thick;
-  for (let k = 0; k <= 1; k += 0.1) showReach(scene, { c: [a.x + (tip.x - a.x) * k, a.y + (tip.y - a.y) * k, r], k: 'hit' });
-  const touched = o.standTouch(tip.x, tip.y, r, now, a.x, a.y);
-  if (!touched && !o.bodyTouch(tip.x, tip.y, r, a.x, a.y)) return;
+  const a = hand.shoulder; // từ vai Stand, không phải từ người Jotaro
+  const { touched, body } = strike(scene, o, a, tip, TUNE.finger.thick, now);
+  if (!touched && !body) return;
   // Ngón tay xuyên qua người, vẫn vươn hết chiều dài; at: chỗ đâm vào
   const T = f.torso.position;
   const on = touched || { x: o.x, y: o.torso.position.y - 12 };
@@ -436,7 +435,13 @@ export function stepInhale(scene, f, now) {
     f.attack = { ...f.attack, until, end: until + B.lag }; // đổi cả object: bản lưu để tua vẫn giữ giờ cũ
     f.busyUntil = Math.min(f.busyUntil, until + B.lag);
     f.rootUntil = Math.min(f.rootUntil, until);
+    dazeFoe(scene, o, until, now);
     return;
+  }
+  if (now + HUSH >= f.attack.until && !f.attack.dazed) {
+    // Hết giờ hít mà họ vẫn còn trong luồng gió
+    f.attack = { ...f.attack, dazed: true };
+    dazeFoe(scene, o, f.attack.until, now);
   }
   o.hushUntil = now + HUSH >= f.attack.until ? f.attack.end : now + HUSH; // đang bị hút: không ra đòn được; tuột khỏi luồng gió thì rảnh ngay
   const pull = Math.min(B.pull * Math.min(1, (now - start) / 120), d - B.stop); // luồng gió mạnh dần lúc đầu
@@ -450,6 +455,17 @@ export function stepInhale(scene, f, now) {
   const away = -Math.sign(vx);
   if (!o.isStunned(now)) o.spring(o.torso, away * 0.24, 0.12, 0.8); // chống lại luồng gió: người ngả ngược ra
   if (ground && Math.floor(now / 90) !== Math.floor((now - 17) / 90)) scene.puff(o.x + away * 10, o.floorY - 2, 2);
+}
+
+// Hút xong (tới sát hay hết giờ): đối thủ choáng, bỏ dở đòn đang ra. Jotaro bị cắt ngang giữa chừng thì không có (người dùng yêu cầu 2026-12-27)
+// Đang ra chiêu không gì cắt được thì không choáng: True Man's World, Judge, Erase
+function dazeFoe(scene, o, from, now) {
+  if (now < o.iframeUntil || standsFirm(o, { damage: 1 }) || judging(o, now) || erasing(o, now)) return;
+  o.dropTapShot();
+  o.cancelDraw();
+  o.attack = null;
+  o.staggerUntil = Math.max(o.staggerUntil, from + TUNE.inhale.daze);
+  scene.popText(o, 'STUNNED!', '#d9c8ff');
 }
 
 // Chỗ nắm đấm ORA! chạm (hay hết tầm): chớp, sóng xung kích. Tiếng hô và màu lấy từ strike của nhân vật
@@ -801,10 +817,8 @@ function jotaroPlan(me, foe, gap, now) {
   const drag = ready(2) && gap > 170 && gap < TUNE.inhale.range && dy < 200 && !foe.pins.length;
   if (drag && ready(0)) return { slot: 2, odds: 0.05 };
   // Star Finger đâm thẳng một đường: chỉ đâm người đang đứng trên đất, hay đang hở
-  if (me.sharp) {
-    // Máy base: để dành cho lúc đối thủ hở đủ lâu, hay đang bị đánh văng ra vừa tầm
-    if (ready(1) && gap > 90 && gap < TUNE.finger.range && dy < 160 && (openFor(foe, now) > 300 || foe.isStunned(now))) return { slot: 1, odds: 0.3, now: true };
-  } else if (ready(1) && gap > 100 && gap < TUNE.finger.range && dy < 70 && foe.isGrounded()) return { slot: 1, odds: 0.03 };
+  // Lấy đà nửa giây nên đâm người đang rảnh thì họ nhảy qua: để dành cho lúc đối thủ hở đủ lâu, hay đang bị đánh văng ra vừa tầm
+  if (ready(1) && gap > 90 && gap < TUNE.finger.range && dy < 160 && (openFor(foe, now) > 300 || foe.isStunned(now))) return { slot: 1, odds: me.sharp ? 0.3 : 0.12, now: true };
   if (drag && me.basicReadyAt - now < 900) return { slot: 2, odds: 0.03 };
   if (judge) return { slot: 0, odds: 0.01, now: true }; // không có gì hơn: liều chộp
   return null;

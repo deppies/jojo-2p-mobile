@@ -5,8 +5,9 @@
 import { eyeOn } from '../splitview.js';
 import Phaser from 'phaser';
 import { tuned } from '../specials.js';
-import { showReach } from '../reach.js';
+import { strike } from '../reach.js';
 import { standsFirm } from './ringo.js';
+import { erasing } from './okuyasu.js';
 import { lead } from '../comsharp.js';
 import { sfx } from '../audio/sfx.js';
 
@@ -207,6 +208,9 @@ function follow(p) {
 // Còn là thiên thạch đang được gọi (chưa bị Kraft Work ghim hay gõ, chưa mất đà)
 export const isCalled = (p) => !!p.call && !p.energy && !p.falling;
 
+// Viên Sale đã gõ rồi thả, đang bay: nổ lửa lớn như lúc Westwood gọi (người dùng yêu cầu 2026-12-27). Chỉ rơi xuống vì hết giờ thì không
+export const isHurled = (p) => p.kind === 'meteor' && !!p.launched && !p.falling && !p.pinned;
+
 // Một khung bay. Đặt p.end khi hết đường ('melt' tan sát Westwood, 'boom' đâm xuống đất, bục, vách): GameScene xét trúng người trước rồi mới gọi endMeteor.
 // Trả về true khi đã bay ra khỏi map.
 export function stepMeteor(scene, p) {
@@ -345,9 +349,10 @@ function blast(scene, x, y, k, p) {
 
 const TAIL = 15; // đuôi dài bằng quãng bay của bấy nhiêu khung hình
 // Vệt sáng thon dài từ đầu viên đá kéo về sau
-function streakShape(g, p, x, y, w, alpha) {
-  const v = Math.hypot(p.vx, p.vy) || 1;
-  const [ux, uy] = [p.vx / v, p.vy / v];
+// sx, sy: đà để vẽ (mặc định là đà đang bay)
+function streakShape(g, p, x, y, w, alpha, sx = p.vx, sy = p.vy) {
+  const v = Math.hypot(sx, sy) || 1;
+  const [ux, uy] = [sx / v, sy / v];
   for (const [len, half, color, a] of [[1, 1.25, 0xffb060, 0.28], [0.86, 0.8, 0xffe8b8, 0.6], [0.7, 0.48, 0xffffff, 1]]) {
     const L = v * TAIL * len;
     const r = p.r * half * w;
@@ -388,6 +393,23 @@ export function drawCalled(g, scene, p, now) {
   g.fillPoints(pts, true);
 }
 
+// Viên không còn bay theo đường gọi nữa: vẫn vẽ vệt sáng (người dùng chốt 2026-12-27). sx, sy: đà của vệt, số thuần nên Mandom tua được
+// Bị ghim: đứng im đúng dáng lúc đang bay. Thả ra hay bị dội: vệt theo hướng bay mới. Rơi thẳng xuống: vệt xoay dần xuống và ngắn lại
+const SHORT = 9; // vệt ngắn nhất: đà như đang bay nhanh bấy nhiêu điểm mỗi khung
+export function keepStreak(p) {
+  if (Math.hypot(p.vx, p.vy) > 1) [p.sx, p.sy] = [p.vx, p.vy];
+}
+export function drawLoose(g, p) {
+  if (!p.pinned) {
+    const k = p.falling ? 0.14 : 1;
+    const v = Math.hypot(p.vx, p.vy);
+    const [tx, ty] = p.falling ? [0, Math.max(SHORT, v)] : v > 1 ? [p.vx, p.vy] : [p.sx ?? 0, p.sy ?? SHORT];
+    p.sx = (p.sx ?? tx) + (tx - (p.sx ?? tx)) * k;
+    p.sy = (p.sy ?? ty) + (ty - (p.sy ?? ty)) * k;
+  }
+  streakShape(g, p, p.x, p.y, 1, 1, p.sx ?? 0, p.sy ?? SHORT);
+}
+
 // ---------- Túm: Guard Toss và Deadlock ----------
 // Vươn hai tay chộp (Fighter.driveRush đưa người đi), chạm người hay Stand là túm được
 function reachOut(f, now, b, toss) {
@@ -413,18 +435,18 @@ export function hitGrab(scene, f, now) {
   const a = f.attack;
   const o = f.opponent;
   const sh = f.shoulder();
-  const pts = [[24, 4], [50, 4], [24, 40]].map(([d, y]) => ({ x: sh.x + a.vec.x * d, y: sh.y + a.vec.y * d + y }));
-  for (const q of pts) showReach(scene, { c: [q.x, q.y, 30], k: 'hit' });
-  const touched = pts.map((q) => o.standTouch(q.x, q.y, 14, now)).find(Boolean);
-  const body = [o.head, o.torso, o.uLegL, o.uLegR].map((b) => b.position);
-  if (!touched && !body.some((b) => pts.some((q) => Math.hypot(q.x - b.x, q.y - b.y) < 30))) return;
+  // Hai cánh tay đang vươn, từ vai tới bàn tay; tay còn ở sau lưng thì chưa chộp được
+  const P = f.pose();
+  const arms = [P.handL, P.handR].filter((h) => (h.x - sh.x) * a.vec.x + (h.y - sh.y) * a.vec.y > 24).map((h) => strike(scene, o, sh, h, 14, now));
+  const touched = arms.map((q) => q.touched).find(Boolean);
+  if (!touched && !arms.some((q) => q.body)) return;
   if (now < o.iframeUntil || o.hp <= 0) return;
   if (touched) scene.hitStand(o, touched, now);
   f.attack = null;
   f.busyUntil = now;
   f.cooldownUntil = now + 250;
   // Ringo đang chờ True Man's World, ánh sáng Love Train, hay người đang bị ghim cứng: không túm được, chỉ như một cú đánh
-  if (standsFirm(o, a) || o.mods.shield || o.isFrozen(now)) return scene.applyHit(f, o, { damage: a.damage, knock: a.knock, dir: f.face }, now);
+  if (standsFirm(o, a) || erasing(o, now) || o.mods.shield || o.isFrozen(now)) return scene.applyHit(f, o, { damage: a.damage, knock: a.knock, dir: f.face }, now);
   f.gripToss = a.toss ? a.vec : null;
   f.callNext = null;
   f.clinch(o, now, a.toss ? TUNE.basic.grip : TUNE.deadlock.hold);
@@ -576,19 +598,18 @@ export function hitKick(scene, f, now) {
   const o = f.opponent;
   const s = kickLeg(f);
   const foot = f.foot(f['lLeg' + s]);
-  const T = f.torso.position;
-  const pts = [{ x: T.x + f.face * 26, y: T.y + 22 }, { x: T.x + f.face * 56, y: T.y + 14 }, f['lLeg' + s].position, foot];
-  for (const q of pts) showReach(scene, { c: [q.x, q.y, 28], k: 'hit' });
-  const touched = pts.map((q) => o.standTouch(q.x, q.y, 10, now)).find(Boolean);
-  const body = [o.head, o.torso, o.uLegL, o.uLegR, o.lLegL, o.lLegR].map((b) => b.position);
-  if (!touched && !body.some((b) => pts.some((q) => Math.hypot(q.x - b.x, q.y - b.y) < 28))) return;
+  const shin = f['lLeg' + s].position;
+  const knee = { x: 2 * shin.x - foot.x, y: 2 * shin.y - foot.y }; // cẳng chân đang đá
+  if ((foot.x - f.x) * f.face < 8) return; // chân còn đang vung từ phía sau lên
+  const { touched, body } = strike(scene, o, knee, foot, 13, now);
+  if (!touched && !body) return;
   a.done = true;
   if (touched) scene.hitStand(o, touched, now);
   const r = (TUNE.kick.angle * Math.PI) / 180;
   const aim = { x: f.face * Math.cos(r), y: -Math.sin(r) };
   const at = { x: o.x, y: o.torso.position.y };
   scene.shock({ ...at, from: { x: at.x - aim.x * 40, y: at.y - aim.y * 40 } }, 1.6, 0x8fc4ff);
-  scene.applyHit(f, o, { damage: a.damage, knock: a.knock, special: true, dir: f.face, aim }, now);
+  scene.applyHit(f, o, { damage: a.damage, knock: a.knock, special: true, legs: true, dir: f.face, aim }, now); // legs: mất một tay không yếu đi (src/limbs.js)
   scene.hitstop(120);
 }
 

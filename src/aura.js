@@ -80,8 +80,8 @@ export function flames(g, { segs = [], discs = [] }, now, [fill, edge, core], a 
 // Dáng người (pose của Fighter) thành khung cho flames
 export const bodyShape = (p) => ({
   segs: [
-    [p.neck, p.hip, 13], [p.neck, p.elbowL, 6], [p.elbowL, p.handL, 6], [p.neck, p.elbowR, 6], [p.elbowR, p.handR, 6],
-    [p.hip, p.kneeL, 8], [p.kneeL, p.footL, 7], [p.hip, p.kneeR, 8], [p.kneeR, p.footR, 7],
-  ].map(([a, b, r]) => ({ a, b, r, foot: b === p.footL || b === p.footR })),
+    [p.neck, p.hip, 13], [p.neck, p.elbowL, 6, 'aL'], [p.elbowL, p.handL, 6, 'aL'], [p.neck, p.elbowR, 6, 'aR'], [p.elbowR, p.handR, 6, 'aR'],
+    [p.hip, p.kneeL, 8, 'lL'], [p.kneeL, p.footL, 7, 'lL'], [p.hip, p.kneeR, 8, 'lR'], [p.kneeR, p.footR, 7, 'lR'],
+  ].filter(([, , , limb]) => !p.lost?.includes(limb)).map(([a, b, r]) => ({ a, b, r, foot: b === p.footL || b === p.footR })),
   discs: [{ x: p.head.x, y: p.head.y, r: 17 }],
 });

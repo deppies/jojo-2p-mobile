@@ -1,0 +1,23 @@
+{
+ "source": "tai-ve/jotaro pose.mp3",
+ "about": "Người dùng đưa 2026-12-27 cho lúc tạo dáng. 0,9 giây đầu file là khoảng lặng, đã bỏ. Chia theo hình phổ, chưa nghe bằng tai.",
+ "clips": [
+  {
+   "file": "ps-jotaro-001.mp3",
+   "from": 0.9,
+   "to": 2.03,
+   "note": "GIỌNG nhân vật, chưa rõ lời; câu nói lúc tạo dáng",
+   "used": "pose_jotaro"
+  }
+ ],
+ "game": [
+  {
+   "name": "pose_jotaro",
+   "from": 0.9,
+   "to": 2.03,
+   "level": -7,
+   "in": 0.02,
+   "out": 0.04
+  }
+ ]
+}

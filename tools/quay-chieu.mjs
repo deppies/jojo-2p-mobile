@@ -17,7 +17,7 @@ import { slug } from './trello.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'design/trello');
 const URL = (process.env.GAME_URL || 'http://localhost:5173').replace(/\/$/, '');
-const NAMES = { westwood: 'Viviano Westwood', sale: 'Sale', ringo: 'Ringo Roadagain', jotaro: 'Jotaro Kujo', dio: 'DIO', josuke: 'Josuke Higashikata', giorno: 'Giorno Giovanna' };
+const NAMES = { westwood: 'Viviano Westwood', sale: 'Sale', ringo: 'Ringo Roadagain', jotaro: 'Jotaro Kujo', dio: 'DIO', josuke: 'Josuke Higashikata', giorno: 'Giorno Giovanna', okuyasu: 'Okuyasu Nijimura' };
 const MAPS = { classic: 'CLASSIC', canaveral: 'CAPE CANAVERAL', superfly: 'SUPER FLY', colosseum: 'COLOSSEUM', bohemian: 'BOHEMIAN RHAPSODY', cairo: 'CAIRO BRIDGE', philadelphia: 'PHILADELPHIA SEASIDE', castle: "DIO'S CASTLE", supplena: 'AIR SUPPLENA ISLAND' };
 
 // Kịch bản: [nhân vật, tên chiêu, đối thủ, khoảng cách, số giây quay, việc người dùng làm, việc đối thủ làm, bắt đầu quay từ giây, số khung đứng yên trước đó]
@@ -68,6 +68,13 @@ export const CLIPS = [
   ['giorno', 'Life Giver', 'jotaro', 170, 5, [[300, 3]], [[900, 'hit', 0, L]]],
   ['giorno', 'Sensory Overload', 'jotaro', 130, 4.5, [[300, 4], [1300, 1]], [[1000, 'right', 1200]]],
   ['giorno', 'Self Heal', 'jotaro', 420, 3.2, [[300, 'heal']]],
+  ['okuyasu', 'Heavy Knuckle', 'jotaro', 120, 2.4, [[300, 'hit', 0, R]]],
+  ['okuyasu', 'Hand Rush', 'jotaro', 125, 3.8, [[300, 1]]],
+  ['okuyasu', 'Erase Rush', 'jotaro', 120, 5.2, [[300, 'hold1', 0, R]]],
+  ['okuyasu', 'Erase', 'jotaro', 130, 4, [[300, 2]]],
+  ['okuyasu', 'Space Pull', 'jotaro', 480, 3, [[300, 3], [1150, 'hit', 0, R]]],
+  ['okuyasu', 'Teleport', 'jotaro', 480, 2.4, [[300, 'hold3']]],
+  ['okuyasu', 'Stomp Rush', 'jotaro', 85, 5.5, [[300, 4]]],
 ];
 
 const FPS = 20;
@@ -102,7 +109,7 @@ async function record(page, clip) {
             if (!first) return;
             if (act === 'hit') out.basic = true;
             if (act === 'heal') { f.slot = 3; f.gio.want = 'heal'; out.special = true; } // Giorno giữ nút ở ô 4
-            if (act === 'hold1' || act === 'hold2') { f.slot = act === 'hold1' ? 0 : 1; out.special = out.held = true; } // giữ nút ở ô đó (src/holdkey.js)
+            if (/^hold\d$/.test(act)) { f.slot = act[4] - 1; out.special = out.held = true; } // giữ nút ở ô đó (src/holdkey.js)
             if (typeof act === 'number') { f.slot = act - 1; out.special = true; }
           });
           if (out.move) out.aim ||= { x: out.move, y: 0 };

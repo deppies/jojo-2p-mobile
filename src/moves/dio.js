@@ -10,6 +10,7 @@ import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { negFlash } from '../timestop.js';
 import { startCast } from './jotaro.js';
+import { farThreat, openFor } from '../aisense.js';
 import { goodStop, leadShot, sureRush } from '../comsharp.js';
 import { takeHold } from '../holdkey.js';
 import { sfx } from '../audio/sfx.js';
@@ -43,15 +44,15 @@ export const TUNE = {
     hits: 15, // số cú tính sát thương
     damage: 3, // sát thương mỗi cú (15 cú là 45)
     knock: 18, // lực hất văng của cú cuối
-    reach: 150, // với tới bấy nhiêu, tính từ thân DIO
-    half: 46, // vùng đấm rộng mỗi bên
+    reach: 176, // nắm đấm xa nhất với tới bấy nhiêu, tính từ người dùng Stand; bằng hình loạt đấm
+    half: 58, // nửa bề rộng mảng nắm đấm ở trước mặt Stand; bằng hình loạt đấm
     walk: 0.3, // lúc đấm: tốc độ đi nhân với số này
     turn: 400, // đẩy joystick lúc đang đấm: loạt đấm xoay theo nhanh bấy nhiêu (độ mỗi giây); cú cuối thì chốt hướng
     lag: 260, // thu tay (ms)
   },
   // Checkmate: đứng yên, The World ném dao xoè quạt, lượt sau đổi hướng được. Đang dừng thời gian thì khỏi chờ hồi, dao bay một đoạn rồi treo lại
   knives: {
-    cooldown: 12000, // hồi chiêu, tính từ lúc tung; lúc đang dừng thời gian thì ném liên tục được (ms)
+    cooldown: 12000, // hồi chiêu của ô 2 sau khi tung Checkmate, tính từ lúc tung; lúc đang dừng thời gian thì ném liên tục được (ms)
     range: 620, // máy chỉ ném khi đối thủ trong tầm này
     windup: 250, // lấy đà (ms)
     volleys: 2, // số lượt ném
@@ -71,9 +72,9 @@ export const TUNE = {
   // Muda Knife: GIỮ nút ở ô Checkmate. DIO hô MUDA liên tục rồi tự tay ném một con dao thật mạnh (The World không hiện), đẩy joystick thì ngắm lại được tới sát lúc ném. Chỉ đòn mạnh cắt được. Đang dừng thời gian: mỗi lần dừng dùng một lần, dao treo lại tới lúc hết dừng
   knife: {
     hold: 260, // giữ nút bấy lâu mới là Muda Knife, thả sớm hơn là Checkmate (ms)
-    cooldown: 12000, // hồi chiêu của ô 2 sau khi ném, tính từ lúc tung (ms)
-    range: 700, // máy chỉ dùng khi đối thủ trong tầm này
-    near: 330, // máy chỉ dùng khi đối thủ xa hơn bấy nhiêu
+    cooldown: 14000, // hồi chiêu của ô 2 sau khi tung Muda Knife, tính từ lúc tung (ms)
+    range: 1700, // máy chỉ dùng khi đối thủ trong tầm này
+    near: 900, // máy chỉ dùng khi đối thủ xa hơn bấy nhiêu (gần hơn thì họ chạy tới cắt ngang trước khi hô xong), hay đang hở suốt lúc hô
     windup: 2550, // hô bấy lâu rồi mới ném (ms); tiếng hô dài đúng 2550
     turn: 240, // đang hô mà đẩy joystick: hướng ném xoay nhanh bấy nhiêu (độ mỗi giây)
     speed: 36, // dao bay mỗi khung hình bấy nhiêu điểm
@@ -548,6 +549,7 @@ export function dioHand(f, s, now) {
 function dioPlan(me, foe, gap, now) {
   const ready = (i) => me.specialReady(now, i) >= 1;
   const dy = Math.abs(foe.torso.position.y - me.torso.position.y);
+  if (me.castAt) return { slot: 2, odds: 0 }; // đang lấy đà dừng thời gian: chọn sẵn ô Donut
   const rush = (me.readyAts[0] || 0) < now + 2500;
   if (ready(3) && gap < 650 && dy < 240) {
     // Dừng thời gian: đủ giết, sắp thua, hay trận đã vào guồng. Đối thủ cũng dừng được thì đừng dừng trước cho không
@@ -558,42 +560,64 @@ function dioPlan(me, foe, gap, now) {
   }
   if (me.sharp && ready(0) && gap < 200) {
     if (sureRush(me, foe, TUNE.rush)) return { slot: 0, odds: 0.5, now: true };
-  } else if (ready(0) && gap < 130 && dy < 80) return { slot: 0, odds: 0.08, close: true };
+  } else if (ready(0) && gap < 190 && dy < 80) return { slot: 0, odds: 0.08, close: true };
   // Kẻ giữ khoảng cách: thoắt lại gần rồi đấm
   if (ready(2) && gap > 300 && dy < 200 && (rush || me.basicReadyAt < now + 300)) return { slot: 2, odds: foe.char.standMelee ? 0.02 : 0.05, now: true };
+  if (ready(1) && canCall(me, foe, now)) return { slot: 1, odds: 0.03, now: true }; // Muda Knife
   // Dao ném được mọi hướng: đối thủ ở ngoài tầm đấm, kể cả đứng bục trên hay dưới sát bên
   if (ready(1) && Math.hypot(gap, dy) > 125 && gap < TUNE.knives.range && dy < 260) return { slot: 1, odds: 0.03, now: true };
   return null;
 }
 
-// Đang dừng thời gian, đối thủ đứng yên: trong tầm thì Donut, rồi đấm liên hoàn, rồi ném dao liên tục. Trả về chiêu muốn chọn (hoặc -1)
+// Đủ yên để đứng hô Muda Knife: đối thủ ở tít xa, ở xa mà không chạy lại, hay còn đứng hở gần hết quãng hô, mà không phải đang tung chiêu tầm xa (họ bắn trước là mất chiêu)
+function canCall(me, foe, now) {
+  const B = TUNE.knife;
+  const gap = Math.abs(foe.x - me.x);
+  const calm = gap > 600 && (foe.x - me.x) * foe.torso.velocity.x > -1; // đứng xa mà không chạy lại: đang lùi, đang giữ khoảng cách, vừa bị đánh văng
+  return !me.scene.stop && farThreat(foe, me, now) < 2 && gap < B.range && me.isGrounded() && (gap > B.near || calm || (gap > 200 && openFor(foe, now) > B.windup * 0.7));
+}
+
+// Đang dừng thời gian, đối thủ đứng yên: Donut, rồi đấm liên hoàn, đấm thường, ném dao liên tục. Chưa đủ gần thì chạy lại, không bao giờ đứng chờ. Trả về chiêu muốn chọn (hoặc -1)
+const RUN = 3; // máy tính nhẩm: chạy một điểm mất bấy nhiêu ms (dư ra một chút)
+const KNIFE_FAR = 260; // xa hơn thì chạy lại rồi mới ném: hết dừng dao còn phải bay, xa quá là họ né được
 function dioStop(me, foe, now, out, scene) {
   const gap = Math.abs(foe.x - me.x);
   const up = me.torso.position.y - foe.torso.position.y; // dương: đối thủ ở trên
   const d = Math.hypot(gap, up);
-  const left = scene.stop.until[scene.fighters.indexOf(me)] - now; // còn cử động được bấy lâu
-  const { rush, knives } = TUNE;
+  const left = stopLeft(me, now); // còn cử động được bấy lâu
+  const { rush, knives, donut } = TUNE;
   out.aim = me.aimAt(foe);
-  if (now < me.busyUntil || inFlurry(me, now)) return -1;
+  if (now < me.busyUntil || inFlurry(me, now)) return scene.stop[seat(me)] || me.attack?.flurry ? 1 : -1; // tay còn bận: chọn sẵn Checkmate cho kịp giờ
   if (canDonut(me, now)) {
     if (me.slot === 2) out.special = true;
     return 2;
   }
-  const wantRush = me.specialReady(now, 0) >= 1 && left > rush.windup + rush.ms + Math.max(0, d - 120) * 3;
-  if (wantRush) {
+  // Chạy lại gần, chọn sẵn chiêu sắp dùng
+  const chase = (slot) => {
     out.move = gap > 96 ? Math.sign(foe.x - me.x) || 1 : 0;
     if (up > 120 && gap < 160) out.jump = true;
     if (up < -120 && gap < 160) out.drop = true;
-    if (me.slot === 0 && d < 125) out.special = true;
-    else out.aim = null;
+    out.aim = null;
+    return slot;
+  };
+  const run = (to) => Math.max(0, d - to) * RUN; // chạy tới lúc cách họ bấy nhiêu thì mất bao lâu
+  const far = run(donut.range - 10);
+  if (far && !scene.stop[seat(me)] && left - far > donutMs() + Math.max(0, lineLeft(me, now) - far)) return chase(2);
+  if (me.specialReady(now, 0) >= 1 && left > rush.windup + rush.ms + run(120)) {
+    if (me.slot !== 0 || d >= 125) return chase(0);
+    out.special = true;
     return 0;
   }
-  if (left > knives.windup + knives.gap && d < knives.range) {
+  if (d < 145 && me.basicReady(now) >= 1 && left > TUNE.basic.windup + 50) {
+    out.basic = true;
+    return 1;
+  }
+  const toss = knives.windup + knives.gap; // ném trọn hai lượt
+  if (left > toss && d < knives.range && (d < KNIFE_FAR || left - run(KNIFE_FAR) < toss)) {
     if (me.slot === 1) out.special = true;
     return 1;
   }
-  if (d < 145 && me.basicReady(now) >= 1) out.basic = true;
-  return -1;
+  return chase(1);
 }
 
 // Đang rơi xuống vực mà Blink dùng được: thoắt chéo lên về phía đất liền. Trả về { slot, aim } hay null
@@ -614,7 +638,7 @@ const ai = {
   aim: (me, foe, now, out) => (throwing(me, now) || (out.special && me.slot === 1) ? leadShot(me, foe, 20, out.special ? 250 : 0) : undefined), // dao còn cầm thì cứ xoay đón đầu
   // Người khác dè chừng DIO
   channeling: (me, now) => !!me.attack?.one && now < me.attack.start, // đang hô: xoay theo đối thủ
-  hold: (me, foe) => me.slot === 1 && !me.scene.stop && Math.abs(foe.x - me.x) > TUNE.knife.near && Math.random() < 0.5, // đứng xa mới dám đứng hô, một nửa số lần thì ném quạt
+  hold: (me, foe, now) => me.slot === 1 && canCall(me, foe, now), // Checkmate không ném xa tới đó
   danger: (f, now) => (f.attack?.one && now < f.attack.start ? { key: `m${f.attack.no}`, leap: f.attack.start - 120, wide: true } : null), // sắp ném: nhảy qua
   attack: (atk) => (atk.knives ? { touch: false } : atk.blink ? { dodge: 0 } : null),
 };

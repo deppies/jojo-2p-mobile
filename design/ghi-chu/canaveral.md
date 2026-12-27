@@ -37,6 +37,9 @@ Anime, ban ngày (tập 33-35: trận C-MOON ở khu đón khách). Manga cùng 
 - [x] Thắt lưng xanh ngọc có mảng vàng, khoá bạc; cổ tay áo xanh ngọc.
 - [x] C-MOON: đầu xanh lá có mào nhọn và hai chỏm tím than, mắt đỏ, vạch vàng quanh mắt, răng nhe.
 - [x] Vai và tay xanh lá có mũi tên nhô ra, ngực bụng trắng xám chia múi, thắt lưng xanh, váy vàng chanh, chân trắng xám, giày xanh trắng.
+- Dáng đi (người dùng yêu cầu giống anime 2026-12-27; wiki chỉ có ảnh tĩnh, không có đoạn phim đi):
+  - [x] Pucci, theo Pucci_walkaway_anime.png và SO_Ch_84_Pucci_Walk_Ref.jpg (manga): thẳng lưng, ưỡn ngực, đầu ngẩng, bước dài, tay gần duỗi thẳng để thấp cạnh hông, chỉ đưa nhẹ. Tự suy ra: nhịp bước, lúc nhấc gót, co gối.
+  - [x] C-MOON, theo C-MOON_Infobox_Anime.png (đang lướt: một tay giơ xoè, một tay để thấp, hai chân thõng ra sau) và C-MOON_Appearance_Anime.png (đứng: hai tay dang thấp). Tự suy ra: Pucci đi thì lướt chúi tới, Pucci dừng thì đứng thẳng lơ lửng.
 - Trong trận: Pucci đi bộ, C-MOON lơ lửng phía sau. Cả hai luôn có aura xanh lá (người dùng bảo thêm aura cho Pucci 2026-12-27; màu tự chọn, xem aura.md).
 
 ## Tự thêm cho game

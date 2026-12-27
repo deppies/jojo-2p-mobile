@@ -48,42 +48,10 @@ Máy đã soát: đúng lúc, trượt không kêu tiếng trúng, không lỗi.
 - [ ] Trang chỉnh số, COM VS COM, mức EXPERT: xem từng nhân vật đánh có đúng nết không (Jotaro phạt đòn hụt, DIO ung dung, Westwood lao vào túm, Sale đặt bẫy, Ringo đứng nhận đòn rồi bắn trả).
 - [ ] Người chơi thật đấu với máy EXPERT: có quá khó, phản xạ có lộ là máy không.
 
-## Josuke, 2026-12-25
-- [ ] Nghe bằng tai: tiếng tường, nhốt, máu, tim, xe, tiếng hô DORA (chờ có file mp3).
-- [ ] 📱 Độ mượt lúc lái xe, xe nổ trên điện thoại tầm trung.
-- [ ] 📱 Độ mượt khi cả hai bên cùng có aura.
-
-## Tiếng cắt lại từ tai-ve, 2026-12-25
-Chọn theo hình sóng và phổ, chưa ai nghe bằng tai.
-- [ ] Nghe trên design/nghe-tieng.html: Ringo tua chỉ có "Mandom" và tiếng tua; thiên thạch hết tiếng hét; Kraft Work gõ đúng tiếng ở giây 24.
-- [ ] Trong trận: DORA!, Dorarara Rush khớp cú đấm (lead 0,2 giây), loạt đấm khớp giọng; súng Colt, kéo búa, nạp đạn đúng nhịp động tác.
-- [ ] Star Finger: giọng hô khớp lúc ngón tay vươn. Checkmate, Blink, Donut: tiếng khớp động tác.
-- [ ] Tiếng kéo dài nối vòng không vấp: tiếng gõ, tiếng tua (Inhale, máy xe đang im).
-- [ ] 📱 Nghe trên loa điện thoại: tiếng trầm (tim đập, nổ) có còn nghe được không.
-
-## Donut của DIO, 2026-12-25
-- [ ] 📱 Độ mượt lúc dừng thời gian (thêm một lớp vẽ).
-
 ## Tiếng cắt nguyên bản, 2026-12-25
 - [ ] Star Finger, DORA!, Dorarara Rush, cú dựng tường: bản cắt nguyên (không lọc) còn vọng không, có đủ to. Tiếng gõ của Kraft Work, tiếng tua của Mandom cũng vừa bỏ lọc.
 
-## Tiếng Westwood, Sale ghép lại, tiếng dùng lại (`use` trong bank.js), 2026-12-25
-- [ ] Từng chiêu của Westwood và Sale: tiếng khớp động tác, độ to cân nhau, không nghe thấy giọng nói.
-- [ ] Đấm thường Josuke hô đúng DORA; tràng Dorarara Rush cũng đúng lời.
-- [ ] Tiếng vung, trúng đòn, đập tường dùng chung cho mọi nhân vật: không đè giọng hô, Kinetic Barrage không rè.
-- [ ] Chiêu 3, 4 của Westwood (tiếng cắt từ Planet waves.mp3): tiếng lao xuống khớp lúc chạm; trúng người, đâm đất, tan đều nghe rõ, không có giọng.
-- [ ] Tiếng gõ của Kraft Work (tiếng gốc, giây 48,39): đúng tiếng, đủ to, gõ 4 cú liền không rối.
-- [ ] Tiếng xe máy của Josuke (4 mp3 motorbike): đề máy, rồ ga, máy lên cao theo tốc độ không nghe vấp chỗ nối, phanh rít lúc đẩy ngược joystick, đâm, nổ, đập xe, ghép lại, bỏ xe.
-- [ ] Người dùng chơi thử với máy cầm Josuke, bốn mức: dựng tường có đúng lúc không, nhốt được rồi có biết dồn chiêu không.
-- [ ] Âm lượng chung đã giảm còn 20% (LOUD trong src/audio/engine.js): vừa tai chưa, tiếng nhỏ (gõ, vỏ đạn, đề máy xe) còn nghe rõ không.
-- [ ] 📱 SOUND trong Settings và menu tạm dừng: chạm vào số thì bàn phím số hiện ra, ô gõ không bị che, cả lúc toàn màn hình.
-
-## Nhạc nền, 2026-12-26
-- [ ] Người dùng nghe: nhạc có lấn tiếng đòn không (LOUD trong src/audio/music.js), bài nào nằm sai nhóm menu / battle.
-- [ ] 📱 iPhone, Android: nhạc phát sau cú chạm đầu tiên, chỉnh MUSIC có tác dụng, chuyển sang ứng dụng khác thì ngưng, quay lại thì phát tiếp.
-
 ## CLASH, 2026-12-26
-- [ ] CLASH đấm liên hoàn lúc đứng sát nhau: cả hai bị đẩy ra êm, không giật, vẫn đấm chạm nhau tới hết loạt; đẩy joystick vào hay nhảy vào cũng không sát lại được; cú cuối cả hai bật lùi. Thử lúc một người dựa tường, sát mép vực, đang trên không, và mọi cặp Stand có đấm liên hoàn.
 - [ ] 📱 Độ mượt lúc hai loạt đấm chạm nhau.
 - [ ] Nghe bằng tai tiếng CLASH: `clash` (đấm thường chạm nhau, cú cuối hai loạt đấm) và `clash_rush` (từng cú trong loạt) khớp lúc chạm, không có giọng, không bị rè khi kêu dồn, không át tiếng hô.
 - [ ] Người dùng chơi thử với máy Sale: bẫy được thì lùi xa rồi gõ, không lùi mãi. (Đã đo: khoảng 3 trong 4 lần bẫy thì kịp gõ, hơn một nửa số lần đối thủ ăn đòn lúc còn bị ghim.)
@@ -117,7 +85,7 @@ Chọn theo hình sóng và phổ, chưa ai nghe bằng tai.
 - [ ] 📱 Root Surge trên điện thoại: hai Giorno cùng thả rễ có còn mượt 60 hình mỗi giây không (rễ mới khoảng 1.700 mảnh vẽ).
 
 ## Vết nứt trên tường của Josuke, 2026-12-26
-- [ ] Người dùng xem: bị đánh văng vào Concrete Wall thì tường nứt ở chỗ bị đập, tường mất thì vết nứt mất theo.
+- [ ] Người dùng xem: bị đánh văng vào Concrete Wall thì tường nứt ở chỗ bị đập (máy đã soát: có nứt).
 
 ## Xe Josuke đâm cột Super Fly, Self Heal bị ngắt, 2026-12-26
 - [ ] Người dùng xem: lái xe qua chân cột, 2 giây sau xe thép lao ngược lại; Giorno đang Self Heal bị đánh thì hiện số máu đã hồi.
@@ -129,137 +97,100 @@ Chọn theo hình sóng và phổ, chưa ai nghe bằng tai.
 - [ ] Người dùng chơi thử: lái xe hay thả xe vào rễ, ếch của Giorno thì xe nổ, Josuke bị đánh bay ngược lại.
 
 ## Map CAIRO BRIDGE và luật vật đặc, 2026-12-26
-- [ ] Meteor Call của Westwood xuyên bục mỏng, nổ ở vật đặc; Giant Meteor vẫn xuyên hết. Đạn Ringo, mảnh kính và sỏi của Josuke, vật Sale thả ra gặp xe hay tường đá thì dừng, không mất oan lúc bắn sát xe.
-- [ ] Dao ném lúc dừng thời gian: xuyên bục mỏng, treo lại đúng khi gặp vật đặc.
-- [ ] Vật bay chạm sàn trong cột Super Fly vẫn dội.
-- [ ] Máy đấu máy trên CAIRO BRIDGE: hai máy tìm được nhau, không đứng ì ở hai đầu cầu.
-- [ ] CAIRO BRIDGE: Ringo tua về trước lúc map dừng thì dao và đồng hồ map quay lại đúng.
-- [ ] CAIRO BRIDGE: Sale đấm hay bị dao trúng thì ghim dao, thả ra bay về đối thủ; Star Platinum, The World đấm dao đang treo thì dao văng.
-- [ ] CAIRO BRIDGE: map dừng đúng lúc đang nhảy, đang đấm liên hoàn, đang bị Westwood khoá, Josuke đang lái xe, linh hồn đang tách ra (Sensory Overload): hết dừng thì chạy tiếp bình thường.
-- [ ] CAIRO BRIDGE: hai máy cùng có chiêu dừng (DIO, Jotaro) bấm chen vào, sắp hết giờ thì chạy khỏi cụm dao. GIMMICKS OFF thì không dừng, không có dao.
-- [ ] Ringo do máy EXPERT cầm trên CAIRO BRIDGE: đo nhiều trận (24 trận đầu thắng 96%, CLASSIC 77%).
 - [ ] 📱 Độ mượt lúc 150 con dao cùng rơi, và cỡ nhân vật trên CAIRO BRIDGE khi hai người ở hai đầu cầu.
 
 ## Hai lỗi trên Trello, sửa lại 2026-12-27
-- [ ] Đang chạy rồi thả joystick: chân thu về một lần rồi đứng yên, không quẫy tiếp. Đã đo lúc chạy rồi dừng và vừa đánh xong; còn thử lúc vừa đáp đất, vừa hết dừng thời gian.
 - [ ] Bohemian Rhapsody: chân dê mẹ, dê con thong thả lúc đi dạo lẫn lúc đuổi sói; dê mẹ vẫn cắt, dê con vẫn húc.
-- [ ] DIO gặp Jotaro: đấm dao đang treo lúc dừng thời gian (dao DIO ném, dao đang bay thì bị dừng, dao của CAIRO BRIDGE): dao văng khoảng 100 điểm rồi treo lại, không biến mất; hết dừng thì văng tiếp. Thử cả bằng ORA!, MUDA!.
 
 ## Judge, Muda Knife, Donut nói trước, 2026-12-26
-- [ ] Giữ nút và bấm nút: Jotaro ô 1, DIO ô 2, cả phím lẫn nút cảm ứng, một người và hai người. Bấm nhanh vẫn ra Ora Ora Rush, Checkmate (ra lúc thả nút); giữ lúc sắp hồi xong; đổi chiêu giữa lúc giữ; Giorno ô 4 vẫn như cũ.
-- [ ] Judge: xem từng khung lấy đà, lao tới, một tay giữ cổ một tay đấm, kéo tay lấy đà, đấm mạnh, thu về; hướng trái và phải, chếch lên; tay có nắm đúng cổ không. Tầm đánh đúng hình. Đủ 55 sát thương.
-- [ ] Judge không bị cắt: ăn đấm nặng, thiên thạch, đạn, bẫy map giữa chừng; Westwood túm; hết máu thì vẫn thua. Hụt thì hở, đánh được.
-- [ ] Judge với: đối thủ đứng sát, đang bay, bị nhốt tường, đang ghim cứng, Ringo True Man's World, Josuke lái xe, linh hồn tách ra, đối thủ còn ít máu, sát mép vực, sát vách; tung lúc dừng thời gian; Ringo tua giữa chừng.
-- [ ] Judge trên Super Fly (cột dội), Bohemian Rhapsody (đấm nhân vật truyện), Cape Canaveral (map xoay lúc đang giữ), CAIRO BRIDGE (map dừng lúc đang giữ).
-- [ ] Muda Knife: DIO hô MUDA không ngắt tới đúng lúc dao rời tay; chính DIO cầm và ném, The World không hiện (cả lúc giữ nút), bấm nhanh Checkmate thì The World vẫn ném;
-- [ ] Muda Knife: hô, ngắm lại, co tay, ném, thu về; 50 sát thương, đánh bay; đòn nhẹ không cắt, đòn mạnh cắt thì tiếng hô tắt; Sale ghim, cột Super Fly dội; lúc dừng thời gian dao treo, mỗi lần dừng một lần.
-- [ ] Donut: lúc nói The World quay cùng hướng DIO, tới sau lưng đối thủ mới quay về lưng họ; thử cả đối thủ quay mặt về DIO lẫn quay lưng, DIO đứng hai bên.
-- [ ] Donut: DIO nói xong The World mới bay; The World rụt tay về kịp trước khi hết dừng; bị phá thì tiếng nói tắt; hết dừng kêu tiếng nổ mới.
-- [ ] Máy: Jotaro có dùng Judge, DIO có dùng Muda Knife và Donut; đo lại tỉ lệ thắng của hai người (Donut dài hơn, có thêm hai chiêu mạnh).
+- [ ] 📱 Nút cảm ứng: giữ và bấm nhanh ô 1 của Jotaro, ô 2 của DIO có bị nhầm không (bằng phím thì đã thử, đúng cả hai người).
 - [ ] Người dùng nghe: Giorno gọi Gold Experience ở Root Surge, Life Giver, Self Heal; USELESS!, Useless Rush, Sensory Overload vẫn chỉ hô MUDA.
 - [ ] Người dùng nghe: Judge (đấm liên hoàn, câu nói, cú đấm mạnh), Muda Knife (hô, trúng), Donut (câu nói, đấm, nổ), Inhale; có đúng đoạn, đúng lúc không. Claude chọn đoạn bằng cách soi phổ, chưa nghe.
 
-## Đá Rubble Lock không chặn vật bay, 2026-12-26
-- [ ] Đạn, dao, thiên thạch (cả khổng lồ), mảnh kính bay xuyên qua đá đang treo và vẫn trúng Sale; đá không vỡ. Đá rơi vẫn trúng đối thủ, đủ 12.
-- [ ] Máy cầm Sale vẫn dùng Rubble Lock; đo lại tỉ lệ thắng của Sale trước Ringo, Westwood, DIO (mất phần chặn đạn).
-
 ## Map DIO'S CASTLE, 2026-12-27
-- [ ] DIO'S CASTLE: từng nhân vật đánh văng đối thủ ra ngoài bằng chiêu thật của họ; Donut, Judge, thiên thạch, xe máy, đòn lúc dừng thời gian; Josuke đang lái xe, người đang bị khoá hay ghim bị văng.
-- [ ] DIO'S CASTLE: Ringo tua lúc đối thủ đang văng, vừa văng xong; GIMMICKS OFF thì không văng ra.
-- [ ] DIO'S CASTLE: trang chỉnh số có nút Thông số map, đổi `hp`, `wide` thì trận đổi theo.
-- [ ] DIO'S CASTLE: máy đấu máy nhiều trận (200 trận mỗi cặp trên GitHub) xem độ dài trận, tỉ lệ thắng; Sale đang thắng rất ít.
 - [ ] 📱 DIO'S CASTLE: vào trận không bị chờ lâu, lửa cháy và lúc camera lùi xa không giật.
 - [ ] 📱 Màn chọn map giờ xếp 5 ô một hàng: chạm đúng ô, chữ đọc được trên điện thoại.
 
 ## Map PHILADELPHIA SEASIDE, 2026-12-26
-Đã thử nhanh trong trận thật: vách dựng, chặn người đi vào, ORA!, Ora Ora Rush, Star Finger, Kinetic Punch, Kinetic Barrage, DORA!, Dorarara Rush, xe Josuke, Checkmate, súng Ringo, Boot Kick, Guard Toss, Deadlock, Root Surge đánh vào vách. Còn lại:
-- [ ] PHILADELPHIA SEASIDE: màn chọn map đủ 8 ô, ảnh nhỏ đúng, chữ không tràn.
-- [ ] PHILADELPHIA SEASIDE: Gyro chạy tới mép thì chồm lên quay đầu; dừng, dựng vách, tắt vách, chạy tiếp; hai bên mép map đều được. Johnny chạy ở lớp cuối, sau sóng và cây, chân sát mép đất xa; tới mép map quay đầu vẫn đúng lớp.
-- [ ] PHILADELPHIA SEASIDE: vách sáng nhỏ dưới chân ngựa đứng lại khoảng 5 giây rồi mờ dần, liền nhau không hở, cả lúc ngựa quay đầu chạy lại; Ringo tua thì vách cũng tua theo.
+Phần luật, máy và hình đã thử hết 2026-12-27. Còn lại cần điện thoại thật:
 - [ ] 📱 PHILADELPHIA SEASIDE: hai người đứng ở hai góc map thì phần dưới là biển, không trống, không giật.
 - [ ] 📱 PHILADELPHIA SEASIDE: nước vẽ mới hiện đủ, vào trận không bị chờ lâu.
 - [ ] 📱 PHILADELPHIA SEASIDE: dải vách sáng dài sau chân ngựa không làm giật máy.
-- [ ] PHILADELPHIA SEASIDE: người trong khoang bước ra được, không vào lại được; nhảy, Blink của DIO, đi trong lúc dừng thời gian cũng không vào được; bị đánh bay ra khỏi khoang được.
-- [ ] PHILADELPHIA SEASIDE: bị đánh bay từ ngoài đập vào vách thì dính lại, mất 5 máu.
-- [ ] PHILADELPHIA SEASIDE: người trong khoang ra đòn (từng nhân vật, cả bắn súng, gọi thiên thạch) thì vách nhấp nháy tới lúc thu đòn, lúc đó đòn từ ngoài trúng được; đòn từ trong ra ngoài bình thường.
-- [ ] PHILADELPHIA SEASIDE: Meteor Call, Giant Meteor, Judge, dao và đá đã ghim rồi thả, mảnh tường, tim kính, xe không người lái chạm vách; Donut và đòn đánh lúc dừng thời gian nhắm vào người trong khoang.
-- [ ] PHILADELPHIA SEASIDE: chuyển trúng ếch (đang bám ngực, đang ở dưới đất) và rễ của Giorno thì người đánh chịu. Đòn kết liễu tự chuyển trúng mình thì đối thủ thắng.
-- [ ] PHILADELPHIA SEASIDE: hai người đứng hai bên khoang, cả hai cùng ở trong khoang (đánh nhau bình thường), đang khoá cổ lúc vách dựng, đang bị nhốt tường lúc vách dựng.
-- [ ] PHILADELPHIA SEASIDE: Ringo tua lúc vách đang đứng, đang dựng, vừa tắt. GIMMICKS OFF thì Gyro vẫn chạy, không có vách.
-- [ ] PHILADELPHIA SEASIDE: máy đứng ngoài không đánh vào vách, lùi ra chờ, đánh lúc nhấp nháy; máy đấu máy nhiều trận xem có lỗi và tỉ lệ thắng.
-- [ ] Các map khác: ward trong applyHit không đổi gì; tắt GIMMICKS ở mọi map vẫn như cũ.
 - [ ] 📱 Độ mượt lúc khoang đang dựng và Gyro đang chạy.
 
-## Trang chỉnh số: bảng nổi, 2026-12-27
-
-- [ ] Trang chỉnh số: đổi số trong Thông số map ở từng map thì trận đổi theo ngay; Lưu vào file ghi đúng file map, chú thích giữ nguyên, trang không tự tải lại.
-- [ ] Trang chỉnh số: Luật chung và Thông số map mở cùng lúc, kéo dời, đóng; đang gõ số trong bảng thì phím không điều khiển nhân vật.
-- [ ] Cơ chế của cả 6 map cũ và mới chạy như trước sau khi gom số (Pucci, cột thép và dội đòn, Chariot Requiem, nhân vật truyện, mưa dao, khoang ánh sáng).
-
 ## Bốn map nới ra 4800, 2026-12-27
-Hình đã soát trong trận (hai góc xa nhất, sát hai mép, giữa, trên cao, màn dài, ảnh nhỏ, bốn mặt Cape Canaveral). Còn phải chơi:
-- [ ] CAPE CANAVERAL: Pucci đi hết mặt dài mất khoảng 25 giây, xem map xoay có quá thưa không (số `speed`); lúc xoay không hở, người rơi từ đầu này sang đầu kia không quá lâu; đòn, bẫy xoay theo đúng chỗ.
-- [ ] CAPE CANAVERAL chia đôi màn hình (mặt nhà làm sàn, cách nhau hơn 1300 theo chiều dọc; người 1 bên trái, người 2 bên phải): chơi thật xem có rối mắt không, tách nhập có nhiều quá không; tạm dừng, hết trận, Ringo tua lúc đang tách.
+Phần luật, chỗ đứng, máy đã thử hết 2026-12-27. Còn phải chơi:
+- [ ] CAPE CANAVERAL: người chơi thấy map xoay có quá thưa hay quá dày không (số `speed`; đo được: xoay ở giây 13, 23, 55, 65, 96, 107, 138, 148).
+- [ ] CAPE CANAVERAL chia đôi màn hình: chơi thật xem có rối mắt không, tách nhập có nhiều quá không.
 - [ ] 📱 Độ mượt lúc đang chia đôi màn hình (cảnh vẽ hai lần).
-- [ ] SUPER FLY: Toyohiro đu dây tới tảng đá hai bên, ngồi, xuống đi bộ về không xuyên đá; đứng lên, trèo sáu tảng đá và hai vách đất; đá chặn vật bay; đòn dội lại từ cột vẫn đúng.
-- [ ] COLOSSEUM: Chariot Requiem hiện gần hai người; đi hết các bậc, tường, mái mới không kẹt; cảnh xoá thời gian phủ kín màn hình ở sát mép map.
-- [ ] BOHEMIAN RHAPSODY: ba nhóm truyện mở sách gần người chơi ở cả hai đầu map; đứng lên hiên, nóc, ban công mới; người nền đi hết map không biến mất giữa chừng.
-- [ ] CLASSIC rộng 4800 và khoảng cách vào trận gấp đôi ở mọi map: người đánh gần có quá khó áp sát tay tầm xa (Ringo, Westwood) không; đo lại tỉ lệ thắng, số cũ đo trên sân 1600 không còn đúng.
-- [ ] Máy ở cả bốn map: tìm được nhau khi ở hai đầu, không kẹt trước tảng đá hay tường mới.
+- [ ] Mọi map rộng 4800 và khoảng cách vào trận gấp đôi: chơi thật xem người đánh gần có quá khó áp sát Ringo, Westwood không (tỉ lệ thắng mới ở design/can-sua.md).
 - [ ] 📱 Độ mượt và thời gian vào trận của bốn map trên điện thoại tầm trung.
 
 ## Đập vào mép màn hình, 2026-12-27
-- [ ] Đập tường hay mép màn hình: dính nửa giây rồi mới rơi (số stickWall ở Luật chung), camera đứng yên hẳn trong lúc dính; đập đất vẫn như cũ. Xem đối thủ đánh tiếp người đang dính có quá dễ không.
-- [ ] Sau cú đập vào tường hay mép màn hình: lúc rơi xuống camera trôi chậm, nhanh dần về như thường, không kéo vọt ra; đối thủ chạy đi xa thì vẫn thấy cả hai (số CAM_SLOW, CAM_SLOW_MS trong GameScene.js).
-- [ ] Bị đòn mạnh đánh văng nhanh (ít máu, Judge, True Man's World, Westwood quăng) ở giữa map: camera đứng yên ngang, người đập vào mép trái hay phải, dính lại, nứt, mất 5 máu, rồi camera chạy tiếp êm, không giật.
-- [ ] Đòn yếu hơn hay bay không tới mép: camera chạy như cũ, không đập. Xem có đập quá nhiều hay quá ít không (số edgeSpeed ở Luật chung, 99 là tắt).
-- [ ] Đòn kết liễu: dính ở mép màn hình rồi mới gục; mất 5 máu vì đập mép mà hết máu thì thua đúng người.
-- [ ] Vết nứt nằm sát mép màn hình, camera đi hay lùi xa thì vẫn ở mép.
-- [ ] Hết dừng thời gian rồi văng, Ringo tua lúc đang bay tới mép, Kraft Work ghim giữa đường, map Cape Canaveral xoay và chia đôi màn hình: camera không bị đứng luôn.
-- [ ] DIO'S CASTLE: dưới 50 máu bay về phía ban công thì vẫn văng ra ngoài. PHILADELPHIA SEASIDE: gặp vách sáng trước thì đập vào vách.
-- [ ] Đập mép màn hình ở mọi map, máy đấu máy nhiều trận xem có lỗi và tỉ lệ thắng có lệch không.
-
-## Đi ngang trước bục thấp không còn khom, tõa chân (src/gait.js), 2026-12-27
-Đã sửa, CHƯA lên web. Trước đây mã bước chân dò mặt đất từ giữa thân nên lấy nhầm mặt bục.
-- [ ] Colosseum: đi, chạy, dừng ngang trước hai bệ tường thấp, phiến đá đổ, bậc thấp nhất của trụ bậc thang: dáng như trên đất trống.
-- [ ] Nhảy lên các bục đó rồi đi, dừng, đi ra mép, tụt xuống: chân vẫn đặt đúng mặt bục, không với xuống dưới.
-- [ ] Super Fly (đá), Bohemian Rhapsody (thùng rác, xe), Cape Canaveral lúc xoay: dáng đi bình thường.
+- [ ] Đập tường hay mép màn hình: dính nửa giây rồi rơi; xem đối thủ đánh tiếp người đang dính có quá dễ không (số stickWall ở Luật chung).
+- [ ] Sau cú đập: lúc rơi xuống camera chạy lại có êm mắt không (số CAM_SLOW, CAM_SLOW_MS trong GameScene.js).
+- [ ] Xem có đập mép màn hình quá nhiều hay quá ít không (số edgeSpeed ở Luật chung, 99 là tắt).
 
 ## Tiếng Kraft Work, Giorno, DIO chiêu 4 rồi 3, 2026-12-27
-Làm xong, CHƯA lên web. Máy đã soi phổ, chưa ai nghe bằng tai.
+Máy đã soi phổ, chưa ai nghe bằng tai.
 - [ ] Giorno, Useless Rush trúng: loạt đấm nghe nặng, đã tai, không còn như gió; cú cuối trầm và to; trượt thì chỉ có giọng hô. USELESS! trúng cũng kêu tiếng nặng đó.
 - [ ] Sale: tiếng gọi đúng là "Kraft Work!", không cụt đầu cuối; kêu lúc bắt đầu Kinetic Barrage và Release, không lấn tiếng búng tay.
 - [ ] DIO: dừng thời gian rồi bấm chiêu 3 ngay: hô hết "Toki yo tomare" mới nói câu Donut, The World bay ra đúng lúc, đấm kịp trước khi hết dừng. Bấm muộn (sau khi hô xong) thì như cũ.
 
 ## Map AIR SUPPLENA ISLAND, 2026-12-27
-Hình đã tự soát trong trận. Đã chạy thử bằng máy: đứng chông 2 giây mất 10 máu, nhảy lên hay lên bờ thì ngừng, hết máu thì thua, bị nện xuống chông không mất thêm; 9 trận máy đấu máy đều xong, đều qua được hố.
-- [ ] Nhảy lên từng chỗ đứng: hai tường gãy, bệ đá, hai vai và đỉnh cổng vòm, ban công và gờ tầng hai của tháp, bậc tường bên phải.
-- [ ] Xuống hố, đi qua, trèo hay nhảy lên lại ở cả hai mép hố; bị đánh bay xuống hố, đập vào mép hố.
+Phần luật, chỗ đứng, tỉ lệ thắng đã thử hết 2026-12-27.
 - [ ] Tự chơi với máy: máy đợi ở mép có hợp lý không, có đứng lì quá lâu không.
-- [ ] Chông với từng chiêu: xe máy, hoá sói, tách hồn, bị khoá, tua thời gian (máu và vết máu lùi lại), dừng thời gian (không mất máu).
-- [x] 👂 Tiếng đi trên chông (`spike_stab`, `spike_stab2`): đúng hai tiếng sau tiếng Hamon (1:38,0 và 1:39,0 của file spike walk): người dùng nghe, đã duyệt 2026-12-27.
-- [ ] GIMMICKS OFF: đứng trên chông không mất máu.
-- [ ] Tỉ lệ thắng các cặp trên map này (chưa đo).
 - [ ] 📱 Độ mượt và độ nét trên điện thoại tầm trung.
 
 ## Jotaro hô Star Platinum!, 2026-12-27
 - [ ] Người dùng nghe: giữ nút 1 (Judge) và chiêu 4 (Star Platinum: The World) thì Jotaro hô "Star Platinum!" lúc lấy đà; đúng câu không (Claude chọn đoạn bằng cách soi phổ), to nhỏ vừa không, có bị tiếng dừng thời gian hay loạt đấm Judge lấn không.
-- [ ] Judge và chiêu 4: chỉ nghe một tiếng Stand hiện ra (nằm sẵn trong tiếng hô), chiêu khác vẫn kêu tiếng Stand hiện ra như cũ.
-- [ ] CAIRO BRIDGE: người bay trên trời vẫn hiện đúng (đổi cách vẽ lớp `under`).
+- [ ] Judge: đang nghe HAI tiếng Stand hiện ra (lỗi, ghi ở design/can-sua.md), sửa xong thì thử lại. Chiêu 4 đã đúng một tiếng.
+
+## Dáng đi của Pucci và C-MOON, 2026-12-27
+- [ ] Người dùng xem trên Cape Canaveral: Pucci bước có giống anime không, chân có trượt trên sàn không, lúc dừng và lúc bước qua góc có giật không.
 
 ## Aura của Pucci, 2026-12-27
-- [ ] CAPE CANAVERAL: aura xanh lá quanh Pucci và C-MOON lúc đi, đứng, quay đầu, bước lên mặt kế, map đang xoay; lúc dừng thời gian thì lửa đứng yên.
 - [ ] 📱 CAPE CANAVERAL: thêm aura có giật máy không, nhất là lúc chia đôi màn hình.
 
 ## Tiếng đổi trọng lực ở Cape Canaveral, 2026-12-27
 - [ ] Người dùng nghe: Pucci gọi "C-MOON!" lúc sắp bước lên mặt kế, tiếng nổ rền trúng lúc map xoay; to nhỏ vừa không.
-- [ ] Dừng thời gian giữa tiếng thì im, chạy lại thì kêu tiếp; Ringo tua lại lúc map sắp xoay hay vừa xoay thì tiếng vẫn khớp; trận kết thúc trước khi map xoay thì tiếng tắt.
 
 ## Tiếng Love Train ở Philadelphia Seaside, 2026-12-27
 - [ ] Người dùng nghe: vách sáng to bắt đầu mọc thì tiếng rền bùng lên, kéo tới lúc vách tắt, không có giọng gọi (người dùng bảo bỏ); to nhỏ vừa không, có lấn tiếng đánh nhau không.
-- [ ] Dừng thời gian lúc vách đang đứng thì tiếng im rồi kêu tiếp đúng chỗ; Ringo tua thì tiếng khớp lại; GIMMICKS OFF thì không có tiếng.
 
 ## Love Train: dừng thời gian và người trong khoang, 2026-12-27
-- [ ] Dừng thời gian rồi đánh vào vách (đấm, liên hoàn, dao, Donut, Star Finger, Judge): hiện MISFORTUNE!, đòn dồn lại, hết dừng thì nổ; nhìn có rõ không. Đã chạy mô phỏng cho DIO: đúng.
-- [ ] Donut vào người trong khoang: bụng họ không hiện lỗ thủng.
-- [ ] Người trong khoang không ra đòn thì không mất máu trong mọi trường hợp; cả hai ở ngoài thì vẫn bốc ngẫu nhiên.
+- [ ] Người dùng xem: dừng thời gian rồi đánh vào vách, chữ MISFORTUNE! và đòn dồn lại nhìn có rõ không (máy đã thử: chạy đúng).
+
+## Okuyasu Nijimura, 2026-12-27
+Máy đã test hết phần luật: từng chiêu, mất tay chân với cả 8 người, tua, dừng thời gian, 9 map, 4 mức khó, trang chỉnh số. Chỗ chờ người dùng quyết: design/can-sua.md. Còn phải nghe, chơi thử:
+- [ ] Người dùng chơi thử: Erase Rush có thoát được không, đạn bay thấp ngang chân vẫn trúng có thấy hợp lý không.
+- [ ] Người dùng nghe: Erase Rush khớp loạt quẹt, bị cắt thì tắt; Stomp Rush (tiếng hét, cú đấm, loạt giẫm, cú đá) khớp hình, đấm hụt không kêu tiếng giẫm.
+- [ ] Người dùng xem: Erase, Erase Rush, Space Pull, Teleport giờ Okuyasu ghì hai tay ngang hông, không giơ tay theo The Hand (đã soát hình lúc quay phải); xem thêm lúc quay trái, lúc vừa đi vừa lấy đà.
+- [ ] Người dùng nghe: tiếng mượn tạm (quẹt, giẫm, mất tay, mọc lại) có hợp không.
+- [ ] 📱 60 hình mỗi giây lúc quẹt, lúc Space Pull, Teleport, lúc map có nhiều hố, lúc cả hai có aura.
+- [ ] 📱 Ô 1, ô 3 trên điện thoại: bấm và giữ có bị nhầm không.
+
+## Vùng trúng khớp với hình, 2026-12-27
+- [ ] Người dùng chơi thử: đạn bay thấp ngang chân giờ lọt qua loạt đấm dễ hơn, có thấy hợp lý không.
+
+## Inhale làm choáng, 2026-12-27
+Máy đã đo: đối thủ đứng im thì Ora Ora Rush, Star Finger, Judge nối đều trúng; họ chạy và nhảy ra thì chỉ Star Finger trúng.
+- [ ] Người dùng chơi thử: có quá mạnh không.
+
+## Thiên thạch giữ hình vệt sáng, 2026-12-27
+- [ ] 📱 Release nhiều viên trúng cùng lúc có giật không (5 viên cùng trúng: cả trận khựng nửa giây).
+
+## Hồi chiêu của hai chiêu chung nút, 2026-12-27
+- [ ] Số hồi người dùng đã duyệt 2026-12-27: Muda Knife 14 giây, Self Heal 15 giây, Teleport 6 giây. Máy cầm DIO, Giorno, Okuyasu chưa đo lại tỉ lệ thắng.
+
+## Tạo dáng, 2026-12-27
+- [ ] Người dùng xem: thắng lúc đang lái xe máy thì xe dừng hẳn, tháo rời, Josuke xuống đất rồi tạo dáng (Claude tự chọn cách này).
+- [ ] 📱 60 hình mỗi giây lúc cả hai cùng tạo dáng có aura.
+- [ ] Câu nói lúc tạo dáng: cả 8 nhân vật đứng yên 3 giây thì nói đúng câu của mình, độ to vừa; bấm phím hay bị đánh giữa câu thì tắt ngay; đứng yên lại 3 giây thì nói lại từ đầu.
+- [ ] Câu nói lúc thắng trận: có nghe rõ, không bị cắt; chọn trận mới hay về menu giữa câu thì tắt. Ringo chỉ có câu nói, không lẫn đoạn nhạc phía sau.
+
+## Sửa máy, 2026-12-27
+Đã đo bằng máy đấu máy (hơn 4.200 trận, 9 map, không lỗi). Còn phải xem bằng mắt:
+- [ ] Chơi với máy DIO, chạy thật xa lúc nó dừng thời gian: nó phải chạy lại rồi Donut, đấm hay ném dao, không đứng im. Bản thật có thêm câu hô nên Donut ra muộn hơn bản đo.
+- [ ] Máy DIO hô Muda Knife: chỉ khi ở xa hay lúc mình đang hở.
+- [ ] Máy Sale, DIO, Josuke bước vào rồi mới đấm liên hoàn: trông tự nhiên, không đấm vào khoảng không.

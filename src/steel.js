@@ -1,5 +1,6 @@
 // Hoá thép từng bộ phận (map Super Fly): lan từ bàn chân lên, đầu là phần cuối cùng.
-import { begin, drawBody, rigOf } from './figures/core.js';
+import { begin, drawBody } from './figures/core.js';
+import { cutRig } from './cutrig.js';
 import { LOOKS } from './figures/index.js';
 import { tintOf } from './draw.js';
 
@@ -36,7 +37,7 @@ export function drawSteel(g, p, look, k) {
     };
   };
   begin(g, p.hip.x, p.face); // rigOf cần biết hướng mặt trước
-  const R = rigOf(p, fig);
+  const R = cutRig(p, fig);
   const arm = (a, part) => ({ ...a, U: tag(a.U, part), L: tag(a.L, part), W: tag(a.W, part) });
   const leg = (a, side) => ({ ...a, U: tag(a.U, 'thigh' + side), L: tag(a.L, 'shin' + side), F: tag(a.F, 'shin' + side) });
   const rig = {

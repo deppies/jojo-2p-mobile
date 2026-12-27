@@ -6,7 +6,8 @@
 
 import { TUNE as RULES } from '../rules.js';
 import Phaser from 'phaser';
-import { S, begin, drawBody, rigOf } from '../figures/core.js';
+import { S, begin, drawBody } from '../figures/core.js';
+import { cutRig } from '../cutrig.js';
 import { LOOKS } from '../figures/index.js';
 import { tintOf } from '../draw.js';
 import { FALL_Y } from '../terrain.js';
@@ -18,7 +19,7 @@ import { aiOf } from '../aisense.js';
 import { sureRush } from '../comsharp.js';
 import { punchedAt } from '../deflect.js';
 import { sfx } from '../audio/sfx.js';
-import { flurryLine, gapTo, inFlurry, mix, out3, punchImpact, seg, standLegs, startFlurry, stepFlurry, unit } from '../flurry.js';
+import { flurryZone, inFlurry, inZone, mix, out3, punchImpact, seg, standLegs, startFlurry, stepFlurry, unit } from '../flurry.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const Wrap = Phaser.Math.Angle.Wrap;
@@ -74,8 +75,8 @@ export const TUNE = {
     hits: 15, // số cú tính sát thương
     damage: 2, // sát thương mỗi cú (15 cú là 30)
     knock: 17, // lực hất văng của cú cuối
-    reach: 150, // với tới bấy nhiêu, tính từ thân Sale
-    half: 46, // vùng đấm rộng mỗi bên
+    reach: 176, // nắm đấm xa nhất với tới bấy nhiêu, tính từ người dùng Stand; bằng hình loạt đấm
+    half: 58, // nửa bề rộng mảng nắm đấm ở trước mặt Stand; bằng hình loạt đấm
     walk: 0.3, // lúc đấm: tốc độ đi nhân với số này
     turn: 400, // đẩy joystick lúc đang đấm: loạt đấm xoay theo nhanh bấy nhiêu (độ mỗi giây; 180 là quay ngược lại); cú cuối thì chốt hướng
     lag: 260, // thu tay (ms)
@@ -418,7 +419,7 @@ function stepTap(f, scene, now, dt) {
     const o = f.torso.position;
     showReach(scene, { c: [o.x, o.y - 30, TUNE.tap.range], k: 'range' }); // mép vật đang ghim lọt vào vòng này thì Kraft Work tự gõ
   }
-  if (shot) p = now - kw.shotFrom >= LIFT * 0.5 ? shot : null;
+  if (shot) p = !scene.over && now - kw.shotFrom >= LIFT * 0.5 ? shot : null; // thắng rồi: thôi gõ
   else if (free) {
     let best = Infinity;
     for (const q of scene.projectiles) {
@@ -452,8 +453,7 @@ function stepTap(f, scene, now, dt) {
 // ---------- Kinetic Barrage ----------
 // GameScene.checkStandHits gọi mỗi khung lúc Sale đang đấm: chặn vật bay, gõ vật đang ghim; đánh người thì ở src/flurry.js
 export function stepBarrage(scene, f, now) {
-  const { half } = TUNE.barrage;
-  const [a, b] = flurryLine(f);
+  const zone = flurryZone(f);
   // Vật bay lọt vào vùng đấm thì bị ghim
   for (const p of scene.projectiles) {
     if (p.dead || p.pinned || p.star || isRubble(p) || scene.ownLoose(f, p)) continue;
@@ -465,7 +465,7 @@ export function stepBarrage(scene, f, now) {
   }
   stepFlurry(scene, f, now, () => {
     for (const p of scene.projectiles) {
-      if (mine(f)(p) && !isRubble(p) && gapTo(p, a, b) < half + p.r + 8) tapOn(p, f, TUNE.tap.gap);
+      if (mine(f)(p) && !isRubble(p) && inZone(p, zone, p.r + 8)) tapOn(p, f, TUNE.tap.gap);
     }
   });
 }
@@ -973,7 +973,7 @@ export function drawPinned(g, p, look, pins) {
   const back = p.face >= 0 ? 'L' : 'R';
   const has = (part) => pins.some((n) => n.part === part);
   const rig = () => {
-    const R = rigOf(p, fig);
+    const R = cutRig(p, fig);
     const limb = (a, part, side) => {
       const v = has(part + side);
       if (v && a.W) caps.push(a.L);
@@ -1056,7 +1056,7 @@ function salePlan(me, foe, gap, now, scene) {
   const storm = !!aiOf(foe).storm?.(foe); // đối thủ đang xả đạn: đấm liên hoàn chặn hết
   if (me.sharp && ready(0) && !storm && gap < 200) {
     if (sureRush(me, foe, TUNE.barrage)) return { slot: 0, odds: 0.5, now: true };
-  } else if (ready(0) && ((gap < 135 && Math.abs(dy) < 80) || (storm && gap < 420))) return { slot: 0, odds: storm ? 0.5 : stuck ? 0.2 : 0.06, now: storm };
+  } else if (ready(0) && ((gap < 190 && Math.abs(dy) < 80) || (storm && gap < 420))) return { slot: 0, odds: storm ? 0.5 : stuck ? 0.2 : 0.06, now: storm }; // từ 190 là chọn rồi tự bước vào cho vừa tầm
   if (ready(3) && !rocks && gap < TUNE.rubble.range) return { slot: 3, odds: 0.035 };
   return null;
 }

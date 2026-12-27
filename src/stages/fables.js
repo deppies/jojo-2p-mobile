@@ -151,7 +151,7 @@ function struck(r, s, q, circles) {
     const a = f.attack;
     if (a.finger) a.done = true; // Star Finger đâm một mục tiêu thôi
     if (a.kinetic) a.spent = true; // Kinetic Punch trúng nhân vật truyện thì thôi, không đặt bẫy phía sau
-    if (fresh(`a${i}:${a.start}:${a.flurry ? a.beat : ''}`)) // đấm liên hoàn: mỗi cú tính một lần
+    if (fresh(`a${i}:${a.start}:${a.flurry || a.oku === 'scrub' ? a.beat : ''}`)) // đấm liên hoàn: mỗi cú tính một lần
        return blow(f.face, a.rush ? TUNE.folk.plain : a.damage || TUNE.folk.plain);
   }
   // Xe máy của Josuke đâm: mỗi giây tính một lần

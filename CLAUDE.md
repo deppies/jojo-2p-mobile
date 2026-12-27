@@ -29,7 +29,7 @@ Phaser 3 + Matter.js, JavaScript, Vite, PWA, Capacitor. Nghĩa các từ: GLOSSA
 | Người dùng bảo test | design/chi-tiet/cach-test.md, design/can-test.md |
 | Trello, GIF chiêu | design/chi-tiet/trello.md |
 
-Tên file nhân vật: westwood, sale, ringo, jotaro, dio, josuke, giorno.
+Tên file nhân vật: westwood, sale, ringo, jotaro, dio, josuke, giorno, okuyasu.
 
 ## Luật thiết kế không được phá
 - KHÔNG tự nhắm (trừ vài chiêu ghi ở dieu-khien.md), KHÔNG tự quay mặt về đối thủ.

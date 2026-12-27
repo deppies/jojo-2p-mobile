@@ -714,7 +714,7 @@ export const superfly = {
   spawns: [1760, 3040],
   ground: [[0, BANK], [BL, BANK], [BL, FLOOR], [BR, FLOOR], [BR, BANK], [W, BANK]],
   plats: [
-    ...DECKS.map((y) => spot(CX, y, half(y) * 2 - 16)),
+    ...DECKS.map((y) => ({ ...spot(CX, y, half(y) * 2 - 16), hard: true })), // hard: Erase của Okuyasu không xoá được, cột dội lại
     ...ROCKS.map(({ x, w, h }) => ({ ...spot(x, FLOOR - h, w), thick: h })), // đá: vật đặc, chặn vật bay
   ],
   far,

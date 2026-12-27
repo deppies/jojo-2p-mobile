@@ -39,6 +39,7 @@ export const TUNE = {
     kick: 92, // đá
     barrage: 96, // đấm liên hoàn
     finger: 300, // Star Finger
+    erase: 180, // Erase của Okuyasu
   },
 };
 const TOP = -600;
@@ -165,7 +166,7 @@ function catchBlows(r, s, dt) {
     const w = s.swing[i];
     if (w && !(a && a.no === w.no && scene.now < a.until)) {
       // Hết cú đánh: không trúng đối thủ thì là trúng cột
-      if (foe.hp >= w.foeHp) s.echo.push({ x: w.x, y: w.y, ux: w.ux, uy: w.uy, ms: TUNE.echo.ms, damage: w.damage, move: w.move, hits: w.hits });
+      if (foe.hp >= w.foeHp) s.echo.push({ x: w.x, y: w.y, ux: w.ux, uy: w.uy, ms: TUNE.echo.ms, damage: w.damage, move: w.move, hits: w.hits, erase: w.erase });
       s.swing[i] = null;
     }
     const tip = !s.swing[i] && tipOf(f, scene.now);
@@ -175,7 +176,7 @@ function catchBlows(r, s, dt) {
     sfx(scene, 'steel_hit', at.x);
     const [dx, dy] = [f.x - tip.x, f.torso.position.y - 20 - tip.y]; // ngược hướng đánh
     const n = Math.hypot(dx, dy) || 1;
-    s.swing[i] = { no: a.no, ...at, move: a.flurry ? 'barrage' : a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'rush' : 'punch', ux: dx / n, uy: dy / n, damage: a.flurry ? a.damage : Math.max(TUNE.arm.min, a.damage), hits: a.hits || 1, foeHp: foe.hp };
+    s.swing[i] = { no: a.no, ...at, move: a.erase ? 'erase' : a.flurry || a.oku === 'scrub' ? 'barrage' : a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'rush' : 'punch', ux: dx / n, uy: dy / n, damage: a.flurry || a.oku === 'scrub' ? a.damage : Math.max(TUNE.arm.min, a.damage), hits: a.hits || 1, foeHp: foe.hp, erase: a.erase ? 1 : a.limb || 0 }; // erase: Erase, Erase Rush của Okuyasu dội lại tới cú thứ mấy thì mất tay chân (0: không)
     scene.burst(at.x, at.y, 12, 0xffffff);
   });
   for (const v of s.arms) {
@@ -190,7 +191,7 @@ function catchBlows(r, s, dt) {
       const dir = Math.sign(v.ux) || 1;
       const last = beat === v.hits - 1;
       const k = last ? 9 : 0.8; // đấm liên hoàn: các cú đầu chỉ giữ chân, cú cuối mới hất văng
-      if (scene.hazard(f, { damage: v.damage, vx: v.ux * k, vy: v.uy * k - (last ? 4 : 0.5), dir, text: last ? 'REFLECTED!' : '', color: '#e3b8ff' })) v.hit[i] = beat + 1;
+      if (scene.hazard(f, { damage: v.damage, erase: !!v.erase && beat === v.erase - 1, vx: v.ux * k, vy: v.uy * k - (last ? 4 : 0.5), dir, text: last ? 'REFLECTED!' : '', color: '#e3b8ff' })) v.hit[i] = beat + 1;
     });
   }
   s.arms = s.arms.filter((v) => v.t < TUNE.arm.rise + TUNE.arm.hit + keep(v) + TUNE.arm.back);
@@ -202,7 +203,7 @@ function release(r, s, dt) {
     if ((e.ms -= dt) > 0) continue;
     if (e.move) {
       sfx(r.scene, 'steel_echo', e.x);
-      s.arms.push({ move: e.move, x: e.x, y: e.y, ux: e.ux, uy: e.uy, damage: e.damage, hits: e.hits || 1, t: 0, hit: [0, 0] });
+      s.arms.push({ move: e.move, x: e.x, y: e.y, ux: e.ux, uy: e.uy, damage: e.damage, hits: e.hits || 1, erase: e.erase, t: 0, hit: [0, 0] });
       continue;
     }
     const { scene } = r;
