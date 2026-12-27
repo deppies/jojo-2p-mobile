@@ -28,7 +28,7 @@ import { punchImpact, stepActing, stepFlurry } from './flurry.js';
 import { rainOwner } from './stages/kniferain.js';
 import { clearStop, drawStop, haltedInput, newStopArt, stashHit, stepStop } from './timestop.js';
 import { showReach } from './reach.js';
-import { addCrack, drawCracks, drawRibbons, stepCracks, stickTo } from './flight.js';
+import { addCrack, drawCracks, drawRibbons, facingEdge, stepCracks, stickTo } from './flight.js';
 import { TUNE as RULES } from './rules.js';
 import { sfx } from './audio/sfx.js';
 import { play } from './audio/engine.js';
@@ -57,6 +57,9 @@ const HITSTOP_LIGHT = 45;
 const HITSTOP_HEAVY = 85;
 const HITSTOP_PERFECT = 130;
 const EDGE = 24; // đạn và thiên thạch xuất hiện, khựng lại cách rìa map ít nhất bấy nhiêu (ngoài rìa thì camera không thấy)
+const CAM_FOLLOW = 130; // camera bám theo hai người nhanh cỡ nào (ms, lớn là chậm hơn)
+const CAM_SLOW = 1100; // vừa có người đập vào tường, mép màn hình: camera trôi chậm cỡ này...
+const CAM_SLOW_MS = 1500; // ...rồi nhanh dần về như thường trong bấy lâu
 const CAM_TURN_MS = 850; // map xoay vì trọng lực đổi chiều trong bao lâu
 
 // Màn đấu: 2 người que trên cùng một màn hình
@@ -193,6 +196,7 @@ export default class GameScene extends Phaser.Scene {
     this.split = newSplit(this);
     this.layer = 'world';
     this.cam = null;
+    this.camSlow = 0; // 1: camera đang trôi chậm nhất, giảm dần về 0
     this.camTurn = null;
     this.updateCamera(0);
     sfx(this, 'match_start');
@@ -314,8 +318,15 @@ export default class GameScene extends Phaser.Scene {
     const min = Phaser.Math.Clamp(width / viewW, 0.25, ZOOM_MAX); // map hẹp hơn màn hình thì lộ phần ngoài sân (stages/index.js)
     const zoom = Phaser.Math.Clamp(Math.min(width / dx, height / dy), min, ZOOM_MAX);
     const want = this.stage.camera ?? { x: (a.x + b.x) / 2, y: (Math.max(a.y, b.y) + top) / 2 - 20, zoom };
+    // Có người sắp đập vào mép màn hình: khung hình đứng yên theo chiều ngang cho tới lúc đập xong
+    if (this.fighters.filter((f) => facingEdge(f, this.now)).length && this.cam) Object.assign(want, { x: this.cam.x, zoom: this.cam.zoom });
     if (!this.cam || want.cut) this.cam = { x: want.x, y: want.y, zoom: want.zoom };
-    const k = 1 - Math.exp(-dt / 130);
+    // Đập vào tường: đang dính thì camera đứng yên hẳn, bắt đầu rơi xuống mới trôi từ từ, không kéo vọt ra. Có người lọt khỏi khung hình thì theo nhanh như thường
+    const stuck = this.fighters.some((f) => (f.stickFrom > 0 && f.stickSide) || this.slamFx?.some((q) => q.f === f && q.side));
+    if (this.rewind || this.camTurn || this.stage.camera) this.camSlow = 0;
+    else this.camSlow = stuck ? 1 : Math.max(0, this.camSlow - dt / CAM_SLOW_MS);
+    const lost = [a, b].some((p) => Math.abs(p.x - this.cam.x) > width / 2 / this.cam.zoom || Math.abs(p.y - this.cam.y) > height / 2 / this.cam.zoom - 60);
+    const k = this.camSlow === 1 ? 0 : 1 - Math.exp(-dt / (lost ? CAM_FOLLOW : Phaser.Math.Linear(CAM_FOLLOW, CAM_SLOW, this.camSlow)));
     for (const q of ['x', 'y', 'zoom']) this.cam[q] += (want[q] - this.cam[q]) * k;
     const c = this.cam;
     const hw = width / 2 / c.zoom;
@@ -469,12 +480,17 @@ export default class GameScene extends Phaser.Scene {
   }
 
   // Đập vào mặt phẳng ở (x, y) với tốc độ hit. side: tường bên trái (-1), bên phải (1), 0 là mặt đất hay trần.
-  // Đủ mạnh thì nứt, dính lại một nhịp, mất thêm máu; không thì chỉ dừng lại rồi rơi
-  smash(f, x, y, side, hit) {
+  // Đủ mạnh thì nứt, dính lại một nhịp, mất thêm máu; không thì chỉ dừng lại rồi rơi. view: mép màn hình chứ không phải tường
+  smash(f, x, y, side, hit, view) {
     if (hit < RULES.life.slamSpeed || this.now > f.slamUntil) return;
     f.slamUntil = 0;
+    if (side) {
+      // Dính tường cho đủ lâu, kể cả khi bay tới nơi thì đã hết choáng
+      f.flyFrom ||= this.now;
+      f.stunUntil = Math.max(f.stunUntil, this.now + RULES.hit.stickWall + 40);
+    }
     const up = f.flyY < 0 ? 1 : -1; // mặt đất thì hướng ra là lên trên
-    addCrack(this, x, y, -side, side ? 0 : up, hit);
+    addCrack(this, x, y, -side, side ? 0 : up, hit, view);
     sfx(this, 'slam', x);
     this.slamFx = [...(this.slamFx || []), { f, side }]; // dính lại ở khung sau (đang giữa bước vật lý)
     this.burst(x, y, 24, 0xffe0a0);
@@ -548,8 +564,8 @@ export default class GameScene extends Phaser.Scene {
   // Trả về kết quả của takeHit
   applyHit(attacker, target, atk, now) {
     if (frogGuard(this, attacker, target, atk, now)) return { damage: 0, redirected: true }; // ếch của Giorno đang bám ngực: dội lại người đánh
+    if (this.stage.ward(attacker, target, atk, now)) return { damage: 0, redirected: true }; // khoang sáng Love Train: đòn chuyển sang người khác, kể cả lúc dừng thời gian (stages/lovetrain.js)
     if (target.halted) return stashHit(this, attacker, target, atk); // đang bị dừng thời gian: đòn dồn lại, hết giờ mới nổ
-    if (this.stage.ward(attacker, target, atk, now)) return { damage: 0, redirected: true }; // khoang sáng Love Train: đòn chuyển sang người khác (stages/lovetrain.js)
     // Hệ số sát thương trong Settings (bản sao để không đổi số liệu gốc của chiêu)
     const mul = this.settings.dmgMul;
     if (mul !== 1) atk = { ...atk, damage: Math.max(1, Math.round(atk.damage * mul)) };
@@ -1317,6 +1333,7 @@ export default class GameScene extends Phaser.Scene {
       if (!this.rewind) {
         stopped = stepStop(this, now, dt);
         if (!stopped) this.stage.update(dt);
+        else this.stage.still(dt);
         this.fighters.forEach((f, i) => {
           const input = active && !this.over ? inputs[i] : null;
           if (f.halted) haltedInput(f, input, now);

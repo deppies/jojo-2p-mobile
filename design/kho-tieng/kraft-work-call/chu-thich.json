@@ -1,0 +1,11 @@
+{
+  "source": "tai-ve/kraft work call.mp3",
+  "about": "Người dùng đưa, 2026-12-27, chỉ chỗ gọi Stand ở phút 7:11. File dài gần 28 phút: mới cắt quanh chỗ đó, phần còn lại CHƯA cắt. Lời là đoán theo phổ.",
+  "clips": [
+    {"file":"kc-001.mp3","from":430.25,"to":432.62,"note":"GIỌNG Sale, đoán là ORE NO STAND, KRAFT WORK","used":""},
+    {"file":"kc-002.mp3","from":431.44,"to":432.62,"note":"GIỌNG Sale gọi tên Stand, đoán là KRAFT WORK","used":"kraft_call"}
+  ],
+  "game": [
+    {"name":"kraft_call","from":431.44,"to":432.62,"level":-6,"in":0.01,"out":0.06}
+  ]
+}

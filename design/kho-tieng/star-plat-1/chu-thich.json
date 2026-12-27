@@ -55,7 +55,7 @@
     {"file": "spa-051.mp3", "from": 116.55, "to": 117.37, "note": "một cú va chạm hay tiếng động bật mạnh; to, có nhạc hay tiếng nền trải hai bên; bật ở giây 0,02", "used": ""},
     {"file": "spa-052.mp3", "from": 117.37, "to": 118.63, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền", "used": ""},
     {"file": "spa-053.mp3", "from": 118.63, "to": 119.5, "note": "một cú va chạm hay tiếng động bật mạnh; rất to, ít nhạc nền; bật ở giây 0,02", "used": ""},
-    {"file": "spa-054.mp3", "from": 119.5, "to": 120.6, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": ""},
+    {"file": "spa-054.mp3", "from": 119.5, "to": 120.6, "note": "hô \"Star Platinum!\" (soi phổ khớp từng âm su-TAA-pu-ra-CHI-na, chưa nghe bằng tai); GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": ""},
     {"file": "spa-055.mp3", "from": 120.6, "to": 126, "note": "GIỌNG hô liên hoàn (đoán là ORA ORAORA), thường kèm loạt đấm phía dưới; to, ít nhạc nền", "used": ""},
     {"file": "spa-056.mp3", "from": 126, "to": 127.72, "note": "2 cú va chạm hay tiếng động bật mạnh; vừa, có nhạc hay tiếng nền trải hai bên; bật ở giây 0,36, 1,57", "used": ""},
     {"file": "spa-057.mp3", "from": 127.72, "to": 129.38, "note": "một cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 0,02", "used": ""},
@@ -81,7 +81,7 @@
     {"file": "spa-077.mp3", "from": 165.3, "to": 166.61, "note": "một cú va chạm hay tiếng động bật mạnh; rất to, ít nhạc nền; bật ở giây 0,02", "used": ""},
     {"file": "spa-078.mp3", "from": 166.61, "to": 167.45, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": ""},
     {"file": "spa-079.mp3", "from": 167.45, "to": 168.49, "note": "nhạc nền hay tiếng ngân; rất to, có nhạc hay tiếng nền trải hai bên", "used": ""},
-    {"file": "spa-080.mp3", "from": 168.49, "to": 169.53, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": ""},
+    {"file": "spa-080.mp3", "from": 168.49, "to": 169.53, "note": "hô \"Star Platinum!\" (soi phổ khớp từng âm su-TAA-pu-ra-CHI-na, chưa nghe bằng tai); câu bắt đầu 168,65, đuôi nằm ở spa-081; GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": ""},
     {"file": "spa-081.mp3", "from": 169.53, "to": 170.6, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": ""},
     {"file": "spa-082.mp3", "from": 170.6, "to": 173.1, "note": "tiếng nền, ầm hay gió; to, ít nhạc nền", "used": ""},
     {"file": "spa-083.mp3", "from": 173.1, "to": 174.6, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": ""},
@@ -113,7 +113,7 @@
     {"file": "spa-109.mp3", "from": 212.77, "to": 216.1, "note": "một cú va chạm hay tiếng động bật mạnh; rất to, ít nhạc nền; bật ở giây 3,26", "used": ""},
     {"file": "spa-110.mp3", "from": 216.1, "to": 220.08, "note": "GIỌNG hô liên hoàn (đoán là ORA ORAORA), thường kèm loạt đấm phía dưới; to, ít nhạc nền", "used": ""},
     {"file": "spa-111.mp3", "from": 220.08, "to": 222.33, "note": "một cú va chạm hay tiếng động bật mạnh; to, ít nhạc nền; bật ở giây 2,14", "used": ""},
-    {"file": "spa-112.mp3", "from": 222.33, "to": 223.51, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": ""},
+    {"file": "spa-112.mp3", "from": 222.33, "to": 223.51, "note": "hô \"Star Platinum!\" (soi phổ khớp từng âm su-TAA-pu-ra-CHI-na, chưa nghe bằng tai); GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": "stop_cast_jotaro, judge_call"},
     {"file": "spa-113.mp3", "from": 223.51, "to": 224.22, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": ""},
     {"file": "spa-114.mp3", "from": 224.22, "to": 226.4, "note": "tiếng nền, ầm hay gió; rất to, ít nhạc nền", "used": ""},
     {"file": "spa-115.mp3", "from": 226.4, "to": 227.54, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền", "used": ""},
@@ -159,6 +159,7 @@
     {"file": "spa-155.mp3", "from": 289.7, "to": 291.46, "note": "tiếng nền, ầm hay gió; vừa, ít nhạc nền", "used": ""}
   ],
   "game": [
+    {"name": "stop_cast_jotaro", "from": 222.36, "to": 223.56, "level": -6, "in": 0.02, "out": 0.12},
     {"name":"inhale","from":274.9,"to":277.28,"level":-7,"in":0.03,"out":0.1}
   ]
 }

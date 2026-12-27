@@ -50,7 +50,7 @@
 - Xem thêm lúc vẽ (đúng cảnh này): Lucy_Gyro.JPG (Lucy ngả trên tay Gyro, đầu ngửa ra sau), Gyro_vs_valentine (tia sáng toả từ đầu Lucy), Valentine_kills_gyro (áo đen bi xanh, gấu tay tím, vòng đen trên khuỷu, đệm gối sẫm).
 - Bản vẽ: src/figures/stick/gyro.js (drawGyro: Gyro, Lucy, Valkyrie), johnny.js (drawJohnny), horse.js (khung ngựa, nhịp phi, STRIDE: một vòng chân đi bấy nhiêu px). Xem: design/thu-gyro.html?view=big | run | scene.
 - Tự thêm: ngựa chồm lên lúc quay đầu (tham số rear), Lucy đứng nhỏ hơn Gyro 0,86 lần, Johnny ngả màu trời.
-- Johnny chạy dọc mép nước, trước sóng, sau lưng người chơi: chạy sau sóng thì bị che gần hết.
+- Johnny chạy ở lớp cuối, trên mép xa của dải đất, sau sóng và cây (người dùng chốt 2026-12-27: chạy trước sóng trông như đi trên nước).
 - Người dùng yêu cầu 2026-12-26: Lucy phát sáng CẢ NGƯỜI (quầng vàng ôm theo dáng, tia toả từ đầu, thân, chân). Trên mình Slow Dancer KHÔNG có ngôi sao (người dùng nhớ nhầm sang ngựa của Diego).
   Ngôi sao của Slow Dancer (Infobox Manga, Anime): sao hồng trên tấm phủ xanh vắt trên cuộn da nâu trước yên, không nằm trên lông ngựa.
 - Trên mũ Johnny (Infobox Manga, ASB): chiếc lông vũ vàng viền đen có đốm, cắm sau mũ, cao hơn đầu; truyện có hai lọn tóc chĩa ra hai bên đỉnh mũ như sừng nhỏ, bản vẽ KHÔNG có (người dùng bỏ 2026-12-26).

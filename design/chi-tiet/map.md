@@ -93,18 +93,19 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
   - Vách to dựng thành MỘT khoang kín quanh Gyro (gồm bao nhiêu vách sáng cũng được, người dùng chốt), cao kín màn hình, không nhảy qua được, đứng yên một chỗ. Người ngoài chạm vào thì chỉ bị chặn như tường.
     Ai đang đứng đúng chỗ vách dựng lên thì ở trong khoang: bước ra được, ra rồi thì không vào lại được.
     Trong khoang thì an toàn tới khi vách tắt, vì đòn từ ngoài chạm vách đều bị chuyển đi. Nhưng lúc người trong khoang ra đòn thì vách nhấp nháy, lúc đó đòn từ ngoài đánh trúng được họ (như Valentine phải thò ra ngoài khe mới đánh được).
-  - Đòn, đạn từ ngoài đánh vào vách thì chuyển sang trúng ngẫu nhiên một trong: hai người chơi (kể cả người đánh) và những thực thể người chơi sinh ra (ví dụ ếch của Giorno; nhân vật mới có thì thêm vào). Gyro, Lucy, ngựa không tính.
+  - Đòn, đạn từ ngoài đánh vào vách thì chuyển sang trúng ngẫu nhiên một trong: hai người chơi (kể cả người đánh, TRỪ người đang ở trong khoang: người dùng chốt 2026-12-27) và những thực thể người chơi sinh ra (ví dụ ếch của Giorno; nhân vật mới có thì thêm vào). Gyro, Lucy, ngựa không tính.
     Vết thương hiện thẳng trên người, KHÔNG né được: người dùng chọn cho giống truyện, là ngoại lệ của quy tắc "đòn của map phải báo trước và né được".
     Trong thực thể người chơi sinh ra chỉ tính SINH VẬT SỐNG (hiện có ếch, rễ của Giorno), không tính tường, xe máy của Josuke. Trúng ếch hay rễ thì giữ luật Dội đòn: người đã đánh vào vách phải chịu.
     Người chơi trúng thì bị đủ như trúng thật (máu, khựng, đánh bay). Đấm liên hoàn, bắn nhiều viên: mỗi cú, mỗi viên bốc riêng.
   - Người ngoài bị đánh bay đập vào vách thì như đập vào tường (dính lại, mất 5 máu). Túm của Westwood bị vách chặn, túm hụt.
-  - Ở nền có Johnny cưỡi Slow Dancer đuổi theo ở xa, chỉ làm cảnh.
+  - Ở nền có Johnny cưỡi Slow Dancer đuổi theo ở xa, chỉ làm cảnh. Chạy ở lớp cuối, sau sóng và cây (người dùng chốt 2026-12-27), vẽ vào `r.under`.
   - TỰ ĐẶT, đã báo người dùng, người dùng không sửa gì: vách nhấp nháy từ lúc lấy đà tới lúc thu đòn về; đòn của người trong khoang ra ngoài bình thường; bị đánh bay ra khỏi khoang được; tắt GIMMICKS thì Gyro vẫn chạy nhưng không dựng vách; Ringo tua được cả Gyro và vách.
     Số tạm: chạy 6–10 giây thì dừng, vách đứng 6 giây, khoang rộng 500, dựng lên trong 0,6 giây.
   - Gyro chạy tới mép map thì quay đầu, có mặt suốt trận. Ngựa lướt qua người chơi, không va; vách nhỏ dưới chân chỉ là hình.
 - Mã: src/stages/lovetrain.js (số ở khối TUNE đầu file). `hold` chặn người sau mỗi bước vật lý, `catchBlows` bắt đòn tay, `catchShots` bắt vật bay, `shift` bốc người chịu thay, `ward` (GameScene.applyHit hỏi) chuyển mọi đòn khác nhắm vào người trong khoang, `LIVING` là sinh vật sống có thể chịu thay, `justRiding` chạy khi tắt GIMMICKS.
   - Tự đặt lúc làm, chưa hỏi người dùng: trong quãng 6–10 giây, Gyro đi ngang gần người chơi thì dừng luôn ở đó, để khoang hay dựng trong tầm nhìn; đối thủ đứng chắn trước vách thì đòn trúng họ trước; Josuke lái xe tông vách thì cú tông chuyển đi và xe nổ;
-    túm vào vách luôn hụt, kể cả lúc nhấp nháy; người dừng thời gian cũng không vào được khoang, đòn họ đánh vào người trong khoang lúc dừng thì dồn lại, hết dừng mới chuyển đi MỘT lần.
+    túm vào vách luôn hụt, kể cả lúc nhấp nháy; người dừng thời gian cũng không vào được khoang.
+  - Đánh vào vách lúc đang dừng thời gian vẫn bị chuyển đòn (người dùng yêu cầu 2026-12-27): mỗi cú bốc riêng, dồn lên người chịu như đòn dội của Giorno, hết dừng mới nổ. Mã: `still` (StageRunner gọi thay `update` lúc thời gian dừng).
 
 ## Lâu đài của Dio (đã làm cảnh và cơ chế, chờ chơi thử)
 - Trận Jonathan đấu Dio ở Windknight's Lot. Ghi chú đối chiếu: design/ghi-chu/lau-dai-dio.md. Người dùng đã chốt 2026-12-27:
@@ -173,3 +174,11 @@ Camera nhìn sâu tới đâu: map rộng tới khoảng 3300 thì không quá y
 - map hình hộp (Cape Canaveral): mọi mảnh ảnh (near, cuts, above, below) cùng xoay; `box.sideW` là bề rộng nhìn thấy nhiều nhất lúc mặt nhà làm sàn, phải soát cả bốn mặt.
 - map trong nhà: khai `above` cùng cách cho mái nhà, tháp phía trên cảnh gần (xem castle.js).
 - khai `below: { top, bottom, paint(a, w) }` trong def (xem philadelphia.js; ảnh nửa cỡ, chỉ hiện lúc camera lùi xa), hoặc để nền xa lấp như mặt sông của Cairo Bridge.
+
+## Luật chung khi làm map
+- Hiện có: CLASSIC (phẳng, không cơ chế), CAPE CANAVERAL, SUPER FLY, COLOSSEUM, BOHEMIAN RHAPSODY, CAIRO BRIDGE, PHILADELPHIA SEASIDE, DIO'S CASTLE và AIR SUPPLENA ISLAND. Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
+- Thêm map mới hay sửa map cũ (người dùng chốt 2026-12-27): phác thảo bằng một nét, không tô màu, gửi người dùng TRƯỚC; duyệt rồi mới vẽ và viết mã. Mẫu: tools/phac-thao-4800.mjs.
+- Làm hay sửa hình map nào cũng phải kiểm tra kĩ (người dùng chốt 2026-12-27, sau khi thấy map Philadelphia trống phần dưới): TRƯỚC KHI báo xong, tự xem ảnh chụp trong trận ở đủ các vị trí trong mục "Soát map trước khi báo xong" của design/chi-tiet/map.md, không chỉ chỗ hai người đứng lúc vào trận. Việc này KHÔNG đợi người dùng bảo test.
+- Làm nhân vật mới, thêm hay sửa chiêu: BẮT BUỘC làm cho cột Super Fly phản lại được đòn đó (src/stages/towerecho.js) và thử trong trận. Cách làm: mục Super Fly trong design/chi-tiet/map.md. Đòn tay kiểu mới còn phải thêm vào strikes() trong src/stages/fables.js (map Bohemian Rhapsody), và catchBlows, catchShots trong src/stages/lovetrain.js (map Philadelphia Seaside); chiêu sinh ra sinh vật sống thì thêm vào LIVING ở file đó.
+- Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.
+- Bẫy map chạm liên tục thì tự nhớ đã trúng, một đòn chỉ trừ máu một lần.

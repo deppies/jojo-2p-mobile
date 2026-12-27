@@ -1,0 +1,18 @@
+{
+  "source": "tai-ve/planet wave voice 2.mp3",
+  "about": "Người dùng đưa, 2026-12-27, chỉ mốc giây trên thẻ Trello. Mới cắt quanh các mốc 3:10, 4:53, 6:30, 6:47, 7:04, phần còn lại CHƯA cắt. Mô tả dựa theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"pv2-001.mp3","from":189.88,"to":191.95,"note":"GIỌNG Westwood hét dài, nhỏ dần","used":"westwood_shout"},
+    {"file":"pv2-002.mp3","from":292.93,"to":293.64,"note":"GIỌNG Westwood hét ngắn, ngay trước cú va chạm","used":"westwood_kick"},
+    {"file":"pv2-003.mp3","from":390.26,"to":395.83,"note":"GIỌNG Westwood nói liền mấy câu lúc khoá, chưa rõ lời; còn nói tiếp tới khoảng 405","used":"lock_line"},
+    {"file":"pv2-004.mp3","from":407.5,"to":408.17,"note":"tiếng Stand chỉ lên trời: phồng lên như zoom vào rồi bụp, ngay TRƯỚC giọng Jolyne (Jolyne từ khoảng 408,18 tới 408,7, đừng lấy: người dùng báo 2026-12-27)","used":"call"},
+    {"file":"pv2-005.mp3","from":424.42,"to":425.55,"note":"GIỌNG Westwood hét, đẩy ra, va chạm ở giây 0,5","used":"lock_out"}
+  ],
+  "game": [
+    {"name":"westwood_shout","from":189.88,"to":191.2,"level":-6,"in":0.01,"out":0.45},
+    {"name":"westwood_kick","from":292.93,"to":293.64,"level":-6,"in":0.01,"out":0.06},
+    {"name":"lock_line","from":390.26,"to":395.83,"level":-6,"in":0.01,"out":0.06},
+    {"name":"call","from":407.5,"to":408.17,"level":-6,"in":0.03,"out":0.06},
+    {"name":"lock_out","from":424.42,"to":425.55,"level":-5,"in":0.01,"out":0.15}
+  ]
+}

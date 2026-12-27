@@ -127,26 +127,29 @@ const sideOf = (f, aim) => (Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : f.face);
 // Còn cử động được bấy lâu trong lúc dừng thời gian (0: không phải mình đang dừng)
 const stopLeft = (f, now) => (f.scene.stop && !f.halted ? f.scene.stop.until[f.scene.fighters.indexOf(f)] - now : 0);
 const donutMs = () => TUNE.donut.call + TUNE.donut.fly + TUNE.donut.coil + TUNE.donut.hold + TUNE.donut.pull;
+// Câu "toki yo tomare" còn bấy lâu nữa mới xong: bấm Donut sớm thì DIO nói nốt rồi mới nói câu của Donut
+const lineLeft = (f, now) => Math.max(0, f.scene.stop.said[f.scene.fighters.indexOf(f)] - now);
 const seat = (f) => 'donut' + f.scene.fighters.indexOf(f); // đã dùng trong lần dừng này chưa, nhớ trong scene.stop
 const apart = (f, o) => Math.hypot(o.x - f.x, o.torso.position.y - f.torso.position.y);
-const canDonut = (f, now) => !!f.opponent?.halted && !f.scene.stop[seat(f)] && stopLeft(f, now) > donutMs() && apart(f, f.opponent) <= TUNE.donut.range;
+const canDonut = (f, now) => !!f.opponent?.halted && !f.scene.stop[seat(f)] && stopLeft(f, now) > donutMs() + lineLeft(f, now) && apart(f, f.opponent) <= TUNE.donut.range;
 export const donuting = (f, now) => !!f.attack?.donut && now < f.attack.end;
 
 function startDonut(f, now) {
   const B = TUNE.donut;
-  const windup = B.call + B.fly + B.coil;
+  const wait = lineLeft(f, now);
+  const windup = wait + B.call + B.fly + B.coil;
   const start = now + windup;
   const end = start + B.hold + B.pull + B.back;
   const dir = f.opponent.face; // đứng sau lưng, đấm về phía trước mặt đối thủ
   f.scene.stop[seat(f)] = true;
   f.face = Math.sign(f.opponent.x - f.x) || f.face;
   f.attack = {
-    aim: { x: dir, y: 0 }, dir, no: ++f.punchNo, arm: dir > 0 ? 'R' : 'L', start, until: end, end, windup, fist: null,
+    aim: { x: dir, y: 0 }, dir, no: ++f.punchNo, arm: dir > 0 ? 'R' : 'L', start, until: end, end, windup, wait, fist: null,
     melee: true, donut: true, special: true, damage: B.damage, knock: B.knock, home: f.face,
   };
   f.acting = true;
   f.rootUntil = f.busyUntil = end;
-  f.scene.popText(f, 'THIS IS... THE WORLD!', f.char.strike.css); // tiếng nói, tiếng bay: src/audio/watch.js
+  f.later(now + wait, () => donuting(f, f.scene.now) && f.scene.popText(f, 'THIS IS... THE WORLD!', f.char.strike.css)); // tiếng nói, tiếng bay: src/audio/watch.js
 }
 
 // Các nhịp của Donut (0..1), sau khi nói xong: bay ra sau lưng, co tay, đấm ra, rụt tay, bay về
@@ -190,7 +193,6 @@ export function stepDonut(scene, f, now) {
   if (!atk.hit) {
     atk.hit = true;
     const stopped = !!scene.stop && !!o.halted;
-    if (stopped) (scene.stop.holes ??= []).push({ who: scene.fighters.indexOf(o), dir: atk.dir, at: now });
     const back = { x: O.x - atk.dir * 30, y: at.y };
     const fist = { ...at, from: back, shoulder: back };
     punchImpact(scene, fist, 1.9, GOLD);
@@ -199,6 +201,7 @@ export function stepDonut(scene, f, now) {
     scene.cameras.main.shake(200, 0.012);
     sfx(scene, 'donut_hit', at.x);
     const res = scene.applyHit(f, o, { damage: atk.damage, knock: atk.knock, special: true, dir: atk.dir, aim: atk.aim, blood: true, sound: 'donut_burst' }, now); // donut_burst: kêu lúc đòn phát huy tác dụng (hết dừng thời gian)
+    if (stopped && res.stored) (scene.stop.holes ??= []).push({ who: scene.fighters.indexOf(o), dir: atk.dir, at: now }); // đòn bị chuyển đi thì bụng họ không thủng
     if (!res.stored && !res.iframe && !res.redirected) bleed(scene, at.x, at.y, atk.dir, 0, atk.damage);
   }
   if (!atk.out && now >= atk.start + TUNE.donut.hold) {

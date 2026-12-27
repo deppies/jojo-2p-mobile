@@ -1,0 +1,39 @@
+{
+  "source": "tai-ve/cmoon map.mp3",
+  "about": "Người dùng đưa, 2026-12-27. Khúc GIỌNG do người soi phổ đánh dấu, khúc còn lại máy tự chia và tả theo số đo; chưa nghe bằng tai, lời thoại chưa chép được.",
+  "clips": [
+    {"file":"cm-001.mp3","from":0,"to":0.4,"note":"tiếng nền, ầm hay gió; nhỏ, ít nhạc nền","used":""},
+    {"file":"cm-002.mp3","from":0.4,"to":2.67,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền","used":""},
+    {"file":"cm-003.mp3","from":2.67,"to":3.1,"note":"tiếng nền, ầm hay gió; nhỏ, ít nhạc nền","used":""},
+    {"file":"cm-004.mp3","from":3.1,"to":3.98,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-005.mp3","from":3.98,"to":5.2,"note":"nhạc nền hay tiếng ngân; vừa, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-006.mp3","from":5.2,"to":8.07,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-007.mp3","from":8.07,"to":9.4,"note":"nhạc nền hay tiếng ngân; nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-008.mp3","from":9.4,"to":11.33,"note":"một cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 0,02","used":""},
+    {"file":"cm-009.mp3","from":11.33,"to":12.32,"note":"một cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 0,02","used":""},
+    {"file":"cm-010.mp3","from":12.32,"to":13.81,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền","used":""},
+    {"file":"cm-011.mp3","from":13.81,"to":16.25,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền","used":""},
+    {"file":"cm-012.mp3","from":16.25,"to":17.32,"note":"một cú va chạm hay tiếng động bật mạnh; rất to, ít nhạc nền; bật ở giây 0,06","used":""},
+    {"file":"cm-013.mp3","from":17.32,"to":19.48,"note":"một cú va chạm hay tiếng động bật mạnh; rất to, có nhạc hay tiếng nền trải hai bên; bật ở giây 0,02","used":""},
+    {"file":"cm-014.mp3","from":19.48,"to":24.57,"note":"nhạc nền hay tiếng ngân; rất to, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-015.mp3","from":24.57,"to":29.57,"note":"nhạc nền hay tiếng ngân; rất to, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-016.mp3","from":29.57,"to":31.08,"note":"nhạc nền hay tiếng ngân; vừa, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-017.mp3","from":31.08,"to":32.08,"note":"giọng gọi, đoán là C-MOON!; GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền","used":"gravity_turn"},
+    {"file":"cm-018.mp3","from":32.08,"to":35.31,"note":"2 cú va chạm hay tiếng động bật mạnh; rất to, có nhạc hay tiếng nền trải hai bên; bật ở giây 0,06, 0,31","used":"gravity_turn"},
+    {"file":"cm-019.mp3","from":35.31,"to":36.64,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; rất to, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-020.mp3","from":36.64,"to":37.03,"note":"nhạc nền hay tiếng ngân; to, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-021.mp3","from":37.03,"to":38.38,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; rất to, ít nhạc nền","used":""},
+    {"file":"cm-022.mp3","from":38.38,"to":41.53,"note":"nhạc nền hay tiếng ngân; rất to, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-023.mp3","from":41.53,"to":42.87,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-024.mp3","from":42.87,"to":44.42,"note":"một cú va chạm hay tiếng động bật mạnh; rất to, ít nhạc nền; bật ở giây 0,25","used":""},
+    {"file":"cm-025.mp3","from":44.42,"to":48.9,"note":"một cú va chạm hay tiếng động bật mạnh; rất to, ít nhạc nền; bật ở giây 0,02","used":""},
+    {"file":"cm-026.mp3","from":48.9,"to":54.29,"note":"nhạc nền hay tiếng ngân; rất to, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-027.mp3","from":54.29,"to":59.16,"note":"gần im; rất nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-028.mp3","from":59.16,"to":61.16,"note":"gần im; rất nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-029.mp3","from":61.16,"to":63.16,"note":"gần im; rất nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"cm-030.mp3","from":63.16,"to":67.4,"note":"gần im; rất nhỏ, có nhạc hay tiếng nền trải hai bên","used":""}
+  ],
+  "game": [
+    {"name":"gravity_turn","from":31.1,"to":34.2,"in":0.02,"out":0.35}
+  ]
+}

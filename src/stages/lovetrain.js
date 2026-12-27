@@ -11,7 +11,8 @@ import { STRIDE } from '../figures/stick/horse.js';
 import { bleed } from '../blood.js';
 import { flurryLine } from '../flurry.js';
 import { showReach } from '../reach.js';
-import { sfx } from '../audio/sfx.js';
+import { stashHit } from '../timestop.js';
+import { sfx, tape } from '../audio/sfx.js';
 import { TUNE as RULES } from '../rules.js';
 import { TUNE as GIORNO, rootTip, stopRoot } from '../moves/giorno.js';
 import { TUNE as JOSUKE, bikeHit, riding } from '../moves/josuke.js';
@@ -46,7 +47,7 @@ const BIKE = 100; // xe máy: mũi xe nhô ra trước
 const CELL = 46; // dải vách nhỏ chia thành từng ô liền nhau rộng bấy nhiêu
 const SMALL_UP = 220; // vách nhỏ mọc lên (ms)
 const SMALL_OUT = 900; // vách nhỏ mờ dần ở cuối (ms)
-const JOHNNY = { y: 552, scale: 0.6, speed: 210 };
+const JOHNNY = { y: 530, scale: 0.6, speed: 210 };
 const GOLD = 0xffe58a;
 const PALE = 0xfffbe0;
 const AMBER = 0xffa51f; // hai màu đậm của tia trong manga màu
@@ -132,12 +133,18 @@ function phases(r, s, dt) {
     }
     if (!s.stop || s.gyro.gait > 0 || s.gyro.turn) return;
     Object.assign(s, { wall: 'rise', t: 0, x: s.gyro.x });
-    sfx(scene, 'love_rise', s.x);
   } else if (s.wall === 'rise' && s.t >= LOVE.rise) wallUp(r, s);
   else if (s.wall === 'stay' && s.t >= LOVE.stay) {
     Object.assign(s, { wall: 'fade', t: 0, open: false });
     sfx(scene, 'love_fade', s.x);
   } else if (s.wall === 'fade' && s.t >= LOVE.fade) Object.assign(s, { wall: '', stop: false, wait: LOVE.runMin, late: rand([LOVE.runMin, LOVE.runMax]) });
+}
+
+// Tiếng rền của vách to: từ lúc vách bắt đầu mọc, chạy theo vách, vách tắt thì nhỏ dần
+function rumble(r, s) {
+  if (!s.wall) return;
+  const t = s.wall === 'rise' ? s.t : LOVE.rise + (s.wall === 'stay' ? 0 : LOVE.stay) + s.t;
+  tape(r.scene, 'lovetrain', 'love_rise', s.x, { at: t / 1000, vol: s.wall === 'fade' ? Math.max(0, 1 - s.t / LOVE.fade) : 1 });
 }
 
 // Chặn người ngoài. Chạy sau mỗi bước vật lý, kể cả lúc thời gian đang dừng (người dừng thời gian cũng không vào được)
@@ -182,14 +189,14 @@ function ramWall(scene, s, f, x, now) {
 }
 
 // ---------- Chuyển đòn ----------
-// Đòn blow của by vừa chạm vách ở at: bốc một người hay sinh vật chịu thay
+// Đòn blow của by vừa chạm vách ở at: bốc một người hay sinh vật chịu thay. Người đang ở trong khoang không bao giờ bị bốc trúng
 function shift(scene, s, by, blow, at, now) {
   if (scene.over) return;
   const small = blow.light && !blow.knock;
   s.glint = 200;
   sfx(scene, 'love_shift', at.x);
   scene.burst(at.x, at.y, small ? 12 : 26, GOLD);
-  const pool = scene.fighters.filter((f) => f.hp > 0).flatMap((f) => [{ f }, ...LIVING(f).map((q) => ({ f, q }))]);
+  const pool = scene.fighters.flatMap((f, i) => (f.hp > 0 ? [...(inside(s, i) ? [] : [{ f }]), ...LIVING(f).map((q) => ({ f, q }))] : []));
   const pick = pool[Math.floor(Math.random() * pool.length)];
   if (!pick) return;
   let o = pick.f;
@@ -205,7 +212,8 @@ function shift(scene, s, by, blow, at, now) {
   const T = o.torso.position;
   scene.burst(T.x, T.y - 10, small ? 14 : 32, PALE);
   if (!small) scene.popText(o, pick.q ? 'REFLECTED!' : 'MISFORTUNE!', pick.q ? '#b8ff9a' : '#ffe58a');
-  const res = scene.applyHit(o.opponent, o, hit, now); // người thắng luôn là đối thủ của người trúng, kể cả khi tự mình chịu đòn của mình
+  // Đang dừng thời gian: dồn lại, hết dừng mới trúng, như đòn dội của Giorno
+  const res = scene.stop ? stashHit(scene, o.opponent, o, hit) : scene.applyHit(o.opponent, o, hit, now); // người thắng luôn là đối thủ của người trúng, kể cả khi tự mình chịu đòn của mình
   if (!res.iframe && !res.stored && !small) bleed(scene, T.x, T.y - 8, hit.aim?.x ?? hit.dir, hit.aim?.y ?? 0, blow.damage);
 }
 
@@ -231,7 +239,7 @@ function catchBlows(r, s) {
   const { scene } = r;
   const { now } = scene;
   r.fighters.forEach((f, i) => {
-    if (inside(s, i) || scene.over) return;
+    if (inside(s, i) || f.halted || scene.over) return;
     const T = f.torso.position;
     const from = { x: T.x, y: T.y - 20 };
     // Rễ của Giorno mọc tới vách
@@ -295,7 +303,7 @@ function catchBlows(r, s) {
 function catchShots(r, s) {
   const { scene } = r;
   for (const p of scene.projectiles) {
-    if (p.dead) continue;
+    if (p.dead || (scene.stop && !p.hung)) continue; // đang dừng thời gian: chỉ dao vừa ném còn bay thêm một quãng
     const i = r.fighters.indexOf(p.owner);
     p.free ??= !up(s) ? undefined : inside(s, i); // người trong khoang bắn ra thì bay bình thường
     const called = isCalled(p);
@@ -304,7 +312,8 @@ function catchShots(r, s) {
     p.loveX = p.x;
     p.loveY = p.y;
     if (!up(s) || s.open || p.free || p.harmless || p.pinned || p.falling || scene.over) continue;
-    const at = cross(s, a, { x: p.x + p.vx, y: p.y + p.vy });
+    const k = scene.stop ? clamp((p.fly || 0) / (Math.hypot(p.vx, p.vy) || 1), 0, 1) : 1;
+    const at = cross(s, a, { x: p.x + p.vx * k, y: p.y + p.vy * k });
     if (!at || (i >= 0 && !called && shielded(r, s, i, at))) continue;
     p.dead = true;
     const v = Math.hypot(p.vx, p.vy) || 1;
@@ -317,6 +326,7 @@ function catchShots(r, s) {
     }
     shift(scene, s, p.owner, { ...blow, blood: p.kind !== 'bike' }, at, scene.now);
   }
+  if (scene.stop) scene.projectiles = scene.projectiles.filter((p) => !(p.dead && p.hung)); // lúc này không ai dọn vật đã vỡ
 }
 
 // ---------- Vẽ ----------
@@ -384,9 +394,14 @@ function trail(g, s, now) {
   }
 }
 
-function drawBack(g, s, now) {
+// Johnny vẽ ở lớp sau cảnh gần (r.under): chạy trên mép xa của dải đất, sóng và cây che phía trước
+function drawFar(g, s, now) {
   const j = s.johnny;
   drawJohnny(g, j.x, JOHNNY.y, { dir: j.dir, scale: JOHNNY.scale, gait: j.gait, run: j.run, rear: j.rear, now, haze: true });
+}
+
+function drawBack(g, r, s, now) {
+  drawFar(r.under, s, now);
   trail(g, s, now);
   if (s.wall) {
     // Các vách phía sau khoang
@@ -425,6 +440,23 @@ const start = (r) => ({
   wall: '', t: 0, x: 0, stop: false, wait: LOVE.runMin, late: rand([LOVE.runMin, LOVE.runMax]), side: [0, 0], hot: [0, 0], open: false, glint: 0,
 });
 
+// Ai trong khoang đang an toàn, vách có đang nhấp nháy không; rồi bắt đòn tay chạm vách
+function guard(r, s, dt) {
+  const { scene } = r;
+  s.open = false;
+  r.fighters.forEach((f, i) => {
+    s.hot[i] = striking(f, scene.now) ? LOVE.open : f.halted ? s.hot[i] : Math.max(0, s.hot[i] - dt);
+    if (inside(s, i) && s.hot[i] > 0) s.open = true;
+  });
+  r.fighters.forEach((f, i) => {
+    f.mods.shield = inside(s, i) && !s.open;
+    if (f.gripTarget && inside(s, 0) !== inside(s, 1)) f.releaseGrip();
+  });
+  const [x0, x1] = edges(s);
+  for (const x of [x0, x1]) showReach(scene, { box: [x - 4, 0, x + 4, FLOOR], k: 'trap' });
+  catchBlows(r, s);
+}
+
 export const lovetrain = {
   tunes: { lovetrain: TUNE },
   init(r) {
@@ -433,28 +465,21 @@ export const lovetrain = {
   },
 
   update(r, s, dt) {
-    const { scene } = r;
     s.glint = Math.max(0, s.glint - dt);
     phases(r, s, dt);
     ride(r, s, dt);
-    if (up(s)) {
-      s.open = false;
-      r.fighters.forEach((f, i) => {
-        s.hot[i] = striking(f, scene.now) ? LOVE.open : Math.max(0, s.hot[i] - dt);
-        if (inside(s, i) && s.hot[i] > 0) s.open = true;
-      });
-      r.fighters.forEach((f, i) => {
-        f.mods.shield = inside(s, i) && !s.open;
-        if (f.gripTarget && inside(s, 0) !== inside(s, 1)) f.releaseGrip();
-      });
-      const [x0, x1] = edges(s);
-      for (const x of [x0, x1]) showReach(scene, { box: [x - 4, 0, x + 4, FLOOR], k: 'trap' });
-      catchBlows(r, s);
-    }
+    rumble(r, s);
+    if (up(s)) guard(r, s, dt);
     catchShots(r, s);
   },
 
-  // GameScene.applyHit hỏi trước khi trừ máu: đòn nhắm vào người đang an toàn trong khoang (kể cả đòn dồn lúc dừng thời gian, Donut) thì chuyển đi. Trả về true nếu đã chuyển
+  // Thời gian đang dừng: Gyro và vách đứng yên, nhưng vách vẫn chuyển đòn của người còn cử động
+  still(r, s, dt) {
+    if (up(s)) guard(r, s, dt);
+    catchShots(r, s);
+  },
+
+  // GameScene.applyHit hỏi trước khi trừ máu: đòn nhắm vào người đang an toàn trong khoang (kể cả Donut lúc dừng thời gian) thì chuyển đi. Trả về true nếu đã chuyển
   ward(r, s, by, o, atk, now) {
     const i = r.fighters.indexOf(o);
     if (atk.fated || !up(s) || s.open || !inside(s, i) || inside(s, 1 - i)) return false;
@@ -462,7 +487,7 @@ export const lovetrain = {
     return true;
   },
 
-  back: (g, r, s, now) => drawBack(g, s, now),
+  back: (g, r, s, now) => drawBack(g, r, s, now),
   front: (g, r, s, now) => drawFront(g, s, now),
 
   // Máy: đối thủ ở bên kia vách thì đừng đánh vào vách, lùi ra chờ; vách nhấp nháy là lúc đánh được
@@ -480,5 +505,5 @@ export const lovetrain = {
 export const justRiding = {
   init: start,
   update: (r, s, dt) => ride(r, s, dt),
-  back: (g, r, s, now) => drawBack(g, s, now),
+  back: (g, r, s, now) => drawBack(g, r, s, now),
 };

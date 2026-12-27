@@ -66,6 +66,7 @@ Dùng từ điện thoại, không cần chung mạng: chạy `npm run tai-mp3`,
 Phần sau dấu # của link là khoá, ai có link đầy đủ là dùng được. Lỡ lộ thì xoá `tai-ve/.khoa` rồi chạy lại. Cần `cloudflared.exe` trong thư mục `.cloudflared` của người dùng (tải ở https://github.com/cloudflare/cloudflared/releases).
 
 File nằm trong `tai-ve/`, không đưa lên GitHub. Đặt tên file ở ô dưới link (bỏ trống thì lấy tên video; trùng tên thì tự thêm số). Tải nhầm thì bấm Xoá ở file đó (xoá hẳn, không vào thùng rác). Muốn dùng trong game thì chép vào `src/audio/files/` và đặt đúng tên tiếng.
+Video giới hạn độ tuổi: cài Firefox trên máy tính (`winget install --id Mozilla.Firefox -e`), đăng nhập YouTube trong đó (nên dùng tài khoản phụ, đủ 18 tuổi, vì YouTube có thể khoá tài khoản dùng để tải). Trang tự thử lại bằng phiên Firefox khi gặp video bị chặn; video khác không dùng tới tài khoản.
 Tải lỗi sau một thời gian dùng được: YouTube hay đổi, chạy `winget upgrade yt-dlp.yt-dlp`.
 
 ## Chơi trên mạng (GitHub Pages)
@@ -165,7 +166,7 @@ Lúc gọi Stand (tung chiêu đặc biệt), người dùng có aura màu Stand
 ### Sát thương
 
 - Mỗi nhân vật có một **chiêu thường** riêng, hồi khoảng 2–3 giây (xem bảng nhân vật).
-- Hai người đấm cùng lúc vào nhau: **CLASH**, hai nắm đấm chạm nhau rồi cả hai bật ra, không ai mất máu. Hai loạt đấm liên hoàn cũng CLASH: đấm chạm nhau tới hết loạt, không ai mất máu hay bị đẩy lùi, cũng không ai tiến sát lại được.
+- Hai người đấm cùng lúc vào nhau: **CLASH**, hai nắm đấm chạm nhau rồi cả hai bật ra, không ai mất máu. Hai loạt đấm liên hoàn cũng CLASH: đấm chạm nhau tới hết loạt, không ai mất máu, cả hai bị đẩy ra nên không ai tiến sát lại được, cú cuối thì cùng bật lùi.
 - Đòn mạnh đánh bay theo hướng lực, càng mạnh càng xa. Đập mạnh vào tường hay đất: **SLAM**, tường nứt, dính lại một nhịp, mất thêm 5. Càng ít máu càng bay xa.
 - Bị đánh bay chỉ mất điều khiển tối đa 0,5 giây, sau đó đang trên không vẫn lái và đánh được.
 - Máu dưới 25%: **MENACING**, hồi chiêu nhanh hơn 30%.

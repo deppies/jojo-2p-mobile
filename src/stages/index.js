@@ -5,7 +5,7 @@
 // below: { top, bottom, paint(a, w) }: map dài hơn khoảng 3300 thì lúc hai người ở hai góc, camera lùi ra thấy sâu tới y = 1700; phần dưới cảnh gần vẽ ở đây (ảnh nửa cỡ cho nhẹ).
 // above: như below, cho phần trên cảnh gần (mái nhà, tháp) ở map trong nhà; chừa trống chỗ nào thì thấy trời ở đó.
 // farPx: ảnh nền xa rộng bao nhiêu điểm ảnh (map hình hộp rộng thì cần hơn FAR_W cho khỏi mờ).
-// Thêm nếu cần: focusY, camera, skip, ward (chặn đòn trước khi trừ máu, xem lovetrain.js). quiet: dùng thay gimmick khi tắt GIMMICKS.
+// Thêm nếu cần: focusY, camera, skip, ward (chặn đòn trước khi trừ máu, xem lovetrain.js), still (thay update lúc thời gian đang dừng). quiet: dùng thay gimmick khi tắt GIMMICKS.
 // Mọi trạng thái của cơ chế nằm trong s (dữ liệu thuần, đếm giờ bằng dt) để Mandom tua ngược được.
 
 import Terrain from '../terrain.js';
@@ -106,7 +106,7 @@ export class StageRunner {
       this.far = scene.add.image(0, 0, 'far-' + def.id).setOrigin(0).setDepth(-20);
       this.extra = def.scenery ? def.scenery(scene) : null; // phần nền chuyển động (đồi núi chạy ngoài cửa tàu...)
     });
-    this.under = scene.add.graphics().setDepth(-9.5); // sau mặt đất (dung nham)
+    this.under = scene.add.graphics().setDepth(-9.5); // sau cảnh gần (người bay ở Cairo, Johnny ở Philadelphia)
     this.near = scene.add.image(-side, top, 'near-' + def.id, '__BASE').setOrigin(0).setDepth(-9);
     this.sheets = [{ img: this.near, x: -side, y: top, k: 1 }]; // mọi mảnh của cảnh gần: ảnh, góc trên trái trên map, phóng mấy lần
     if (cut) this.sheets.push({ img: scene.add.image(cut, top, 'near2-' + def.id, '__BASE').setOrigin(0).setDepth(-9), x: cut, y: top, k: 1 });
@@ -126,7 +126,7 @@ export class StageRunner {
       setFrame(this, 0);
     }
     this.gBack = scene.add.graphics().setDepth(-5);
-    if (this.gimmick) useMesh(this.gBack); // có nhân vật phụ đi trên map
+    if (this.gimmick) [this.gBack, this.under].forEach(useMesh); // có nhân vật phụ đi trên map
     this.gFront = scene.add.graphics().setDepth(3);
     this.updatePlats(0);
   }
@@ -218,6 +218,11 @@ export class StageRunner {
     this.updatePlats();
     for (const f of this.fighters) f.mods = { speed: 1, shield: false };
     if (this.gimmick?.update) this.gimmick.update(this, this.s, dt);
+  }
+
+  // Thời gian đang dừng: map đứng yên, chỉ map nào cần xét đòn của người còn cử động mới làm gì (Love Train)
+  still(dt) {
+    this.gimmick?.still?.(this, this.s, dt);
   }
 
   draw(now) {

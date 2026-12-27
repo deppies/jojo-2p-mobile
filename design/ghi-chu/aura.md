@@ -13,6 +13,7 @@
 | Sale | đỏ san hô, viền hồng cam | Kraftwork full.png |
 | Westwood | đỏ cam | SUY RA: wiki không có ảnh aura rõ, lấy theo lửa ở Viviano and Planet Waves.png |
 | Ringo | hồng tím | SUY RA: chỉ có tranh manga tô màu, Mandom Infobox Manga.png |
+| Pucci + C-MOON (map Cape Canaveral) | xanh lá, viền trắng xanh | SUY RA (2026-12-27): wiki không có ảnh aura rõ; lấy theo quầng xanh lúc C-MOON đấm ở C-MOON Stand Rush.gif, và chưa ai dùng màu này. Màu ở `AURA` trong src/stages/cmoon.js |
 
 ## Đồ Crazy Diamond đang hồi phục
 - Lửa vàng, ruột cam, bọc từng mảnh rời; mảnh ánh lên các mặt pha lê trắng tím; ghép xong thì tắt dần, còn đốm vàng bay.

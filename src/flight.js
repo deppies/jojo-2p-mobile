@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { TUNE as R } from './rules.js';
+import { eyeOn } from './splitview.js';
 
 // Bị đánh bay, dính tường, vết nứt. Mẫu: Kakyoin bị The World đấm (design/ghi-chu/bi-danh-bay.md).
 // Đường bay như ngoài đời (mẫu: design/ghi-chu/bi-danh-bay.md, phần Đường bay): cú đánh chỉ cho một tốc độ ban đầu, sau đó chỉ còn trọng lực và chút sức cản không khí,
@@ -32,6 +33,7 @@ export function newFlight(f) {
   f.landAt = 0;
   f.stickFrom = 0; // đang dính tường từ lúc này
   f.stickX = f.stickY = 0;
+  f.flyWall = 0; // sẽ đập vào mép màn hình ở x này (0: không). Không lưu vào bản tua: tua xong khung hình đã khác
   f.stickSide = 0; // tường bên nào (-1 trái, 1 phải, 0 mặt đất hay trần)
 }
 
@@ -53,6 +55,49 @@ export function blowAway(f, vx, vy, now, o = {}) {
     M.Body.setAngularVelocity(p, 0);
   }
   f.stunUntil = f.hp > 0 ? now + (o.stun || R.hit.lock) : Infinity;
+  f.flyWall = o.strong ? screenWall(f, vx, vy) : 0;
+}
+
+// ---------- Đập vào mép màn hình ----------
+// Map rộng nên hiếm khi bay tới tường thật: bay đủ nhanh (hit.edgeSpeed) thì mép khung hình đang thấy cũng là tường.
+// Chỉ tính khi vòng cung với tới mép trước lúc rơi xuống đất; từ đó tới lúc đập xong camera đứng yên theo chiều ngang (GameScene.updateCamera).
+function screenWall(f, vx, vy) {
+  const { scene } = f;
+  const dir = Math.sign(vx);
+  if (Math.abs(vx) < R.hit.edgeSpeed || !scene.camView || scene.split?.k || scene.camTurn || scene.stage.camera) return 0;
+  const eye = eyeOn(scene, f);
+  const wall = eye.x + dir * eye.hw;
+  const far = (wall - f.x) * dir;
+  if (far <= 0 || wall <= 1 || wall >= scene.worldW - 1) return 0; // mép map đã là tường sẵn
+  const high = Math.max(0, f.floorY - f.torso.position.y - 60);
+  const air = (Math.sqrt(vy * vy + 2 * R.move.gravity * high) - vy) / R.move.gravity; // bay được mấy khung hình
+  if (Math.abs(vx) * air * 0.92 < far - 40) return 0;
+  const { gimmick, s } = scene.stage;
+  return gimmick?.opens?.(s, f, wall) ? 0 : wall;
+}
+
+// Còn đang bay tới mép màn hình, hay đang dính ở đó. Hết thì camera chạy lại như thường
+export function facingEdge(f, now) {
+  if (!f.flyWall) return false;
+  const { scene } = f;
+  const v = f.torso.velocity.x * f.flyDir;
+  const stuck = f.stickFrom > 0 || !!scene.slamFx?.some((q) => q.f === f);
+  const coming = now <= f.slamUntil && v >= R.life.slamSpeed && !(now - f.slamFrom > 120 && f.isGrounded());
+  const ok = (stuck || coming) && !f.halted && !f.frozenUntil && !f.heldBy && !scene.rewind && !scene.camTurn && !scene.split?.k && !scene.stage.camera;
+  if (!ok) f.flyWall = 0;
+  return ok;
+}
+
+// Mỗi khung (Fighter.update), kể cả lúc đã hết choáng mà còn đang văng nhanh
+export function hitScreenEdge(f, now) {
+  if (!f.flyWall || now > f.slamUntil || f.mods.sleep) return;
+  const v = f.torso.velocity.x;
+  if (v * f.flyDir < R.life.slamSpeed || (f.flyWall - f.x) * f.flyDir >= 30 + Math.abs(v)) return;
+  f.scene.smash(f, f.flyWall, f.torso.position.y, f.flyDir, Math.abs(v), true);
+  // không có tường thật chặn lại
+  for (const p of f.parts) M.Body.setVelocity(p, { x: 0, y: p.velocity.y });
+  f.flyVx = 0;
+  f.flyArc = false;
 }
 
 // Người có sức cản không khí riêng khá lớn (frictionAir, cho lúc nhảy); đang bị đánh văng thì bù lại, chỉ còn cản bằng hit.air.
@@ -77,7 +122,7 @@ export const isFlying = (f) => f.flyGo || f.stickFrom > 0;
 export function stepFlight(f, now) {
   if (f.mods.sleep || f.heldBy || !f.isStunned(now) || (f.hp <= 0 && !f.flyKo)) return endFlight(f);
   if (f.stickFrom) {
-    if (now - f.stickFrom >= (f.flyKo ? R.hit.koStick : R.hit.stick)) return f.flyKo ? endFlight(f) : void (f.stickFrom = 0);
+    if (now - f.stickFrom >= (f.flyKo ? R.hit.koStick : f.stickSide ? R.hit.stickWall : R.hit.stick)) return f.flyKo ? endFlight(f) : void (f.stickFrom = 0);
     const T = f.torso.position;
     for (const p of f.parts) M.Body.setVelocity(p, { x: p.velocity.x * 0.5, y: p.velocity.y * 0.5 - R.move.gravity });
     M.Body.setVelocity(f.torso, { x: (f.stickX - T.x) * 0.4, y: (f.stickY - T.y) * 0.4 - R.move.gravity });
@@ -276,8 +321,10 @@ function surfaceAt(scene, x, y, nx, ny) {
 }
 
 // speed: đập càng mạnh vết nứt càng to
-export function addCrack(scene, x, y, nx, ny, speed) {
-  const at = surfaceAt(scene, x, y, nx, ny);
+// view: đập vào mép màn hình. Vết nứt bám theo mép đó (up: chỗ cao thấp trên màn hình, -1 tới 1), camera đi thì nó đi theo, không trôi ra giữa trời
+export function addCrack(scene, x, y, nx, ny, speed, view) {
+  const eye = view && eyeOn(scene, scene.fighters[0]);
+  const at = view ? { x, y, lo: -9999, hi: 9999, deep: RIM, rim: true, view: true, up: (y - eye.y) / eye.hh } : surfaceAt(scene, x, y, nx, ny);
   if (!at) return;
   scene.cracks.push({ ...at, nx, ny, size: Clamp(speed / 18, 0.75, 1.6), seed: Math.random() * 100, age: 0 });
   if (scene.cracks.length > 8) scene.cracks.shift();
@@ -294,8 +341,13 @@ const rnd = (seed, i) => {
 };
 
 export function drawCracks(g, scene, on) {
-  for (const c of scene.cracks) {
-    if (c.on !== on) continue;
+  for (const it of scene.cracks) {
+    if (it.on !== on || (it.view && scene.split?.k)) continue;
+    let c = it;
+    if (it.view) {
+      const eye = eyeOn(scene, scene.fighters[0]);
+      c = { ...it, x: eye.x - it.nx * eye.hw, y: eye.y + it.up * eye.hh };
+    }
     const alpha = Math.min(1, (1 - c.age / R.hit.crackMs) * 2);
     const grow = Math.min(1, 0.35 + c.age / 90);
     const flat = c.rim ? 0.16 : 0.75; // sát mép map: ép mỏng lại, chạy dọc theo mép

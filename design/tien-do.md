@@ -5,7 +5,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 
 - Mỗi việc một dòng: `- **Tên** [nhãn, nhãn]: mô tả`. Dòng con `  - [ ] ...` là ô tick trên thẻ.
 - Đổi bước của một việc thì chuyển cả dòng sang mục khác, giữ nguyên tên. Làm xong thì xoá dòng (thẻ trên Trello tự được cất đi).
-- Mục Xong chờ test: đã làm xong, đã lên web, còn chờ test hay chờ người dùng chơi thử.
+- Mục Xong chờ test: làm xong là chuyển vào đây ngay, còn chờ test hay chờ người dùng chơi thử; ghi rõ đã lên web hay chưa.
 - Mục Đã hoàn thiện: chỉ ghi thứ đã lên GitHub Pages và người dùng nói là xong. Chiêu tối thượng làm sau nên không tính là thiếu.
 - Bộ chiêu trên thẻ nhân vật tự lấy từ design/bo-chieu.md của bản đang có trên web. Hình thẻ: design/trello/<tên thẻ viết thường, bỏ dấu, nối gạch>.png (nhân vật mới có hình: `node tools/quay-chieu.mjs nhap`).
 
@@ -37,6 +37,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Dio Brando, Phần 1** [Nhân vật]: Đã có hình (mặt nạ đá, dao găm, đầu trong lọ), chưa có chiêu. Để sau bản 1.0.
 - **Johngalli A.** [Nhân vật]: Stand Manhattan Transfer. Đã có hình, chưa có chiêu.
 - **Enrico Pucci** [Nhân vật]: Stand Whitesnake, C-MOON, Made in Heaven. Đã có hình, chưa có chiêu. C-MOON đang đi trên map Cape Canaveral.
+- **Johnny Joestar** [Nhân vật]: Bị liệt chân nên có cách di chuyển riêng, khác hẳn người khác. Chưa bàn chi tiết.
 - **Death 13** [Nhân vật]: Hình cũ đã xoá, phải vẽ lại từ đầu.
 - **Weather Report** [Nhân vật]: Hình cũ đã xoá, phải vẽ lại từ đầu.
 - **Chơi offline trên web** [Hệ thống]: Để sau bản 1.0.
@@ -55,8 +56,10 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **PHILADELPHIA SEASIDE** [Bản 1.0, Map]: Bờ biển nơi Gyro đấu Funny Valentine. Gyro cưỡi ngựa chở Lucy chạy trên map, thỉnh thoảng dừng thì khoang sáng Love Train dựng lên; đòn đánh vào vách sáng trúng ngẫu nhiên một người chơi hoặc sinh vật.
   - [x] Cảnh
   - [x] Hình tạm của Gyro, Lucy, Johnny và hai con ngựa
+  - [ ] Johnny chạy ở lớp cuối, sau sóng (đã làm, đã lên web, chờ chơi thử)
   - [ ] Hình chính thức của Gyro, Lucy, Johnny và hai con ngựa (làm sau)
   - [ ] Cơ chế Love Train (đã làm, chờ duyệt)
+  - [ ] Sửa lỗi: dừng thời gian đánh vào vách không bị chuyển đòn, người trong khoang bị đòn chuyển trúng (đã sửa, đã lên web, chờ chơi thử)
 - **Map cầu trên sông Nile** [Bản 1.0, Map]: Trận cuối của Jotaro và DIO. Có lúc thời gian tự dừng, cả hai đứng yên; dao hiện ra treo trên đầu ở nhiều chỗ, hết dừng thì rơi xuống.
   - [x] Cảnh
   - [ ] Cơ chế dừng thời gian và dao (đã làm, chờ duyệt)
@@ -64,9 +67,20 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Muda Knife** [Nhân vật]: Chiêu giữ nút ở ô 2 của DIO: hô MUDA liên tục rồi tự tay ném một con dao 50 sát thương. Đã làm, chờ duyệt.
 - **Tiếng mới cho Donut và Inhale** [Tiếng]: DIO nói trước khi The World ra sau lưng đấm; Inhale có tiếng hút mới. Đã làm, chờ duyệt.
 - **Tiếng gọi Gold Experience** [Tiếng]: Giorno gọi tên Stand ở Root Surge, Life Giver, Self Heal. Đã làm, chờ duyệt.
+- **Tiếng gọi Star Platinum** [Tiếng]: Jotaro hô "Star Platinum!" ở Judge và Star Platinum: The World. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
+- **Aura của Pucci** [Map]: Pucci và C-MOON trên Cape Canaveral có lửa aura xanh lá. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
+- **Tiếng đổi trọng lực** [Tiếng]: Cape Canaveral: Pucci gọi C-MOON, tiếng nổ rền trúng lúc map xoay. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
+- **Tiếng Love Train** [Tiếng]: Philadelphia Seaside: tiếng rền từ lúc vách sáng to hiện ra tới lúc tắt, không có giọng gọi. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
+- **Đập vào mép màn hình** [Hệ thống]: Bị đánh văng đủ nhanh thì mép trái, mép phải màn hình cũng đập vào được như tường: dính lại, nứt, mất 5 máu. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
 
 ## Xong chờ test
-- **AIR SUPPLENA ISLAND** [Bản 1.0, Map]: Đảo hố chông nơi Joseph đấu Esidisi (Phần 2). Đứng trên chông mất 5 máu mỗi giây, máu toé liên tục, hết máu là thua; mỗi bước có tiếng đâm xuyên. Làm xong 2026-12-27, người dùng đã duyệt, CHƯA lên web. Còn thiếu tiếng máu phun và tiếng gió biển.
+- **AIR SUPPLENA ISLAND** [Bản 1.0, Map]: Đảo hố chông nơi Joseph đấu Esidisi (Phần 2). Đứng trên chông mất 5 máu mỗi giây, máu toé liên tục, hết máu là thua; mỗi bước có tiếng đâm xuyên. Làm xong 2026-12-27, người dùng đã duyệt, đã lên web. Còn thiếu tiếng máu phun và tiếng gió biển.
+- **Tiếng của Westwood làm lại** [Tiếng]: Westwood hét khi đánh thường và đá, nói khi khoá, hét khi quật ra; tiếng chỉ lên trời và tiếng thiên thạch cắt lại theo mốc người dùng đưa. Làm xong 2026-12-27, người dùng đã duyệt, đã lên web.
+- **Josuke gọi Crazy Diamond ở chiêu 2** [Tiếng]: Josuke gọi "Crazy Diamond!" lúc bắt đầu Concrete Wall. Làm xong 2026-12-27, người dùng đã duyệt, đã lên web.
+- **Tiếng gọi Kraft Work** [Tiếng]: Sale gọi "Kraft Work!" khi tung Kinetic Barrage và Release. Làm xong 2026-12-27, đã lên web.
+- **DIO: tiếng chiêu 4 và chiêu 3 không còn lồng nhau** [Tiếng]: Bấm Donut lúc DIO chưa hô xong "Toki yo tomare" thì DIO hô hết câu rồi mới nói câu của Donut. Làm xong 2026-12-27, đã lên web.
+- **Tiếng trúng chiêu 1 của Giorno** [Tiếng]: Useless Rush trúng thì nghe loạt đấm nặng, cú cuối có tiếng nổ trầm. Làm xong 2026-12-27, đã lên web.
+- **ĐÃ SỬA: khom người, tõa chân khi đi ngang bục thấp** [Nhân vật]: Chân giờ bám đúng mặt đất dưới bàn chân. Sửa xong 2026-12-27, đã lên web.
 - **Nới bốn map ra rộng 4800** [Bản 1.0, Map]: Cả CLASSIC cũng rộng 4800, hai người vào trận đứng xa nhau gấp đôi ở mọi map. Cape Canaveral, Super Fly, Colosseum, Bohemian Rhapsody rộng bằng các map mới, có thêm cảnh và chỗ đứng. Super Fly và Colosseum vẽ lại sát truyện hơn.
   - [x] Bản phác thảo
   - [x] Cảnh

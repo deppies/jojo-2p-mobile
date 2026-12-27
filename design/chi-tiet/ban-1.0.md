@@ -1,0 +1,14 @@
+# Phạm vi bản 1.0
+
+Tách từ CLAUDE.md 2026-12-27. Có luật mới thuộc loại việc này thì ghi vào đây.
+
+## Người dùng chốt 2026-12-20
+- 6 nhân vật (người dùng chốt 2026-12-26): Westwood, Sale, Ringo, Jotaro, DIO, Josuke Phần 4. Jonathan, Dio Phần 1 để sau 1.0 (Secco đã bỏ 2026-12-22). Nghĩa các từ: GLOSSARY.md.
+- CLASSIC + 8 map (thêm Air Supplena Island 2026-12-27), làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.
+  Người chơi tự chọn map, có ô RANDOM; Settings có nút tắt cơ chế. Số liệu map đặt tạm, người dùng chơi thử rồi chỉnh.
+  - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), Bohemian Rhapsody (đã làm), Cairo Bridge, cầu trên sông Nile (đã làm, chờ chơi thử), Philadelphia Seaside (đã làm, chờ chơi thử), Dio's Castle (đã làm, chờ chơi thử), Air Supplena Island (đã làm, chờ chơi thử): ý tưởng từng map ở design/chi-tiet/map.md.
+- Chiêu tối thượng cho cả 6 người, làm sau cùng: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
+- Một trận một hiệp. Chiêu đặc biệt chọn bằng nút đổi chiêu (không còn bốc ngẫu nhiên).
+- Âm thanh: mọi tiếng cắt từ file người dùng đưa (đổi 2026-12-25, không tự tạo bằng mã nữa), dùng cả web lẫn Android.
+- Có bản cài Android, chạy mượt trên máy tầm trung. Chơi offline trên web: để sau 1.0.
+- Chiêu tối thượng của từng nhân vật: chưa làm.

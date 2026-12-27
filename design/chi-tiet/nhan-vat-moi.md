@@ -1,0 +1,31 @@
+# Nhân vật, chiêu, máy: luật chung
+
+Tách từ CLAUDE.md 2026-12-27. Có luật mới thuộc loại việc này thì ghi vào đây.
+
+## Trước khi làm
+MỖI NHÂN VẬT MỘT FILE src/moves/<tên>.js: khối TUNE (số liệu cân bằng) ở đầu, mã chiêu ở giữa, khai báo nhân vật (tên, Stand, hình, chiêu) ở cuối; src/characters.js chỉ là danh sách. Cách viết TUNE và trang chỉnh số: xem design/chi-tiet/chinh-so.md. Hình vẽ trong src/figures/ (core.js bộ vẽ chung, stick/ từng nhân vật, props.js khung vẽ đồ vật, index.js danh sách; sticknodes.js là cửa vào, render.js có tư thế đứng cho màn chọn). Chọn nhân vật ở màn đầu trước mỗi trận.
+Trước khi đề xuất hay làm (hoặc làm lại) một nhân vật: đọc kỹ trang wiki của nhân vật đó VÀ trang wiki của Stand của họ, xem cả trang Gallery của hai bên
+(JoJo Wiki jojowiki.com, thêm Fandom nếu cần): ngoại hình, tính cách, lối đánh trong truyện, năng lực Stand, các trận đấu đã có.
+Chiêu và lối đánh phải bám theo những gì nhân vật và Stand thật sự làm trong truyện; khi đề xuất thì nói rõ chiêu nào lấy từ cảnh nào, chiêu nào là tự sáng tạo thêm.
+Phải báo trước chiêu và ngoại hình định làm, chờ người dùng đồng ý rồi mới viết code.
+
+## Danh sách nhân vật và cách thêm người mới, viết máy
+Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, điều người dùng đã chọn) nằm ở file riêng. BẮT BUỘC đọc file đó TRƯỚC khi vẽ, sửa chiêu, sửa máy (ComAI) hay cân bằng có dính tới nhân vật:
+- Viviano Westwood (Stone Ocean), Stand Planet Waves, không cận chiến, lính gác vật lộn: túm quăng, khoá, đá hất vào đường bay thiên thạch: design/chi-tiet/westwood.md
+- Sale (Vento Aureo), Stand Kraft Work, cận chiến, kẻ phản đòn: bắt vật bay, gõ nạp lực, búng tay thả đồng loạt, đặt bẫy: design/chi-tiet/sale.md
+- Ringo Roadagain (Steel Ball Run), Stand Mandom, tay súng Colt 6 viên, dám liều rồi tua lại 6 giây: design/chi-tiet/ringo.md
+- Jotaro Kujo (Phần 3), Stand Star Platinum, cận chiến, áp sát dồn đòn, dừng thời gian (src/timestop.js, dùng chung với DIO): design/chi-tiet/jotaro.md
+- DIO (Phần 3), Stand The World, cận chiến, dịch chuyển, ném dao, dừng thời gian: design/chi-tiet/dio.md
+- Josuke Higashikata (Phần 4), Stand Crazy Diamond, cận chiến, đặt bẫy: dựng tường nhốt đối thủ, vẩy máu rồi bắn tim kính, lái xe máy: design/chi-tiet/josuke.md
+- Giorno Giovanna (Phần 5), Stand Gold Experience, cận chiến, sinh vật dội đòn, tách hồn (ô 4: bấm là Sensory Overload, giữ là Self Heal): design/chi-tiet/giorno.md
+- Thêm nhân vật mới thì tạo design/chi-tiet/<tên>.md và thêm một dòng vào danh sách trên, không viết chi tiết vào CLAUDE.md.
+  Mã thì tạo src/moves/<tên>.js theo mẫu moves/ringo.js (TUNE, chiêu, khai báo có tune: TUNE, export default) rồi thêm một dòng vào src/characters.js.
+  Máy (người dùng yêu cầu 2026-12-26): thêm nhân vật mới KHÔNG được sửa ComAI.js, aisense.js, comsharp.js hay máy của nhân vật cũ. Khai khối `ai` trong file của nhân vật mới: phần A máy cầm họ đánh thế nào, phần B người khác phải dè chừng họ ra sao, phần C đồ của họ trên map (nghĩa từng mục ở đầu src/aisense.js). Máy của một nhân vật cũng không hỏi tên hay chiêu riêng của nhân vật khác; thiếu mục thì thêm mục chung mới vào aisense.js.
+  Trước khi viết hay sửa máy của một nhân vật (người dùng chốt 2026-12-26): BẮT BUỘC xem bộ chiêu (design/bo-chieu.md, TUNE), cách dùng từng chiêu (tầm, lấy đà, hồi, chiêu nào nối chiêu nào, lúc nào có lời lúc nào hở) và tính cách, lối đánh trong truyện (design/chi-tiet/<tên>.md, design/ghi-chu/<tên>.md), rồi xây máy dựa trên đó: `plan` theo cách dùng chiêu, `temper` (EASY, NORMAL, HARD) và `habits` (EXPERT) theo tính cách. Ghi lại vào design/chi-tiet/<tên>.md: bài đánh của máy và nét tính cách nào dẫn tới nó. Mỗi chiêu máy phải có lúc dùng tới.
+
+## Chiêu và cân bằng
+- Làm chiêu hay bất cứ hành động nào cũng phải có animation rõ ràng, đủ ba phần: lấy đà, ra đòn, thu về. Không để đòn hay đạn hiện ra tức thì.
+  Ví dụ Ringo bắn: với tay xuống bao súng, rút súng lên, rồi mới bắn, súng giật, tra súng lại. Làm xong thì chụp từng khung hình để kiểm tra.
+- Cân bằng: KHÔNG ép mọi cặp về 50–50, nhân vật được khắc chế nhau. Một cặp lệch là chấp nhận được nếu:
+  có lý do từ bộ chiêu (ví dụ tầm xa khắc kẻ chậm áp sát), bên yếu vẫn có cửa thắng (khoảng 30–70),
+  và không nhân vật nào thắng hết hay thua hết mọi đối thủ. Máy đấu máy chỉ để phát hiện chỗ quá lệch; cảm giác khi người chơi thật mới quyết định.

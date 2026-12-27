@@ -5,7 +5,7 @@
     {"file":"ge2-001.mp3","from":0.01,"to":0.5,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền","used":""},
     {"file":"ge2-002.mp3","from":0.5,"to":4.14,"note":"một cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 3,19","used":""},
     {"file":"ge2-003.mp3","from":4.14,"to":6.53,"note":"một cú va chạm hay tiếng động bật mạnh; vừa, có nhạc hay tiếng nền trải hai bên; bật ở giây 0,02","used":""},
-    {"file":"ge2-004.mp3","from":6.53,"to":7.9,"note":"một cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 0,02","used":""},
+    {"file":"ge2-004.mp3","from":6.53,"to":7.9,"note":"một cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 0,02","used":"useless_rush_hit, useless_punch_hit"},
     {"file":"ge2-005.mp3","from":7.9,"to":9.57,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền","used":""},
     {"file":"ge2-006.mp3","from":9.57,"to":11,"note":"một cú va chạm hay tiếng động bật mạnh; vừa, có nhạc hay tiếng nền trải hai bên; bật ở giây 1,04","used":""},
     {"file":"ge2-007.mp3","from":11,"to":11.5,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
@@ -140,5 +140,8 @@
     {"file":"ge2-136.mp3","from":213.77,"to":214.31,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền","used":""},
     {"file":"ge2-137.mp3","from":214.31,"to":218.63,"note":"2 cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 1,80, 2,20","used":""}
   ],
-  "game": []
+  "game": [
+    {"name":"useless_rush_hit","level":-7,"out":0.2,"layers":[{"from":6.565,"to":7.95,"in":0.002,"out":0.06},{"from":6.942,"to":7.95,"at":1.3,"in":0.01,"out":0.2}]},
+    {"name":"useless_punch_hit","level":-6,"out":0.35,"layers":[{"source":"tai-ve/gold experience.mp3","from":104.44,"to":105.59,"in":0.002,"out":0.35},{"from":6.565,"to":6.94,"gain":-2,"in":0.002,"out":0.2}]}
+  ]
 }

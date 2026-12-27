@@ -32,14 +32,14 @@ function look(f, now) {
   const p = kw && kw.phase >= 0 ? f.scene.projectiles.find((q) => q.id === kw.tapId) : null;
   const aiming = f.gunMode === 'duel' || (f.gunMode === 'eye' && !f.drawFired && now > f.drawAt + f.drawUp);
   return {
-    halted: !!f.halted, slot: f.slot, castAt: f.castAt,
+    at: now, halted: !!f.halted, slot: f.slot, castAt: f.castAt,
     jumpAt: f.jumpAt, ground: f.isGrounded(), vy: f.torso.velocity.y, y: f.torso.position.y, climb: now < f.climbUntil, dropUntil: f.dropUntil, duck: f.duckK > 0.5,
     step: f.wolf ? Math.floor((f.wolf.run || 0) * 2) : f.gaitK > 0.5 ? Math.floor(f.gaitP * 2) : -1,
     no: a ? a.no : 0, live: !!a && now >= a.start, thrown: a?.thrown || 0, beat: a?.flurry ? a.beat : -1, sent: !!a?.sent, stand: f.standVisible(now),
-    callAt: f.callAt, grip: f.gripTarget, tug: f.tugUntil, flyFrom: f.flyFrom, landAt: f.landAt, pins: f.pins.length,
+    callAt: f.callAt, grip: f.gripTarget, lockEnd: !!f.gripTarget && !f.gripToss && f.clinchUntil - now < 500, tug: f.tugUntil, flyFrom: f.flyFrom, landAt: f.landAt, pins: f.pins.length,
     recoilAt: f.recoilAt, drawAt: f.drawAt, gunMode: f.gunMode, windUntil: f.windUntil, heart: aiming ? Math.floor(now / BEAT) : -1,
     reloadAt: f.reloadAt, reloadN: f.reloadN, load: f.reloadAt ? Math.floor(((loaded(f, now) - LOAD[0]) / (LOAD[1] - LOAD[0])) * RINGO.gun.rounds) : -1,
-    phase: kw ? kw.phase : -1, tapId: p?.id, charge: p ? tapCharge(p) : 0, shotTap: !!p?.shot, snapped: !!kw?.snapped, shotFrom: kw?.shotFrom || 0,
+    phase: kw ? kw.phase : -1, tapId: p?.id, charge: p ? tapCharge(p) : 0, shotTap: !!p?.shot, snapped: !!kw?.snapped, snapFrom: kw?.snapFrom || 0, shotFrom: kw?.shotFrom || 0,
     ready: f.readyAts.map((t, i) => now >= t && f.char.specials[i]?.gate?.(f) !== false),
   };
 }
@@ -85,6 +85,7 @@ function hear(scene, f, i, was, is, now) {
   const say = (name, o) => sfx(scene, name, x, o);
   if (is.slot !== was.slot) say('swap');
   if (is.castAt && !was.castAt) say(own('stop_cast', f));
+  is.gripT = is.grip && is.grip === was.grip ? (was.gripT || 0) + (is.halted || was.halted ? 0 : now - was.at) : 0; // đã túm được bấy lâu
   if (is.halted || was.halted) return; // đang bị dừng thời gian: mốc giờ nào cũng trôi theo, không phải việc mới
 
   // Di chuyển
@@ -107,11 +108,13 @@ function hear(scene, f, i, was, is, now) {
   const fresh = is.no !== was.no;
   const whole = cryOf(f); // có tiếng thật cho đòn này: không hô từng tiếng
   const voice = whole ? null : f.char.strike?.voice; // tiếng hô ORA, MUDA
-  if (is.sent && (fresh || !was.sent)) {
+  if (is.sent && (fresh || !was.sent) && !a?.sense) { // Sensory Overload trúng: đã có soul_out
     const name = f.char.strike?.voice + '_punch_hit'; // đấm nặng trúng, cú cuối của loạt đấm trúng
     if (isReal(name)) say(name);
   }
-  if (is.stand && !was.stand) say(own('stand_out', f));
+  const judge = fresh && a?.judge; // hô Star Platinum!: trong tiếng hô đã có tiếng Stand hiện ra
+  if (judge) say('judge_call');
+  if (is.stand && !was.stand && !((judge || (is.castAt && !was.castAt)) && f.char.id === 'jotaro' && isReal('stop_cast_jotaro'))) say(own('stand_out', f));
   // Muda Knife: dao rời tay rồi thì hô cho hết câu, kể cả khi đòn đã xong
   const chants = (scene.chants ||= []);
   if (a?.one) chants[i] = a.start;
@@ -122,8 +125,8 @@ function hear(scene, f, i, was, is, now) {
     // Bản thu dài chạy theo chiêu: bị cắt ngang thì tắt theo
     if (a.inhale && now < a.until) tape(scene, 'inhale' + i, 'inhale', x, { at: (now - a.start + a.windup) / 1000 });
     if (a.donut && now < a.end) {
-      tape(scene, 'donut' + i, 'donut_call', x, { at: (now - a.start + a.windup) / 1000 });
-      tape(scene, 'donut_fly' + i, 'donut_fly', x, { at: (now - a.start + a.windup - DIO.donut.call) / 1000 });
+      tape(scene, 'donut' + i, 'donut_call', x, { at: (now - a.start + a.windup - a.wait) / 1000 });
+      tape(scene, 'donut_fly' + i, 'donut_fly', x, { at: (now - a.start + a.windup - a.wait - DIO.donut.call) / 1000 });
     }
     if (a.judge && a.caught) {
       const u = now - a.start;
@@ -133,7 +136,11 @@ function hear(scene, f, i, was, is, now) {
     }
     if (fresh && a.knives && !a.one) say('knife_ready');
     if (fresh && (a.jo === 'wall' || a.jo === 'bike')) say(a.jo === 'wall' ? 'wall_wind' : 'bike_build');
+    if (fresh && a.jo === 'wall') say('crazy_call');
     if (fresh && a.jo === 'bike') say('restore');
+    if (fresh && a.flurry && f.kw) say('kraft_call');
+    if (fresh && a.toss) say('westwood_shout');
+    if (fresh && a.kick) say('westwood_kick');
     if (fresh && a.gio) say('gold_call'); // ba chiêu không có tiếng MUDA: Giorno gọi tên Stand
     if (fresh && a.gio === 'root') say('root_wind');
     if (a.gio === 'heal' && now >= a.start) tape(scene, 'heal' + i, 'self_heal', x, { at: (now - a.start) / 1000 }); // bị đánh ngắt thì tắt theo
@@ -151,6 +158,8 @@ function hear(scene, f, i, was, is, now) {
   // Westwood
   if (is.callAt && !was.callAt) say('call');
   if (is.grip && !was.grip) say(f.gripToss ? 'grab' : 'deadlock');
+  if (is.grip && !f.gripToss && !is.lockEnd) tape(scene, 'lock' + i, 'lock_line', x, { at: is.gripT / 1000 }); // thoát khoá hay sắp quật thì thôi nói
+  if (is.lockEnd && !was.lockEnd) say('lock_out'); // cú va chạm nằm ở giây 0,5 của tiếng: hét trước rồi mới quật
   if (f.heldBy && is.tug && is.tug !== was.tug) say('struggle');
 
   // Josuke đang lái: tiếng máy theo tốc độ
@@ -164,6 +173,7 @@ function hear(scene, f, i, was, is, now) {
   if (!is.pins && was.pins) say('unpin');
   if (is.phase >= 0.5 && was.phase < 0.5) say('tap'); // giữ nguyên tiếng gốc, không đổi cao độ
   if (is.charge >= 1 && was.charge < 1 && is.tapId === was.tapId && !is.shotTap) say('tap_full');
+  if (is.snapFrom && is.snapFrom !== was.snapFrom) say('kraft_call'); // Release: gọi lúc giơ tay, búng tay sau
   if (is.snapped && !was.snapped) say('snap');
   if (is.shotFrom && is.shotFrom !== was.shotFrom) say('bullet_up');
 

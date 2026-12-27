@@ -7,7 +7,7 @@ import { ITEMS } from './figures/stick/index.js';
 import { drawFur, drawWolf } from './figures/stick/beasts.js';
 import { tinted } from './draw.js';
 import { TUNE as R } from './rules.js';
-import { FLIGHT_STATE, FLIGHT_TIMERS, blowAway, glide, isFlying, newFlight, poseFlight, stepFlight } from './flight.js';
+import { FLIGHT_STATE, FLIGHT_TIMERS, blowAway, glide, hitScreenEdge, isFlying, newFlight, poseFlight, stepFlight } from './flight.js';
 import { GAIT_STATE, GAIT_TIMERS, gaitArm, gaitBody, gaitLegs, newGait, stepGait } from './gait.js';
 import { actingHand, bodyStance, drawSwing, gripSpot, guardToss, newGuard, standLift, struggle, throwBlow, tossOut, westwoodTick, WESTWOOD_STATE, WESTWOOD_TIMERS } from './moves/westwood.js';
 import { delaySale, drawPinned, drawPunchTrail, drawSnap, freeLimb, interruptSale, loadSale, newKW, poseSale, punchReach, punchSpot, releasePins, saleBehind, saleOut, saleTick, saveSale, tapBase, touchPlan } from './moves/sale.js';
@@ -417,6 +417,7 @@ export default class Fighter {
       this.ride = null;
       return void ride(this, input, now); // đang lái xe máy: đi đứng, dáng ngồi ở moves/josuke.js
     }
+    hitScreenEdge(this, now);
     if (this.flyFrom) stepFlight(this, now);
     if (this.flyArc && !this.flyFrom) glide(this, input?.move);
     const stunned = this.isStunned(now);

@@ -43,7 +43,9 @@ export const TUNE = {
     strong: 15, // lực (knock) của chiêu từ mức này là đòn mạnh: bay đúng hướng lực, đập tường thì nứt
     power: 1.1, // đòn mạnh: tốc độ lúc văng đi = lực x số này (lớn hơn thì vòng cung cao và xa hơn)
     lock: 500, // bị đánh bay: mất điều khiển tối đa bấy lâu (ms)
-    stick: 220, // đập tường đủ mạnh: dính lại bấy lâu, vẫn nằm trong thời gian mất điều khiển (ms)
+    stick: 220, // bị nện xuống đất, đập trần đủ mạnh: dính lại bấy lâu, vẫn nằm trong thời gian mất điều khiển (ms)
+    stickWall: 500, // đập vào tường hay mép màn hình: dính lại bấy lâu rồi mới rơi, chưa rơi thì chưa điều khiển được (ms)
+    edgeSpeed: 18, // vừa bị đánh văng mà tốc độ ngang từ mức này: mép màn hình trái, phải cũng đập vào được như tường, dù không có tường (đặt 99 là tắt)
     crackMs: 2600, // vết nứt mờ dần rồi hết sau bấy lâu (ms)
     koPower: 1.25, // đòn mạnh kết liễu: lực nhân thêm bấy nhiêu, để bay được tới tường
     koStick: 1100, // đòn kết liễu: dính tường bấy lâu rồi mới gục xuống (ms)
@@ -55,6 +57,12 @@ export const TUNE = {
     lightMax: 2, // trúng quá bấy nhiêu đòn nhẹ liên tiếp thì đòn sau thành đòn hất văng (chống khoá choáng)
     lightMs: 900, // đòn nhẹ cách nhau dưới bấy lâu thì tính là liên tiếp (ms)
     knockLowHp: 0.45, // càng ít máu càng bay xa: hết máu thì bay xa thêm tỉ lệ này
+  },
+  // CLASH đấm liên hoàn: hai loạt đấm chạm nhau thì đẩy hai người ra
+  clash: {
+    gap: 240, // đứng gần nhau hơn bấy nhiêu thì bị đẩy ra tới khoảng này (px; quá 300 là ngoài tầm CLASH)
+    push: 9, // tốc độ đẩy ra tối đa của mỗi người
+    part: 9, // cú cuối: cả hai bật lùi với tốc độ này (CLASH đấm thường cũng là 9)
   },
   // Máy mức EASY: phản ứng chậm, hay bỏ lỡ, ngắm lệch
   comEasy: {

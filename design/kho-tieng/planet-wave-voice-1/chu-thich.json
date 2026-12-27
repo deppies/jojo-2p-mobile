@@ -1,0 +1,10 @@
+{
+  "source": "tai-ve/planet wave voice.mp3",
+  "about": "Người dùng đưa, 2026-12-27, chỉ mốc giây trên thẻ Trello. Mới cắt quanh mốc 2:14, phần còn lại CHƯA cắt. Mô tả dựa theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"pv1-001.mp3","from":134.32,"to":134.79,"note":"tiếng khoá, lạo xạo chát, dừng ngay trước giọng nói","used":"deadlock"}
+  ],
+  "game": [
+    {"name":"deadlock","from":134.32,"to":134.79,"level":-7,"in":0.005,"out":0.05}
+  ]
+}

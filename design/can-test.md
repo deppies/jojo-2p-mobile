@@ -41,6 +41,7 @@ Máy đã soát: đúng lúc, trượt không kêu tiếng trúng, không lỗi.
 
 ## Trang tải mp3 từ YouTube, 2026-12-25
 - [ ] Tải thật nhiều link cùng lúc (hơn 4): phần trăm từng file, xếp hàng, huỷ một cái, thử lại cái lỗi, hai link trùng tên.
+- [ ] Video giới hạn độ tuổi (thêm 2026-12-27): trang báo "thử lại bằng Firefox" rồi tải xong; bấm Huỷ lúc đang thử lại thì dừng hẳn; video thường vẫn tải như cũ.
 - [ ] 📱 Mở link của `npm run tai-mp3` trên điện thoại thật bằng mạng 4G: tải, nghe, Lưu về máy.
 
 ## Mức EXPERT và ba máy thử, 2026-12-25
@@ -82,6 +83,7 @@ Chọn theo hình sóng và phổ, chưa ai nghe bằng tai.
 - [ ] 📱 iPhone, Android: nhạc phát sau cú chạm đầu tiên, chỉnh MUSIC có tác dụng, chuyển sang ứng dụng khác thì ngưng, quay lại thì phát tiếp.
 
 ## CLASH, 2026-12-26
+- [ ] CLASH đấm liên hoàn lúc đứng sát nhau: cả hai bị đẩy ra êm, không giật, vẫn đấm chạm nhau tới hết loạt; đẩy joystick vào hay nhảy vào cũng không sát lại được; cú cuối cả hai bật lùi. Thử lúc một người dựa tường, sát mép vực, đang trên không, và mọi cặp Stand có đấm liên hoàn.
 - [ ] 📱 Độ mượt lúc hai loạt đấm chạm nhau.
 - [ ] Nghe bằng tai tiếng CLASH: `clash` (đấm thường chạm nhau, cú cuối hai loạt đấm) và `clash_rush` (từng cú trong loạt) khớp lúc chạm, không có giọng, không bị rè khi kêu dồn, không át tiếng hô.
 - [ ] Người dùng chơi thử với máy Sale: bẫy được thì lùi xa rồi gõ, không lùi mãi. (Đã đo: khoảng 3 trong 4 lần bẫy thì kịp gõ, hơn một nửa số lần đối thủ ăn đòn lúc còn bị ghim.)
@@ -172,7 +174,7 @@ Chọn theo hình sóng và phổ, chưa ai nghe bằng tai.
 ## Map PHILADELPHIA SEASIDE, 2026-12-26
 Đã thử nhanh trong trận thật: vách dựng, chặn người đi vào, ORA!, Ora Ora Rush, Star Finger, Kinetic Punch, Kinetic Barrage, DORA!, Dorarara Rush, xe Josuke, Checkmate, súng Ringo, Boot Kick, Guard Toss, Deadlock, Root Surge đánh vào vách. Còn lại:
 - [ ] PHILADELPHIA SEASIDE: màn chọn map đủ 8 ô, ảnh nhỏ đúng, chữ không tràn.
-- [ ] PHILADELPHIA SEASIDE: Gyro chạy tới mép thì chồm lên quay đầu; dừng, dựng vách, tắt vách, chạy tiếp; hai bên mép map đều được. Johnny chạy ở xa.
+- [ ] PHILADELPHIA SEASIDE: Gyro chạy tới mép thì chồm lên quay đầu; dừng, dựng vách, tắt vách, chạy tiếp; hai bên mép map đều được. Johnny chạy ở lớp cuối, sau sóng và cây, chân sát mép đất xa; tới mép map quay đầu vẫn đúng lớp.
 - [ ] PHILADELPHIA SEASIDE: vách sáng nhỏ dưới chân ngựa đứng lại khoảng 5 giây rồi mờ dần, liền nhau không hở, cả lúc ngựa quay đầu chạy lại; Ringo tua thì vách cũng tua theo.
 - [ ] 📱 PHILADELPHIA SEASIDE: hai người đứng ở hai góc map thì phần dưới là biển, không trống, không giật.
 - [ ] 📱 PHILADELPHIA SEASIDE: nước vẽ mới hiện đủ, vào trận không bị chờ lâu.
@@ -206,6 +208,29 @@ Hình đã soát trong trận (hai góc xa nhất, sát hai mép, giữa, trên 
 - [ ] Máy ở cả bốn map: tìm được nhau khi ở hai đầu, không kẹt trước tảng đá hay tường mới.
 - [ ] 📱 Độ mượt và thời gian vào trận của bốn map trên điện thoại tầm trung.
 
+## Đập vào mép màn hình, 2026-12-27
+- [ ] Đập tường hay mép màn hình: dính nửa giây rồi mới rơi (số stickWall ở Luật chung), camera đứng yên hẳn trong lúc dính; đập đất vẫn như cũ. Xem đối thủ đánh tiếp người đang dính có quá dễ không.
+- [ ] Sau cú đập vào tường hay mép màn hình: lúc rơi xuống camera trôi chậm, nhanh dần về như thường, không kéo vọt ra; đối thủ chạy đi xa thì vẫn thấy cả hai (số CAM_SLOW, CAM_SLOW_MS trong GameScene.js).
+- [ ] Bị đòn mạnh đánh văng nhanh (ít máu, Judge, True Man's World, Westwood quăng) ở giữa map: camera đứng yên ngang, người đập vào mép trái hay phải, dính lại, nứt, mất 5 máu, rồi camera chạy tiếp êm, không giật.
+- [ ] Đòn yếu hơn hay bay không tới mép: camera chạy như cũ, không đập. Xem có đập quá nhiều hay quá ít không (số edgeSpeed ở Luật chung, 99 là tắt).
+- [ ] Đòn kết liễu: dính ở mép màn hình rồi mới gục; mất 5 máu vì đập mép mà hết máu thì thua đúng người.
+- [ ] Vết nứt nằm sát mép màn hình, camera đi hay lùi xa thì vẫn ở mép.
+- [ ] Hết dừng thời gian rồi văng, Ringo tua lúc đang bay tới mép, Kraft Work ghim giữa đường, map Cape Canaveral xoay và chia đôi màn hình: camera không bị đứng luôn.
+- [ ] DIO'S CASTLE: dưới 50 máu bay về phía ban công thì vẫn văng ra ngoài. PHILADELPHIA SEASIDE: gặp vách sáng trước thì đập vào vách.
+- [ ] Đập mép màn hình ở mọi map, máy đấu máy nhiều trận xem có lỗi và tỉ lệ thắng có lệch không.
+
+## Đi ngang trước bục thấp không còn khom, tõa chân (src/gait.js), 2026-12-27
+Đã sửa, CHƯA lên web. Trước đây mã bước chân dò mặt đất từ giữa thân nên lấy nhầm mặt bục.
+- [ ] Colosseum: đi, chạy, dừng ngang trước hai bệ tường thấp, phiến đá đổ, bậc thấp nhất của trụ bậc thang: dáng như trên đất trống.
+- [ ] Nhảy lên các bục đó rồi đi, dừng, đi ra mép, tụt xuống: chân vẫn đặt đúng mặt bục, không với xuống dưới.
+- [ ] Super Fly (đá), Bohemian Rhapsody (thùng rác, xe), Cape Canaveral lúc xoay: dáng đi bình thường.
+
+## Tiếng Kraft Work, Giorno, DIO chiêu 4 rồi 3, 2026-12-27
+Làm xong, CHƯA lên web. Máy đã soi phổ, chưa ai nghe bằng tai.
+- [ ] Giorno, Useless Rush trúng: loạt đấm nghe nặng, đã tai, không còn như gió; cú cuối trầm và to; trượt thì chỉ có giọng hô. USELESS! trúng cũng kêu tiếng nặng đó.
+- [ ] Sale: tiếng gọi đúng là "Kraft Work!", không cụt đầu cuối; kêu lúc bắt đầu Kinetic Barrage và Release, không lấn tiếng búng tay.
+- [ ] DIO: dừng thời gian rồi bấm chiêu 3 ngay: hô hết "Toki yo tomare" mới nói câu Donut, The World bay ra đúng lúc, đấm kịp trước khi hết dừng. Bấm muộn (sau khi hô xong) thì như cũ.
+
 ## Map AIR SUPPLENA ISLAND, 2026-12-27
 Hình đã tự soát trong trận. Đã chạy thử bằng máy: đứng chông 2 giây mất 10 máu, nhảy lên hay lên bờ thì ngừng, hết máu thì thua, bị nện xuống chông không mất thêm; 9 trận máy đấu máy đều xong, đều qua được hố.
 - [ ] Nhảy lên từng chỗ đứng: hai tường gãy, bệ đá, hai vai và đỉnh cổng vòm, ban công và gờ tầng hai của tháp, bậc tường bên phải.
@@ -216,3 +241,25 @@ Hình đã tự soát trong trận. Đã chạy thử bằng máy: đứng chôn
 - [ ] GIMMICKS OFF: đứng trên chông không mất máu.
 - [ ] Tỉ lệ thắng các cặp trên map này (chưa đo).
 - [ ] 📱 Độ mượt và độ nét trên điện thoại tầm trung.
+
+## Jotaro hô Star Platinum!, 2026-12-27
+- [ ] Người dùng nghe: giữ nút 1 (Judge) và chiêu 4 (Star Platinum: The World) thì Jotaro hô "Star Platinum!" lúc lấy đà; đúng câu không (Claude chọn đoạn bằng cách soi phổ), to nhỏ vừa không, có bị tiếng dừng thời gian hay loạt đấm Judge lấn không.
+- [ ] Judge và chiêu 4: chỉ nghe một tiếng Stand hiện ra (nằm sẵn trong tiếng hô), chiêu khác vẫn kêu tiếng Stand hiện ra như cũ.
+- [ ] CAIRO BRIDGE: người bay trên trời vẫn hiện đúng (đổi cách vẽ lớp `under`).
+
+## Aura của Pucci, 2026-12-27
+- [ ] CAPE CANAVERAL: aura xanh lá quanh Pucci và C-MOON lúc đi, đứng, quay đầu, bước lên mặt kế, map đang xoay; lúc dừng thời gian thì lửa đứng yên.
+- [ ] 📱 CAPE CANAVERAL: thêm aura có giật máy không, nhất là lúc chia đôi màn hình.
+
+## Tiếng đổi trọng lực ở Cape Canaveral, 2026-12-27
+- [ ] Người dùng nghe: Pucci gọi "C-MOON!" lúc sắp bước lên mặt kế, tiếng nổ rền trúng lúc map xoay; to nhỏ vừa không.
+- [ ] Dừng thời gian giữa tiếng thì im, chạy lại thì kêu tiếp; Ringo tua lại lúc map sắp xoay hay vừa xoay thì tiếng vẫn khớp; trận kết thúc trước khi map xoay thì tiếng tắt.
+
+## Tiếng Love Train ở Philadelphia Seaside, 2026-12-27
+- [ ] Người dùng nghe: vách sáng to bắt đầu mọc thì tiếng rền bùng lên, kéo tới lúc vách tắt, không có giọng gọi (người dùng bảo bỏ); to nhỏ vừa không, có lấn tiếng đánh nhau không.
+- [ ] Dừng thời gian lúc vách đang đứng thì tiếng im rồi kêu tiếp đúng chỗ; Ringo tua thì tiếng khớp lại; GIMMICKS OFF thì không có tiếng.
+
+## Love Train: dừng thời gian và người trong khoang, 2026-12-27
+- [ ] Dừng thời gian rồi đánh vào vách (đấm, liên hoàn, dao, Donut, Star Finger, Judge): hiện MISFORTUNE!, đòn dồn lại, hết dừng thì nổ; nhìn có rõ không. Đã chạy mô phỏng cho DIO: đúng.
+- [ ] Donut vào người trong khoang: bụng họ không hiện lỗ thủng.
+- [ ] Người trong khoang không ra đòn thì không mất máu trong mọi trường hợp; cả hai ở ngoài thì vẫn bốc ngẫu nhiên.

@@ -117,6 +117,9 @@ export const castleout = {
     });
   },
 
+  // Giữa người đang bay và mép màn hình có cửa ban công thì để bay tiếp ra đó, đừng đập vào mép màn hình (flight.js)
+  opens: (s, f, wall) => f.hp > 0 && f.hp < O.hp && GATES.some((x) => (x - f.x) * (wall - x) > 0 || Math.abs(x - f.x) < O.wide),
+
   // Hình người bay ra: cùng hình trong trận, thu nhỏ dần; tường ban công vẽ đè lên để rơi khuất phía sau
   back(g, r, s, now) {
     if (!r.flyer) {

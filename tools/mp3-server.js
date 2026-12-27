@@ -17,6 +17,7 @@ import { createInterface } from 'node:readline';
 export const OUT = path.resolve('tai-ve');
 const HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'];
 const MAX_LIST = 200; // playlist dài hơn (hay Mix của YouTube, dài vô tận) thì chỉ lấy bấy nhiêu bài đầu
+const AGE = /confirm your age|age.restricted/i; // yt-dlp báo video giới hạn độ tuổi
 const LOCAL = ['localhost', '127.0.0.1', '[::1]'];
 
 // PATH, cộng thêm chỗ winget để chương trình: vừa cài xong thì PATH của cửa sổ đang mở chưa có
@@ -131,6 +132,7 @@ function ownName(text, folder) {
   return name;
 }
 
+// Video giới hạn độ tuổi: thử lại một lần bằng phiên đăng nhập YouTube trong Firefox trên máy này. Các video khác không dùng tới tài khoản.
 function download(url, wanted, wantedFolder, res) {
   const t = tools();
   if (t.missing.length) return send(res, 503, { error: 'Máy chưa cài ' + t.missing.join(' và ') });
@@ -146,42 +148,63 @@ function download(url, wanted, wantedFolder, res) {
   res.setHeader('Cache-Control', 'no-store');
   const say = (data) => res.writableEnded || res.write(JSON.stringify(data) + '\n');
 
-  const child = spawn(
-    t.ytdlp,
-    [
-      '--ignore-config', '--no-playlist', '--newline', '--progress', '--no-simulate', '--no-mtime',
-      '--encoding', 'utf-8', '--windows-filenames',
-      '-x', '--audio-format', 'mp3', '--audio-quality', '0',
-      '--ffmpeg-location', path.dirname(t.ffmpeg),
-      '--progress-template', 'download:PCT %(progress._percent_str)s',
-      '--print', 'after_move:FILE %(filepath)s',
-      '-P', dir, '-o', (name ? name.replaceAll('%', '%%') : '%(title).120B [%(id)s]') + '.%(ext)s',
-      '--', url,
-    ],
-    { windowsHide: true, env: { ...process.env, PATH: t.dirs.join(path.delimiter) } },
-  );
-  let file = null;
-  let error = '';
-  const read = (line) => {
-    const pct = /PCT\s+([\d.]+)%/.exec(line);
-    if (pct) {
-      const percent = Number(pct[1]);
-      say(percent >= 100 ? { step: 'Đang đổi sang mp3...' } : { percent });
-    } else if (line.startsWith('FILE ')) file = (folder && folder + '/') + path.basename(line.slice(5).trim());
-    else if (line.startsWith('ERROR:')) error = line.slice(6).trim();
+  let child = null;
+  let gone = false; // đã bấm Huỷ hay đóng trang
+  const run = (login) => {
+    child = spawn(
+      t.ytdlp,
+      [
+        ...(login ? ['--cookies-from-browser', 'firefox'] : []),
+        '--ignore-config', '--no-playlist', '--newline', '--progress', '--no-simulate', '--no-mtime',
+        '--encoding', 'utf-8', '--windows-filenames',
+        '-x', '--audio-format', 'mp3', '--audio-quality', '0',
+        '--ffmpeg-location', path.dirname(t.ffmpeg),
+        '--progress-template', 'download:PCT %(progress._percent_str)s',
+        '--print', 'after_move:FILE %(filepath)s',
+        '-P', dir, '-o', (name ? name.replaceAll('%', '%%') : '%(title).120B [%(id)s]') + '.%(ext)s',
+        '--', url,
+      ],
+      { windowsHide: true, env: { ...process.env, PATH: t.dirs.join(path.delimiter) } },
+    );
+    let file = null;
+    let error = '';
+    const read = (line) => {
+      const pct = /PCT\s+([\d.]+)%/.exec(line);
+      if (pct) {
+        const percent = Number(pct[1]);
+        say(percent >= 100 ? { step: 'Đang đổi sang mp3...' } : { percent });
+      } else if (line.startsWith('FILE ')) file = (folder && folder + '/') + path.basename(line.slice(5).trim());
+      else if (line.startsWith('ERROR:')) error = line.slice(6).trim();
+    };
+    createInterface({ input: child.stdout }).on('line', read);
+    createInterface({ input: child.stderr }).on('line', read);
+    child.on('error', (e) => {
+      error = String(e);
+      busy.delete(key);
+    });
+    child.on('close', (code) => {
+      const ok = code === 0 && file;
+      if (!ok && !login && !gone && AGE.test(error)) {
+        say({ step: 'Video giới hạn độ tuổi, thử lại bằng Firefox...' });
+        return run(true);
+      }
+      busy.delete(key);
+      say(ok ? { done: file } : { error: (login && loginHelp(error)) || error || 'yt-dlp dừng giữa chừng (mã ' + code + ')' });
+      res.end();
+    });
   };
-  createInterface({ input: child.stdout }).on('line', read);
-  createInterface({ input: child.stderr }).on('line', read);
-  child.on('error', (e) => {
-    error = String(e);
-    busy.delete(key);
+  run(false);
+  res.on('close', () => {
+    gone = true;
+    stop(child);
   });
-  child.on('close', (code) => {
-    busy.delete(key);
-    say(code === 0 && file ? { done: file } : { error: error || 'yt-dlp dừng giữa chừng (mã ' + code + ')' });
-    res.end();
-  });
-  res.on('close', () => stop(child)); // bấm Huỷ hay đóng trang
+}
+
+// Đã thử bằng Firefox mà vẫn hỏng vì đăng nhập: chỉ cách sửa. Lỗi khác thì null
+function loginHelp(error) {
+  if (/could not find firefox/i.test(error)) return 'Video giới hạn độ tuổi: cài Firefox trên máy tính, đăng nhập YouTube trong đó rồi thử lại';
+  if (AGE.test(error)) return 'Video giới hạn độ tuổi: mở Firefox trên máy tính, đăng nhập YouTube bằng tài khoản đủ 18 tuổi, xem thử được video này rồi thử lại';
+  return null;
 }
 
 // Chỉ đọc danh sách bài, chưa tải gì

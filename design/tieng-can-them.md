@@ -2,7 +2,7 @@
 
 <!-- File này do tools/sound-list.js tự viết, đừng sửa tay: chạy lại là mất. -->
 
-**Đã có tiếng: 132/208** (nhóm nên thêm trước: 7/13)
+**Đã có tiếng: 146/219** (nhóm nên thêm trước: 7/13)
 
 - ✅ **Đã có**: có file thật trong `src/audio/files/`, game đang dùng file đó.
 - ♻️ **Dùng lại**: chưa có file riêng, đang mượn file của tiếng khác; bỏ file riêng vào là tự thay.
@@ -90,7 +90,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ♻️ Dùng lại punch_swing | `flurry_swing.mp3` | mỗi cú đấm liên hoàn đấm gió | 0,2 giây |
 | ♻️ Dùng lại hit_heavy | `punch_ground.mp3` | nắm đấm Stand chạm đất, tường | 1,4 giây |
 
-## Tiếng hô (11/15)
+## Tiếng hô (13/15)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -103,17 +103,18 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `muda_rush.mp3` | Muda Muda Rush: giọng hô cả tràng | 2,93 giây |
 | ✅ Đã có | `muda_rush_hit.mp3` | Muda Muda Rush: loạt đấm trúng | 2,23 giây |
 | ✅ Đã có | `useless_punch.mp3` | USELESS!: giọng hô cả câu | 0,72 giây |
-| ⬜ Chưa có | `useless_punch_hit.mp3` | USELESS! trúng, cú cuối của Useless Rush trúng | 1,2 giây |
+| ✅ Đã có | `useless_punch_hit.mp3` | USELESS! trúng, cú cuối của Useless Rush trúng | 1,15 giây |
 | ✅ Đã có | `useless_sense.mp3` | Sensory Overload: giọng hô cả câu | 1,1 giây |
 | ✅ Đã có | `useless_rush.mp3` | Useless Rush: giọng hô cả tràng | 2,57 giây |
-| ⬜ Chưa có | `useless_rush_hit.mp3` | Useless Rush: loạt đấm trúng | 2,25 giây |
+| ✅ Đã có | `useless_rush_hit.mp3` | Useless Rush: loạt đấm trúng | 2,3 giây |
 | ⬜ Chưa có | `useless.mp3` | MUDA của Giorno: mỗi cú trong Useless Rush | 0,19 giây |
 | ⬜ Chưa có | `useless_big.mp3` | MUDAAA! của Giorno: cú đấm nặng, cú cuối của Useless Rush | 0,95 giây |
 
-## Sale (12/13)
+## Sale (13/14)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
+| ✅ Đã có | `kraft_call.mp3` | Sale gọi "Kraft Work!": Kinetic Barrage, Release | 1,18 giây |
 | ⬜ Chưa có | `stand_out_sale.mp3` | Kraft Work hiện ra | 1,2 giây |
 | ✅ Đã có | `pin.mp3` | Kraft Work ghim vật bay (LOCK!) | 1 giây |
 | ✅ Đã có | `tap.mp3` | Kraft Work gõ nạp lực (tiếng gốc) | 0,21 giây |
@@ -148,30 +149,35 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `rewind_call.mp3` | Ringo gọi "Mandom" lúc vặn đồng hồ, bắt đầu tua | 0,41 giây |
 | ✅ Đã có | `watch.mp3` | vặn đồng hồ | 0,7 giây |
 
-## Westwood (13/13)
+## Westwood (17/17)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `stand_out_westwood.mp3` | Planet Waves hiện ra | 0,78 giây |
 | ♻️ Dùng lại punch_swing | `grab_swing.mp3` | lao tới chộp | 0,5 giây |
 | ♻️ Dùng lại hit_mid | `grab.mp3` | túm được | 0,4 giây |
-| ♻️ Dùng lại trap_catch | `deadlock.mp3` | khoá cổ (DEADLOCK!) | 1,8 giây |
+| ✅ Đã có | `deadlock.mp3` | khoá cổ (DEADLOCK!) | 0,47 giây |
+| ✅ Đã có | `westwood_shout.mp3` | Guard Toss: Westwood hét | 1,32 giây |
+| ✅ Đã có | `westwood_kick.mp3` | Boot Kick: Westwood hét | 0,71 giây |
+| ✅ Đã có | `lock_line.mp3` | Westwood nói lúc khoá trúng, bị thoát thì tắt theo | 5,57 giây |
+| ✅ Đã có | `lock_out.mp3` | Deadlock: Westwood hét, quật ra | 1,13 giây |
 | ♻️ Dùng lại gun_in | `struggle.mp3` | giãy giụa thoát khoá | 0,32 giây |
 | ♻️ Dùng lại punch_swing | `throw.mp3` | quăng đối thủ đi | 0,9 giây |
 | ♻️ Dùng lại punch_swing | `kick.mp3` | Boot Kick quét chân | 0,55 giây |
-| ✅ Đã có | `call.mp3` | Planet Waves chỉ tay lên trời | 1 giây |
-| ✅ Đã có | `star.mp3` | đốm sáng thiên thạch hiện trên trời | 1 giây |
-| ✅ Đã có | `meteor_fall.mp3` | thiên thạch xé gió lao xuống | 0,47 giây |
-| ✅ Đã có | `meteor_hit.mp3` | thiên thạch nổ trúng người | 3,3 giây |
-| ✅ Đã có | `meteor_boom.mp3` | thiên thạch đâm xuống đất | 3,67 giây |
-| ✅ Đã có | `meteor_melt.mp3` | thiên thạch tan sát người gọi | 1,4 giây |
+| ✅ Đã có | `call.mp3` | Planet Waves chỉ tay lên trời | 0,67 giây |
+| ✅ Đã có | `star.mp3` | đốm sáng thiên thạch hiện trên trời | 1,25 giây |
+| ✅ Đã có | `meteor_fall.mp3` | thiên thạch xé gió lao xuống | 0,62 giây |
+| ✅ Đã có | `meteor_hit.mp3` | thiên thạch nổ trúng người | 1,4 giây |
+| ✅ Đã có | `meteor_boom.mp3` | thiên thạch đâm xuống đất | 1,29 giây |
+| ✅ Đã có | `meteor_melt.mp3` | thiên thạch tan sát người gọi | 0,97 giây |
 
-## Jotaro (7/8)
+## Jotaro (9/9)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `stand_out_jotaro.mp3` | Star Platinum hiện ra | 1,4 giây |
-| ⬜ Chưa có | `stop_cast_jotaro.mp3` | hô gọi Stand lúc lấy đà dừng thời gian | 1,36 giây |
+| ✅ Đã có | `stop_cast_jotaro.mp3` | hô Star Platinum! lúc lấy đà dừng thời gian | 1,2 giây |
+| ♻️ Dùng lại stop_cast_jotaro | `judge_call.mp3` | Judge: hô Star Platinum! lúc lấy đà | 1,2 giây |
 | ✅ Đã có | `finger.mp3` | Star Finger vươn ra | 0,98 giây |
 | ✅ Đã có | `finger_wind.mp3` | Jotaro hô Star Finger! | 1,93 giây |
 | ✅ Đã có | `inhale.mp3` | Inhale: tiếng hút gió, từ lúc lấy hơi | 2,38 giây |
@@ -198,13 +204,14 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `knife_stick.mp3` | dao cắm vào đất, tường | 0,6 giây |
 | ✅ Đã có | `blink.mp3` | Blink: thoắt biến mất | 1,2 giây |
 
-## Josuke (22/22)
+## Josuke (23/23)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `stand_out_josuke.mp3` | Crazy Diamond hiện ra | 0,62 giây |
 | ✅ Đã có | `restore.mp3` | Crazy Diamond chữa lành: mảnh tường, mảnh xe bay về ghép lại | 1,75 giây |
 | ✅ Đã có | `restore_quick.mp3` | Crazy Diamond chữa lành, bản ngắn: ghép xe lúc chạm đất, tim kính bị kéo về vết máu | 0,92 giây |
+| ✅ Đã có | `crazy_call.mp3` | Josuke gọi "Crazy Diamond!": Concrete Wall | 1,18 giây |
 | ♻️ Dùng lại punch_swing | `wall_wind.mp3` | Crazy Diamond co tay lấy đà đấm xuống đất | 0,4 giây |
 | ✅ Đã có | `wall_up.mp3` | cú đấm cuối xuống đất, các mảnh bê tông bắn lên | 2,2 giây |
 | ♻️ Dùng lại rubble_break | `wall_join.mp3` | các mảnh bê tông ghép lại thành tường | 1,4 giây |
@@ -263,7 +270,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `win.mp3` | chữ WINS! hiện ra | 5 giây |
 | ⬜ Chưa có | `banner.mp3` | chữ báo cơ chế của map | 2,6 giây |
 
-## Map (4/40)
+## Map (8/44)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -276,13 +283,13 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `spike_stab.mp3` | giẫm lên chông, chông đâm xuyên chân (bước chẵn, lúc rơi xuống) | 0,22 giây |
 | ✅ Đã có | `spike_stab2.mp3` | giẫm lên chông, bước lẻ | 0,3 giây |
 | ⬜ Chưa có | `spike_bleed.mp3` | đang đứng trên chông: máu phun liên tục | 1,5 giây, lặp |
-| ⬜ Chưa có | `love_rise.mp3` | vách sáng Love Train dựng lên quanh Gyro | 1,2 giây |
+| ✅ Đã có | `love_rise.mp3` | vách sáng to Love Train hiện ra: tiếng rền kéo tới khi vách tắt | 9,6 giây |
 | ⬜ Chưa có | `love_wall.mp3` | khoang sáng đóng kín | 0,8 giây |
 | ⬜ Chưa có | `love_shift.mp3` | đòn chạm vách sáng, chuyển sang người khác | 0,9 giây |
 | ⬜ Chưa có | `love_fade.mp3` | vách sáng tắt | 0,8 giây |
 | ⬜ Chưa có | `amb_bohemian.mp3` | nền Bohemian Rhapsody: phố xá xa xa | 6 giây, lặp |
 | ⬜ Chưa có | `gravity_warn.mp3` | C-MOON giơ tay, sắp đổi trọng lực | 2 giây |
-| ⬜ Chưa có | `gravity_turn.mp3` | trọng lực đổi chiều, cả map xoay | 4,4 giây |
+| ✅ Đã có | `gravity_turn.mp3` | Pucci gọi C-MOON!, rồi tiếng nổ rền đúng lúc trọng lực đổi chiều, cả map xoay | 3,1 giây |
 | ⬜ Chưa có | `steel_hit.mp3` | đòn, đạn đập vào cột thép | 2 giây |
 | ⬜ Chưa có | `steel_echo.mp3` | cột phóng đòn trả lại | 1,8 giây |
 | ⬜ Chưa có | `steel_warn.mp3` | bắt đầu hoá thép | 2,4 giây |

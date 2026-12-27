@@ -60,7 +60,7 @@ export function stepGait(f, now, { moving, fast, grounded }) {
   g.duty = Math.min(0.62, g.duty + (1 - slow) * 0.35);
   const was = f.gaitP;
   if (moving) f.gaitP = (((f.gaitP + (v * g.duty) / (g.width * g.glide)) % 1) + 1) % 1;
-  if (moving && f.char.gait.run.dust && f.gaitRun > 0.6 && Math.floor(was * 2) !== Math.floor(f.gaitP * 2)) f.scene.puff(f.x + f.face * 34, f.floorY - 2, 1);
+  if (moving && f.char.gait.run.dust && f.gaitRun > 0.6 && Math.floor(was * 2) !== Math.floor(f.gaitP * 2)) f.scene.puff(f.x + f.face * 34, f.groundY() - 2, 1);
   g.lean += push * 0.12; // lấy đà thì chúi tới, hãm lại thì ngả ra sau
   g.sway = Math.cos(f.gaitP * Math.PI * 2);
   g.low += g.bob * Math.cos(f.gaitP * Math.PI * 4);
@@ -84,7 +84,7 @@ function footAt(g, p) {
 export function gaitLegs(f, g) {
   const T = f.torso;
   const hip = { x: T.position.x - Math.sin(T.angle) * (T.len / 2), y: T.position.y + Math.cos(T.angle) * (T.len / 2) };
-  const floor = f.floorY;
+  const floor = f.groundY(); // đất dưới bàn chân, không lấy floorY: floorY dò từ giữa thân nên đi ngang bục thấp tưởng đang đứng trên bục
   const k = 0.5 * f.gaitK;
   for (const s of ['L', 'R']) {
     const lead = f.gaitP + 0.03 + (s === 'L' ? 0 : 0.5); // đi trước một chút, bù cho lò xo theo chậm
@@ -96,7 +96,7 @@ export function gaitLegs(f, g) {
       q.x = mix(q.x, home, g.rest * g.rest * (3 - 2 * g.rest));
     }
     const x = hip.x + f.face * q.x;
-    let top = f.groundAt({ x, y: hip.y + 40 });
+    let top = f.groundAt({ x, y: floor });
     if (Math.abs(top - floor) > 26) top = floor; // sắp ra khỏi mép: đừng với chân xuống vực
     const dx = x - hip.x;
     const dy = Math.max(20, top - q.y - hip.y);

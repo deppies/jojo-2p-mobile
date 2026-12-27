@@ -56,7 +56,7 @@
     {"file":"ge1-052.mp3","from":96.36,"to":98.3,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền","used":""},
     {"file":"ge1-053.mp3","from":98.3,"to":98.7,"note":"nhạc nền hay tiếng ngân; rất nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
     {"file":"ge1-054.mp3","from":98.7,"to":100.21,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền","used":""},
-    {"file":"ge1-055.mp3","from":100.21,"to":106.96,"note":"một cú va chạm hay tiếng động bật mạnh; vừa, có nhạc hay tiếng nền trải hai bên; bật ở giây 6,20","used":""},
+    {"file":"ge1-055.mp3","from":100.21,"to":106.96,"note":"một cú va chạm hay tiếng động bật mạnh; vừa, có nhạc hay tiếng nền trải hai bên; bật ở giây 6,20","used":"useless_punch_hit"},
     {"file":"ge1-056.mp3","from":106.96,"to":108.72,"note":"một cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 0,02","used":""},
     {"file":"ge1-057.mp3","from":108.72,"to":114.64,"note":"2 cú va chạm hay tiếng động bật mạnh; vừa, ít nhạc nền; bật ở giây 0,02, 2,70","used":""},
     {"file":"ge1-058.mp3","from":114.64,"to":116.69,"note":"GIỌNG hô liên hoàn (đoán là MUDA), thường kèm loạt đấm phía dưới; vừa, ít nhạc nền","used":""},

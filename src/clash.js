@@ -1,4 +1,4 @@
-// Hai bên đánh vào nhau: CLASH. Đấm thường: hai nắm đấm chạm nhau rồi cả hai bật ra. Đấm liên hoàn: hai loạt đấm chạm nhau tới hết loạt, không ai mất máu, không ai bị đẩy lùi, không ai tiến sát được.
+// Hai bên đánh vào nhau: CLASH. Đấm thường: hai nắm đấm chạm nhau rồi cả hai bật ra. Đấm liên hoàn: hai loạt đấm chạm nhau tới hết loạt, không ai mất máu, đứng gần quá thì bị đẩy ra, không ai tiến sát được, cú cuối cả hai bật lùi.
 // Tư liệu (cảnh ORA ORA với MUDA MUDA): design/ghi-chu/dam-lien-hoan.md.
 // Trạng thái nằm trong f.attack nên Mandom tua được: meet { x, y } chỗ hai nắm đấm gặp nhau, meetAt lúc chạm, met: đã chạm; versus { x, y, at }: đang đấm liên hoàn chạm nhau.
 import Phaser from 'phaser';
@@ -6,6 +6,7 @@ import { flash, starShape } from './barrage.js';
 import { mix, out3, punchImpact, seg, unit } from './flurry.js';
 import { wallBetween } from './moves/josuke.js';
 import { sfx } from './audio/sfx.js';
+import { TUNE as R } from './rules.js';
 
 const { Body } = Phaser.Physics.Matter.Matter;
 const CD_MS = 4000; // vừa CLASH đấm thường xong thì bấy lâu sau mới CLASH lại được
@@ -99,10 +100,10 @@ export function holdOff(f, input, now) {
   if (!atk?.versus || now >= atk.until || !input?.move) return input;
   return input.move * (f.opponent.x - f.x) > 0 ? { ...input, move: 0 } : input;
 }
-// Còn đà chạy hay đà nhảy về phía đối thủ thì đứng khựng lại
-function brake(f, side) {
-  if (f.torso.isStatic || f.torso.velocity.x * side <= 0) return;
-  for (const p of f.parts) if (!p.isStatic) Body.setVelocity(p, { x: 0, y: p.velocity.y });
+// Lực đẩy của hai loạt đấm: lùi ít nhất với tốc độ v (0: chỉ chặn đà chạy, đà nhảy về phía đối thủ). side: phía đối thủ
+function repel(f, side, v, vy) {
+  if (f.torso.isStatic || f.frozenUntil || (vy === undefined && f.torso.velocity.x * -side >= v)) return;
+  for (const p of f.parts) if (!p.isStatic) Body.setVelocity(p, { x: -side * v, y: vy ?? p.velocity.y });
 }
 
 function rushes(scene, a, b, now) {
@@ -112,7 +113,7 @@ function rushes(scene, a, b, now) {
   const soon = (f) => live(f) || (!f.halted && !!f.attack?.flurry && now >= f.attack.start - EARLY_MS && now < f.attack.until);
   const at = (live(a) && soon(b)) || (live(b) && soon(a)) ? faceOff(scene, a, b, p.B.reach + q.B.reach) : null;
   if (!at) {
-    for (const k of [p, q]) if (k?.versus && now < k.until) k.versus = null; // hết loạt thì giữ lại cho Stand rút về êm
+    for (const k of [p, q]) if (k?.versus && now < k.until && k.beat < k.hits - 1) k.versus = null; // hết loạt (hay cú cuối vừa bật nhau ra) thì giữ lại cho Stand rút về êm
     return;
   }
   const fresh = !p.versus || !q.versus;
@@ -129,8 +130,11 @@ function rushes(scene, a, b, now) {
   p.versus = { ...at, at: since };
   q.versus = { ...at, at: since };
   const side = Math.sign(b.x - a.x) || 1;
-  brake(a, side);
-  brake(b, -side);
+  // Càng sát nhau đẩy càng mạnh, ra đủ xa thì thôi, để hai loạt đấm vẫn còn chạm nhau
+  const [m, n] = [chest(a), chest(b)];
+  const v = Math.min(R.clash.push, Math.max(0, (R.clash.gap - Math.hypot(n.x - m.x, n.y - m.y)) * 0.15));
+  repel(a, side, v);
+  repel(b, -side, v);
 
   // Mỗi cú một sóng xung kích, chỗ chạm nhảy cao thấp; cú cuối nổ to
   const beat = Math.floor(((now - p.start) / (p.until - p.start)) * p.hits);
@@ -140,7 +144,13 @@ function rushes(scene, a, b, now) {
   boom(scene, spot, a, b, last ? 2.1 : 0.85, !last && beat % 2);
   sfx(scene, last ? 'clash' : 'clash_rush', spot.x);
   scene.cameras.main.shake(last ? 220 : 60, last ? 0.014 : 0.004);
-  if (last) scene.hitstop(HOLD_MS);
+  if (!last) return;
+  // Cú cuối: khựng lại rồi cả hai bật ra như CLASH đấm thường
+  for (const [f, s] of [[a, side], [b, -side]]) {
+    repel(f, s, R.clash.part, -2);
+    f.staggerUntil = Math.max(f.staggerUntil, now + 160);
+  }
+  scene.hitstop(HOLD_MS);
 }
 
 // ---------- Hình ----------

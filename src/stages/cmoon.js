@@ -9,7 +9,9 @@ import { turnGiorno } from '../moves/giorno.js';
 import Phaser from 'phaser';
 import { drawStickNodes } from '../sticknodes.js';
 import { PIT } from '../terrain.js';
-import { sfx } from '../audio/sfx.js';
+import { sfx, tape } from '../audio/sfx.js';
+import { BANK } from '../audio/bank.js';
+import { bodyShape, flames } from '../aura.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const FLOOR = 640;
@@ -32,6 +34,7 @@ export const TUNE = {
     max: 30, // rơi nhanh hơn mức này thì thôi kéo thêm
   },
 };
+const AURA = [0x35c95f, 0xe6ffdc, 0x9df2a2]; // aura của Pucci và C-MOON [ruột, viền, lõi], chỉ để nhìn
 const DEPTH = 1.06; // đi ở phía sau hai người chơi một chút
 
 // Khung toạ độ khi mặt o làm sàn: rộng w, cao h, tâm hộp ở (x, y)
@@ -118,6 +121,7 @@ function turnFighter(f, T) {
     const u = T.v(f.flyX, f.flyY);
     Object.assign(f, { flyX: u.x, flyY: u.y, flyDir: Math.sign(u.x) || f.flyDir, stickFrom: 0 });
   }
+  f.flyWall = 0;
   f.slamUntil = 0; // rơi vì trọng lực đổi chiều thì không mất máu
 }
 
@@ -141,7 +145,6 @@ function turnProjectile(p, T) {
 function turnWorld(r, s, o) {
   const { scene } = r;
   const T = turnOf(r.def.box, s.o, o);
-  sfx(scene, 'gravity_turn');
   s.o = o;
   for (const f of scene.fighters) clearJosuke(f, false); // tường của Josuke vỡ, xe máy đang lái thì khựng lại
   for (const f of scene.fighters) turnFighter(f, T);
@@ -150,6 +153,7 @@ function turnWorld(r, s, o) {
   scene.slamFx = null;
   scene.scraps = []; // vật bị đánh bật đang văng, chỉ để nhìn
   scene.blood = []; // vệt máu nằm trên sàn cũ
+  scene.cracks = scene.cracks.filter((c) => !c.view); // vết nứt ở mép màn hình không thuộc về map
   for (const c of scene.cracks) {
     const n = T.v(c.nx, c.ny);
     Object.assign(c, T.p(c.x, c.y), { nx: n.x, ny: n.y });
@@ -182,6 +186,17 @@ function debris(r) {
     scene.tweens.add({ targets: c, y: FLOOR - 4, angle: r.rand(-400, 400), duration: 420 + Math.sqrt(FLOOR - y) * 26, delay: r.rand(0, 250), ease: 'Quad.easeIn' });
     scene.tweens.add({ targets: c, alpha: 0, delay: 1700, duration: 400, onComplete: () => c.destroy() });
   }
+}
+
+// Tiếng gọi C-MOON! vào trước `lead` giây để tiếng nổ rền trúng lúc map xoay. s.call: đang ở mili giây thứ mấy của tiếng, -1 là không kêu
+function callMoon(r, s, dt) {
+  const { d, lead } = BANK.gravity_turn;
+  if (s.call < 0 && s.warned && !r.scene.over) {
+    const left = s.phase === 'step' ? TUNE.pucci.stepMs - s.t : ((toEdge(r, s) - TUNE.pucci.corner) / TUNE.pucci.speed) * 1000 + TUNE.pucci.stepMs;
+    if (left <= lead * 1000) s.call = lead * 1000 - left;
+  } else if (s.call >= 0) s.call += dt;
+  if (s.call > d * 1000 || (r.scene.over && s.call < lead * 1000)) s.call = -1; // hết tiếng, hay trận xong trước khi map kịp xoay
+  if (s.call >= 0) tape(r.scene, 'gravity', 'gravity_turn', undefined, { at: s.call / 1000 });
 }
 
 // ---------- Pucci và C-MOON ----------
@@ -258,19 +273,29 @@ function drawPair(g, r, s, now) {
   // C-MOON bay sau lưng Pucci; vừa qua góc thì chưa có chỗ nên bay trên đầu
   const room = dir > 0 ? s.x - 30 : r.w - 30 - s.x;
   const back = clamp(s.phase === 'step' ? 62 - (62 - (TUNE.pucci.corner - 30)) * k : room, 0, 62);
-  drawStickNodes(g, put(moonPose(dir, now, ease(s.lift)), -dir * back, -26 - (62 - back) * 0.9 + Math.sin(now / 500) * 5), 'cMoon');
-  const moving = s.phase === 'pause' ? s.gait : 1;
-  drawStickNodes(g, put(walkPose(dir, s.walk / 15, moving), 0, 0), 'pucciMoon');
+  const moon = put(moonPose(dir, now, ease(s.lift)), -dir * back, -26 - (62 - back) * 0.9 + Math.sin(now / 500) * 5);
+  const pucci = put(walkPose(dir, s.walk / 15, s.phase === 'pause' ? s.gait : 1), 0, 0);
+  // Aura vẽ trước cả hai hình để chỉ lộ viền
+  const aura = (p, t, foot) => {
+    const shape = bodyShape(p);
+    if (!foot) for (const b of shape.segs) b.foot = false; // đang bay hay đang nghiêng người: chân không đặt trên sàn
+    flames(g, shape, t, AURA);
+  };
+  aura(moon, now + 400, false);
+  aura(pucci, now, !k);
+  drawStickNodes(g, moon, 'cMoon');
+  drawStickNodes(g, pucci, 'pucciMoon');
 }
 
 export const cmoon = {
   tunes: { cmoon: TUNE },
   init(r) {
-    return { o: 0, x: r.w / 2, dir: Math.random() < 0.5 ? 1 : -1, phase: 'walk', t: 0, walk: 0, gait: 1, lift: 0, warned: false, pauseAt: 0, drop: [false, false] };
+    return { o: 0, x: r.w / 2, dir: Math.random() < 0.5 ? 1 : -1, phase: 'walk', t: 0, walk: 0, gait: 1, lift: 0, warned: false, pauseAt: 0, call: -1, drop: [false, false] };
   },
 
   update(r, s, dt) {
     const { scene } = r;
+    callMoon(r, s, dt);
     if (scene.over) {
       if (s.phase === 'walk') s.phase = 'pause';
       s.t = 1e9;

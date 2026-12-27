@@ -2,7 +2,8 @@
 //
 // Nhân vật dừng được thời gian khai báo stopsTime: { ms, wave, windup } (số trong TUNE của họ) và chiêu có stopsTime: true; bấm chiêu thì đặt f.castAt.
 // Map cũng tự dừng được (gimmick.stopsTime, đặt s.due = true; hiện chỉ CAIRO BRIDGE, src/stages/kniferain.js): không ai là người dừng, cả hai đứng yên.
-// scene.stop = null | { until: [t1, t2], wave, dirty, cold }
+// scene.stop = null | { until: [t1, t2], said: [t1, t2], wave, dirty, cold }
+//   said[i]: người i hô xong câu lúc thời gian vừa dừng (Donut chờ tới lúc đó mới nói câu của mình);
 //   until[i]: người i còn cử động được tới lúc này (0: không phải người dừng); wave: sóng đảo màu đang chạy { t, ms, x, y };
 //   map: map dừng tới lúc này (0: không phải map dừng); rain: sóng chạy xong thì gọi gimmick.rain;
 //   shots: phải vẽ lại vật bay đứng yên (vừa có vật bị đánh bật đi);
@@ -18,12 +19,15 @@ import { castFlash } from './moves/jotaro.js';
 import { drawJosukeBack, drawJosukeFront } from './moves/josuke.js';
 import { drawGiornoBack, drawGiornoFront } from './moves/giorno.js';
 import { donuting, drawHoles } from './moves/dio.js';
+import { BANK } from './audio/bank.js';
+import { isReal } from './audio/engine.js';
 import { sfx } from './audio/sfx.js';
 import { TUNE as RULES } from './rules.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const seg = (t, a, b) => clamp01((t - a) / (b - a));
+const CALL_AT = 1130; // câu hô thứ hai kêu sau khi dừng bấy lâu (ms, giờ thật)
 const VIOLET = 0xb48cff;
 const COLORS = { glow: VIOLET, light: 0xe6dcff };
 
@@ -88,7 +92,9 @@ function begin(scene, f, i, now) {
   if (f.heldBy) f.heldBy.releaseGrip();
   const { x, y } = f.standBase(now);
   freeze(scene, wave, x, y).until[i] = now + ms;
-  sfx(scene, 'stop_call_' + f.char.id, f.x, { delay: 1130 }); // câu hô thứ hai, nối sau tiếng hô lúc lấy đà (chỉ ai có file mới kêu)
+  const line = 'stop_call_' + f.char.id;
+  if (isReal(line)) scene.stop.said[i] = now + CALL_AT - wave + BANK[line].d * 1000; // sóng đảo màu: đồng hồ trận đứng, tiếng vẫn chạy
+  sfx(scene, line, f.x, { delay: CALL_AT }); // câu hô thứ hai, nối sau tiếng hô lúc lấy đà (chỉ ai có file mới kêu)
 }
 
 // Map tự dừng: sóng bung ra từ giữa sân. Ai có chiêu dừng thời gian đã hồi vẫn bấm được (haltedInput), được trọn thời gian của chiêu
@@ -101,7 +107,7 @@ function beginMap(scene, { ms, wave }, now) {
 
 // Phần chung: sóng đảo màu, tiếng, rung màn hình
 function freeze(scene, wave, x, y) {
-  const st = (scene.stop ??= { until: [0, 0], map: 0, rain: false, wave: null, dirty: true, cold: null, k: 0 });
+  const st = (scene.stop ??= { until: [0, 0], said: [0, 0], map: 0, rain: false, wave: null, dirty: true, cold: null, k: 0 });
   st.wave = { t: 0, ms: Math.max(1, wave), x, y };
   scene.hold = Math.max(scene.hold, wave); // sóng đảo màu: cả hai đứng yên, đồng hồ trận đứng lại nên chưa tính vào 5 giây
   castFlash(scene, x, y);
