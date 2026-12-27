@@ -678,6 +678,7 @@ const ringo = {
     tuned(TUNE.deadeye, { name: 'Deadeye', can, run: (f, opp, now) => startEye(f, now) }),
     tuned(TUNE.rewind, {
       name: 'Six Second Rewind',
+      escapes: true, // văng khỏi DIO'S CASTLE vẫn dùng để tự cứu được (stages/castleout.js)
       rewindsTime: true, // máy đếm số lần tua liền nhau (ComAI.mayRewind)
       steadyCooldown: true, // MENACING không rút hồi: luôn đủ 6 giây giữa hai lần tua
       run(f, opp, now, scene) {

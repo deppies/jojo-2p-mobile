@@ -664,6 +664,7 @@ const dio = {
     }),
     tuned(TUNE.blink, {
       name: 'Blink',
+      escapes: true, // văng khỏi DIO'S CASTLE vẫn dùng để tự cứu được (stages/castleout.js)
       // Không dùng được lúc đang dừng thời gian; chính DIO đang dừng thì ô này là Donut, sáng lên khi đối thủ trong tầm
       gate: (f) => (stoppedByMe(f) ? canDonut(f, f.scene.now) : f.scene.stop ? false : undefined),
       get duration() {

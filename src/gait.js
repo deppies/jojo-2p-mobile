@@ -14,9 +14,10 @@ const clamp = Phaser.Math.Clamp;
 const mix = (a, b, k) => a + (b - a) * k;
 const UP = 38; // đùi, cẳng chân (Fighter.js UPPER_LEG, LOWER_LEG)
 const DOWN = 36;
+const STAND = 20; // đứng yên thì mỗi bàn chân cách hông bấy nhiêu (khớp dáng đứng trong Fighter.js)
 const STOP_MS = 240; // dừng lại: thu hai chân về dưới người trong bấy lâu
 
-export const GAIT_STATE = ['gaitP', 'gaitK', 'gaitRun', 'gaitV', 'gaitGo'];
+export const GAIT_STATE = ['gaitP', 'gaitK', 'gaitRun', 'gaitV', 'gaitGo', 'legSide'];
 export const GAIT_TIMERS = ['gaitStop'];
 
 export function newGait(f) {
@@ -24,6 +25,7 @@ export function newGait(f) {
   f.gaitK = 0; // 0 đứng yên, 1 đang đi
   f.gaitRun = 0; // 0 đi, 1 chạy
   f.gaitV = 0; // tốc độ khung trước, để biết đang lấy đà hay đang hãm
+  f.legSide = 1; // chân R đứng bên phải (1) hay bên trái (-1): dừng lúc chân nào ở bên nào thì đứng luôn bên đó, không bắt chéo đổi chỗ
   f.gaitStop = 0; // vừa thôi đi lúc nào
   f.gaitGo = false; // khung trước còn đang đi: chỉ thu chân một lần lúc vừa dừng
 }
@@ -38,7 +40,10 @@ function blend(G, k) {
 // Gọi mỗi khung. Trả về dáng của khung này, hoặc null nếu đang không đi
 export function stepGait(f, now, { moving, fast, grounded }) {
   const v = f.torso.velocity.x * f.face;
-  if (!moving && f.gaitGo && f.gaitK > 0.5 && grounded) f.gaitStop = now;
+  if (!moving && f.gaitGo && f.gaitK > 0.5 && grounded) {
+    f.gaitStop = now;
+    f.legSide = footX(f, 'R') >= footX(f, 'L') ? 1 : -1;
+  }
   f.gaitGo = moving || (f.gaitGo && !grounded);
   if (moving || !grounded) f.gaitStop = 0;
   if (f.gaitStop && now - f.gaitStop > STOP_MS) f.gaitStop = 0;
@@ -66,6 +71,8 @@ export function stepGait(f, now, { moving, fast, grounded }) {
   return g;
 }
 
+const footX = (f, s) => f['lLeg' + s].position.x - Math.sin(f['lLeg' + s].angle) * (DOWN / 2);
+
 // Bàn chân so với hông ở điểm p của vòng bước: x dương là ra trước, y là độ nhấc khỏi đất
 function footAt(g, p) {
   if (p < g.duty) return { x: g.width * (0.5 - p / g.duty), y: 0 };
@@ -83,7 +90,7 @@ export function gaitLegs(f, g) {
     const lead = f.gaitP + 0.03 + (s === 'L' ? 0 : 0.5); // đi trước một chút, bù cho lò xo theo chậm
     const q = footAt(g, lead % 1);
     if (g.rest) {
-      const home = (s === 'L' ? -11 : 11) * f.face; // chỗ đặt chân lúc đứng yên
+      const home = (s === 'L' ? -STAND : STAND) * f.legSide * f.face; // chỗ đặt chân lúc đứng yên
       const far = Math.min(1, Math.abs(q.x - home) / 30);
       q.y = q.y * (1 - g.rest) + 6 * g.brake * far;
       q.x = mix(q.x, home, g.rest * g.rest * (3 - 2 * g.rest));

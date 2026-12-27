@@ -18,7 +18,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'design/trello');
 const URL = (process.env.GAME_URL || 'http://localhost:5173').replace(/\/$/, '');
 const NAMES = { westwood: 'Viviano Westwood', sale: 'Sale', ringo: 'Ringo Roadagain', jotaro: 'Jotaro Kujo', dio: 'DIO', josuke: 'Josuke Higashikata', giorno: 'Giorno Giovanna' };
-const MAPS = { classic: 'CLASSIC', canaveral: 'CAPE CANAVERAL', superfly: 'SUPER FLY', colosseum: 'COLOSSEUM', bohemian: 'BOHEMIAN RHAPSODY', cairo: 'CAIRO BRIDGE', philadelphia: 'PHILADELPHIA SEASIDE' };
+const MAPS = { classic: 'CLASSIC', canaveral: 'CAPE CANAVERAL', superfly: 'SUPER FLY', colosseum: 'COLOSSEUM', bohemian: 'BOHEMIAN RHAPSODY', cairo: 'CAIRO BRIDGE', philadelphia: 'PHILADELPHIA SEASIDE', castle: "DIO'S CASTLE" };
 
 // Kịch bản: [nhân vật, tên chiêu, đối thủ, khoảng cách, số giây quay, việc người dùng làm, việc đối thủ làm, bắt đầu quay từ giây, số khung đứng yên trước đó]
 // Mỗi việc: [ms bắt đầu, làm gì, ms giữ (bỏ trống: một khung), hướng joystick]. Số 1–4: tung ô chiêu đó; 'hit': đánh thường.

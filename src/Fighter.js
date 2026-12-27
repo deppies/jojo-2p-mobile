@@ -517,7 +517,8 @@ export default class Fighter {
     if (grounded) this.holdUp(low || (stance ? stance.low : gait ? gait.low * this.gaitK : 0), gait && !low && !stance ? 0.06 + 0.2 * this.gaitK : 0.06);
     if (gait && grounded && !low && !stance && !lean && !this.gripTarget && !(this.attack && this.attack.rush)) gaitBody(this, gait);
 
-    const swing = 0.16;
+    if (stance || low) this.legSide = 1; // các thế này đặt chân R bên phải
+    const swing = 0.16 * this.legSide;
     this.spring(this.uLegL, swing, 0.13 * tone, 0.88);
     this.spring(this.uLegR, -swing, 0.13 * tone, 0.88);
     this.spring(this.lLegL, swing * 0.4, 0.09 * tone, 0.9);
@@ -886,7 +887,7 @@ export default class Fighter {
   // Đổi chiêu được mọi lúc, kể cả đang choáng, khựng, bị đánh bay, bị khoá, bị ghim và lúc cả trận khựng (GameScene.update).
   // Trừ lúc hết máu, ngủ gục, hay Westwood đang chọn hướng gọi thiên thạch
   switchInput(input) {
-    if (input?.cycle && this.hp > 0 && !this.mods.sleep && !this.callAt) this.cycleSpecial();
+    if (input?.cycle && this.hp > 0 && (!this.mods.sleep || this.mods.out) && !this.callAt) this.cycleSpecial();
   }
 
   // Tung chiêu đang chọn
@@ -1503,6 +1504,7 @@ export default class Fighter {
   }
 
   drawStand(g, now) {
+    if (this.mods.out) return void (this.standAlpha = 0);
     const target = this.standVisible(now) ? 1 : 0;
     this.standAlpha += (target - this.standAlpha) * 0.3;
     if (this.standAlpha < 0.03) return;
@@ -1522,6 +1524,7 @@ export default class Fighter {
 
   // Aura quanh người dùng lúc gọi Stand, và quanh Stand cận chiến (src/aura.js). GameScene vẽ trước mọi hình khác nên không che ai.
   drawAura(g, now) {
+    if (this.mods.out) return void (this.auraAlpha = 0);
     const look = this.char.standLook?.aura;
     const c = this.char.standColor;
     // Stand cận chiến: hễ Stand ra (đánh thường, tung chiêu) là có aura
@@ -1567,6 +1570,7 @@ export default class Fighter {
 
   // Vẽ nhân vật có quần áo, tóc
   draw(g, now) {
+    if (this.mods.out && g !== this.mods.out) return; // đang văng khỏi lâu đài: map tự vẽ người thu nhỏ (stages/castleout.js)
     const look = now < this.flashUntil ? flashLook(this.look) : this.look;
     const p = this.pose();
     // Khoảnh khắc trúng đòn mạnh (cả trận khựng lại): người rung lên vì lực

@@ -3,6 +3,7 @@
 // far(a, w, h): nền xa; near(a, w, bottom): đất và cảnh gần, vẽ theo tọa độ trận đấu;
 // gimmick: { init(r), update(r, s, dt), back(g, r, s, now), front(g, r, s, now), advise(r, s, f) }.
 // below: { top, bottom, paint(a, w) }: map dài hơn khoảng 3300 thì lúc hai người ở hai góc, camera lùi ra thấy sâu tới y = 1700; phần dưới cảnh gần vẽ ở đây (ảnh nửa cỡ cho nhẹ).
+// above: như below, cho phần trên cảnh gần (mái nhà, tháp) ở map trong nhà; chừa trống chỗ nào thì thấy trời ở đó.
 // Thêm nếu cần: focusY, camera, skip, ward (chặn đòn trước khi trừ máu, xem lovetrain.js). quiet: dùng thay gimmick khi tắt GIMMICKS.
 // Mọi trạng thái của cơ chế nằm trong s (dữ liệu thuần, đếm giờ bằng dt) để Mandom tua ngược được.
 
@@ -17,11 +18,12 @@ import { colosseum } from './colosseum.js';
 import { bohemian } from './bohemian.js';
 import { cairo } from './cairo.js';
 import { philadelphia } from './philadelphia.js';
+import { castle } from './castle.js';
 import { frameOf, setFrame, turnOf } from './cmoon.js';
 import { useMesh } from '../gfxmesh.js';
 
 // Các map JoJo cũ nằm trong lịch sử git, trước commit bỏ map.
-export const STAGES = [classic, canaveral, superfly, colosseum, bohemian, cairo, philadelphia];
+export const STAGES = [classic, canaveral, superfly, colosseum, bohemian, cairo, philadelphia, castle];
 export const getStage = (id) => STAGES.find((s) => s.id === id) || STAGES[0];
 
 // 'random' thì bốc một map, kể cả CLASSIC
@@ -69,7 +71,7 @@ export class StageRunner {
     // Chỉ giữ ảnh nền của màn đang chơi cho nhẹ bộ nhớ điện thoại
     for (const d of STAGES) {
       if (d === def) continue;
-      for (const k of ['far-', 'near-', 'near2-', 'below-']) if (scene.textures.exists(k + d.id)) scene.textures.remove(k + d.id);
+      for (const k of ['far-', 'near-', 'near2-', 'below-', 'above-']) if (scene.textures.exists(k + d.id)) scene.textures.remove(k + d.id);
     }
     paintTexture(scene, 'far-' + def.id, FAR_W, FAR_H, def.far);
     const top = def.pad?.top ?? NEAR_TOP; // pad: cảnh gần vẽ tràn ra ngoài sân thêm x mỗi bên và cao tới top
@@ -83,12 +85,12 @@ export class StageRunner {
     });
     piece('near-', -side, cut ?? def.w + side);
     if (cut) piece('near2-', cut, def.w + side);
-    const low = def.below;
-    if (low) {
-      paintTexture(scene, 'below-' + def.id, (def.w + side * 2) / 2, (low.bottom - low.top) / 2, (a) => {
+    const extra = [['below-', def.below], ['above-', def.above]].filter(([, e]) => e);
+    for (const [key, e] of extra) {
+      paintTexture(scene, key + def.id, (def.w + side * 2) / 2, (e.bottom - e.top) / 2, (a) => {
         a.c.scale(0.5, 0.5);
-        a.c.translate(side, -low.top);
-        low.paint(a, def.w);
+        a.c.translate(side, -e.top);
+        e.paint(a, def.w);
       });
     }
     // Map hình hộp xoay được nên nền xa nằm chung lớp với sân, xoay theo
@@ -103,8 +105,8 @@ export class StageRunner {
     });
     this.under = scene.add.graphics().setDepth(-9.5); // sau mặt đất (dung nham)
     this.near = scene.add.image(-side, top, 'near-' + def.id, '__BASE').setOrigin(0).setDepth(-9);
-    if (cut) scene.add.image(cut, top, 'near2-' + def.id).setOrigin(0).setDepth(-9);
-    if (low) scene.add.image(-side, low.top, 'below-' + def.id).setOrigin(0).setScale(2).setDepth(-8.95);
+    if (cut) scene.add.image(cut, top, 'near2-' + def.id, '__BASE').setOrigin(0).setDepth(-9);
+    for (const [key, e] of extra) scene.add.image(-side, e.top, key + def.id).setOrigin(0).setScale(2).setDepth(-8.95);
     // Map hẹp hơn màn hình thật dài: kéo dài cột ngoài cùng của cảnh gần ra hai bên, phủ tối cho biết là ngoài sân
     const tex = scene.textures.get('near-' + def.id);
     const h = NEAR_BOTTOM - NEAR_TOP;

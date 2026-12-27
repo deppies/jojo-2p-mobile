@@ -396,7 +396,7 @@ function floorAt(r, x, y) {
   for (const p of r.terrain.plats) if (p.active && Math.abs(x - p.x) < p.w / 2 && p.y >= y - 6 && p.y < best) best = p.y;
   return best;
 }
-const BEAT = 3; // nhịp chân dê nhanh nhất (radian mỗi giây, khoảng hai giây một vòng): đuổi sói cũng không quạt chân
+const BEAT = 2; // nhịp chân dê nhanh nhất (radian mỗi giây, khoảng ba giây một vòng): đuổi sói cũng không quạt chân
 // Đi trên mặt đất, hết bục thì rơi; sói ở cao hay thấp hơn thì nhảy theo
 // top: bước dài bao nhiêu (1 là hết cỡ). loose: đã tới nơi thì chỗ cần tới xê đi bấy nhiêu mới bước tiếp, khỏi đi rồi dừng từng khung làm chân giật liên tục
 function travel(r, q, to, v, dt, hopTo, top = 1, loose = 16) {

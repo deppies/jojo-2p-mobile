@@ -159,6 +159,7 @@ Trạng thái chính là `f.gunMode` (quick, fan, duel, whiff, answer, eye), `f.
 | BOHEMIAN RHAPSODY | stages/bohemian.js | stages/fables.js (`strikes`, `struck`, `aimHit`, sói), stages/fabledraw.js (dáng), stages/parade.js (người đi nền) |
 | CAIRO BRIDGE | stages/cairo.js | stages/kniferain.js: `update` (đồng hồ), `rain` (thả dao), `advise` (máy chạy khỏi dao), `rainOwner`; map dừng thời gian ở `beginMap` (timestop.js) |
 | PHILADELPHIA SEASIDE | stages/philadelphia.js, nước ở stages/seawater.js, phần dưới lúc camera lùi xa là `below` | stages/lovetrain.js: `ride` (Gyro, Johnny chạy), `phases` (dừng, dựng, tắt vách), `hold` (chặn người), `catchBlows`, `catchShots`, `ward` (bắt đòn), `shift` (bốc người chịu thay), `LIVING` (sinh vật chịu thay được), `justRiding` (tắt GIMMICKS) |
+| DIO'S CASTLE | stages/castle.js; mái và tháp là `above`, vách đá là `below`, hai đầu map là `endWall` | stages/castleout.js: `blown` (đòn nào thì văng), `throwOut`, `tryEscape` (Blink, tua cứu; chiêu khai `escapes`), `back` (vẽ người nhỏ dần, `mods.out`), `advise` |
 
 ## Hình vẽ
 - src/figures/stick/<tên>.js: phong cách mới (người, Stand, đồ vật); stick/index.js: `GAME`, `ITEMS`, `STICK`. stick/common.js: đồ nghề chung.

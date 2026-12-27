@@ -52,6 +52,12 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Bản cài Android** [Bản 1.0, Hệ thống]: Đóng gói bằng Capacitor, chạy mượt trên máy tầm trung.
 
 ## Đang làm
+- **ĐÃ SỬA, chưa lên web: chân còn chạy lúc đứng im** [Nhân vật]: Sửa xong 2026-12-27. Dừng lúc chân nào ở bên nào thì đứng luôn bên đó, hai chân không còn bắt chéo đổi chỗ.
+- **ĐÃ SỬA, chưa lên web: chân cừu mẹ, cừu con quá nhanh** [Map]: Sửa xong 2026-12-27. Nhịp chân lúc đuổi sói chậm còn khoảng ba giây một vòng bước.
+- **DIO'S CASTLE** [Bản 1.0, Map]: Lâu đài nơi Jonathan đấu Dio. Còn dưới 50 máu mà trúng đòn mạnh ở hai bên ban công thì văng ra ngoài, thua ngay.
+  - [x] Bản phác thảo
+  - [x] Cảnh
+  - [x] Cơ chế văng khỏi lâu đài
 - **PHILADELPHIA SEASIDE** [Bản 1.0, Map]: Bờ biển nơi Gyro đấu Funny Valentine. Gyro cưỡi ngựa chở Lucy chạy trên map, thỉnh thoảng dừng thì khoang sáng Love Train dựng lên; đòn đánh vào vách sáng trúng ngẫu nhiên một người chơi hoặc sinh vật.
   - [x] Cảnh
   - [x] Hình tạm của Gyro, Lucy, Johnny và hai con ngựa

@@ -8,10 +8,10 @@ const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
 const GOLD = 0xffd84a;
 const INK = 0x14081f;
 const bold = (size, color, stroke = 5) => ({ fontFamily: FONT, fontSize: size + 'px', color, stroke: '#14081f', strokeThickness: stroke });
-const COLS = 4;
-const CW = 276;
-const CH = 156;
-const GX = 308;
+const COLS = 5;
+const CW = 226;
+const CH = 142;
+const GX = 246;
 const GY = 232;
 const RANDOM = { id: 'random', name: 'RANDOM', part: '', tip: 'A different stage every match.' };
 

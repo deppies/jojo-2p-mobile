@@ -105,6 +105,26 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
   - Tự đặt lúc làm, chưa hỏi người dùng: trong quãng 6–10 giây, Gyro đi ngang gần người chơi thì dừng luôn ở đó, để khoang hay dựng trong tầm nhìn; đối thủ đứng chắn trước vách thì đòn trúng họ trước; Josuke lái xe tông vách thì cú tông chuyển đi và xe nổ;
     túm vào vách luôn hụt, kể cả lúc nhấp nháy; người dừng thời gian cũng không vào được khoang, đòn họ đánh vào người trong khoang lúc dừng thì dồn lại, hết dừng mới chuyển đi MỘT lần.
 
+## Lâu đài của Dio (đã làm cảnh và cơ chế, chờ chơi thử)
+- Trận Jonathan đấu Dio ở Windknight's Lot. Ghi chú đối chiếu: design/ghi-chu/lau-dai-dio.md. Người dùng đã chốt 2026-12-27:
+  - Một map gồm cả phòng lớn và ban công, một bên là phòng, một bên mở ra ban công.
+  - Cơ chế chính: rơi khỏi ban công xuống vực như Dio là THUA NGAY, dù còn nhiều máu.
+  - Chỉ đòn mạnh hất văng mới bay ra ngoài (đang ở trong vùng hay bay ngang qua vùng đều tính). Đi, TỰ NHẢY, đòn nhẹ thì không rơi (người dùng đổi 2026-12-27). Chậu lửa chỉ là cảnh.
+  - Không có nhân vật nào của truyện trên map.
+  - Sân phẳng, không có chỗ đứng cao; đồ vật trong phòng chỉ để trang trí.
+  - Rộng 4800, ban công nằm giữa map. Tên trong game: DIO'S CASTLE.
+  - Cả map ở BÊN TRONG lâu đài; khoang giữa mở ra ban công, nhìn được cảnh bên ngoài.
+  - Không có mép để bám trèo. Chiêu tự cứu vẫn dùng được (DIO dịch chuyển lên bờ, Ringo tua lại).
+  - Tắt GIMMICKS thì không rơi được.
+  - KHÔNG có vực trong sân: sàn lâu đài liền suốt. Bị đánh bay ra hai phía thì rơi ra ngoài, khỏi màn hình, không thấy gì nữa.
+    "Hai phía" là hai bên của phòng giữa (người dùng khoanh trên ảnh 2026-12-27): từ cột lớn qua chậu hoa tới nửa ngoài của vòm ngoài cùng, khoảng x 1500 – 1910 và 2890 – 3300. KHÔNG phải hai đầu map.
+  - Phác thảo (đã duyệt 2026-12-27): design/phac-thao-lau-dai.html.
+  - Cảnh: src/stages/castle.js. Mái và tháp là `above`, chân tường và vách đá là `below` (chỉ thấy lúc camera lùi xa); lửa cháy động ở `ambient`; hai đầu map là tường đá kín (`endWall`), tường và chậu hoa trong vùng rơi giữ nguyên (người dùng chốt 2026-12-27).
+  - Cơ chế: src/stages/castleout.js. Người bị văng được vẽ nhỏ dần qua vòm ngoài cùng, rơi khuất sau tường ban công rồi mới thua; từ 0,35 giây sau khi văng thì bấm được Blink, Six Second Rewind để cứu (chiêu khai `escapes: true`).
+    Chỉ người còn DƯỚI 50 MÁU (tính sau khi trừ máu của đòn đó) mới bị văng ra (người dùng chốt 2026-12-27): `TUNE.out.hp`. Đòn vẫn phải là đòn mạnh (lực từ hit.strong).
+  - Hình theo anime: trời tím, mây tím hồng, tháp xanh lục lam, lửa cam.
+  - Thuộc bản 1.0, là map thứ 7 ngoài CLASSIC.
+
 ## Quy tắc làm map
 - Bộ chạy map vẫn giữ ở src/stages/index.js để sau này thêm map; mỗi map một file trong src/stages/. Các quy tắc dưới đây dùng khi làm map mới.
 - Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên. Bục là mặt trên của đồ dày (xe, thùng, nhà) thì khai báo thick (bề dày): dày hơn 60 là VẬT ĐẶC, chặn mọi vật bay và Star Finger. Không khai báo hay mỏng hơn (đỉnh cột đèn, mái hiên, gờ tường, mái nhà vẽ ở nền) thì vật bay xuyên qua, chỉ là chỗ đứng (người dùng yêu cầu 2026-12-26, mọi map).
@@ -123,4 +143,5 @@ Làm mới hay sửa hình map nào cũng phải chụp trong trận và nhìn t
 6. Cơ chế map đang chạy ở sát hai mép.
 
 Camera nhìn sâu tới đâu: map rộng tới khoảng 3300 thì không quá y = 860, cảnh gần vẽ tới 900 là đủ. Map rộng hơn thì thấy xuống tới -1000 + 720 x bề rộng map / 1280 (map 4800: y = 1700), phải có gì ở đó:
+- map trong nhà: khai `above` cùng cách cho mái nhà, tháp phía trên cảnh gần (xem castle.js).
 - khai `below: { top, bottom, paint(a, w) }` trong def (xem philadelphia.js; ảnh nửa cỡ, chỉ hiện lúc camera lùi xa), hoặc để nền xa lấp như mặt sông của Cairo Bridge.

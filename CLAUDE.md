@@ -67,9 +67,9 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 
 ## Bản 1.0 (người dùng chốt 2026-12-20)
 - 6 nhân vật (người dùng chốt 2026-12-26): Westwood, Sale, Ringo, Jotaro, DIO, Josuke Phần 4. Jonathan, Dio Phần 1 để sau 1.0 (Secco đã bỏ 2026-12-22). Nghĩa các từ: GLOSSARY.md.
-- CLASSIC + 6 map, làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.
+- CLASSIC + 7 map, làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.
   Người chơi tự chọn map, có ô RANDOM; Settings có nút tắt cơ chế; KHÔNG có Mũi tên Stand. Số liệu map đặt tạm, người dùng chơi thử rồi chỉnh.
-  - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), Bohemian Rhapsody (đã làm), Cairo Bridge, cầu trên sông Nile (đã làm, chờ chơi thử), Philadelphia Seaside (đã làm, chờ chơi thử): ý tưởng từng map ở design/chi-tiet/map.md.
+  - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), Bohemian Rhapsody (đã làm), Cairo Bridge, cầu trên sông Nile (đã làm, chờ chơi thử), Philadelphia Seaside (đã làm, chờ chơi thử), Dio's Castle (đã làm, chờ chơi thử): ý tưởng từng map ở design/chi-tiet/map.md.
 - Chiêu tối thượng cho cả 6 người, làm sau cùng: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
 - Một trận một hiệp. Chiêu đặc biệt chọn bằng nút đổi chiêu (không còn bốc ngẫu nhiên).
 - Âm thanh: mọi tiếng cắt từ file người dùng đưa (đổi 2026-12-25, không tự tạo bằng mã nữa), dùng cả web lẫn Android.
@@ -92,7 +92,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Bẫy của Kinetic Punch vô hình nên KHÔNG có tiếng riêng lúc đặt, để không lộ chỗ.
 
 ## Màn đấu (stage)
-- Hiện có: CLASSIC (phẳng, không cơ chế), CAPE CANAVERAL, SUPER FLY, COLOSSEUM, BOHEMIAN RHAPSODY, CAIRO BRIDGE và PHILADELPHIA SEASIDE. Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
+- Hiện có: CLASSIC (phẳng, không cơ chế), CAPE CANAVERAL, SUPER FLY, COLOSSEUM, BOHEMIAN RHAPSODY, CAIRO BRIDGE, PHILADELPHIA SEASIDE và DIO'S CASTLE. Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
 - Chi tiết map (ý tưởng 5 map của bản 1.0, Cape Canaveral, địa hình, cơ chế, cách vẽ nền): design/chi-tiet/map.md. BẮT BUỘC đọc TRƯỚC khi làm hay sửa map, cơ chế map, địa hình.
 - Làm hay sửa hình map nào cũng phải kiểm tra kĩ (người dùng chốt 2026-12-27, sau khi thấy map Philadelphia trống phần dưới): TRƯỚC KHI báo xong, tự xem ảnh chụp trong trận ở đủ các vị trí trong mục "Soát map trước khi báo xong" của design/chi-tiet/map.md, không chỉ chỗ hai người đứng lúc vào trận. Việc này KHÔNG đợi người dùng bảo test.
 - Làm nhân vật mới, thêm hay sửa chiêu: BẮT BUỘC làm cho cột Super Fly phản lại được đòn đó (src/stages/towerecho.js) và thử trong trận. Cách làm: mục Super Fly trong design/chi-tiet/map.md. Đòn tay kiểu mới còn phải thêm vào strikes() trong src/stages/fables.js (map Bohemian Rhapsody), và catchBlows, catchShots trong src/stages/lovetrain.js (map Philadelphia Seaside); chiêu sinh ra sinh vật sống thì thêm vào LIVING ở file đó.
@@ -184,6 +184,7 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Theo dõi tiến độ (người dùng chốt 2026-12-26): file là bản chính, hai bảng Trello được chép từ file bằng `npm run trello` (tools/trello.mjs). KHÔNG sửa Trello bằng kết nối Trello (tốn token, lệch với file).
   - Việc lớn, ý tưởng, thứ đã xong: design/tien-do.md. Việc cần sửa: design/can-sua.md. Cần test: design/can-test.md. Bắt đầu, làm xong hay có ý tưởng mới thì sửa file ngay trong lần làm đó.
   - Thấy có gì cần thêm hay sửa trên Trello (việc mới, lỗi, ý tưởng, mục test, ảnh thẻ) thì cứ ghi vào file rồi tự chạy `npm run trello`, không phải hỏi (người dùng đổi lại 2026-12-26). Gộp chạy một lần cuối việc; không có gì đáng thêm thì thôi. Báo người dùng đã thêm gì. Script in ra những gì người dùng đã sửa trên Trello thì báo người dùng, họ đồng ý mới ghi vào file, ghi xong chạy `npm run trello -- --xong`. RIÊNG lỗi người dùng thêm trên Trello thì sửa luôn, không phải hỏi (người dùng chốt 2026-12-26); sửa xong ghi cái cần thử vào design/can-test.md.
+  - Sửa xong lỗi nào thì đánh dấu ngay trong file và trên Trello là đã sửa, ghi rõ đã lên web hay chưa (người dùng chốt 2026-12-27).
   - Mục "Xong chờ test" trong design/tien-do.md (cột cùng tên trên Trello, người dùng thêm 2026-12-26): việc đã làm xong, đã lên web, còn chờ test thì chuyển vào đây. Lỗi người dùng thêm trên Trello, sửa và đẩy lên web xong thì cất thẻ: `npm run trello -- --cat="tên thẻ"`.
   - Bảng "đã hoàn thiện" chỉ có thứ đã lên GitHub Pages và người dùng nói là xong, đừng tự chuyển vào. Chữ trên bảng là tiếng Việt, tên chiêu giữ tiếng Anh. Bảng cho người ngoài xem: đừng ghi chuyện riêng vào các file này.
   - Thêm chiêu hay đổi hình một chiêu: thêm kịch bản vào CLIPS trong tools/quay-chieu.mjs rồi quay lại GIF chiêu đó (`node tools/quay-chieu.mjs <id>/<tên-chiêu>`), sau khi đã lên web.

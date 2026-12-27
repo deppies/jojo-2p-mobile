@@ -138,8 +138,8 @@ Chọn theo hình sóng và phổ, chưa ai nghe bằng tai.
 - [ ] Ringo do máy EXPERT cầm trên CAIRO BRIDGE: đo nhiều trận (24 trận đầu thắng 96%, CLASSIC 77%).
 - [ ] 📱 Độ mượt lúc 150 con dao cùng rơi, và cỡ nhân vật trên CAIRO BRIDGE khi hai người ở hai đầu cầu.
 
-## Hai lỗi trên Trello, 2026-12-26
-- [ ] Đang chạy rồi thả joystick: chân thu về một lần rồi đứng yên, không quẫy tiếp. Thử cả lúc vừa đáp đất, vừa đánh xong, vừa hết dừng thời gian.
+## Hai lỗi trên Trello, sửa lại 2026-12-27
+- [ ] Đang chạy rồi thả joystick: chân thu về một lần rồi đứng yên, không quẫy tiếp. Đã đo lúc chạy rồi dừng và vừa đánh xong; còn thử lúc vừa đáp đất, vừa hết dừng thời gian.
 - [ ] Bohemian Rhapsody: chân dê mẹ, dê con thong thả lúc đi dạo lẫn lúc đuổi sói; dê mẹ vẫn cắt, dê con vẫn húc.
 - [ ] DIO gặp Jotaro: đấm dao đang treo lúc dừng thời gian (dao DIO ném, dao đang bay thì bị dừng, dao của CAIRO BRIDGE): dao văng khoảng 100 điểm rồi treo lại, không biến mất; hết dừng thì văng tiếp. Thử cả bằng ORA!, MUDA!.
 
@@ -160,6 +160,14 @@ Chọn theo hình sóng và phổ, chưa ai nghe bằng tai.
 ## Đá Rubble Lock không chặn vật bay, 2026-12-26
 - [ ] Đạn, dao, thiên thạch (cả khổng lồ), mảnh kính bay xuyên qua đá đang treo và vẫn trúng Sale; đá không vỡ. Đá rơi vẫn trúng đối thủ, đủ 12.
 - [ ] Máy cầm Sale vẫn dùng Rubble Lock; đo lại tỉ lệ thắng của Sale trước Ringo, Westwood, DIO (mất phần chặn đạn).
+
+## Map DIO'S CASTLE, 2026-12-27
+- [ ] DIO'S CASTLE: từng nhân vật đánh văng đối thủ ra ngoài bằng chiêu thật của họ; Donut, Judge, thiên thạch, xe máy, đòn lúc dừng thời gian; Josuke đang lái xe, người đang bị khoá hay ghim bị văng.
+- [ ] DIO'S CASTLE: Ringo tua lúc đối thủ đang văng, vừa văng xong; GIMMICKS OFF thì không văng ra.
+- [ ] DIO'S CASTLE: trang chỉnh số có nút Thông số map, đổi `hp`, `wide` thì trận đổi theo.
+- [ ] DIO'S CASTLE: máy đấu máy nhiều trận (200 trận mỗi cặp trên GitHub) xem độ dài trận, tỉ lệ thắng; Sale đang thắng rất ít.
+- [ ] 📱 DIO'S CASTLE: vào trận không bị chờ lâu, lửa cháy và lúc camera lùi xa không giật.
+- [ ] 📱 Màn chọn map giờ xếp 5 ô một hàng: chạm đúng ô, chữ đọc được trên điện thoại.
 
 ## Map PHILADELPHIA SEASIDE, 2026-12-26
 Đã thử nhanh trong trận thật: vách dựng, chặn người đi vào, ORA!, Ora Ora Rush, Star Finger, Kinetic Punch, Kinetic Barrage, DORA!, Dorarara Rush, xe Josuke, Checkmate, súng Ringo, Boot Kick, Guard Toss, Deadlock, Root Surge đánh vào vách. Còn lại:
