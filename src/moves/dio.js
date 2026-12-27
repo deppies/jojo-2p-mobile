@@ -92,7 +92,7 @@ export const TUNE = {
   // Donut: là chiêu 3 trong lúc DIO đang dừng thời gian (thay Blink). Đối thủ trong tầm thì DIO nói một câu, rồi The World bay ra sau lưng họ, đấm thủng bụng rồi rụt tay lại. Mỗi lần dừng dùng được một lần
   donut: {
     range: 380, // đối thủ cách DIO tối đa bấy nhiêu mới tung được (ô chiêu 3 sáng lên)
-    call: 1700, // DIO nói "kore ga The World da", The World còn đứng cạnh (ms); câu nói dài 2,1 giây, tiếng cuối nói lúc The World đã bay
+    call: 700, // DIO nói "kore ga The World da", The World còn đứng cạnh (ms); câu nói dài 2,1 giây, nên nói tiếp lúc The World đã bay
     fly: 450, // bay ra sau lưng đối thủ (ms)
     coil: 350, // tới nơi, co tay lấy đà (ms)
     hold: 800, // cánh tay để nguyên xuyên qua bụng bấy lâu (ms)

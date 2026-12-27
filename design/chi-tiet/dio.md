@@ -54,7 +54,7 @@ Muda Knife: giữ nút ở ô 2. Người dùng nêu: hô muda muda muda rồi n
 Claude tự chọn: tên Muda Knife, hô 2,55 giây (bằng tiếng), hồi 12 giây chung ô 2, đẩy joystick thì ngắm lại được tới sát lúc ném, đòn nhẹ không cắt được. Đang dừng thời gian thì vẫn 50 nhưng mỗi lần dừng một lần (Checkmate lúc dừng thì mỗi con còn 2).
 Người dùng sửa 2026-12-26: DIO phải hô muda liền một mạch tới lúc ném (bỏ quãng nghỉ trong bản thu), và chính DIO ném chứ không phải The World. The World không hiện suốt chiêu.
 Máy: đứng xa (hơn 330), không trong lúc dừng, thì một nửa số lần ném là Muda Knife, hợp tính ung dung, coi thường. Người khác thấy sắp ném thì nhảy qua.
-Donut: DIO nói "kore ga The World da" 1,7 giây, The World mới bay ra sau lưng. Lúc nói The World quay cùng hướng DIO, tới sau lưng đối thủ mới quay về phía lưng họ (người dùng yêu cầu 2026-12-26); cả chiêu 3,75 giây trong 5 giây dừng nên phải tung sớm. Tiếng đấm lúc xuyên bụng, tiếng nổ riêng lúc hết dừng.
+Donut: DIO nói "kore ga The World da", 0,7 giây sau, The World mới bay ra sau lưng. Lúc nói The World quay cùng hướng DIO, tới sau lưng đối thủ mới quay về phía lưng họ (người dùng yêu cầu 2026-12-26); cả chiêu 2,75 giây trong 5 giây dừng nên phải tung sớm. (Người dùng rút từ 1,7 xuống 0,7 giây, 2026-12-27.) Tiếng đấm lúc xuyên bụng, tiếng nổ riêng lúc hết dừng.
 
 ## Máy: tính cách (2026-12-26)
 Ung dung, coi thường đối thủ khi đang hơn: ra đòn thong thả, ít né. Còn dưới 35% máu thì dùng mọi thủ đoạn: dồn chiêu, né nhiều.
