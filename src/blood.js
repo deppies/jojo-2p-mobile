@@ -139,6 +139,17 @@ export function bulletWound(scene, p, target, touchedStand) {
   sfx(scene, 'bullet_hit', at.x);
 }
 
+// Máu toé ngược lên từ chỗ giẫm chông (stages/spikes.js), gọi liên tục nên mỗi lần chỉ vài giọt
+export function spurt(scene, x, y, n) {
+  const list = scene.blood;
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.7;
+    const v = 4 + Math.random() * 7;
+    list.push({ kind: 'drop', x: x + (Math.random() - 0.5) * 14, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1.4 + Math.random() ** 2 * 3.4, age: 0, life: 650, dark: Math.random() < 0.35 });
+  }
+  if (list.length > MOST) list.splice(0, list.length - MOST);
+}
+
 export function stepBlood(scene, dt) {
   if (!scene.blood.length) return;
   const k = dt / (1000 / 60);
@@ -157,6 +168,11 @@ export function stepBlood(scene, dt) {
     b.vx *= 0.985 ** k;
     b.x += b.vx * k;
     b.y += b.vy * k;
+    const pit = scene.stage.def.pit;
+    if (pit && b.x > pit.x0 && b.x < pit.x1) { // hố chông: giọt máu rơi lọt xuống giữa các cây chông, không đọng trên đầu chông
+      if (b.vy > 0 && b.y > pit.tip + 100) b.age = b.life;
+      continue;
+    }
     const floor = scene.terrain.h(b.x);
     if (b.vy < 0 || b.y < floor || b.y > floor + 40) continue;
     Object.assign(b, { kind: 'stain', y: floor + 1, r: b.r * 1.9, age: 0, life: STAIN * (0.7 + Math.random() * 0.3) });

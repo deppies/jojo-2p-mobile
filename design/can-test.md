@@ -205,3 +205,14 @@ Hình đã soát trong trận (hai góc xa nhất, sát hai mép, giữa, trên 
 - [ ] CLASSIC rộng 4800 và khoảng cách vào trận gấp đôi ở mọi map: người đánh gần có quá khó áp sát tay tầm xa (Ringo, Westwood) không; đo lại tỉ lệ thắng, số cũ đo trên sân 1600 không còn đúng.
 - [ ] Máy ở cả bốn map: tìm được nhau khi ở hai đầu, không kẹt trước tảng đá hay tường mới.
 - [ ] 📱 Độ mượt và thời gian vào trận của bốn map trên điện thoại tầm trung.
+
+## Map AIR SUPPLENA ISLAND, 2026-12-27
+Hình đã tự soát trong trận. Đã chạy thử bằng máy: đứng chông 2 giây mất 10 máu, nhảy lên hay lên bờ thì ngừng, hết máu thì thua, bị nện xuống chông không mất thêm; 9 trận máy đấu máy đều xong, đều qua được hố.
+- [ ] Nhảy lên từng chỗ đứng: hai tường gãy, bệ đá, hai vai và đỉnh cổng vòm, ban công và gờ tầng hai của tháp, bậc tường bên phải.
+- [ ] Xuống hố, đi qua, trèo hay nhảy lên lại ở cả hai mép hố; bị đánh bay xuống hố, đập vào mép hố.
+- [ ] Tự chơi với máy: máy đợi ở mép có hợp lý không, có đứng lì quá lâu không.
+- [ ] Chông với từng chiêu: xe máy, hoá sói, tách hồn, bị khoá, tua thời gian (máu và vết máu lùi lại), dừng thời gian (không mất máu).
+- [x] 👂 Tiếng đi trên chông (`spike_stab`, `spike_stab2`): đúng hai tiếng sau tiếng Hamon (1:38,0 và 1:39,0 của file spike walk): người dùng nghe, đã duyệt 2026-12-27.
+- [ ] GIMMICKS OFF: đứng trên chông không mất máu.
+- [ ] Tỉ lệ thắng các cặp trên map này (chưa đo).
+- [ ] 📱 Độ mượt và độ nét trên điện thoại tầm trung.

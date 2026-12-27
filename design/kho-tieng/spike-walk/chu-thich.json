@@ -1,0 +1,21 @@
+{
+  "source": "tai-ve/spike walk.mp3",
+  "about": "Người dùng đưa, 2026-12-27, chỉ 2 tiếng như bị đâm xuyên ở phút 1:37, SAU tiếng Joseph dùng Hamon (người dùng sửa lại: 94,1 tới 97,3 là tiếng Hamon, không phải chông). File dài 4 phút 33: mới cắt quanh chỗ đó, phần còn lại CHƯA cắt. Nhạc nền trầm chạy suốt.",
+  "clips": [
+    {"file":"sw-001.mp3","from":94.13,"to":94.38,"note":"tiếng Hamon của Joseph","used":""},
+    {"file":"sw-002.mp3","from":94.54,"to":94.8,"note":"tiếng Hamon của Joseph","used":""},
+    {"file":"sw-003.mp3","from":95.22,"to":95.44,"note":"tiếng Hamon của Joseph","used":""},
+    {"file":"sw-004.mp3","from":95.73,"to":95.99,"note":"tiếng Hamon của Joseph","used":""},
+    {"file":"sw-005.mp3","from":96.17,"to":96.52,"note":"tiếng Hamon của Joseph","used":""},
+    {"file":"sw-006.mp3","from":96.545,"to":96.86,"note":"tiếng Hamon của Joseph","used":""},
+    {"file":"sw-007.mp3","from":96.99,"to":97.32,"note":"tiếng Hamon của Joseph","used":""},
+    {"file":"sw-008.mp3","from":97.38,"to":97.96,"note":"GIỌNG kêu, trước tiếng đâm thứ nhất","used":""},
+    {"file":"sw-009.mp3","from":97.965,"to":98.185,"note":"chông đâm xuyên, tiếng thứ nhất; có thể lẫn chút giọng","used":"spike_stab"},
+    {"file":"sw-010.mp3","from":98.185,"to":98.62,"note":"GIỌNG kêu, có tiếng xẹt ở 98,34","used":""},
+    {"file":"sw-011.mp3","from":99.025,"to":99.32,"note":"chông đâm xuyên, tiếng thứ hai, không lẫn giọng","used":"spike_stab2"}
+  ],
+  "game": [
+    {"name":"spike_stab","from":97.965,"to":98.185,"level":-10,"in":0.004,"out":0.05},
+    {"name":"spike_stab2","from":99.025,"to":99.32,"level":-10,"in":0.004,"out":0.08}
+  ]
+}

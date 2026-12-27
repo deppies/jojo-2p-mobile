@@ -126,6 +126,25 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
   - Hình theo anime: trời tím, mây tím hồng, tháp xanh lục lam, lửa cam.
   - Thuộc bản 1.0, là map thứ 7 ngoài CLASSIC.
 
+## Air Supplena Island (đã duyệt 2026-12-27)
+- Map thứ 8 của bản 1.0. Cảnh là đảo hố chông nơi Joseph đấu Esidisi, KHÔNG phải đảo chính. Ghi chú đối chiếu: design/ghi-chu/air-supplena.md.
+- Người dùng chốt 2026-12-27:
+  - Một hố chông lớn, nông, ở giữa map, hai bờ lát đá, giống trong truyện.
+  - Ở trong hố thì mất máu dần, ra khỏi hố là ngừng ngay. Hết máu vì chông là THUA (spikes.js tự trừ máu, không dùng scene.drain vì nó chừa lại 1 máu).
+  - Trong hố đi, nhảy, đánh như thường, không chậm, không bị ghim.
+  - Bị đánh bay rơi xuống chông cũng chỉ mất máu dần, không mất thêm lúc rơi trúng.
+  - Trời đêm xanh đậm theo anime.
+  - Hố rộng 1100. Không có gì bắc qua hay nhô lên trong hố; chỗ đứng cao chỉ có ở hai bờ (bậc đá, tường gãy, cổng vòm).
+  - Chân đứng TRÊN đầu chông (không ngập người); đang đứng trên chông thì máu toé liên tục. Mất 5 máu mỗi giây.
+  - Phải thấy lối sang đảo chính (người dùng nhắc 2026-12-27): cầu gỗ gấp khúc từ cổng vòm ra bờ đảo chính phía sau. Chỉ là cảnh. Cầu và đảo chính vẽ cùng một lớp, nếu không thì camera trôi là cầu rời khỏi đảo.
+- Cảnh: src/stages/supplena.js (`PIT`: chỗ và độ cao hố chông; biển, đảo chính, cầu nằm ở cảnh gần; `below` là chân đảo và biển phía dưới). Ảnh trong trận: design/anh/air-supplena/.
+- Phác thảo (đã duyệt 2026-12-27): design/phac-thao-air-supplena.html, vẽ bằng tools/phac-thao-air-supplena.mjs.
+- Cơ chế: src/stages/spikes.js. Số trong TUNE (nút "Thông số map"): `spikes.hurt` 5 máu mỗi giây, `spurt`, `drops`, `stain`; `ai` cho máy. Bị nện xuống chông thì bỏ SLAM! (không mất 5 máu, không nứt đất).
+- Máy: trong hố thì vừa nhảy vừa chạy ra; đối thủ trong hố thì đứng đợi ở mép; hai máy đứng hai bờ thì người nhiều máu hơn qua trước (bằng nhau thì P1), không thì cả hai cùng nhảy xuống rồi cùng quay lại mãi.
+- Tiếng (người dùng đưa file spike walk, 2026-12-27): mỗi bước trên chông kêu `spike_stab`, `spike_stab2` thay phiên, thay cho tiếng bước chân (src/audio/watch.js); rơi xuống chông kêu `spike_stab`.
+- Tôi tự định thêm: chông dính máu 4 giây; đang lái xe máy của Josuke thì chông không đâm.
+- Tôi tự định, đã báo người dùng: nhảy lên khỏi đầu chông thì không mất máu; đang dừng thời gian thì chông không trừ máu; hai mép map là tường đá cao; máy biết tránh hố; tắt GIMMICKS thì còn hố nhưng không mất máu.
+
 ## Quy tắc làm map
 - Bộ chạy map vẫn giữ ở src/stages/index.js để sau này thêm map; mỗi map một file trong src/stages/. Các quy tắc dưới đây dùng khi làm map mới.
 - Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên. Bục là mặt trên của đồ dày (xe, thùng, nhà) thì khai báo thick (bề dày): dày hơn 60 là VẬT ĐẶC, chặn mọi vật bay và Star Finger. Không khai báo hay mỏng hơn (đỉnh cột đèn, mái hiên, gờ tường, mái nhà vẽ ở nền) thì vật bay xuyên qua, chỉ là chỗ đứng (người dùng yêu cầu 2026-12-26, mọi map).

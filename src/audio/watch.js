@@ -94,7 +94,11 @@ function hear(scene, f, i, was, is, now) {
   if (is.climb && !was.climb) say('climb');
   if (is.dropUntil !== was.dropUntil) say('drop');
   if (is.duck && !was.duck) say('duck');
-  if (is.ground && is.step !== was.step && is.step >= 0 && was.step >= 0) say('step', { vol: 0.8 + 0.7 * (f.wolf ? 1 : f.gaitRun) });
+  if (is.ground && is.step !== was.step && is.step >= 0 && was.step >= 0) {
+    // Đi trên chông (Air Supplena Island): mỗi bước một tiếng đâm xuyên, hai tiếng thay phiên
+    if (scene.stage.def.pit && scene.stage.s?.on?.[i]) say(is.step % 2 ? 'spike_stab2' : 'spike_stab');
+    else say('step', { vol: 0.8 + 0.7 * (f.wolf ? 1 : f.gaitRun) });
+  }
   if (is.y > PIT_Y && was.y <= PIT_Y && !is.ground && scene.terrain.isPit(x)) say('falling');
   if (is.flyFrom && is.flyFrom !== was.flyFrom && f.flyStrong) say('fly');
 

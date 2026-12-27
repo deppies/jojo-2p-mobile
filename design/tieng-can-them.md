@@ -272,6 +272,10 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `amb_colosseum.mp3` | nền Colosseum: gió trầm trong hầm đá | 6 giây, lặp |
 | ⬜ Chưa có | `amb_cairo.mp3` | nền CAIRO BRIDGE: gió đêm, nước sông, thành phố xa | 6 giây, lặp |
 | ⬜ Chưa có | `amb_philadelphia.mp3` | nền PHILADELPHIA SEASIDE: gió biển, sóng xa | 6 giây, lặp |
+| ⬜ Chưa có | `amb_supplena.mp3` | nền AIR SUPPLENA ISLAND: gió đêm, sóng vỗ chân đảo | 6 giây, lặp |
+| ✅ Đã có | `spike_stab.mp3` | giẫm lên chông, chông đâm xuyên chân (bước chẵn, lúc rơi xuống) | 0,22 giây |
+| ✅ Đã có | `spike_stab2.mp3` | giẫm lên chông, bước lẻ | 0,3 giây |
+| ⬜ Chưa có | `spike_bleed.mp3` | đang đứng trên chông: máu phun liên tục | 1,5 giây, lặp |
 | ⬜ Chưa có | `love_rise.mp3` | vách sáng Love Train dựng lên quanh Gyro | 1,2 giây |
 | ⬜ Chưa có | `love_wall.mp3` | khoang sáng đóng kín | 0,8 giây |
 | ⬜ Chưa có | `love_shift.mp3` | đòn chạm vách sáng, chuyển sang người khác | 0,9 giây |

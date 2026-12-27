@@ -66,6 +66,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Tiếng gọi Gold Experience** [Tiếng]: Giorno gọi tên Stand ở Root Surge, Life Giver, Self Heal. Đã làm, chờ duyệt.
 
 ## Xong chờ test
+- **AIR SUPPLENA ISLAND** [Bản 1.0, Map]: Đảo hố chông nơi Joseph đấu Esidisi (Phần 2). Đứng trên chông mất 5 máu mỗi giây, máu toé liên tục, hết máu là thua; mỗi bước có tiếng đâm xuyên. Làm xong 2026-12-27, người dùng đã duyệt, CHƯA lên web. Còn thiếu tiếng máu phun và tiếng gió biển.
 - **Nới bốn map ra rộng 4800** [Bản 1.0, Map]: Cả CLASSIC cũng rộng 4800, hai người vào trận đứng xa nhau gấp đôi ở mọi map. Cape Canaveral, Super Fly, Colosseum, Bohemian Rhapsody rộng bằng các map mới, có thêm cảnh và chỗ đứng. Super Fly và Colosseum vẽ lại sát truyện hơn.
   - [x] Bản phác thảo
   - [x] Cảnh

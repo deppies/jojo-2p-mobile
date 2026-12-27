@@ -20,11 +20,12 @@ import { bohemian } from './bohemian.js';
 import { cairo } from './cairo.js';
 import { philadelphia } from './philadelphia.js';
 import { castle } from './castle.js';
+import { supplena } from './supplena.js';
 import { frameOf, setFrame, turnOf } from './cmoon.js';
 import { useMesh } from '../gfxmesh.js';
 
 // Các map JoJo cũ nằm trong lịch sử git, trước commit bỏ map.
-export const STAGES = [classic, canaveral, superfly, colosseum, bohemian, cairo, philadelphia, castle];
+export const STAGES = [classic, canaveral, superfly, colosseum, bohemian, cairo, philadelphia, castle, supplena];
 export const getStage = (id) => STAGES.find((s) => s.id === id) || STAGES[0];
 
 // 'random' thì bốc một map, kể cả CLASSIC
