@@ -9,6 +9,7 @@
 //   dirty: phải vẽ lại phần đứng yên; cold: các vật đang đổi sang màu lạnh.
 // Đồng hồ trận (scene.now) vẫn chạy trong lúc dừng; ai hay thứ gì bị dừng thì mọi mốc giờ của họ lùi lại theo (Fighter.delay), nên với họ không có gì trôi qua.
 // Người bị dừng: f.halted giữ vận tốc từng khúc, f.stash giữ các đòn đã trúng, tới lúc cử động lại thì nổ cùng lúc.
+import { viewBox } from './splitview.js';
 import Phaser from 'phaser';
 import { barrageHit, hash } from './barrage.js';
 import { bleed } from './blood.js';
@@ -280,7 +281,7 @@ export function drawStop(scene, now, real) {
   drawHoles(art.live, scene, now);
   scene.drawMenace(art.live, now, fighters.filter((f) => !f.halted));
   scene.drawAim(art.live);
-  const v = scene.cameras.main.worldView;
+  const v = viewBox(scene);
   for (const p of scene.projectiles) if (p.hung && p.x > v.x - 60 && p.x < v.right + 60) scene.drawProjectile(art.live, p, now, 0); // dao ném trong lúc dừng: giữ màu thật
   for (const p of scene.scraps) if (p.live && p.x > v.x - 60 && p.x < v.right + 60) scene.drawProjectile(art.live, p, now, 0); // vật vừa bị đánh bật: văng một đoạn rồi treo lại
   drawWave(scene, st, real);
@@ -307,7 +308,7 @@ function drawPeople(scene, g, now, pick) {
 export function negFlash(scene, ms) {
   const mode = scene.sys.renderer[NEG];
   if (mode === undefined) return;
-  const v = scene.cameras.main.worldView;
+  const v = viewBox(scene);
   const r = scene.add.rectangle(v.centerX, v.centerY, v.width * 1.5, v.height * 1.5, 0xffffff).setDepth(30).setBlendMode(mode);
   scene.time.delayedCall(ms, () => r.destroy());
 }
@@ -348,7 +349,7 @@ function drawWave(scene, st, real) {
     return;
   }
   // Đủ xa để phủ tới góc màn hình xa nhất
-  const v = scene.cameras.main.worldView;
+  const v = viewBox(scene);
   const far = Math.max(...[[v.x, v.y], [v.right, v.y], [v.x, v.bottom], [v.right, v.bottom]].map(([x, y]) => Math.hypot(x - w.x, y - w.y))) + 60;
   const out = far * seg(t, 0.06, 0.5) ** 1.6;
   const hole = far * seg(t, 0.55, 0.98) ** 1.5;

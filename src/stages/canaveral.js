@@ -6,14 +6,18 @@
 import { css, seeded } from '../art.js';
 import { cmoon } from './cmoon.js';
 
-const W = 2400; // lòng sân: x 0..W, y TOP..FLOOR
+const W = 4800; // lòng sân: x 0..W, y TOP..FLOOR
 const FLOOR = 640;
 const TOP = -710;
-const VX = W / 2; // điểm tụ
+const VL = 1200; // điểm tụ của nửa trái và nửa phải; quãng giữa nhìn thẳng, như một dãy sân dài
+const VR = W - 1200;
 const VY = (FLOOR + TOP) / 2;
 const BACK = 0.25; // độ sâu của dãy nhà phía sau (0 là chỗ hai người đứng, âm là phía trước)
-const FRONT = -0.58; // sát người xem nhất: đủ để mặt nào cũng kín màn hình lúc nó làm sàn
-const EXTRA = 260; // ảnh vẽ tràn ra ngoài sân, mỗi phía (trên dưới thì 610)
+const FRONT = -0.66; // sát người xem nhất: đủ để mặt nào cũng kín màn hình lúc nó làm sàn
+const EXTRA = 260; // ảnh vẽ tràn ra ngoài sân, mỗi bên
+const HIGH = -900; // cảnh gần vẽ nét đầy đủ trong khoảng này
+const LOW = 870;
+const DEEP = 1200; // ngoài khoảng đó vẽ thêm tới đây tính từ nền, từ mái (chỉ thấy lúc camera lùi xa, hay lúc map xoay)
 
 const mix = (a, b, t) => {
   const f = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
@@ -22,7 +26,8 @@ const mix = (a, b, t) => {
 const dark = (c, t) => mix(c, 0x1a2036, t);
 
 // Điểm trong không gian (x, y, độ sâu z) -> điểm trên hình
-const at = (x, y, z) => [VX + (x - VX) / (1 + z), VY + (y - VY) / (1 + z)];
+const vx = (x) => Math.max(VL, Math.min(VR, x));
+const at = (x, y, z) => [vx(x) + (x - vx(x)) / (1 + z), VY + (y - VY) / (1 + z)];
 // Bốn mặt: (u chạy dọc mặt, z độ sâu)
 const floor = (u, z) => at(u, FLOOR, z);
 const ceil = (u, z) => at(u, TOP, z);
@@ -179,8 +184,8 @@ function stack(a, x, y, s) {
 function far(a, w, h) {
   const rnd = seeded(62);
   a.vgrad([[0, 0x0a55c4], [0.3, 0x1d82e6], [0.56, 0x5fbcf5], [0.72, 0xc4ebfb], [1, 0xc4ebfb]], 0, 0, w, h);
-  for (const [x, y, s] of [[250, 120, 330], [930, 74, 250], [1480, 150, 380], [640, 196, 190], [1180, 214, 210], [60, 262, 260], [830, 306, 300], [1330, 322, 330], [430, 344, 240]]) cloud(a, x, y, s, rnd);
-  for (let i = 0; i < 9; i++) {
+  for (const [x, y, s] of [[250, 120, 330], [930, 74, 250], [1480, 150, 380], [640, 196, 190], [1180, 214, 210], [60, 262, 260], [830, 306, 300], [1330, 322, 330], [430, 344, 240], [2020, 92, 300], [2560, 160, 360], [3120, 84, 280], [1830, 238, 220], [2300, 268, 250], [2880, 300, 320], [3330, 236, 260], [2010, 350, 260], [2560, 366, 230]]) cloud(a, x, y, s, rnd);
+  for (let i = 0; i < 18; i++) {
     const x = rnd() * w;
     const y = 356 + rnd() * 58;
     const l = 120 + rnd() * 190;
@@ -188,12 +193,12 @@ function far(a, w, h) {
   }
   // Rặng cây xa, nhà lắp ráp, bệ phóng
   a.rect(0x4f9a6a, 0, 440, w, h - 440);
-  for (let i = 0; i < 46; i++) a.ell(i % 2 ? 0x5aa877 : 0x6cb886, i * 38, 442 + (rnd() - 0.5) * 6, 34, 11 + rnd() * 8);
-  vab(a, 350, 452, 1.42);
-  stack(a, 1320, 452, 1.3);
-  for (let i = 0; i < 24; i++) bush(a, i * 74 + rnd() * 20, 482 + rnd() * 8, 120, 46 + rnd() * 22, rnd, 0x3f9148);
-  for (const [x, y, s] of [[92, 470, 46], [160, 478, 40], [700, 474, 50], [760, 480, 42], [1090, 476, 48], [1530, 470, 52], [1600, 478, 44]]) palm(a, x, y, s * 2, s, rnd, (rnd() - 0.5) * 16);
-  for (let i = 0; i < 20; i++) bush(a, i * 92 + rnd() * 24, 528 + rnd() * 10, 150, 62 + rnd() * 24, rnd, 0x2c7a38);
+  for (let i = 0; i < w / 37; i++) a.ell(i % 2 ? 0x5aa877 : 0x6cb886, i * 38, 442 + (rnd() - 0.5) * 6, 34, 11 + rnd() * 8);
+  vab(a, 860, 452, 1.42);
+  stack(a, 2520, 452, 1.3);
+  for (let i = 0; i < w / 72; i++) bush(a, i * 74 + rnd() * 20, 482 + rnd() * 8, 120, 46 + rnd() * 22, rnd, 0x3f9148);
+  for (const [x, y, s] of [[92, 470, 46], [160, 478, 40], [700, 474, 50], [760, 480, 42], [1090, 476, 48], [1530, 470, 52], [1600, 478, 44], [1930, 474, 50], [2010, 480, 42], [2800, 474, 52], [2880, 480, 44], [3220, 472, 50]]) palm(a, x, y, s * 2, s, rnd, (rnd() - 0.5) * 16);
+  for (let i = 0; i < w / 88; i++) bush(a, i * 92 + rnd() * 24, 528 + rnd() * 10, 150, 62 + rnd() * 24, rnd, 0x2c7a38);
   a.vgrad([[0, 0x2f7d3a], [1, 0x1f5a2c]], 0, 520, w, h - 520);
 }
 
@@ -201,21 +206,22 @@ function far(a, w, h) {
 // Sân lát gạch be, vạch tím xám kẻ ô lớn, chỗ giao nhau màu đỏ gạch
 function plaza(a, rnd) {
   quad(a, floor, 0xd9cfb4, -900, W + 900, BACK, FRONT);
-  for (let i = 0; i < 900; i++) { // vài viên sẫm, sáng lẫn vào nhau
-    const u = -900 + Math.floor(rnd() * 84) * 50;
-    const z = FRONT + Math.floor(rnd() * 41) * 0.02;
+  for (let i = 0; i < 1600; i++) { // vài viên sẫm, sáng lẫn vào nhau
+    const u = -900 + Math.floor(rnd() * ((W + 1800) / 50)) * 50;
+    const z = FRONT + Math.floor(rnd() * 45) * 0.02;
     quad(a, floor, rnd() < 0.55 ? 0xc6b996 : 0xe9e1c8, u, u + 50, z, z + 0.02, 0.55);
   }
   for (let u = -900; u <= W + 900; u += 50) seam(a, floor, 0xa89b7c, 1, u, BACK, u, FRONT, 0.55);
   for (let z = FRONT; z < BACK; z += 0.02) seam(a, floor, 0xa89b7c, 1, -900, z, W + 900, z, 0.5);
-  const lanesU = [-600, -200, 200, 600, 1000, 1400, 1800, 2200, 2600, 3000];
+  const lanesU = [];
+  for (let u = -600; u < W + 900; u += 400) lanesU.push(u);
   const lanesZ = [-0.54, -0.34, -0.14, 0.06, 0.2];
   for (const z of lanesZ) quad(a, floor, 0x8b7fa3, -900, W + 900, z, z + 0.034);
   for (const u of lanesU) quad(a, floor, 0x8b7fa3, u, u + 62, BACK, FRONT);
   for (const z of lanesZ) for (const u of lanesU) quad(a, floor, 0xb4524e, u, u + 62, z, z + 0.034);
   for (const u of lanesU) for (const d of [0, 31, 62]) seam(a, floor, 0x655a80, 1, u + d, BACK, u + d, FRONT, 0.6);
   for (const z of lanesZ) for (const d of [0, 0.017, 0.034]) seam(a, floor, 0x655a80, 1, -900, z + d, W + 900, z + d, 0.6);
-  for (let i = 0; i < 26; i++) { // vết nứt
+  for (let i = 0; i < 52; i++) { // vết nứt
     const [x, y] = floor(rnd() * W, FRONT * 0.7 + rnd() * 0.5);
     a.line(0x6d6250, 1.4, [x, y, x + 12 + rnd() * 18, y + 4 - rnd() * 5, x + 26 + rnd() * 26, y + 2 + rnd() * 6], 0.45);
   }
@@ -223,7 +229,7 @@ function plaza(a, rnd) {
   g.addColorStop(0, css(0x2a2450, 0));
   g.addColorStop(1, css(0x2a2450, 0.42));
   a.c.fillStyle = g;
-  a.c.fillRect(-EXTRA, 640, W + EXTRA * 2, 610);
+  a.c.fillRect(-EXTRA, 640, W + EXTRA * 2, DEEP + 10);
 }
 
 // Mặt nhà: tấm bê tông trắng xám ốp ô, cửa kính vỡ, cửa sổ, vết ố. side: left / right
@@ -231,9 +237,9 @@ function facade(a, side, rnd, o) {
   quad(a, side, o.wall, TOP, FLOOR, BACK, FRONT);
   for (let u = TOP; u <= FLOOR; u += 50) seam(a, side, o.line, 1, u, BACK, u, FRONT, 0.6);
   for (let z = FRONT; z < BACK + 0.001; z += 0.05) seam(a, side, o.line, 1, TOP, z, FLOOR, z, 0.6);
-  for (let i = 0; i < 110; i++) {
+  for (let i = 0; i < 125; i++) {
     const u = TOP + Math.floor(rnd() * 27) * 50;
-    const z = FRONT + Math.floor(rnd() * 16) * 0.05;
+    const z = FRONT + Math.floor(rnd() * 18) * 0.05;
     quad(a, side, rnd() < 0.5 ? dark(o.wall, 0.1) : 0xffffff, u, u + 50, z, z + 0.05, 0.4);
   }
   for (const z of [-0.5, -0.3, -0.1, 0.1]) { // trụ đứng chia gian
@@ -258,7 +264,7 @@ function facade(a, side, rnd, o) {
     }
     for (let i = 1; i < bars; i++) quad(a, side, 0x6b778e, u0, u1, zs(i / bars) - 0.003, zs(i / bars) + 0.003);
   };
-  for (const [z0, z1] of [[-0.57, -0.52], [-0.48, -0.32], [-0.28, -0.12], [-0.08, 0.08], [0.12, 0.23]]) {
+  for (const [z0, z1] of [[-0.65, -0.52], [-0.48, -0.32], [-0.28, -0.12], [-0.08, 0.08], [0.12, 0.23]]) {
     glass(-670, -530, z0, z1, 2, false);
     glass(-450, -270, z0, z1, 2, false);
     glass(-200, -100, z0, z1, 2, false);
@@ -278,7 +284,7 @@ function facade(a, side, rnd, o) {
     a.poly(o.mark, [x - 7, y, x, y - 8, x + 7, y, x, y + 8], 0.95);
   }
   for (let i = 0; i < 16; i++) { // vệt ố chảy từ gờ xuống
-    const z = FRONT + rnd() * 0.62;
+    const z = FRONT + rnd() * 0.7;
     const u = rnd() < 0.5 ? -44 : 316;
     quad(a, side, 0x5d6478, u, u + 26 + rnd() * 60, z, z + 0.005, 0.28);
   }
@@ -289,7 +295,7 @@ function canopy(a) {
   quad(a, ceil, 0x24364e, -900, W + 900, BACK, FRONT);
   for (let u = -900; u < W + 900; u += 40) quad(a, ceil, 0x2d4461, u, u + 18, BACK, FRONT);
   const high = (u, z) => at(u, TOP - 46, z); // thanh trên của giàn, nằm sát tôn
-  for (const z of [0.2, 0.06, -0.08, -0.22, -0.36, -0.5]) {
+  for (const z of [0.2, 0.06, -0.08, -0.22, -0.36, -0.5, -0.62]) {
     const t = 5 / (1 + z);
     for (let u = -600; u < W + 600; u += 80) {
       a.line(0x3f6088, t, [...high(u, z), ...ceil(u + 40, z)]);
@@ -304,7 +310,7 @@ function canopy(a) {
     a.line(0x1a2940, 9, [...ceil(u, BACK), ...ceil(u, FRONT)]);
     a.line(0x5b84b0, 5, [...ceil(u, BACK), ...ceil(u, FRONT)]);
   }
-  for (let u = 200; u < W; u += 400) for (const z of [0.13, -0.01, -0.15, -0.29, -0.43]) { // đèn trần
+  for (let u = 200; u < W; u += 400) for (const z of [0.13, -0.01, -0.15, -0.29, -0.43, -0.56]) { // đèn trần
     const [x, y] = ceil(u, z);
     a.glow(0xfff2c4, x, y + 6, 46, 0.5);
     a.ell(0xd8dfe8, x, y, 17, 6);
@@ -316,7 +322,7 @@ function canopy(a) {
 const BASE = at(0, FLOOR, BACK)[1]; // chân dãy nhà phía sau
 
 function visitorCenter(a) {
-  const cx = VX;
+  const cx = W / 2;
   const rx = 236;
   const ry = 128;
   const ay = BASE - 148;
@@ -375,16 +381,16 @@ function visitorCenter(a) {
 }
 
 function sideTrees(a, rnd) {
-  for (const [x0, x1] of [[230, 800], [1600, 2180]]) {
+  for (const [x0, x1] of [[230, 1960], [2840, 4580]]) {
     for (let x = x0; x < x1; x += 42) bush(a, x, BASE - 10, 104, 88 + rnd() * 30, rnd, 0x2c7d3a);
     for (let x = x0; x < x1; x += 52) bush(a, x + 16, BASE + 3, 80, 44, rnd, 0x3a963f);
   }
-  for (const [x, h, s, l] of [[330, 236, 120, -10], [560, 180, 104, 8], [742, 216, 112, -10], [1662, 216, 118, 12], [1880, 190, 104, -8]]) palm(a, x, BASE, h, s, rnd, l);
+  for (const [x, h, s, l] of [[330, 236, 120, -10], [560, 180, 104, 8], [742, 216, 112, -10], [1150, 200, 112, 10], [1420, 232, 120, -10], [1900, 206, 112, 8], [2890, 210, 114, -10], [3180, 236, 122, 12], [3520, 196, 108, -8], [3800, 226, 116, 10], [4062, 216, 118, 12], [4280, 190, 104, -8]]) palm(a, x, BASE, h, s, rnd, l);
 }
 
 // Cột bê tông tròn đỡ mái
 function columns(a) {
-  for (const x of [26, 600, W - 600, W - 26]) {
+  for (const x of [26, 600, 1750, W - 1750, W - 600, W - 26]) {
     const [px, py] = at(x, FLOOR, 0.2);
     const [, ty] = at(x, TOP, 0.2);
     const r = 17.5;
@@ -490,22 +496,22 @@ const PL = at(0, 0, PZ)[0];
 const PR = at(W, 0, PZ)[0];
 // Chiều cao so với sàn đang đứng: mỗi bậc hơn bậc trước không quá 220 (nhảy được 231), tính cả khi lật ngược.
 export const PROPS = {
-  booth: [[330, 356, 200, PF - 356]],
-  planter: [[610, 512, 180, PF - 512]],
-  stairs: [[1264, 506, 124, PF - 506]],
-  explorer: [[1390, 380, 560, 96]],
-  parasol: [[2030, 450, 200, 34]],
-  decks: [[590, 195, 220, 44], [1590, 195, 220, 44]],
+  booth: [[330, 356, 200, PF - 356], [1770, 356, 200, PF - 356]],
+  planter: [[610, 512, 180, PF - 512], [1330, 512, 180, PF - 512], [3130, 512, 180, PF - 512]],
+  stairs: [[3664, 506, 124, PF - 506]],
+  explorer: [[3790, 380, 560, 96]],
+  parasol: [[2840, 450, 200, 34], [4430, 450, 200, 34]],
+  decks: [[590, 195, 220, 44], [1640, 195, 220, 44], [2940, 195, 220, 44], [3990, 195, 220, 44]],
   balcony: [[PL, 170, 300 - PL, 150]],
   cooler: [[PL, -10, 195 - PL, 140]],
-  cafeSign: [[2110, 210, PR - 2110, 140]],
-  dish: [[2205, 30, PR - 2205, 130]],
-  rocket: [[950, 20, 450, 90]],
-  jet: [[620, -170, 290, 60]],
-  satellite: [[1490, -170, 330, 60]],
-  banners: [[440, -160, 60, 240], [1900, -160, 60, 240]],
-  board: [[1000, -360, 390, 50]],
-  rigs: [[560, -560, 300, 40], [1540, -560, 300, 40]],
+  cafeSign: [[4510, 210, PR - 4510, 140]],
+  dish: [[4605, 30, PR - 4605, 130]],
+  rocket: [[2175, 20, 450, 90]],
+  jet: [[620, -170, 290, 60], [3060, -170, 290, 60]],
+  satellite: [[1180, -170, 330, 60], [3890, -170, 330, 60]],
+  banners: [[440, -160, 60, 240], [1560, -160, 60, 240], [3420, -160, 60, 240], [4300, -160, 60, 240]],
+  board: [[2205, -360, 390, 50]],
+  rigs: [[560, -560, 300, 40], [1700, -560, 300, 40], [2800, -560, 300, 40], [3940, -560, 300, 40]],
 };
 
 // Dây treo từ mái xuống, vẽ sau đồ vật
@@ -518,12 +524,12 @@ function cable(a, x, y) {
 
 // Khối hộp: mặt trước + phần hông thụt vào phía điểm tụ
 function block(a, [x, y, w, h], c, deep = 0.07) {
-  const inn = (px, py) => [VX + (px - VX) / (1 + deep), VY + (py - VY) / (1 + deep)];
+  const inn = (px, py) => [vx(px) + (px - vx(px)) / (1 + deep), VY + (py - VY) / (1 + deep)];
   const [x1, y1] = [x + w, y + h];
   if (y > VY) a.poly(mix(c, 0xffffff, 0.35), [x, y, x1, y, ...inn(x1, y), ...inn(x, y)]);
   if (y1 < VY) a.poly(dark(c, 0.55), [x, y1, x1, y1, ...inn(x1, y1), ...inn(x, y1)]);
-  if (x > VX) a.poly(dark(c, 0.36), [x, y, x, y1, ...inn(x, y1), ...inn(x, y)]);
-  if (x1 < VX) a.poly(dark(c, 0.36), [x1, y, x1, y1, ...inn(x1, y1), ...inn(x1, y)]);
+  if (x > VR) a.poly(dark(c, 0.36), [x, y, x, y1, ...inn(x, y1), ...inn(x, y)]);
+  if (x1 < VL) a.poly(dark(c, 0.36), [x1, y, x1, y1, ...inn(x1, y1), ...inn(x1, y)]);
   a.rect(c, x, y, w, h);
 }
 // Mép sáng chạy quanh: dấu hiệu chung của chỗ đứng được
@@ -815,7 +821,7 @@ function lightRig(a, r) {
 // Biểu ngữ dọc treo dưới mái
 function banner(a, r, i) {
   const [x, y, w, h] = r;
-  const c = [0xcf3340, 0x2148a8][i];
+  const c = [0xcf3340, 0x2148a8][i % 2];
   cable(a, x + 10, y);
   cable(a, x + w - 10, y);
   a.rect(c, x, y, w, h);
@@ -832,43 +838,56 @@ function props(a, rnd) {
   PROPS.rigs.forEach((r) => lightRig(a, r));
   PROPS.banners.forEach((r, i) => banner(a, r, i));
   board(a, PROPS.board[0]);
-  satellite(a, PROPS.satellite[0]);
-  jet(a, PROPS.jet[0]);
+  PROPS.satellite.forEach((r) => satellite(a, r));
+  PROPS.jet.forEach((r) => jet(a, r));
   PROPS.decks.forEach((r) => deck(a, r));
   rocket(a, PROPS.rocket[0]);
-  bigPlanter(a, PROPS.planter[0], rnd);
-  bigBooth(a, PROPS.booth[0]);
-  parasol(a, PROPS.parasol[0]);
+  PROPS.planter.forEach((r) => bigPlanter(a, r, rnd));
+  PROPS.booth.forEach((r) => bigBooth(a, r));
+  PROPS.parasol.forEach((r) => parasol(a, r));
   bigExplorer(a, PROPS.explorer[0]);
   stairs(a, PROPS.stairs[0]);
+}
+
+// Nền, mái, hai mặt nhà. Mỗi mặt một dãy số ngẫu nhiên riêng để cảnh gần và phần vẽ thêm ở trên, ở dưới khớp nhau
+function shell(a) {
+  plaza(a, seeded(141));
+  canopy(a);
+  facade(a, left, seeded(142), { wall: 0xc3ccd8, line: 0x93a0b2, sign: 0x2148a8, signEdge: 0xe8edf2, mark: 0xffd84a });
+  facade(a, right, seeded(143), { wall: 0x98a5b8, line: 0x728097, sign: 0x1f3f9c, signEdge: 0x4cc25c, mark: 0xff5a4e });
+}
+// Góc nơi các mặt gặp nhau: vệt tối cho thấy khối
+function corners(a) {
+  for (const [x, y] of [[0, FLOOR], [W, FLOOR], [0, TOP], [W, TOP]]) a.line(0x2a3450, 5, [...at(x, y, BACK), ...at(x, y, FRONT)], 0.55);
+}
+function outer(a) {
+  shell(a);
+  corners(a);
 }
 
 function near(a) {
   const rnd = seeded(140);
   const [sx, sy] = at(0, TOP, BACK);
-  for (const [x, y, s] of [[520, 120, 300], [1130, 210, 380], [1800, 100, 320], [1480, 340, 240], [760, 330, 260]]) cloud(a, sx + x - 240, sy + y, s, rnd);
+  for (const [x, y, s] of [[520, 120, 300], [1130, 210, 380], [1800, 100, 320], [1480, 340, 240], [760, 330, 260], [2420, 200, 340], [2980, 110, 300], [3560, 230, 380], [4180, 120, 310], [3240, 350, 240], [4020, 360, 250]]) cloud(a, sx + x - 240, sy + y, s, rnd);
   sideTrees(a, rnd);
   a.c.save();
-  a.c.translate(720, 0);
+  a.c.translate(3120, 0);
   cafe(a);
   a.c.restore();
   visitorCenter(a);
-  plaza(a, rnd);
-  canopy(a);
-  facade(a, left, rnd, { wall: 0xc3ccd8, line: 0x93a0b2, sign: 0x2148a8, signEdge: 0xe8edf2, mark: 0xffd84a });
-  facade(a, right, rnd, { wall: 0x98a5b8, line: 0x728097, sign: 0x1f3f9c, signEdge: 0x4cc25c, mark: 0xff5a4e });
+  shell(a);
   columns(a);
-  rails(a, VX - 240, VX + 240, 0.2, 0x8a93a3);
-  rails(a, 260, 700, 0.2, 0x8a93a3);
+  for (const [x0, x1] of [[260, 700], [1210, 1640], [W / 2 - 240, W / 2 + 240], [3240, 3600]]) rails(a, x0, x1, 0.2, 0x8a93a3);
   // Lớp không khí xanh phủ lên dãy phía sau: người đánh nhau ở trước nổi hơn
   const [x0, y0] = at(0, TOP, BACK);
   a.rect(0x24407c, x0, y0, at(W, 0, BACK)[0] - x0, BASE - y0, 0.2);
   booth(a, 940, 0.2, '13');
+  booth(a, 3480, 0.2, '14');
   rails(a, 1010, 1330, 0.16, 0xb89054);
-  table(a, 2000, 0.2);
+  rails(a, 2660, 2830, 0.16, 0xb89054);
+  for (const x of [2080, 3390, 4400]) table(a, x, 0.2);
   props(a, rnd);
-  // Góc nơi các mặt gặp nhau: vệt tối cho thấy khối
-  for (const [x, y] of [[0, FLOOR], [W, FLOOR], [0, TOP], [W, TOP]]) a.line(0x2a3450, 5, [...at(x, y, BACK), ...at(x, y, FRONT)], 0.55);
+  corners(a);
 }
 
 export const canaveral = {
@@ -877,12 +896,16 @@ export const canaveral = {
   part: 'PART 6',
   tip: 'Whatever Pucci stands on becomes the floor.',
   w: W,
-  box: { w: W, h: FLOOR - TOP }, // lòng hộp, đáy ở y = 640; map xoay quanh tâm hộp
-  pad: { x: EXTRA, top: TOP - 610, bottom: 1250 }, // cảnh gần vẽ tràn ra ngoài lòng sân để lúc xoay không hở
+  box: { w: W, h: FLOOR - TOP, sideW: 3600 }, // lòng hộp, đáy ở y = 640; map xoay quanh tâm hộp; sideW: camera thấy rộng nhất bao nhiêu lúc mặt nhà làm sàn
+  pad: { x: EXTRA, top: HIGH, bottom: LOW }, // cảnh gần vẽ tràn ra ngoài lòng sân để lúc xoay không hở
+  cuts: [W / 2], // cắt làm hai ảnh (điện thoại không nhận ảnh rộng quá 4096)
+  above: { top: TOP - DEEP, bottom: HIGH, paint: outer },
+  below: { top: LOW, bottom: FLOOR + DEEP, paint: outer },
   sky: 0x0a55c4,
-  farW: 2300, // bề ngang ảnh nền xa
-  farTop: -150, // mép trên của ảnh nền xa
-  spawns: [960, 1330],
+  farPx: 3400,
+  farW: 4900, // bề ngang ảnh nền xa
+  farTop: -190, // mép trên của ảnh nền xa
+  spawns: [1700, 2920],
   ground: [[0, FLOOR], [W, FLOOR]],
   plats: Object.values(PROPS).flat().map((rect) => ({ rect, x: 0, y: 0, w: 0, draw() {} })), // chỗ đứng tính lại mỗi lần map xoay (setFrame trong cmoon.js)
   far,

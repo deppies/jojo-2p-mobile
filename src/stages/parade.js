@@ -3,7 +3,7 @@
 import { drawStickNodes } from '../sticknodes.js';
 import { drawFlight, FLIGHTS, puppet, stand, walk } from './fabledraw.js';
 
-const W = 2400;
+const W = 4800;
 const FLOOR = 640;
 const OUT = 260; // vào và ra ở ngoài mép map bấy nhiêu
 const WALKERS = [ // mỗi tốp: ai, cỡ, cách nhau bao xa, tốc độ (px mỗi giây), hướng
@@ -12,8 +12,8 @@ const WALKERS = [ // mỗi tốp: ai, cỡ, cách nhau bao xa, tốc độ (px m
   { who: [['signman', 0.68]], gap: 0, v: 70, dir: 1 },
   { who: [['prince', 0.76], ['snowwhite', 0.72]], gap: 66, v: 48, dir: -1 },
 ];
-const WALK_EVERY = 18000;
-const FLY_EVERY = 15000;
+const WALK_EVERY = 32000; // đủ lâu để tốp chậm nhất đi hết map trước khi tới lượt lại
+const FLY_EVERY = 16000;
 const FLY = { robots: { v: 230, y: 130 }, peter: { v: 150, y: 175 }, carpet: { v: 115, y: 160 } };
 
 const HAZE = 0x9a8fae;
@@ -49,7 +49,7 @@ export function parade(g, r, s, now) {
   const view = r.scene.cameras.main.worldView;
   const seen = (x, m) => x > view.x - m && x < view.right + m; // ngoài khung hình thì khỏi vẽ
   hazed(g, () => {
-    for (const [i, age] of onStage(s.clock + 3000, WALK_EVERY, WALKERS.length, (k) => (W + OUT * 2 + 400) / WALKERS[k].v)) {
+    for (const [i, age] of onStage(s.clock + 75000, WALK_EVERY, WALKERS.length, (k) => (W + OUT * 2 + 400) / WALKERS[k].v)) {
       const { who, gap, v, dir } = WALKERS[i];
       who.forEach(([id, size], n) => {
         const d = age * v - n * gap;
@@ -62,7 +62,7 @@ export function parade(g, r, s, now) {
   });
   // Bay ngang trời: vẽ sau dãy nhà (lớp under)
   const sky = r.under;
-  for (const [i, age] of onStage(s.clock + 9000, FLY_EVERY, FLIGHTS.length, (k) => (W + OUT * 2) / FLY[FLIGHTS[k]].v)) {
+  for (const [i, age] of onStage(s.clock + 25000, FLY_EVERY, FLIGHTS.length, (k) => (W + OUT * 2) / FLY[FLIGHTS[k]].v)) {
     const kind = FLIGHTS[i];
     const { v, y } = FLY[kind];
     const dir = i % 2 ? 1 : -1;

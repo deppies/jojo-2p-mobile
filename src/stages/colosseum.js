@@ -3,7 +3,7 @@
 import { css, seeded } from '../art.js';
 import { requiem } from './requiem.js';
 
-const W = 2200;
+const W = 4800;
 const FLOOR = 640;
 const TOP = -420;
 const SIDE = 40;
@@ -12,11 +12,20 @@ const L1 = { x: 190, y: 430 };
 const L2 = { x: 390, y: 535 };
 const R1 = { x: W - 330, y: 520 };
 // Chỗ đứng dựng sẵn trong cảnh
-const WALL_L = { x: 690, y: 468, w: 250 };
-const MID = { x: 1120, y: 458, w: 430 };
-const MID_UP = { x: 1150, y: 276, w: 300 };
-const DRUM = { x: 1462, y: 594, w: 116 };
-const WALL_R = { x: 1660, y: 455, w: 220 };
+const WALL_L = { x: 1990, y: 468, w: 250 };
+const MID = { x: 2420, y: 458, w: 430 };
+const MID_UP = { x: 2450, y: 276, w: 300 };
+const WALL_R = { x: 2960, y: 455, w: 220 };
+// Tường chống xiên vỡ thành bậc (ASBR, anime): mỗi bậc { lệch x theo chiều s, y, w }
+const BUTTS = [{ x: 560, s: 1 }, { x: 4310, s: -1 }];
+const STEPS = [{ d: -78, y: 452, w: 84 }, { d: 6, y: 520, w: 84 }, { d: 88, y: 582, w: 80 }];
+const BLOCKS = [{ x: 820, y: 548, w: 230 }, { x: 3240, y: 548, w: 210 }]; // bệ tường thấp phủ phiến đá (Golden Spirit)
+const HOUSE = { x: 1255, y: 440, w: 450 }; // khối nhà mái dốc có ba vòm (ASBR)
+const HOUSE_UP = { x: 1255, y: 290, w: 156 };
+const SLABS = [{ x: 1660, y: 596, w: 180 }, { x: 2760, y: 596, w: 180 }]; // phiến đá đổ (anime)
+const GATE = { x: 3705, y: 300, w: 262 }; // cổng vòm bít gạch (Eyes of Heaven)
+const SHOULDERS = [{ x: 3466, y: 452, w: 80 }, { x: 3928, y: 452, w: 72 }];
+const SPIKES = 4085; // hàng song sắt, dưới chân là hoa của Narancia (anime tập 35)
 
 const mix = (a, b, t) => {
   const f = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
@@ -400,75 +409,160 @@ function rightStand(a, rnd) {
   }
 }
 
-// Khúc cột cẩm thạch đổ: thân có rãnh dọc, đầu phải là mặt cắt, đầu trái gãy; đầu cột chạm lá rơi bên cạnh
-function drum(a, rnd) {
-  const { x, y, w } = DRUM;
-  const h = FLOOR - y;
-  const l = x - w / 2;
-  const cx = x + w / 2 - 11; // tâm mặt cắt
-  const cy = y + h / 2;
-  a.ell(0x0f1530, x - 14, FLOOR + 3, w * 0.86, 7, 0.45);
-  // Thân: đầu trái gãy lởm chởm
-  const { c } = a;
-  c.save();
-  a.path([l, y, cx, y, cx, y + h, l + 12, y + h, l + 5, y + h * 0.82, l + 13, y + h * 0.66, l + 3, y + h * 0.5, l + 9, y + h * 0.3, l - 1, y + h * 0.16]);
-  c.clip();
-  a.vgrad([[0, 0xd9e6fb], [0.3, 0xa9bce2], [0.62, 0x6c7eae], [1, 0x343f68]], l - 2, y, w, h);
-  // Rãnh: càng gần mép trên dưới càng khít, mỗi rãnh một vệt tối và một gờ sáng
-  for (let k = 1; k < 9; k++) {
-    const q = cy - Math.cos((Math.PI * k) / 9) * (h / 2);
-    const t = Math.sin((Math.PI * k) / 9) * 2.6;
-    a.rect(0x3a4672, l, q, cx - l, t, 0.6);
-    a.rect(0xe6f0ff, l, q + t, cx - l, 1.2, 0.5 * (1 - k / 11));
-  }
-  // Vành trơn sát mặt cắt
-  a.vgrad([[0, 0xf2f7ff], [0.35, 0xb9caec], [1, 0x46527f]], cx - 15, y, 15, h);
-  a.rect(0x3a4672, cx - 17, y, 2, h, 0.7);
-  // Nứt và mẻ
-  a.line(0x27305a, 2.4, [l + 38, y, l + 43, y + 9, l + 37, y + 17, l + 45, y + 27, l + 42, y + 33]);
-  a.line(0x27305a, 1.6, [l + 37, y + 17, l + 28, y + 22]);
-  a.poly(0x5a6a9a, [l + 62, y + 20, l + 74, y + 17, l + 79, y + 24, l + 70, y + 30, l + 60, y + 27]);
-  a.poly(0x8c9fce, [l + 62, y + 20, l + 74, y + 17, l + 72, y + 21, l + 63, y + 24]);
-  c.restore();
-  // Mặt cắt: vành răng theo rãnh, lỗ chốt vuông, vết nứt
-  a.ell(0x7f92c0, cx, cy, 11, h / 2);
-  for (let k = 0; k < 18; k++) {
-    const t = (Math.PI * 2 * k) / 18;
-    a.ell(0x4a5788, cx + Math.cos(t) * 10.4, cy + Math.sin(t) * (h / 2 - 1.2), 1.1, 1.9);
-  }
-  a.ell(0xc6d6f4, cx, cy, 8.8, h / 2 - 4);
-  a.ell(0xa3b5dc, cx + 1, cy + 2, 6.6, h / 2 - 9);
-  a.rect(0x27305a, cx - 3, cy - 5, 6, 9);
-  a.line(0x5a6a9a, 1.5, [cx + 2, cy + 4, cx + 1, cy + 11, cx + 4, cy + 17]);
-  a.rect(N.white, l, y, cx - l + 2, 3);
-  // Rêu phủ trên lưng, rủ xuống
-  for (const [d, r] of [[8, 9], [17, 13], [25, 7], [52, 6], [58, 10], [82, 6]]) {
-    a.poly(0x2c5c66, [l + d - 6, y, l + d + 7, y, l + d + 3, y + r * 0.7, l + d, y + r]);
-    a.poly(0x5f9f8e, [l + d - 6, y, l + d + 7, y, l + d + 1, y + 4]);
-  }
+// Phiến đá hộp nằm chồng, vài khối vỡ bên cạnh
+function slabs(a, rnd, o) {
+  const box = (x, y, w, h, k) => {
+    a.poly(mix(N.mid, N.deep, k), [x - w / 2, y, x + w / 2, y, x + w / 2 - 2, y + h, x - w / 2 + 3, y + h]);
+    for (let i = 0; i < w / 12; i++) a.rect(rnd() > 0.5 ? mix(N.mid, N.moon, 0.2) : mix(N.mid, N.deep, 0.35), x - w / 2 + 4 + rnd() * (w - 26), y + 9 + rnd() * (h - 14), 6 + rnd() * 14, 2.4, 0.7);
+    a.poly(N.deep, [x + w / 2 - 16, y + 6, x + w / 2, y, x + w / 2 - 2, y + h, x + w / 2 - 16, y + h], 0.35);
+    slab(a, rnd, x - w / 2, x + w / 2, y, 11);
+  };
+  a.ell(0x0f1530, o.x + 6, FLOOR + 3, o.w * 0.72, 8, 0.45);
+  box(o.x, o.y, o.w, FLOOR + 4 - o.y, 0.1);
+  box(o.x + 10, o.y - 30, 118, 30, 0);
+  a.line(N.deep, 2.4, [o.x - 40, o.y + 12, o.x - 34, o.y + 26, o.x - 42, FLOOR]);
+  a.poly(N.mid, [o.x + o.w / 2 + 6, FLOOR + 3, o.x + o.w / 2 + 16, FLOOR - 25, o.x + o.w / 2 + 52, FLOOR - 28, o.x + o.w / 2 + 64, FLOOR + 3]);
+  a.poly(N.moon, [o.x + o.w / 2 + 16, FLOOR - 25, o.x + o.w / 2 + 52, FLOOR - 28, o.x + o.w / 2 + 46, FLOOR - 19, o.x + o.w / 2 + 20, FLOOR - 17]);
+}
 
-  // Đầu cột kiểu Corinth nằm nghiêng
-  c.save();
-  c.translate(l - 32, FLOOR - 17);
-  c.rotate(-0.42);
-  a.poly(0x5d6d9a, [-13, 16, 13, 16, 19, -10, -19, -10]);
-  for (const [n, yy, r, col] of [[4, 8, 5.5, 0x8296c4], [3, -1, 6.5, 0xa3b5dc]]) {
-    for (let k = 0; k < n; k++) {
-      const q = (k - (n - 1) / 2) * (r * 1.55);
-      a.poly(col, [q - r * 0.7, yy + 8, q - r * 0.85, yy - 1, q, yy - 7, q + r * 0.85, yy - 1, q + r * 0.7, yy + 8]);
-      a.line(0x46527f, 1.2, [q, yy + 7, q, yy - 4]);
+// Tường chống xiên: đỉnh vỡ thành ba bậc, mặt hứng trăng
+function buttress(a, rnd, { x, s }) {
+  const X = (d) => x + s * d;
+  a.ell(0x0f1530, x, FLOOR + 4, 160, 9, 0.45);
+  const p = [X(-120), 456, X(-36), 456, X(-32), 484, X(-26), 524, X(48), 524, X(52), 552, X(54), 586, X(128), 586, X(134), FLOOR + 4, X(-124), FLOOR + 4, X(-116), 560];
+  wall(a, rnd, p, [], 0x55628f, 17, 44);
+  a.c.save();
+  a.path(p);
+  a.c.clip();
+  a.poly(N.deep, [X(-130), 440, X(-96), 440, X(-88), 520, X(-100), FLOOR + 4, X(-140), FLOOR + 4], 0.4); // bên khuất trăng
+  for (const [d, y] of [[-36, 456], [48, 524], [128, 586]]) a.poly(N.moon, [X(d - 13), y, X(d + 8), y, X(d + 10), y + 70, X(d - 7), y + 64], 0.4);
+  a.line(N.deep, 2.6, [X(-60), 470, X(-54), 512, X(-66), 548, X(-50), 600], 0.8);
+  a.line(N.deep, 2, [X(20), 534, X(12), 566, X(24), 604], 0.7);
+  a.c.restore();
+  for (const q of STEPS) slab(a, rnd, X(q.d) - q.w / 2, X(q.d) + q.w / 2, q.y, 15);
+  rubble(a, rnd, X(136) - 20, X(136) + 30, FLOOR, 4, 13);
+}
+
+function lowBlock(a, rnd, o) {
+  const [l, r] = [o.x - o.w / 2, o.x + o.w / 2];
+  a.ell(0x0f1530, o.x, FLOOR + 4, o.w * 0.58, 8, 0.45);
+  wall(a, rnd, [l + 8, o.y + 8, r - 8, o.y + 8, r - 4, FLOOR + 4, l + 4, FLOOR + 4], [], N.brick, 14, 36);
+  slab(a, rnd, l, r, o.y, 18);
+  rubble(a, rnd, l - 14, l + 14, FLOOR, 3, 9);
+}
+
+// Khối nhà gạch mái ngói dốc, ba cửa vòm tối, phía trên còn sót một ô tường có cửa sổ hắt sáng cam (ASBR)
+function house(a, rnd) {
+  const [l, r] = [1040, 1470];
+  a.ell(0x0f1530, HOUSE.x, FLOOR + 4, 250, 10, 0.45);
+  wall(a, rnd, [1180, 300, 1196, 288, 1244, 296, 1264, 280, 1330, 290, 1334, 360, 1326, 400, 1334, 446, 1176, 446, 1184, 390], [[1255, 446, 72, 104]], 0x5f6392, 15, 38);
+  a.arch(0x10142a, 1259, 446, 62, 96);
+  a.arch(0xa65c2a, 1262, 446, 50, 88);
+  a.arch(0xd98a48, 1268, 446, 34, 76, 0.7);
+  slab(a, rnd, HOUSE_UP.x - HOUSE_UP.w / 2, HOUSE_UP.x + HOUSE_UP.w / 2, HOUSE_UP.y, 15);
+  const doors = [1125, 1255, 1385].map((x) => [x, FLOOR + 4, 80, 128]);
+  for (const [x, y, w, h] of doors) a.arch(0x0d1226, x, y, w + 4, h + 4);
+  wall(a, rnd, [l, 466, r, 466, r + 3, FLOOR + 4, l - 3, FLOOR + 4], doors, 0x646390, 15, 38);
+  // mái ngói tím hồng, dốc về phía trước
+  const y = HOUSE.y;
+  a.poly(0x4a3d62, [l - 26, 478, r + 26, 478, r + 22, 488, l - 22, 488]);
+  a.poly(0x8a6f94, [HOUSE.x - HOUSE.w / 2, y, HOUSE.x + HOUSE.w / 2, y, r + 26, 480, l - 26, 480]);
+  for (let i = 0; i <= 30; i++) {
+    const t = i / 30;
+    const [x0, x1] = [HOUSE.x + (t - 0.5) * HOUSE.w, l - 26 + t * (r - l + 52)];
+    a.line(0x5b4a72, 2.4, [x0, y + 4, x1, 480]);
+    if (i < 30) a.line(0xb79ab8, 2, [x0 + 6, y + 5, x1 + 7, 478], 0.6);
+  }
+  for (const k of [0.36, 0.7]) a.line(0x5b4a72, 1.6, [HOUSE.x - HOUSE.w / 2 - 38 * k, y + 40 * k, HOUSE.x + HOUSE.w / 2 + 38 * k, y + 40 * k], 0.8);
+  a.poly(0x2b2744, [1086, 456, 1118, 452, 1128, 470, 1098, 474]); // chỗ mái thủng
+  a.rect(N.moon, HOUSE.x - HOUSE.w / 2, y, HOUSE.w, 6);
+  a.rect(N.white, HOUSE.x - HOUSE.w / 2, y, HOUSE.w, 3);
+  rubble(a, rnd, l - 30, l, FLOOR, 4, 12);
+}
+
+// Cổng vòm lớn đã bít gạch, đá khối to nứt nẻ, đỉnh vỡ (Eyes of Heaven)
+function gate(a, rnd) {
+  const x = GATE.x;
+  a.ell(0x0f1530, x, FLOOR + 4, 300, 11, 0.45);
+  const p = [3424, FLOOR + 4, 3428, 458, 3506, 458, 3518, 404, 3556, 356, 3578, 306, 3834, 306, 3852, 352, 3892, 400, 3892, 458, 3962, 458, 3966, FLOOR + 4];
+  // gạch bít trong lòng vòm, sẫm và lùi vào
+  a.c.save();
+  a.path(archPts(x, FLOOR + 4, 232, 252));
+  a.c.clip();
+  courses(a, rnd, x - 118, 380, 236, 270, 0x47496f, 13, 30);
+  a.vgrad([[0, 0x0d1226, 0.55], [0.4, 0x0d1226, 0.12], [1, 0x0d1226, 0.3]], x - 118, 380, 236, 270);
+  a.poly(0x0d1226, [x + 42, 470, x + 66, 462, x + 78, 482, x + 60, 500, x + 40, 494]); // vài viên rơi mất
+  a.c.restore();
+  wall(a, rnd, p, [[x, FLOOR + 4, 232, 252]], 0x5d668f, 40, 92);
+  a.c.save();
+  a.path(p);
+  a.c.clip();
+  for (const q of [[3470, 470, 3478, 520, 3462, 560, 3474, 620], [3868, 380, 3858, 430, 3874, 470, 3862, 540, 3876, 600], [3620, 312, 3612, 340, 3628, 366], [3930, 470, 3936, 520, 3924, 560]]) {
+    a.line(N.deep, 3.4, q, 0.85);
+    a.line(N.moon, 1.4, q.map((v, i) => (i % 2 ? v : v + 3)), 0.5);
+  }
+  a.c.restore();
+  slab(a, rnd, GATE.x - GATE.w / 2, GATE.x + GATE.w / 2, GATE.y, 18);
+  for (const o of SHOULDERS) slab(a, rnd, o.x - o.w / 2, o.x + o.w / 2, o.y, 16);
+  rubble(a, rnd, 3520, 3570, FLOOR, 4, 14);
+  rubble(a, rnd, 3830, 3900, FLOOR, 5, 15);
+}
+
+function bar(a, x, y, h, w = 7) {
+  a.line(0x10142a, w, [x, y, x, y - h]);
+  a.line(0x7d8fc0, w * 0.28, [x - w * 0.28, y, x - w * 0.28, y - h]);
+  a.poly(0x10142a, [x - w, y - h + 3, x, y - h - w * 3.4, x + w, y - h + 3]);
+  a.poly(N.moon, [x - w * 0.7, y - h + 2, x, y - h - w * 2.9, x - w * 0.1, y - h + 2]);
+}
+
+// Song sắt nhọn nơi Narancia chết, dây leo và hoa trắng Giorno trồng phủ quanh
+function flowers(a, rnd) {
+  const x = SPIKES;
+  for (let i = -3; i <= 3; i++) bar(a, x + i * 22, FLOOR, 150 + (i % 2) * 6);
+  for (const v of [34, 128]) {
+    a.line(0x10142a, 8, [x - 82, FLOOR - v, x + 82, FLOOR - v]);
+    a.line(0x7d8fc0, 2, [x - 82, FLOOR - v - 2, x + 82, FLOOR - v - 2]);
+  }
+  const leaf = (px, py, r, t) => {
+    const q = (d, l) => [px + Math.cos(t + d) * l, py + Math.sin(t + d) * l];
+    a.poly(rnd() > 0.5 ? 0x3f8a5e : 0x2c6a56, [...q(0, r * 1.5), ...q(0.8, r * 0.8), ...q(1.7, r), ...q(2.8, r * 0.6), ...q(-2.8, r * 0.6), ...q(-1.7, r), ...q(-0.8, r * 0.8)]);
+  };
+  for (const [x0, top, sw] of [[-66, 96, 18], [-28, 132, -14], [12, 116, 20], [44, 74, -12], [70, 104, 10]]) {
+    const pts = [];
+    for (let k = 0; k <= 12; k++) pts.push(x + x0 + Math.sin(k * 0.75) * sw, FLOOR - (top * k) / 12);
+    a.line(0x2c6a56, 3.4, pts);
+    for (let k = 0; k <= 12; k++) for (let j = 0; j < 2; j++) leaf(pts[k * 2] + (rnd() - 0.5) * 20, pts[k * 2 + 1] + (rnd() - 0.5) * 10, 5 + rnd() * 4, rnd() * 6);
+  }
+  for (let i = 0; i < 26; i++) leaf(x - 90 + rnd() * 180, FLOOR - 2 - rnd() * 16, 6 + rnd() * 4, rnd() * 6);
+  for (const [dx, dy, r] of [[-70, 60, 10], [-50, 24, 12], [-24, 90, 11], [-8, 42, 13], [8, 14, 11], [22, 104, 9], [30, 60, 12], [52, 28, 12], [62, 82, 10], [-34, 124, 8], [80, 12, 10], [-86, 10, 9]]) {
+    const [px, py] = [x + dx, FLOOR - dy];
+    const t0 = rnd() * 6;
+    for (let k = 0; k < 5; k++) {
+      const t = t0 + (k * Math.PI * 2) / 5;
+      a.ell(0xc9d6ee, px + Math.cos(t) * r * 0.62 + 1, py + Math.sin(t) * r * 0.62 + 1.5, r * 0.52, r * 0.52);
+      a.ell(0xffffff, px + Math.cos(t) * r * 0.6, py + Math.sin(t) * r * 0.6, r * 0.46, r * 0.46);
     }
+    a.circ(0xe8d47a, px, py, r * 0.24);
   }
-  for (const k of [-1, 1]) {
-    a.circ(0xbfd2f6, k * 17, -8, 5.5);
-    a.arc(0x46527f, 1.4, k * 17, -8, 3, 0, 5);
+}
+
+// Lan can sau sàn: trụ đá thấp xen song sắt nhọn, dưới là gờ miệng hố hầm (anime)
+function railing(a, rnd) {
+  const [l, r] = [L2.x - 10, R1.x + 40];
+  courses(a, rnd, l, 568, r - l, FLOOR - 564, 0x36426a, 17, 48);
+  a.vgrad([[0, 0x0d1226, 0], [1, 0x0d1226, 0.45]], l, 568, r - l, FLOOR - 564);
+  a.rect(0x5a6c9c, l, 556, r - l, 14);
+  a.rect(N.lit, l, 556, r - l, 4);
+  for (let x = 420; x < r; x += 230) {
+    for (let i = 1; i < 9; i++) bar(a, x + 50 + i * 20, 556, 58, 4.4);
+    for (const y of [508, 546]) a.line(0x10142a, 5, [x + 50, y, x + 236, y]);
+    a.rect(0x46557f, x, 494, 50, 64);
+    a.rect(0x5d6d9a, x, 494, 18, 64);
+    a.rect(0x2c365c, x + 38, 494, 12, 64);
+    a.poly(0x7f93c4, [x - 6, 482, x + 54, 480 + rnd() * 5, x + 56, 495, x - 6, 495]);
+    a.rect(N.moon, x - 6, 482, 58, 3.5);
+    if (rnd() > 0.5) a.poly(0x2c5c66, [x + 4, 482, x + 34, 482, x + 28, 492, x + 18, 489, x + 12, 499]); // rêu
   }
-  a.rect(0x8296c4, -22, -17, 44, 7);
-  a.rect(0xe6f0ff, -22, -17, 44, 2.6);
-  a.poly(0x27305a, [12, -18, 18, -18, 14, -12]);
-  c.restore();
-  rubble(a, rnd, l - 8, l + 10, FLOOR, 3, 7);
-  rubble(a, rnd, x + w / 2 + 2, x + w / 2 + 20, FLOOR, 3, 6);
 }
 
 function ruinWall(a, rnd, o, arches, lean) {
@@ -547,7 +641,7 @@ function arcade(a, rnd) {
 function ground(a, rnd, bottom) {
   // Mặt lát đá, rồi vách tường hầm có hàng vòm phía dưới
   a.rect(0x4b5880, -SIDE, FLOOR, W + SIDE * 2, 46);
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 190; i++) {
     const x = -SIDE + rnd() * (W + SIDE * 2);
     a.rect(rnd() > 0.5 ? 0x5d6d9a : 0x3f4b72, x, FLOOR + [4, 16, 30][i % 3], 40 + rnd() * 70, [11, 13, 15][i % 3], 0.6);
   }
@@ -569,24 +663,69 @@ function ground(a, rnd, bottom) {
   a.vgrad([[0, 0x0d1226, 0.35], [0.4, 0x0d1226, 0.05], [1, 0x6fa6cc, 0.4]], -SIDE, y0, W + SIDE * 2, bottom - y0);
 }
 
+// Phần dưới cùng, chỉ thấy lúc camera lùi xa: các tầng hầm dưới sân đấu, từng dãy tường cụt đỉnh hứng trăng, sương dâng (anime tập 33)
+const BELOW = { top: 896, bottom: 1790, paint: below };
+function below(a) {
+  const rnd = seeded(333);
+  const [l, w] = [-SIDE, W + SIDE * 2];
+  a.rect(0x0d1226, l, 890, w, 900);
+  const piers = []; // nối tiếp chân các vòm của vách hầm phía trên
+  for (let x = 20; x < W + SIDE; x += 154) piers.push([x, 1040, 92, 400]);
+  a.c.save();
+  a.c.beginPath();
+  a.c.rect(l, 890, w, 150);
+  a.c.clip();
+  wall(a, rnd, [l, 700, l + w, 700, l + w, 1040, l, 1040], piers, 0x343c62, 16, 40);
+  a.vgrad([[0, 0x6fa6cc, 0.4], [1, 0x6fa6cc, 0.12]], l, 890, w, 150);
+  // chân hai khối tường ở mép map, ô vòm nối xuống từ cảnh gần
+  for (const [x0, x1, ax, aw] of [[l, L2.x, (L1.x + L2.x) / 2, 96], [R1.x, l + w, R1.x + 190, 130]]) {
+    wall(a, rnd, [x0, 700, x1, 700, x1, 1040, x0, 1040], [], 0x343a62, 18, 46);
+    a.rect(0x0d1226, ax - aw / 2, 880, aw, 160);
+    a.vgrad([[0, 0x6fa6cc, 0], [1, 0x6fa6cc, 0.16]], x0, 890, x1 - x0, 150);
+  }
+  a.c.restore();
+  a.vgrad([[0, 0x2a3658], [1, 0x3c4c74]], l, 1036, w, 70);
+  for (let i = 0; i < 60; i++) rubble(a, rnd, l + rnd() * w, l + rnd() * w, 1070, 1, 15);
+  // [đỉnh tường, chân tường, vòm rộng, cao, cách nhau, cao hàng gạch]
+  for (const [y0, y1, aw, ah, gap, row] of [[1086, 1360, 120, 180, 270, 20], [1390, 1800, 180, 270, 400, 27]]) {
+    const top = []; // đỉnh tường mòn, chỗ cao chỗ thấp
+    for (let x = l; x < l + w; x += 60 + rnd() * 90) top.push(x, y0 + rnd() * rnd() * 74);
+    top.push(l + w, y0 + 20);
+    const holes = [];
+    for (let x = l + gap * 0.6; x < l + w; x += gap) holes.push([x, y1 + 4, aw, ah]);
+    a.rect(0x0b0f20, l, y0 + 80, w, y1 - y0 - 80);
+    wall(a, rnd, [...top, l + w, y1, l, y1], holes, 0x4a5580, row, row * 2.5);
+    for (const [c, t, dy] of [[N.mid, 26, 12], [N.moon, 14, 5], [N.white, 4, 1]]) a.line(c, t, top.map((v, i) => (i % 2 ? v + dy : v)));
+    a.vgrad([[0, 0x7fb6dc, 0], [1, 0x7fb6dc, 0.34]], l, y1 - 130, w, 130);
+    a.vgrad([[0, 0x4b608c], [1, 0x34446c]], l, y1, w, 60);
+  }
+}
+
 function near(a, w, bottom) {
   const rnd = seeded(1999);
+  railing(a, seeded(41));
   leftStand(a, rnd);
   rightStand(a, rnd);
   arcade(a, rnd);
   ruinWall(a, rnd, WALL_L, [[WALL_L.x, FLOOR + 4, 104, 140]], -1);
   ruinWall(a, rnd, WALL_R, [[WALL_R.x, FLOOR + 4, 84, 146]], 1);
-  drum(a, seeded(77));
+  const add = seeded(78);
+  for (const o of BUTTS) buttress(a, add, o);
+  for (const o of BLOCKS) lowBlock(a, add, o);
+  house(a, add);
+  gate(a, add);
+  flowers(a, add);
+  for (const o of SLABS) slabs(a, add, o);
   ground(a, rnd, bottom);
   steps(a, rnd, -SIDE, L1.x, L1.y, bottom, [80, 700, 104, 176]);
   steps(a, rnd, L1.x, L2.x, L2.y, bottom, [(L1.x + L2.x) / 2, bottom + 30, 96, 260]);
   steps(a, rnd, R1.x, W + SIDE, R1.y, bottom, [R1.x + 190, bottom + 30, 130, 300]);
   a.rect(0x10162e, R1.x, R1.y + 16, 10, FLOOR - R1.y - 16, 0.3);
-  rubble(a, rnd, L2.x + 10, L2.x + 80, FLOOR, 5, 17);
-  rubble(a, rnd, R1.x - 90, R1.x - 12, FLOOR, 5, 16);
-  rubble(a, rnd, 860, 890, FLOOR, 2, 13);
-  rubble(a, rnd, 1344, 1364, FLOOR, 2, 12);
-  for (const [x, y, n, h] of [[545, FLOOR, 9, 24], [1545, FLOOR, 8, 22], [L1.x + 14, L2.y, 7, 20], [1345, FLOOR, 6, 18], [R1.x + 40, R1.y, 6, 20], [940, MID.y, 5, 15]]) weeds(a, rnd, x, y + 2, n, h);
+  rubble(a, rnd, L2.x + 6, L2.x + 40, FLOOR, 4, 15);
+  rubble(a, rnd, R1.x - 28, R1.x - 8, FLOOR, 3, 14);
+  rubble(a, rnd, 2160, 2190, FLOOR, 2, 13);
+  rubble(a, rnd, 3080, 3110, FLOOR, 3, 12);
+  for (const [x, y, n, h] of [[700, FLOOR, 7, 22], [986, FLOOR, 8, 24], [1530, FLOOR, 9, 24], [1840, FLOOR, 8, 22], [2170, FLOOR, 6, 18], [3110, FLOOR, 7, 20], [3390, FLOOR, 8, 24], [3985, FLOOR, 6, 20], [L1.x + 14, L2.y, 7, 20], [R1.x + 40, R1.y, 6, 20], [2240, MID.y, 5, 15], [3480, 452, 4, 14]]) weeds(a, rnd, x, y + 2, n, h);
 }
 
 const spot = (o) => ({ x: o.x, y: o.y, w: o.w, thick: o.thick, draw() {} }); // chỗ đứng đã vẽ sẵn trong cảnh
@@ -599,11 +738,18 @@ export const colosseum = {
   w: W,
   pad: { x: SIDE, top: TOP, bottom: 900 },
   sky: 0x1b1117,
-  farW: 2300, // hai số này chỉ dùng cho trang xem map
-  farTop: -200,
-  spawns: [540, 1590],
+  cuts: [2140], // cảnh gần cắt làm hai ảnh ở đây (điện thoại không nhận ảnh rộng quá 4096)
+  below: BELOW,
+  farW: 4960, // hai số này chỉ dùng cho trang xem map
+  farTop: -750,
+  spawns: [2112, 3132],
   ground: [[0, L1.y], [L1.x, L1.y], [L1.x, L2.y], [L2.x, L2.y], [L2.x, FLOOR], [R1.x, FLOOR], [R1.x, R1.y], [W, R1.y]],
-  plats: [...[WALL_L, MID, MID_UP, WALL_R].map((o) => ({ ...o, thick: 170 })), { ...DRUM, thick: 70 }].map(spot), // tường đá, khúc cột: vật đặc, chặn vật bay
+  plats: [ // tường đá, phiến đá: vật đặc, chặn vật bay
+    ...[WALL_L, MID, MID_UP, WALL_R, HOUSE, HOUSE_UP, GATE, ...SHOULDERS].map((o) => ({ ...o, thick: 150 })),
+    ...BLOCKS.map((o) => ({ ...o, thick: 90 })),
+    ...BUTTS.flatMap(({ x, s }) => STEPS.map((q) => ({ x: x + s * q.d, y: q.y, w: q.w, thick: FLOOR - q.y }))),
+    ...SLABS.flatMap((o) => [o, { x: o.x + 10, y: o.y - 30, w: 118, thick: 70 }]),
+  ].map(spot),
   far,
   near,
   gimmick: requiem,

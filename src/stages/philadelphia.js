@@ -283,7 +283,7 @@ export const philadelphia = {
   cuts: [2400], // cảnh gần cắt làm hai ảnh ở đây (điện thoại không nhận ảnh rộng quá 4096)
   farW: 4960, // hai số này chỉ dùng cho trang xem map
   farTop: -830,
-  spawns: [2130, 2740],
+  spawns: [1825, 3045],
   ground: [[0, FLOOR], [W, FLOOR]],
   plats: [], // đất phẳng, nước không đứng lên được
   far,

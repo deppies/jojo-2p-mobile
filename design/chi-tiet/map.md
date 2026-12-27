@@ -12,17 +12,17 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 
 ## Cape Canaveral (đã làm)
 - Cape Canaveral: cảnh ở src/stages/canaveral.js, cơ chế ở src/stages/cmoon.js (số liệu TẠM ở đầu file, người dùng chơi thử rồi chỉnh).
-  Pucci và C-MOON đi vòng trong lòng hộp 2400 x 1350, 170 px/giây, dừng 1,5–3 giây giữa mỗi mặt, 30% quay đầu. Còn cách góc 260 px thì C-MOON giơ tay lên, KHÔNG hiện chữ hay mũi tên báo trước (người dùng chọn), rồi bước lên mặt kế: mặt đó thành sàn cho cả hai.
+  Pucci và C-MOON đi vòng trong lòng hộp 4800 x 1350, 170 px/giây, dừng 1,5–3 giây giữa mỗi mặt, 30% quay đầu. Còn cách góc 260 px thì C-MOON giơ tay lên, KHÔNG hiện chữ hay mũi tên báo trước (người dùng chọn), rồi bước lên mặt kế: mặt đó thành sàn cho cả hai.
   Không gây sát thương, đánh vào Pucci không có tác dụng. Vật lý luôn kéo xuống: lúc đổi mặt thì xoay 90 độ mọi thứ trong trận (người, đạn, bẫy, chỗ bị ghim, đường bay thiên thạch) rồi camera xoay bù về trong 0,85 giây.
   Địa hình là ĐỒ VẬT trong cảnh (người dùng chọn, không dùng bục trơn): PROPS trong canaveral.js (quầy vé, bồn cây, tàu Explorer, dù, ban công, cục điều hoà, biển MOON CAFE, hộp chảo thu, xe thang, sàn ngắm cảnh trên cột, tên lửa, máy bay T-38, vệ tinh, bảng tên, biểu ngữ, giàn đèn; người dùng không thích thùng hàng).
   Mỗi đồ là hình chữ nhật [x, y, rộng, cao]; map xoay thì cạnh quay lên trên thành bục một chiều. Nhảy cao tối đa khoảng 230 (với mép thêm 70): đặt đồ mới thì hai bậc cách nhau không quá 220, tốt nhất dưới 190, theo hướng của mặt đang làm sàn.
   Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.
 
 ## Super Fly (đã làm)
-- Cảnh ở src/stages/superfly.js. Cơ chế: src/stages/towerman.js (Toyohiro, hoá thép), towerecho.js (dội đòn), src/steel.js (hình hoá thép). Số liệu TẠM ở đầu mỗi file. Ghi chú đối chiếu: design/ghi-chu/superfly.md. Chỗ đứng: ba sàn trong cột (450, 265, 80), nóc nhà kho, nóc xe tải, hai bờ đất hai mép sân.
+- Cảnh ở src/stages/superfly.js. Cơ chế: src/stages/towerman.js (Toyohiro, hoá thép), towerecho.js (dội đòn), src/steel.js (hình hoá thép). Số liệu TẠM ở đầu mỗi file. Ghi chú đối chiếu: design/ghi-chu/superfly.md. Chỗ đứng: ba sàn trong cột (450, 265, 80), sáu tảng đá (`ROCKS`, đỉnh 514 tới 580), hai vách đất ở hai mép sân (505). Rộng 4800, cột ở x = 2400.
 - Đầu cột 2 tầng nhánh ngắn, không có dây (người dùng chọn).
 - Toyohiro (người dùng chọn luật): đứng chờ ở chân cột; có người chơi trong cột thì trèo dần lên (tổng khoảng 10 giây); cột trống thì đứng nguyên tại chỗ, có người vào lại trèo tiếp từ đó. Ra vào lúc này tự do.
-  Tới sàn trên cùng thì bắn dây ra bờ đất, đu ra, ngồi trên mỏm đất, 15 giây sau đi bộ về và chu kỳ lặp lại. Đánh hắn không có tác dụng. Đứng im thì đứng thẳng, không ngồi xổm.
+  Tới sàn trên cùng thì bắn dây xuống tảng đá cách cột 890, đu ra, ngồi trên tảng đá đó (`PERCH` trong towerman.js), 15 giây sau đi bộ về và chu kỳ lặp lại. Đánh hắn không có tác dụng. Đứng im thì đứng thẳng, không ngồi xổm.
 - Hoá thép: từ lúc hắn ra được tới lúc hắn về, ai rời cột SAU CÙNG thì hoá thép từng bộ phận từ chân lên đầu trong 5 giây, chậm dần, kín cả người thì chết.
   Có người vào cột (đối thủ vào thay, hoặc chính người đó quay lại) thì thép tan. KHÔNG có thanh thép mọc ra níu người. Toyohiro đang về mà có người hoá thép thì đứng lại xem, không cứu.
 - Dội đòn: đánh vào hai chân cột hay ba mặt sàn trong cột (cả từ trên xuống lẫn từ dưới lên) thì như đánh vào vật cản; 2 giây sau cột tạo bản sao của đòn rồi phóng ngược theo đúng đường đòn đã tới, KHÔNG nhắm người đánh; ai đứng trên đường đó đều trúng. KHÔNG hiện dấu báo trước (người dùng chọn).
@@ -40,7 +40,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 
 ## Colosseum (đã làm)
 - Cảnh ở src/stages/colosseum.js, ghi chú đối chiếu: design/ghi-chu/colosseum.md. Theo toàn cảnh lòng đấu trường ban đêm của anime tập 33.
-- Chỗ đứng: hai bậc khán đài bên trái (430, 535), một bậc bên phải trước cổng song sắt (520), hai tường gạch (468, 455), dãy vòm hai tầng ở giữa (458, 276), khúc cột đổ (594).
+- Chỗ đứng: hai bậc khán đài bên trái (430, 535), một bậc bên phải trước cổng song sắt (520), hai tường gạch (468, 455), dãy vòm hai tầng ở giữa (458, 276); thêm lúc nới ra 4800: tường chống xiên vỡ thành ba bậc (452, 520, 582), bệ tường thấp (548), khối nhà mái dốc (440, 290), phiến đá đổ (596, 566), cổng vòm bít gạch (300, hai vai 452). Requiem hiện cách chỗ giữa hai người chơi không quá `near`.
 - Cơ chế ở src/stages/requiem.js, số liệu ở đầu file. Người dùng đã chọn: hiện sau 10 giây; ngủ gục 4 giây (cả hai miễn đòn); tráo MỘT lần, giữ tới khi nó biến mất; KHÔNG có cách đuổi sớm, đánh nó không tác dụng; từ lúc trồi lên tới lúc chìm hẳn khoảng 45 giây.
 - Tự đặt TẠM, chờ người dùng chỉnh: trồi lên 1,3 giây, đi 24 px/giây (đi ngay từ lúc trồi lên, không chờ tráo xong: người dùng chọn), chìm 1,5 giây; lúc trả xác không phải ngủ lần nữa.
 - Mỗi trận Requiem chỉ hiện MỘT lần (người dùng chọn). Cảnh kết 3,65 giây (src/stages/timeerase.js, người dùng chốt thứ tự): màn hình xoẹt hai cái trong 0,76 giây như lúc xoá thời gian trong anime (src/timeskip.js: hình bị xé dải lệch ngang, tách màu, vệt quét ngang qua); giữa cái thứ hai máy quay cắt thẳng tới gần, Diavolo đã đứng cạnh Requiem; King Crimson đập vỡ quả cầu ánh sáng sau lưng CHÍNH Diavolo (2,1 giây); vỡ rồi Requiem mới tan thành đốm sáng, hai linh hồn bay về. Xoẹt thêm một cái thì Diavolo biến mất. Chỉ xoẹt, KHÔNG có khoảng trống xoá thời gian. Trong cảnh hai người chơi đứng yên, miễn đòn; máy quay tiến sát (gimmick.camera). gimmick.skip trả về { k, step, front } là cả màn hình xoẹt.
@@ -50,7 +50,8 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 
 ## Bohemian Rhapsody (đã làm, chờ người dùng duyệt)
 - Cảnh ở src/stages/bohemian.js, ghi chú đối chiếu: design/ghi-chu/bohemian.md. Theo phố trong anime tập 26, ban ngày.
-- Chỗ đứng: mái hiên và nóc tiệm sô cô la (465, 270), thùng rác (566), thang thoát hiểm trong ngõ (392), nóc tiệm sách (300), nóc xe cảnh sát (562), cần đèn giao thông (412), gờ xanh và nóc tiệm TV (452, 258), hiên và ban công tiệm bên phải (500, 318).
+- Chỗ đứng: mái hiên và nóc tiệm sô cô la (465, 270), thùng rác (566), thang thoát hiểm trong ngõ (392), nóc tiệm sách (300), nóc xe cảnh sát (562), cần đèn giao thông (412), gờ xanh và nóc tiệm TV (452, 258), hiên và ban công tiệm bên phải (500, 318). Khu này nằm giữa map, trong mã giữ toạ độ riêng rồi dịch sang phải `OLD` = 1200.
+  Hai dãy phố hai đầu tự nghĩ thêm: mái đèn và nóc rạp CINEMA (440, 230), thùng rác (566), hiên và nóc tiệm RECORDS (470, 290), ghế dưới cây cọ (590), nóc taxi (562), nóc quán DINER (420), hiên và ban công HOTEL (480, 290).
 - Cơ chế ở src/stages/fables.js (mọi số liệu TẠM ở đầu file). Ba nhóm THAY PHIÊN nhau chui ra từ cuốn sách mở trên đất, mỗi nhóm ở lại 18–20 giây, nghỉ 5 giây. Người dùng đã chọn luật:
   - Van Gogh đi quanh map, thỉnh thoảng dừng. Ai CHẠM vào thì nhặt súng dưới đất tự bắn 2 phát vào đầu là CHẾT, bất kể còn bao nhiêu máu (phát đầu mất nửa số máu đang có, phát hai chết; Ringo chỉ thoát được nếu tua trước phát hai).
     Bùa chạy chậm: phát đầu ở giây 5, phát hai ở giây 9,5. Trong lúc đó VẪN đi, nhảy, ra chiêu bình thường (người dùng chọn): chỉ một tay bị giữ để cầm súng, tay kia đánh; hạ Van Gogh kịp thì thoát.
@@ -65,7 +66,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 - Chiêu mới: đạn tạo bằng spawnProjectile tự giết được nhân vật của map; đòn tay hay đòn Stand kiểu mới phải thêm vào strikes() trong fables.js.
 
 ## Cầu trên sông Nile (đã làm, chờ người dùng chơi thử)
-- Cảnh ở src/stages/cairo.js. Rộng 4800, gấp đôi các map khác. Người dùng bỏ hết xe 2026-12-26, "làm giống gốc": cầu phẳng, chỉ có mặt đường, lan can, đèn lồng sáu cạnh, trụ tháp đá ở hai đầu; KHÔNG có chỗ đứng cao.
+- Cảnh ở src/stages/cairo.js. Rộng 4800 (mọi map, kể cả CLASSIC, đều rộng 4800 từ 2026-12-27). Người dùng bỏ hết xe 2026-12-26, "làm giống gốc": cầu phẳng, chỉ có mặt đường, lan can, đèn lồng sáu cạnh, trụ tháp đá ở hai đầu; KHÔNG có chỗ đứng cao.
 - Map dài quá 4096 (cỡ ảnh nhiều điện thoại nhận được) thì khai báo cuts: [x], cảnh gần cắt làm hai ảnh; chọn x ở chỗ trống, không có quầng sáng. Hai người ở hai đầu cầu thì máy quay lùi tới khi thấy cả cầu.
 - Ghi chú đối chiếu: design/ghi-chu/cau-nile.md. Người dùng đã chốt 2026-12-26:
   - Cảnh theo ANIME tập 48 (đổi 2026-12-26, trước đó theo All-Star Battle R): trời nâu xám, trăng trắng xanh, mây rách tím và ô liu, đèn lồng sáu cạnh, chỉ vài đèn có bướm đêm (người dùng yêu cầu), không có đám cháy.
@@ -133,6 +134,13 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
   Đòn của map phải báo trước và né được; có advise() để máy biết tránh.
 - Nền vẽ một lần thành texture (src/art.js); phần động vẽ ít hình. src/lightarc.js giảm số đoạn của hình tròn cho nhẹ.
 
+## Chia đôi màn hình (Cape Canaveral, người dùng chọn 2026-12-27)
+Mặt nhà làm sàn thì map cao 4800, hai người có thể cách nhau quá xa. Rơi trúng đồ vật thì bám, đứng lên đó là CƠ CHẾ, đừng bỏ. LUÔN phải thấy cả hai người.
+Cách nhau hơn 1300 theo chiều dọc thì màn hình tách đôi (trái: người 1, phải: người 2), gần hơn 950 thì nhập lại. Mã và số: src/splitview.js. Hiệu ứng cần biết đang nhìn thấy tới đâu thì gọi viewBox(scene) hay eyeOn(scene, f), đừng đọc cameras.main.worldView; vật tạo ở lớp 'world' tự hiện ở cả hai nửa.
+
+## Chỗ đứng lúc vào trận
+Hai người cách nhau 1000 tới 1280 px ở mọi map (`spawns` trong từng map; người dùng cho dài gấp đôi 2026-12-27). Map mới cũng theo khoảng này, đừng đặt sau lưng đồ vật che người.
+
 ## Soát map trước khi báo xong (người dùng chốt 2026-12-27)
 Làm mới hay sửa hình map nào cũng phải chụp trong trận và nhìn từng chỗ sau, không để chỗ nào trống, hở, cắt ngang hay lặp lộ liễu:
 1. Hai người ở HAI GÓC map: camera lùi xa nhất (zoom = bề rộng màn / bề rộng map). Nhìn cả bốn cạnh khung hình, nhất là phần DƯỚI và phần trên trời.
@@ -143,5 +151,6 @@ Làm mới hay sửa hình map nào cũng phải chụp trong trận và nhìn t
 6. Cơ chế map đang chạy ở sát hai mép.
 
 Camera nhìn sâu tới đâu: map rộng tới khoảng 3300 thì không quá y = 860, cảnh gần vẽ tới 900 là đủ. Map rộng hơn thì thấy xuống tới -1000 + 720 x bề rộng map / 1280 (map 4800: y = 1700), phải có gì ở đó:
+- map hình hộp (Cape Canaveral): mọi mảnh ảnh (near, cuts, above, below) cùng xoay; `box.sideW` là bề rộng nhìn thấy nhiều nhất lúc mặt nhà làm sàn, phải soát cả bốn mặt.
 - map trong nhà: khai `above` cùng cách cho mái nhà, tháp phía trên cảnh gần (xem castle.js).
 - khai `below: { top, bottom, paint(a, w) }` trong def (xem philadelphia.js; ảnh nửa cỡ, chỉ hiện lúc camera lùi xa), hoặc để nền xa lấp như mặt sông của Cairo Bridge.

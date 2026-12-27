@@ -4,7 +4,8 @@ import { css, seeded } from '../art.js';
 import { fables } from './fables.js';
 import { parade } from './parade.js';
 
-const W = 2400;
+const W = 4800;
+const OLD = 1200; // khu phố ngã tư (toạ độ 0 tới 2400 của riêng nó) nằm giữa map, dịch sang phải bấy nhiêu
 const FLOOR = 640;
 const TOP = -420;
 const SIDE = 40;
@@ -17,7 +18,15 @@ const BOOKS = { l: 690, r: 850, roof: 300 };
 const CAR = { x: 1010, y: 562, w: 116 };
 const MAST = { x: 1420, y: 412, l: 1190 };
 const TV = { l: 1490, r: 2010, led: 452, roof: 258 };
-const CAFE = { l: 2010, r: W + SIDE, can: 500, bal: 318 };
+const CAFE = { l: 2010, r: 2440, can: 500, bal: 318 };
+// Hai dãy phố hai đầu (tự thêm), toạ độ của cả map
+const CINEMA = { l: -SIDE, r: 560, roof: 230, sign: 440, sl: 90, sr: 470 };
+const DUMP2 = { x: 645, y: 566, w: 110 };
+const RECORDS = { l: 740, r: 1160, roof: 290, awn: 470, al: 760, ar: 1130 };
+const BENCH = { l: 3740, r: 3870, y: 590 };
+const DINER = { l: 3940, r: 4380, roof: 420 };
+const TAXI = { x: 4060, y: 562, w: 116 };
+const HOTEL = { l: 4400, r: W + SIDE, roof: 20, bal: 290, can: 480, pl: 4430, pr: 4770 };
 
 const mix = (a, b, t) => {
   const f = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
@@ -348,8 +357,10 @@ function alley(a, rnd) {
   a.rect(0x9aa8cc, x - w / 2, y, w, 5);
   for (let k = x - w / 2 + 3; k < x + w / 2; k += 17) a.rect(J, k, y - 46, 3, 46);
   a.rect(J, x - w / 2, y - 48, w, 5);
-  // thùng rác
-  const d = DUMP;
+  dumpster(a, DUMP);
+}
+
+function dumpster(a, d) {
   const q = d.x - d.w / 2;
   a.ell(0x141838, d.x, FLOOR, d.w * 0.56, 7, 0.5);
   a.poly(0x2c6a5c, [q + 3, d.y + 10, q + d.w - 3, d.y + 10, q + d.w - 9, FLOOR - 8, q + 9, FLOOR - 8]);
@@ -400,8 +411,7 @@ function bookShop(a, rnd) {
 }
 
 // Xe cảnh sát tuần tra (Anasui bám sau xe này), nhìn ngang, đầu xe quay sang phải
-function policeCar(a) {
-  const x = CAR.x;
+function policeCar(a, x) {
   const y = FLOOR;
   a.ell(0x2c2f4c, x, y + 1, 152, 9, 0.5);
   a.poly(0xf4f6fc, [x - 140, y - 20, x - 142, y - 44, x - 132, y - 52, x - 82, y - 55, x + 76, y - 53, x + 130, y - 45, x + 141, y - 36, x + 142, y - 18]);
@@ -583,38 +593,343 @@ function pavement(a, rnd, bottom) {
   const curb = 736;
   a.vgrad([[0, 0xc08c98], [1, 0xa87484]], -SIDE, FLOOR, W + SIDE * 2, curb - FLOOR);
   const rows = [FLOOR, 656, 678, 704, curb];
-  const at = (x, y) => VX + (x - VX) * (1 + (y - FLOOR) / 260); // đường gạch xoè ra về phía người xem
+  const mid = (x) => Math.max(1165, Math.min(W - 1165, x));
+  const at = (x, y) => mid(x) + (x - mid(x)) * (1 + (y - FLOOR) / 260); // đường gạch xoè ra về phía người xem
   for (let j = 0; j < 4; j++) {
-    for (let i = -2; i < 48; i++) {
+    for (let i = -2; i < 90; i++) {
       const x = i * 56 - 60;
       if (rnd() > 0.72) a.poly(rnd() > 0.5 ? 0xcf9ea8 : 0x9c6a7c, [at(x, rows[j]), rows[j], at(x + 56, rows[j]), rows[j], at(x + 56, rows[j + 1]), rows[j + 1], at(x, rows[j + 1]), rows[j + 1]], 0.5);
     }
   }
   for (const y of rows.slice(1, 4)) a.rect(0x7c4c62, -SIDE, y, W + SIDE * 2, 2, 0.75);
-  for (let i = -2; i < 48; i++) a.line(0x7c4c62, 1.8, [at(i * 56 - 60, FLOOR), FLOOR, at(i * 56 - 60, curb), curb], 0.7);
+  for (let i = -2; i < 90; i++) a.line(0x7c4c62, 1.8, [at(i * 56 - 60, FLOOR), FLOOR, at(i * 56 - 60, curb), curb], 0.7);
   a.rect(0xf0d0d0, -SIDE, FLOOR, W + SIDE * 2, 5);
   a.rect(0xf2f0f4, -SIDE, curb, W + SIDE * 2, 12);
   a.rect(0xb0aec0, -SIDE, curb + 12, W + SIDE * 2, 15);
   for (let x = 20; x < W; x += 190) a.rect(0x8a889e, x, curb, 2, 27);
   a.vgrad([[0, 0x8c8fa8], [0.12, 0xa6a9be], [1, 0x8a8da6]], -SIDE, curb + 27, W + SIDE * 2, bottom - curb - 27);
-  for (let i = 0; i < 260; i++) a.rect(rnd() > 0.5 ? 0xc4c6d6 : 0x74778e, rnd() * W, curb + 34 + rnd() * 120, 3 + rnd() * 10, 1.6, 0.6);
+  for (let i = 0; i < 540; i++) a.rect(rnd() > 0.5 ? 0xc4c6d6 : 0x74778e, -SIDE + rnd() * (W + SIDE * 2), curb + 34 + rnd() * 120, 3 + rnd() * 10, 1.6, 0.6);
   for (let x = 40; x < W; x += 260) a.poly(0xf4f0d0, [x, 846, x + 130, 846, x + 124, 858, x - 8, 858]);
   // nắp cống sắt, chỗ khẩu súng rơi
-  const g = 1240;
+  const g = OLD + 1240;
   a.poly(0x5c5468, [g - 62, 668, g + 62, 668, g + 72, 700, g - 72, 700]);
   a.poly(0xd4d4e0, [g - 58, 670, g + 58, 670, g + 67, 698, g - 67, 698]);
   for (let i = -5; i <= 5; i++) a.poly(0x1c1c30, [g + i * 10.6 - 3, 673, g + i * 10.6 + 3, 673, g + i * 11.8 + 3.4, 695, g + i * 11.8 - 3.4, 695]);
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 95; i++) {
     const x = rnd() * W;
     const y = 650 + rnd() * 80;
     a.line(0x6c3e54, 1.4, [x, y, x + 6 + rnd() * 12, y + (rnd() - 0.5) * 6], 0.5);
   }
 }
 
+// ---------- Hai dãy phố hai đầu (tự thêm, cùng kiểu nhà với khu ngã tư) ----------
+// Rạp phim: áp phích nào cũng mất hình nhân vật, chỉ còn khoảng trắng
+function cinema(a, rnd) {
+  const { l, r, roof, sign, sl, sr } = CINEMA;
+  a.rect(0xe6b8a0, l, roof, r - l, FLOOR - roof);
+  a.rect(0xb8807c, r - 24, roof, 24, FLOOR - roof);
+  grime(a, rnd, l, roof + 30, r - l, 170, 0x8a5050, 34);
+  for (const x of [16, 52, 508]) { // gân tường kiểu rạp cũ
+    a.rect(0xf6d8c0, x, roof + 28, 13, FLOOR - roof - 28);
+    a.rect(0xb8807c, x + 13, roof + 28, 5, FLOOR - roof - 28);
+  }
+  a.rect(0x3c1c40, 98, roof + 48, 364, 104);
+  a.rect(0x8c2c50, 98, roof + 48, 358, 98);
+  a.rect(0xc84c68, 98, roof + 48, 358, 6);
+  a.text('CINEMA', 279, roof + 101, 78, 0x4c1430);
+  a.text('CINEMA', 276, roof + 97, 78, 0xffe6a8);
+  // sảnh lõm vào dưới mái đèn
+  a.rect(0x5c3048, 138, 504, 284, FLOOR - 504);
+  a.rect(0x7c4458, 138, 504, 284, 10);
+  for (const x of [230, 330]) door(a, x, 84, 524, 0xb8883c, 0x3a2c58);
+  for (const x of [sl, sr]) { // khung áp phích
+    a.rect(0x3c1c40, x - 38, 512, 80, 112);
+    a.rect(0xe0b050, x - 40, 510, 78, 110);
+    a.rect(x === sl ? 0x3c78c0 : 0x58a088, x - 32, 518, 62, 94);
+    a.rect(0xf4e8c0, x - 32, 590, 62, 22);
+    a.rect(0x8a5058, x - 24, 597, 46, 4);
+    a.rect(0x8a5058, x - 16, 604, 30, 3);
+    if (x === sl) {
+      a.circ(0xfffdf4, x - 2, 540, 10);
+      a.poly(0xfffdf4, [x - 24, 590, x - 14, 552, x + 10, 552, x + 22, 590]);
+    } else {
+      a.ell(0xfffdf4, x, 566, 18, 23);
+      for (const s of [-1, 1]) a.ell(0xfffdf4, x + s * 9, 538, 5, 14);
+    }
+  }
+  // mái đèn, đứng lên được
+  a.rect(0x1c2350, sl + 8, sign + 58, sr - sl - 16, 16, 0.35);
+  a.rect(0x7c2444, sl, sign, sr - sl, 58);
+  a.rect(0xfff6e0, sl + 14, sign + 13, sr - sl - 28, 33);
+  a.text('NOW SHOWING', 280, sign + 30, 27, 0xb82c44);
+  for (let x = sl + 8; x <= sr - 6; x += 14.8) for (const y of [sign + 9, sign + 52]) a.circ(0xffe27a, x, y, 3);
+  a.rect(0xf8a0a8, sl, sign, sr - sl, 5);
+  cornice(a, l, r + 6, roof, 0xc88c78, true);
+}
+
+function sideAlley(a, rnd) {
+  const [x0, x1] = [CINEMA.r, RECORDS.l];
+  a.rect(0x4c5478, x0, 340, x1 - x0, FLOOR - 340);
+  for (let y = 346, k = 0; y < FLOOR; y += 13, k++) for (let x = x0 - (k % 2) * 15; x < x1; x += 30) {
+    const u = Math.max(x0, x);
+    if (rnd() > 0.6) a.rect(rnd() > 0.5 ? 0x5c6488 : 0x414868, u + 1, y + 1, Math.min(x1, x + 28) - u, 11);
+  }
+  a.vgrad([[0, 0x141838, 0.1], [1, 0x141838, 0.5]], x0, 340, x1 - x0, FLOOR - 340);
+  a.rect(0x141838, x0, 340, 34, FLOOR - 340, 0.45);
+  a.rect(0x8088a8, x0, 336, x1 - x0, 7);
+  a.rect(0x343c5c, 706, 352, 10, FLOOR - 352); // ống nước
+  a.rect(0x67749c, 706, 352, 4, FLOOR - 352);
+  for (const y of [400, 500, 600]) a.rect(0x343c5c, 702, y, 18, 6);
+  sash(a, 645, 404, 46, 66, 0xb8b0c8);
+  dumpster(a, DUMP2);
+}
+
+function recordShop(a, rnd) {
+  const { l, r, roof, awn, al, ar } = RECORDS;
+  a.rect(0x7fb0a8, l, roof, r - l, FLOOR - roof);
+  a.rect(0x5a8890, r - 22, roof, 22, FLOOR - roof);
+  for (let y = roof + 42; y < 430; y += 15) a.rect(0x5f938f, l, y, r - l, 2, 0.6); // ván ốp ngang
+  grime(a, rnd, l, roof + 30, r - l, 130, 0x2c5c64, 24);
+  for (const x of [830, 945, 1060]) sash(a, x, 328, 54, 72, 0xf4f0dc);
+  a.rect(0x23284c, 800, 428, 290, 38);
+  a.rect(0x3c4478, 800, 428, 290, 5);
+  a.text('RECORDS', 945, 449, 29, 0xffd860);
+  // tủ kính: đĩa than và bìa đĩa không còn hình ai
+  a.rect(0x2c3050, 782, 510, 206, 110);
+  a.rect(0xe07858, 790, 518, 190, 94);
+  for (let x = 790; x < 980; x += 38) a.rect(0xf09870, x, 518, 19, 94);
+  for (const [x, col] of [[840, 0xf4c040], [930, 0xd84860]]) {
+    a.circ(0x14162c, x, 565, 36);
+    for (const q of [30, 24, 18]) a.arc(0x3c4064, 1.6, x, 565, q, 0, Math.PI * 2);
+    a.poly(0xffffff, [x, 565, x + 14, 532, x + 25, 539], 0.35);
+    a.circ(col, x, 565, 11);
+    a.circ(0x14162c, x, 565, 2.5);
+  }
+  a.rect(0x3c78c0, 870, 578, 32, 32);
+  a.circ(0xfffdf4, 886, 590, 6);
+  a.rrect(0xfffdf4, 879, 597, 14, 13, 3);
+  a.poly(0xffffff, [800, 612, 850, 518, 872, 518, 822, 612], 0.16);
+  a.rect(0xd8e4d0, 778, 612, 214, 8);
+  door(a, 1060, 78, 530, 0x23284c, 0x35507a);
+  awning(a, al, ar, awn, 0x3f6cc0, 0xf6f4ea);
+  cornice(a, l - 6, r + 2, roof, 0xc8d0b8, false);
+}
+
+// Khoảng trống cuối tiệm nâu: thảm cỏ, hàng rào cây, hai cây cọ, ghế
+function lawn(a, rnd) {
+  const [l, r] = [CAFE.r + OLD, DINER.l];
+  a.rect(0xd8c4b0, l, 476, r - l, 90); // nhà phía sau, mờ xa
+  a.rect(0xb8a4a8, l, 476, r - l, 8);
+  for (let x = l + 24; x < r - 20; x += 46) {
+    a.rect(0x5c80b0, x, 500, 24, 34);
+    a.rect(0xf0e4d4, x - 3, 535, 30, 4);
+  }
+  a.rect(0x4c9c60, l, 566, r - l, FLOOR - 566);
+  a.rect(0x6cb870, l, 590, r - l, 14);
+  for (let i = 0; i < 30; i++) a.circ(i % 3 ? 0x24705c : 0x368a64, l + (i * (r - l)) / 29, 562 + rnd() * 8, 15 + rnd() * 9);
+  for (let i = 0; i < 26; i++) a.circ(0x5cb478, l + 6 + (i * (r - l - 12)) / 25, 554 + rnd() * 10, 4 + rnd() * 5);
+  for (let i = 0; i < 60; i++) {
+    const x = l + rnd() * (r - l);
+    const y = 604 + rnd() * 32;
+    a.line(0x8ad088, 1.8, [x, y, x + 2, y - 6], 0.8);
+  }
+  a.rect(0xd0c8d0, l, FLOOR - 8, r - l, 8);
+  for (const [x, h] of [[3715, 330], [3885, 270]]) {
+    a.ell(0x24604c, x, 632, 30, 6, 0.6);
+    palm(a, x, 632, h, 0x9a7c68, 0x1f7458, 0x46a466);
+    for (let k = 1; k < 9; k++) a.line(0x6c5450, 2, [x - 7 + k * 0.4, 632 - (k * h) / 11, x + 7, 630 - (k * h) / 11], 0.6);
+  }
+  const b = BENCH;
+  a.ell(0x24304c, (b.l + b.r) / 2, FLOOR, 74, 5, 0.4);
+  for (const x of [b.l + 14, b.r - 20]) {
+    a.rect(0x2c3450, x, b.y - 34, 6, 84);
+    a.rect(0x67749c, x, b.y - 34, 2, 84);
+  }
+  for (const y of [b.y - 36, b.y - 21]) {
+    a.rect(0x7c4834, b.l, y, b.r - b.l, 11);
+    a.rect(0xb87850, b.l, y, b.r - b.l, 4);
+  }
+  a.rect(0x7c4834, b.l - 4, b.y, b.r - b.l + 8, 12);
+  a.rect(0xd89868, b.l - 4, b.y, b.r - b.l + 8, 5);
+}
+
+// Quán ăn vỏ thép: dải đỏ, kính dài, biển đèn trên nóc
+function diner(a) {
+  const { l, r, roof } = DINER;
+  a.rect(0x2c3158, r, roof + 8, HOTEL.l - r, FLOOR - roof - 8); // khe tối sát khách sạn
+  for (const x of [4040, 4280]) a.rect(0x4c5468, x, 398, 8, 26);
+  a.rrect(0x5c1c38, 4006, 332, 312, 72, 12);
+  a.rrect(0xd83850, 4002, 328, 312, 72, 12);
+  a.rrect(0xf4708a, 4010, 334, 296, 5, 2);
+  a.text('DINER', 4161, 368, 58, 0x7c1c34);
+  a.text('DINER', 4158, 365, 58, 0xfff2c8);
+  a.vgrad([[0, 0xdfe6f2], [0.4, 0xa8b4cc], [1, 0x7c88a8]], l, roof, r - l, FLOOR - roof);
+  a.rect(0x68749a, r - 18, roof, 18, FLOOR - roof, 0.6);
+  for (let x = l + 12; x < r; x += 22) a.rect(0xf4f8ff, x, 584, 3, 40, 0.7);
+  a.rect(0xc02c48, l, 452, r - l, 12);
+  a.rect(0xf06078, l, 452, r - l, 4);
+  a.rect(0xc02c48, l, 578, r - l, 8);
+  a.rrect(0x4c5878, 3962, 472, 256, 104, 10);
+  a.rrect(0xe8c890, 3970, 480, 240, 90, 6);
+  a.rect(0xc88858, 3970, 540, 240, 30);
+  for (const x of [4000, 4060, 4120, 4180]) { // đèn thả, ghế quầy
+    a.rect(0x5c3440, x - 1, 480, 2, 14);
+    a.poly(0xd83850, [x - 11, 504, x - 5, 493, x + 5, 493, x + 11, 504]);
+    a.rect(0xfff6c0, x - 8, 504, 16, 3);
+    a.rrect(0xd83850, x - 12, 544, 24, 7, 3);
+    a.rect(0x8a94a8, x - 2, 551, 4, 19);
+  }
+  for (const x of [4030, 4090, 4150]) a.rect(0x4c5878, x - 3, 478, 6, 94);
+  a.poly(0xffffff, [3990, 570, 4036, 480, 4054, 480, 4008, 570], 0.3);
+  a.poly(0xffffff, [4110, 570, 4156, 480, 4164, 480, 4118, 570], 0.3);
+  door(a, 4310, 78, 500, 0xb02c48, 0x35507a);
+  a.rect(0x68749a, l, 622, r - l, 18);
+  a.rect(0xffffff, 3930, roof, 460, 5);
+  a.rect(0xc4d0e4, 3930, roof + 5, 460, 10);
+  a.rect(0x8290b0, 3936, roof + 15, 448, 8);
+}
+
+function hotel(a, rnd) {
+  const { l, r, roof, bal, can, pl, pr } = HOTEL;
+  a.rect(0xf0d49c, l, roof, r - l, FLOOR - roof);
+  for (let y = roof + 34, k = 0; y < FLOOR - 6; y += 27, k++) { // trụ đá góc
+    const w = k % 2 ? 26 : 20;
+    a.rect(0xfff4dc, l, y, w, 23);
+    a.rect(0xd8bc98, l, y + 19, w, 4);
+  }
+  grime(a, rnd, l + 30, roof + 30, r - l - 30, 400, 0x9c6c50, 44);
+  a.rect(0x1c3c68, 4474, 62, 272, 68);
+  a.rect(0x2c5c94, 4474, 62, 266, 62);
+  a.rect(0x6ca4d8, 4474, 62, 266, 5);
+  a.text('HOTEL', 4607, 95, 52, 0xfff0c0);
+  for (const x of [4480, 4610, 4740]) {
+    sash(a, x, 152, 56, 80, 0xfffaea);
+    sash(a, x, 372, 56, 76, 0xfffaea);
+  }
+  a.rect(0xc8a078, l, 344, r - l, 8);
+  // ban công
+  a.rect(0x8a5c50, pl + 6, bal + 6, pr - pl - 12, 15);
+  a.rect(0xfff0d4, pl, bal, pr - pl, 7);
+  for (let x = pl + 16; x < pr - 10; x += 56) a.poly(0x8a5c50, [x, bal + 20, x + 14, bal + 20, x, bal + 40]);
+  for (let x = pl + 3; x < pr; x += 19) a.rect(0x34405c, x, bal - 40, 3, 40);
+  a.rect(0x54648a, pl - 2, bal - 43, pr - pl + 4, 5);
+  // cửa vào dưới hiên
+  a.rect(0xc8a078, l + 28, 508, r - l - 28, FLOOR - 508);
+  for (const x of [4480, 4740]) {
+    a.rect(0x7c4c48, x - 34, 526, 68, 96);
+    a.rect(0x35507a, x - 27, 533, 54, 82);
+    a.poly(0x8cc0ea, [x - 22, 612, x + 8, 536, x + 20, 536, x - 10, 612], 0.45);
+  }
+  door(a, 4582, 52, 530, 0x7c3c44, 0x35507a);
+  door(a, 4638, 52, 530, 0x7c3c44, 0x35507a);
+  for (const x of [4540, 4680]) { // chậu cây
+    a.poly(0xb05c48, [x - 12, 612, x + 12, 612, x + 9, FLOOR, x - 9, FLOOR]);
+    for (let i = 0; i < 7; i++) a.circ(i % 2 ? 0x46a466 : 0x24705c, x - 9 + i * 3, 600 - (i % 3) * 9, 9);
+  }
+  a.rect(0x1c2350, pl + 8, can + 22, pr - pl - 16, 14, 0.35);
+  a.rect(0x1c3c68, pl, can + 5, pr - pl, 17);
+  a.rect(0x8cc0ea, pl, can, pr - pl, 5);
+  a.text('WELCOME', 4600, can + 14, 14, 0xfff0c0);
+  cornice(a, l - 6, r, roof, 0xd8a47c, true);
+}
+
+// Taxi vàng đỗ trước quán ăn, đầu xe quay sang trái
+function taxi(a) {
+  const { x } = TAXI;
+  const y = FLOOR;
+  const body = (col, p, al) => a.poly(col, p.map((v, i) => (i % 2 ? y + v : x - v)), al);
+  a.ell(0x2c2f4c, x, y + 1, 152, 9, 0.5);
+  body(0xf4b82c, [-140, -20, -142, -44, -132, -52, -82, -55, 76, -53, 130, -45, 141, -36, 142, -18]);
+  body(0xffd860, [-132, -52, -82, -55, 76, -53, 130, -45, 128, -41, -134, -46]);
+  a.rect(0xc8881c, x - 142, y - 28, 282, 12);
+  for (let i = 0; i < 17; i++) a.rect(i % 2 ? 0xffffff : 0x20243c, x - 68 + i * 8, y - 36, 8, 7);
+  a.rect(0x3c4260, x - 142, y - 18, 282, 6);
+  body(0xf4b82c, [-84, -53, -60, -78, 48, -78, 82, -52]);
+  body(0x2c4470, [-72, -54, -54, -74, -8, -74, -8, -54]);
+  body(0x2c4470, [-1, -54, -1, -74, 43, -74, 68, -54]);
+  body(0x88bce8, [-58, -56, -42, -74, -30, -74, -46, -56], 0.6);
+  body(0x88bce8, [14, -56, 28, -74, 38, -74, 24, -56], 0.6);
+  a.text('TAXI', x + 34, y - 45, 13, 0x5c3410);
+  a.rrect(0x5c3410, x - 24, y - 90, 50, 13, 3);
+  a.rrect(0xfff2b8, x - 24, y - 91, 48, 12, 3);
+  a.text('TAXI', x, y - 85, 11, 0x5c3410);
+  a.rrect(0xfff4c0, x - 141, y - 40, 13, 9, 3);
+  a.rrect(0xe84050, x + 135, y - 42, 7, 11, 2);
+  for (const s of [-92, 92]) {
+    a.circ(0x1c1f34, x + s, y - 19, 24);
+    a.circ(0x2e3350, x + s, y - 19, 19);
+    a.circ(0xc4ccde, x + s, y - 19, 11);
+    a.circ(0x7c88a8, x + s, y - 19, 5);
+  }
+}
+
+// Phần dưới cùng, chỉ thấy lúc camera lùi xa: nửa đường bên này, vỉa hè và bồn cây sát người xem
+const BELOW = { top: 896, bottom: 1790, paint: below };
+function below(a) {
+  const rnd = seeded(66);
+  const [l, w] = [-SIDE, W + SIDE * 2];
+  a.vgrad([[0, 0x8b8ea7], [1, 0x7c7f9a]], l, 890, w, 250);
+  for (let i = 0; i < 700; i++) a.rect(rnd() > 0.5 ? 0xb4b6c8 : 0x686b84, l + rnd() * w, 900 + rnd() * 220, 6 + rnd() * 18, 2.4, 0.5);
+  for (const [x, y, s] of [[700, 1010, 1], [2150, 960, 1.2], [3420, 1040, 1], [4500, 980, 0.8]]) { // vết vá nhựa đường, vết nứt
+    a.poly(0x72758e, [x - 120 * s, y - 18, x + 90 * s, y - 24, x + 130 * s, y + 22, x - 90 * s, y + 28], 0.7);
+    a.line(0x5c5f78, 3, [x + 130 * s, y, x + 190 * s, y + 14, x + 230 * s, y - 6, x + 300 * s, y + 10], 0.7);
+  }
+  for (const x of [1320, 3760]) { // nắp cống tròn
+    a.ell(0x5c5f78, x, 1004, 62, 19);
+    a.ell(0x74778e, x, 1001, 54, 15);
+    for (let i = -3; i <= 3; i++) a.rect(0x5c5f78, x + i * 14 - 2, 990, 4, 22);
+  }
+  a.rect(0xe8e4d8, l, 1104, w, 9, 0.8);
+  // bó vỉa, vỉa hè bên này
+  a.rect(0x8c8aa0, l, 1140, w, 8);
+  a.rect(0xf2f0f4, l, 1148, w, 30);
+  a.vgrad([[0, 0xb48290], [1, 0x94647a]], l, 1178, w, 300);
+  const rows = [1178, 1240, 1312, 1392, 1478];
+  const mid = (x) => Math.max(1165, Math.min(W - 1165, x));
+  const at = (x, y) => mid(x) + (x - mid(x)) * (1 + (y - 1178) / 420);
+  for (let i = -2; i < 48; i++) {
+    const x = i * 108 - 60;
+    for (let j = 0; j < 4; j++) if (rnd() > 0.66) a.poly(rnd() > 0.5 ? 0xc6949e : 0x8c5c72, [at(x, rows[j]), rows[j], at(x + 108, rows[j]), rows[j], at(x + 108, rows[j + 1]), rows[j + 1], at(x, rows[j + 1]), rows[j + 1]], 0.5);
+    a.line(0x74485e, 3, [at(x, 1178), 1178, at(x, 1478), 1478], 0.7);
+  }
+  for (const y of rows.slice(1, 4)) a.rect(0x74485e, l, y, w, 3, 0.75);
+  // bồn cây: thành đá, bụi rậm, hoa
+  a.rect(0x1c4c50, l, 1520, w, 280);
+  for (const [n, y, q, col] of [[70, 1600, 84, 0x1c5c54], [84, 1660, 72, 0x2c7a62], [96, 1740, 66, 0x3f9470]]) {
+    for (let i = 0; i < n; i++) a.circ(col, l + ((i + rnd()) * w) / n, y + rnd() * 50, q * (0.6 + rnd() * 0.5));
+  }
+  for (let i = 0; i < 420; i++) {
+    const [x, y] = [l + rnd() * w, 1560 + rnd() * 220];
+    a.ell(rnd() > 0.4 ? 0x5cb478 : 0x24685c, x, y, 7 + rnd() * 10, 4 + rnd() * 5, 0.8);
+  }
+  for (let i = 0; i < 90; i++) {
+    const [x, y] = [l + rnd() * w, 1575 + rnd() * 200];
+    for (let k = 0; k < 5; k++) a.circ(i % 3 ? 0xf080a0 : 0xffe27a, x + Math.cos(k * 1.257) * 8, y + Math.sin(k * 1.257) * 8, 6);
+    a.circ(0xfff6dc, x, y, 4);
+  }
+  a.rect(0x74687c, l, 1478, w, 58);
+  a.rect(0xb8acb8, l, 1478, w, 44);
+  a.rect(0xf0e8ec, l, 1478, w, 9);
+  for (let x = 30; x < W; x += 240) a.rect(0x74687c, x, 1487, 4, 49);
+}
+
 function near(a, w, bottom) {
   const rnd = seeded(6);
+  a.c.save();
+  a.c.translate(OLD, 0);
   street(a, rnd);
+  a.c.restore();
   pavement(a, rnd, bottom);
+  const add = seeded(63);
+  cinema(a, add);
+  sideAlley(a, add);
+  recordShop(a, add);
+  lawn(a, add);
+  hotel(a, add);
+  diner(a);
+  taxi(a);
+  a.c.save();
+  a.c.translate(OLD, 0);
   chocoShop(a, rnd);
   alley(a, rnd);
   bookShop(a, rnd);
@@ -622,10 +937,12 @@ function near(a, w, bottom) {
   cafe(a, rnd);
   signal(a);
   props(a);
-  policeCar(a);
+  policeCar(a, CAR.x);
+  a.c.restore();
   // bóng nhà đổ xuống chân tường
-  a.vgrad([[0, 0x2c2048, 0.34], [1, 0x2c2048, 0]], -SIDE, FLOOR, BOOKS.r + SIDE, 20);
-  a.vgrad([[0, 0x2c2048, 0.34], [1, 0x2c2048, 0]], TV.l, FLOOR, W + SIDE - TV.l, 20);
+  a.vgrad([[0, 0x2c2048, 0.34], [1, 0x2c2048, 0]], -SIDE, FLOOR, BOOKS.r + OLD + SIDE, 20);
+  a.vgrad([[0, 0x2c2048, 0.34], [1, 0x2c2048, 0]], TV.l + OLD, FLOOR, CAFE.r - TV.l, 20);
+  a.vgrad([[0, 0x2c2048, 0.34], [1, 0x2c2048, 0]], DINER.l, FLOOR, W + SIDE - DINER.l, 20);
 }
 
 const span = (l, r, y) => ({ x: (l + r) / 2, y, w: r - l, draw() {} }); // chỗ đứng đã vẽ sẵn trong cảnh
@@ -639,9 +956,11 @@ export const bohemian = {
   w: W,
   pad: { x: SIDE, top: TOP, bottom: 900 },
   sky: SKY,
-  farW: 2500, // hai số này chỉ dùng cho trang xem map
-  farTop: -300,
-  spawns: [900, 1540],
+  cuts: [2372], // cảnh gần cắt làm hai ảnh ở đây (điện thoại không nhận ảnh rộng quá 4096)
+  below: BELOW,
+  farW: 4960, // hai số này chỉ dùng cho trang xem map
+  farTop: -1160,
+  spawns: [1850, 3130],
   ground: [[0, FLOOR], [W, FLOOR]],
   plats: [
     span(6, 464, CHOCO.awn),
@@ -655,7 +974,19 @@ export const bohemian = {
     span(TV.l - 10, TV.r + 6, TV.roof),
     span(2056, 2396, CAFE.can),
     span(2070, 2382, CAFE.bal),
-  ],
+    ...[
+      span(CINEMA.sl, CINEMA.sr, CINEMA.sign),
+      span(0, CINEMA.r + 6, CINEMA.roof),
+      { ...spot(DUMP2), thick: 70 },
+      span(RECORDS.al, RECORDS.ar, RECORDS.awn),
+      span(RECORDS.l - 6, RECORDS.r + 2, RECORDS.roof),
+      span(BENCH.l, BENCH.r, BENCH.y),
+      { ...spot(TAXI), thick: 70 },
+      span(3930, 4390, DINER.roof),
+      span(HOTEL.pl, HOTEL.pr, HOTEL.can),
+      span(HOTEL.pl, HOTEL.pr, HOTEL.bal),
+    ].map((p) => ({ ...p, x: p.x - OLD })),
+  ].map((p) => ({ ...p, x: p.x + OLD })),
   far,
   near,
   ambient: parade,

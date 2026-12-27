@@ -23,7 +23,8 @@ export const TUNE = {
     total: 45000, // từ lúc hiện tới lúc biến mất, tính cả trồi lên, ngủ và cảnh Diavolo (ms)
     speed: 24, // đi bao nhiêu px mỗi giây
     areaMin: 600, // đi qua đi lại từ chỗ này (px)
-    areaMax: 1640, // tới chỗ này (px)
+    areaMax: 4200, // tới chỗ này (px)
+    near: 450, // hiện ra cách chỗ giữa hai người chơi nhiều nhất bấy nhiêu px
   },
 };
 const stayMs = () => TUNE.requiem.total - TUNE.requiem.rise - TUNE.requiem.sleep - END; // ở lại trong xác kia bao lâu
@@ -167,7 +168,7 @@ const go = (s, phase) => Object.assign(s, { phase, t: 0 });
 export const requiem = {
   tunes: { requiem: TUNE },
   init() {
-    return { phase: 'wait', t: 0, x: 1100, dir: 1, step: 0, swapped: false };
+    return { phase: 'wait', t: 0, x: 2400, dir: 1, step: 0, swapped: false };
   },
 
   update(r, s, dt) {
@@ -177,7 +178,8 @@ export const requiem = {
     wander(s, dt);
     if (s.phase === 'wait') {
       if (s.t < TUNE.requiem.wait) return;
-      s.x = r.rand(TUNE.requiem.areaMin, TUNE.requiem.areaMax);
+      const mid = (r.fighters[0].x + r.fighters[1].x) / 2; // map rộng: hiện gần hai người cho dễ thấy
+      s.x = Math.max(TUNE.requiem.areaMin, Math.min(TUNE.requiem.areaMax, mid + r.rand(-TUNE.requiem.near, TUNE.requiem.near)));
       s.dir = Math.random() < 0.5 ? 1 : -1;
       go(s, 'rise');
       scene.banner('CHARIOT REQUIEM', '#cfc6ff');

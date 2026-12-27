@@ -61,3 +61,12 @@ Theo toàn cảnh anime tập 33. Trong ảnh gốc rất tối; bản game làm
 ## Tự thêm cho game
 - Requiem trồi lên từ vũng bóng tối, tan thành đốm sáng khi quả cầu vỡ; linh hồn màu xanh, đỏ bay chéo nhau; đánh nó không tác dụng (truyện: phá được quả cầu sáng sau đầu).
 - Tường gạch vỡ, dãy vòm hai tầng ở giữa, trống cột đổ, bậc khán đài hai mép: làm chỗ đứng, dựng theo kiểu tường hầm và vòm trong ảnh gốc.
+
+## Xem lại 2026-12-27 cho bản rộng 4800
+- Ảnh mở thêm trên jojowiki.com: Golden_Spirit_Rome_Colosseum_Interior.png, Colosseum_EoH.png, ColiseumASBR.jpg, GWep33-2.png (tăng sáng), Narancia_rest.PNG (anime 35), Diavolo_notices_Requiem.png, Coliseum_Int._Concept_art.png (game PS2).
+- Anime 33: phiến đá hộp đổ nằm quanh sàn; lan can trụ đá xen song sắt chạy vòng; tường chống xiên hứng trăng.
+- ASBR: tường chống xiên đỉnh vỡ thành bậc, chạy từ khán đài xuống; khối nhà gạch mái ngói dốc có ba vòm; vòm tầng trên hắt sáng cam; lòng hố đầy tường đỉnh lởm chởm.
+- Eyes of Heaven: cổng vòm lớn đã bít gạch, đá khối nứt, đỉnh vỡ; hàng rào song sắt giữa các trụ đá phủ rêu.
+- Golden Spirit: bệ tường gạch thấp phủ phiến đá sáng, mặt sân lát đá phiến nứt, cửa vòm giữa hắt sáng cam.
+- Narancia nằm dưới chân tường, dây leo và hoa trắng phủ quanh (anime 35).
+- Phác thảo mới dùng các thứ trên, chờ duyệt; phiến đá đổ thay cho khúc cột đổ (khúc cột là tự thêm).

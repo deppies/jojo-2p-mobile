@@ -20,7 +20,7 @@ import { sfx } from '../audio/sfx.js';
 import { clamp01, cower, drawAlert, drawBook, drawScraps, drawSwirls, ease, puppet, stab, stand, walk } from './fabledraw.js';
 
 const FLOOR = 640;
-const WIDTH = 2400;
+const WIDTH = 4800;
 // Số cân bằng của map, chỉnh trên design/chinh-so.html (nút "Thông số map"); mã đọc TUNE lúc chạy nên đổi là trận dùng ngay.
 export const TUNE = {
   // Cuốn sách: các nhóm nhân vật truyện thay nhau ra
@@ -213,10 +213,10 @@ function go(s, phase) {
 // Chỗ mở sách: trên mặt đất, không sát người chơi nào
 function openAt(r, s) {
   const far = (x) => Math.min(...r.fighters.map((f) => Math.abs(f.x - x)));
-  const list = [260, 520, 780, 1040, 1300, 1560, 1820, 2080].filter((x) => far(x) > (s.who === PINO ? 300 : 230)); // sắp tới lượt đàn dê thì xa hơn, khỏi hoá sói ngay
+  const list = Array.from({ length: Math.floor((WIDTH - 320) / 260) }, (_, i) => 260 * (i + 1)).filter((x) => far(x) > (s.who === PINO ? 300 : 230)); // sắp tới lượt đàn dê thì xa hơn, khỏi hoá sói ngay
   const mid = (r.fighters[0].x + r.fighters[1].x) / 2;
   list.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid)); // ưu tiên chỗ còn nhìn thấy được
-  return list.length ? list[Math.floor(Math.random() * Math.min(3, list.length))] : 1200;
+  return list.length ? list[Math.floor(Math.random() * Math.min(3, list.length))] : WIDTH / 2;
 }
 
 function enter(r, s) {

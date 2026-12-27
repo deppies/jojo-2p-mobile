@@ -36,6 +36,13 @@ Bảng màu ban ngày của anime tập 31-32 (trời vàng, đồi tím, ruộn
 ## Tự thêm cho game
 - Thân cột choãi rộng hơn anime (đáy 540, cao 1290) để bên trong đủ chỗ đánh nhau; đồ đạc dồn xuống ba sàn thấp để với tới được.
 - Ba sàn gỗ ở độ cao 450, 265, 80: đã chạy thử, nhảy từ đất lên đủ cả ba.
-- Nhà kho mái tôn, xe tải nhỏ, bụi cây sát sân: không có trong truyện, thêm làm chỗ đứng và lấp cảnh.
-- Hai bờ đất cao 135 ở hai mép sân: lấy ý từ bờ đất lở trong ảnh anime. Cây khô: sơ đồ manga.
+- Hai vách đất cao 135 ở hai mép sân: lấy ý từ bờ đất lở trong ảnh anime.
 - Đầu cột chỉ có 2 tầng tay ngang, ngắn, không có dây điện (người dùng chọn, khác ảnh gốc có 3 tầng và dây).
+
+## Xem lại 2026-12-27 cho bản rộng 4800 (người dùng nhắc: phải đúng cảnh gốc)
+- Ảnh mở thêm trên jojowiki.com: Super_Fly_First_Appearance.png (manga màu, toàn cảnh, MẪU CHÍNH cho mặt đất), Super_Fly_Infobox_Anime.png (phần đất), Toyohiro_gazes_out_at_Josuke.png (anime 31), Toyohiro_hanging_from_a_cable.png, Toyohiro_tending_his_garden.png, Toyohiro_hanging_from_cable.png (manga), Superfly_GreatDays.png, PPPSuperFlyBG.png.
+- Manga: đồng cỏ đồi thấp chia thửa; bãi đất trọc dưới chân cột, đường đất mòn uốn về phía người xem; con suối xanh bên trái, hai bờ đá lở nứt khối; bờ lở phía sau bên phải; cây thông nhọn đứng thưa, lùm cây lá rộng sẫm bên phải; vài tảng đá nứt, bụi cây thấp.
+- Anime: đất xanh lục lam, sông nhỏ phía sau trái, bờ lở nâu hai bên, đế bê tông trắng dưới chân cột; có cánh đồng vàng chia ô bằng lối đi sẫm; núi tím.
+- KHÔNG có trong truyện, bỏ hết: nhà kho, xe tải, bù nhìn, nhà kính, máy cày, đụn rơm, giàn phơi, bồn nước. Bỏ hai gò đất cạnh cột (người dùng chốt).
+- Đã duyệt và vẽ 2026-12-27: Toyohiro bắn dây xuống và ngồi trên tảng đá cách cột 890 mỗi bên (thay cho bờ đất); chỗ đứng cao chỉ còn ba sàn trong cột, vài tảng đá lớn, vách đá hai mép map.
+- Phác thảo: tools/phac-thao-4800.mjs.

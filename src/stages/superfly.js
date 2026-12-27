@@ -1,16 +1,19 @@
 // SUPER FLY (phần 4 - Diamond is Unbreakable): cột điện bỏ hoang ở ngoại ô Morioh, nhà của Toyohiro Kanedaichi (anime tập 31-32).
 // File này chỉ vẽ cảnh. Cơ chế (Toyohiro trèo ra, người ra sau cùng hoá thép) và kích thước cột: towerman.js. Ghi chú đối chiếu: design/ghi-chu/superfly.md
 import { css, seeded } from '../art.js';
-import { CX, DECKS, FLOOR, NECK, half, towerman } from './towerman.js';
+import { CX, DECKS, FLOOR, NECK, PERCH, half, towerman } from './towerman.js';
 
-const W = 2200;
+const W = 4800;
 const TOP = -760; // cảnh gần vẽ cao tới đây (đỉnh cột ở -650)
 const SIDE = 40;
-const BANK = 505; // mặt trên hai bờ đất hai bên
-const BL = 250; // mép bờ trái
-const BR = W - 290; // mép bờ phải
-const SHED = { x: 520, y: 470, w: 250 };
-const TRUCK = { x: 1665, y: 500, w: 200 };
+const BANK = 505; // mặt trên hai vách đất ở hai mép map
+const BL = 240; // mép vách trái
+const BR = W - 240; // mép vách phải
+// Đá tảng đứng lên được: giữa, bề ngang mặt trên, cao. Hai tảng đầu là chỗ Toyohiro ngồi
+const ROCKS = [
+  { x: CX - PERCH.x, w: 104, h: FLOOR - PERCH.y }, { x: CX + PERCH.x, w: 104, h: FLOOR - PERCH.y },
+  { x: 740, w: 150, h: 122 }, { x: 912, w: 84, h: 62 }, { x: 3840, w: 160, h: 126 }, { x: 4180, w: 92, h: 66 },
+];
 
 const mix = (a, b, t) => {
   const f = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
@@ -93,15 +96,15 @@ function house(a, x, y, s, roof) {
 function far(a, w, h) {
   const rnd = seeded(431);
   a.vgrad([[0, SKY], [0.3, 0xf8c94a], [0.62, 0xffe58c], [1, 0xffe58c]], 0, 0, w, h);
-  for (const [x, y, s] of [[190, 150, 300], [620, 92, 220], [1010, 210, 360], [1480, 128, 300], [420, 292, 240], [760, 356, 200], [1330, 338, 280], [90, 390, 210], [1620, 405, 200]]) cloud(a, x, y, s, rnd);
-  hills(a, rnd, 500, 92, 150, 0x9a7fc0, 0xb79ad2, h);
-  hills(a, rnd, 516, 58, 96, 0x6d5ba6, 0x8a76bd, h);
-  hills(a, rnd, 524, 24, 60, 0x3e6f8c, 0x55919a, h);
+  for (const [x, y, s] of [[190, 150, 300], [620, 92, 220], [1010, 210, 360], [1480, 128, 300], [420, 262, 240], [760, 306, 200], [1330, 292, 280], [90, 316, 210], [1620, 320, 200]]) cloud(a, x, y, s, rnd);
+  hills(a, rnd, 424, 92, 150, 0x9a7fc0, 0xb79ad2, h);
+  hills(a, rnd, 438, 58, 96, 0x6d5ba6, 0x8a76bd, h);
+  hills(a, rnd, 446, 24, 60, 0x3e6f8c, 0x55919a, h);
 
   // Đồng ruộng: ô thửa chụm về điểm tụ, hai tông xanh lục lam
-  const HY = 520;
+  const HY = 442;
   a.vgrad([[0, 0x54b39a], [0.5, 0x3d9c8c], [1, 0x2b7f7c]], 0, HY, w, h - HY);
-  const rows = [HY, 530, 545, 568, 602, 652, 722, h];
+  const rows = [HY, 452, 467, 490, 524, 574, 654, h];
   const cols = 15;
   const px = (i, y) => w / 2 + (i - cols / 2) * (52 + (y - HY) * 1.7);
   for (let r = 0; r < rows.length - 1; r++) {
@@ -117,28 +120,10 @@ function far(a, w, h) {
       a.line(0x2c6f74, 1 + r * 0.4, [...q, q[0], q[1]], 0.8);
     }
   }
-  // Đường làng uốn, viền sẫm
-  const road = [[1700, 566, 9], [1560, 560, 8], [1430, 572, 11], [1360, 596, 16], [1420, 634, 25], [1560, 690, 40], [1640, 800, 70]];
-  const band = (g) => [...road.map(([x, y, t]) => [x - t - g, y - (t > 12 ? 0 : g)]), ...[...road].reverse().map(([x, y, t]) => [x + t + g, y + (t > 12 ? 0 : t * 0.8 + g)])].flat();
-  a.poly(0x7c6a9a, band(3));
-  a.poly(0xf3dfb4, band(0));
-
-  // Tuyến cột điện nhỏ
-  const line = [[70, 560, 178], [330, 544, 118], [500, 536, 82], [620, 531, 58]].map(([x, y, s]) => farPylon(a, x, y, s, 0x776a98));
-  for (let i = 0; i < line.length - 1; i++) for (const k of [0, 1]) {
-    const [p, q] = [line[i][k], line[i + 1][k]];
-    a.line(0x776a98, 1, [p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 9, q[0], q[1]], 0.8);
-  }
-  // Xóm nhà và lùm cây
-  for (let i = 0; i < 17; i++) {
-    const x = 1120 + rnd() * 540;
-    const s = 8 + rnd() * 7;
-    house(a, x, 536 + rnd() * 20, s, [0xb85d6a, 0x5f6fae, 0x8a5f94][i % 3]);
-  }
   for (let i = 0; i < 46; i++) {
     const x = rnd() * w;
     const d = rnd();
-    clump(a, x, 532 + d * d * 90, 26 + d * 60, 11 + d * 22, rnd, 0x2f8f7c);
+    clump(a, x, 454 + d * d * 90, 26 + d * 60, 11 + d * 22, rnd, 0x2f8f7c);
   }
 }
 
@@ -423,7 +408,7 @@ function pulley(a) {
   a.rect(0xe0b26a, b - 36, 357, 72, 6);
 }
 
-// ---------- Bãi đất, bờ lở, nhà kho và xe tải nhỏ ----------
+// ---------- Đồng cỏ, suối, bờ lở, đá tảng, cây (manga và anime tập 31) ----------
 const G = { hi: 0x9fdc9a, top: 0x58b796, mid: 0x3a9186 };
 
 function blades(a, rnd, x0, x1, y, n, h) {
@@ -471,106 +456,220 @@ function bank(a, rnd, s) {
   }
 }
 
-// Cây khô trên bờ phải (manga)
-function deadTree(a, x, y) {
-  const br = (w, p) => {
-    a.line(0x5a3f4c, w, p);
-    a.line(0x9a7468, w * 0.3, p.map((v, i) => (i % 2 ? v : v - w * 0.25)));
+// Đường cong mượt qua các điểm [x, y]
+function curve(p, n = 8) {
+  const out = [];
+  for (let i = 0; i < p.length - 1; i++) {
+    const [a, b, c, d] = [p[Math.max(0, i - 1)], p[i], p[i + 1], p[Math.min(p.length - 1, i + 2)]];
+    for (let k = 0; k < n; k++) {
+      const t = k / n;
+      out.push([0, 1].map((j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)));
+    }
+  }
+  out.push(p[p.length - 1]);
+  return out;
+}
+
+const ridge = (x) => 456 + 13 * Math.sin(x / 520 + 1) + 7 * Math.sin(x / 210);
+
+// Vách đất lở phía sau: từ đường mép cỏ up xuống đường chân low
+function scarp(a, rnd, up, low) {
+  const [u, l] = [curve(up), curve(low)];
+  a.poly(0x85584f, [...u, ...[...l].reverse()].flat());
+  for (let i = 0; i < u.length - 1; i++) {
+    const [[x0, y0], [x1, y1]] = [u[i], u[i + 1]];
+    const at = (k) => l[Math.min(l.length - 1, Math.round(((i + k) / (u.length - 1)) * (l.length - 1)))];
+    const m = 0.35 + rnd() * 0.3;
+    const xm = x0 + (x1 - x0) * m;
+    const ym = y0 + (y1 - y0) * m;
+    a.poly(0xc48c68, [x0, y0, xm, ym, ...at(m), ...at(0)], 0.85);
+    a.poly(0x60404e, [xm, ym, x1, y1, ...at(1), ...at(m)], 0.45);
+    if (rnd() > 0.4) a.line(0xe0b088, 1.6, [x0, y0 + 9, xm, ym + 7 + rnd() * 5], 0.8);
+  }
+  a.line(G.mid, 9, u.flat());
+  a.line(G.hi, 3, u.map(([x, y]) => [x, y - 4]).flat());
+}
+
+// Cây thông nhọn đứng thẳng (manga)
+function pine(a, rnd, x, y, h) {
+  a.ell(0x1f5566, x + 4, y + 1, h * 0.17, 5, 0.45);
+  a.rect(0x5a3f4c, x - h * 0.018, y - h * 0.12, h * 0.036, h * 0.12);
+  const n = 9;
+  for (const [c, k, sh] of [[0x1c5a60, 1, 0], [0x2a7a70, 0.74, -0.022], [0x55a888, 0.34, -0.05]]) {
+    for (let i = n; i >= 1; i--) {
+      const yy = y - h * 0.08 - (h * 0.9 * (n - i)) / n;
+      const w = h * (0.022 + 0.0165 * i) * k;
+      const top = yy - (h * 1.75) / n;
+      const d = h * sh * (i / n);
+      a.poly(c, [x + d, top, x + d + w, yy, x + d + w * 0.45, yy - 4, x + d, yy + 3, x + d - w * 0.5, yy - 4, x + d - w, yy + rnd() * 3]);
+    }
+  }
+}
+
+// Cây lá rộng, lùm sẫm (manga: bên phải cột)
+function tree(a, rnd, x, y, w, h) {
+  a.ell(0x1f5566, x + 8, y + 2, w * 0.4, 7, 0.45);
+  for (const [dx, k] of [[0, 1], [-w * 0.17, 0.62], [w * 0.16, 0.66]]) a.line(0x5a3f4c, 12 * k, [x, y, x + dx * 0.4, y - h * 0.26, x + dx, y - h * 0.5]);
+  a.line(0x9a7468, 3.5, [x - 3, y, x - 3, y - h * 0.3]);
+  const ball = [[-0.3, 0.42, 0.24], [0.3, 0.44, 0.25], [0, 0.48, 0.3], [-0.2, 0.68, 0.24], [0.2, 0.7, 0.23], [0, 0.84, 0.19]];
+  for (const [c, dx, dy, k] of [[0x1b4f5a, 0, 0, 1], [0x2f8a78, -0.02, -0.03, 0.86], [0x67b98c, -0.05, -0.07, 0.5]]) {
+    for (const [bx0, by0, r] of ball) for (let i = 0; i < 7; i++) {
+      const t = (i / 7) * Math.PI * 2;
+      const q = r * w * k;
+      a.ell(c, x + (bx0 + dx) * w + Math.cos(t) * q * 0.55, y - (by0 - dy) * h + Math.sin(t) * q * 0.42, q * (0.42 + rnd() * 0.12), q * (0.36 + rnd() * 0.1));
+    }
+  }
+}
+
+// Đá tảng nứt khối, mặt trên phẳng để đứng
+function rock(a, { x, w, h, y = FLOOR }) {
+  const [l, r, t] = [x - w / 2, x + w / 2, y - h];
+  const s = h * 0.42;
+  a.ell(0x1f3f5c, x + 8, y + 3, w / 2 + s + 14, 8, 0.4);
+  a.poly(0x7d6a80, [l - s, y + 4, l - s * 0.72, y - h * 0.55, l, t, r, t, r + s * 0.62, y - h * 0.62, r + s, y + 4]);
+  a.poly(0xa88f94, [l - s, y + 4, l - s * 0.72, y - h * 0.55, l, t, l + w * 0.34, t + h * 0.16, l + w * 0.22, y - h * 0.4, l + w * 0.3, y + 4]);
+  a.poly(0xc9b4ac, [l - s * 0.72, y - h * 0.55, l, t, l + w * 0.34, t + h * 0.16, l + w * 0.08, y - h * 0.5]);
+  a.poly(0x5f4e6c, [r - w * 0.12, t + h * 0.14, r, t, r + s * 0.62, y - h * 0.62, r + s, y + 4, r - w * 0.04, y + 4, r - w * 0.18, y - h * 0.42]);
+  a.poly(0xe9d8c2, [l, t, r, t, r - w * 0.12, t + h * 0.14, l + w * 0.34, t + h * 0.16]);
+  for (const p of [[l + w * 0.34, t + h * 0.16, l + w * 0.22, y - h * 0.4, l + w * 0.3, y], [l + w * 0.22, y - h * 0.4, r - w * 0.18, y - h * 0.42], [l + w * 0.6, y - h * 0.41, l + w * 0.66, y], [l - s * 0.72, y - h * 0.55, l + w * 0.08, y - h * 0.5, l + w * 0.02, y]]) a.line(0x4a3a56, 2.2, p, 0.8);
+  a.rect(0xfff0d2, l, t, w, 4);
+}
+
+function meadow(a, rnd) {
+  const { c } = a;
+  const L = -SIDE;
+  const R = W + SIDE;
+  const top = [];
+  for (let x = L; x <= R; x += 40) top.push(x, ridge(x));
+  c.save();
+  a.path([L, FLOOR + 6, ...top, R, FLOOR + 6]);
+  c.clip();
+  a.vgrad([[0, 0x74c9a0], [0.3, 0x55b094], [1, 0x3a9186]], L, 430, R - L, FLOOR - 424);
+  // đồi thoai thoải nối nhau, bờ thửa uốn theo sườn
+  for (let i = 0; i < 15; i++) {
+    const x = -100 + i * 350 + rnd() * 90;
+    const y = 486 + rnd() * 26;
+    const w = 260 + rnd() * 160;
+    a.poly(i % 2 ? 0x63bb93 : 0x489f8c, curve([[x - w, y + 60], [x - w * 0.5, y + 12], [x, y], [x + w * 0.5, y + 16], [x + w, y + 60]]).flat(), 0.55);
+    a.line(0x2c7a78, 2, curve([[x - w * 0.8, y + 40], [x - w * 0.3, y + 7], [x + w * 0.2, y + 3], [x + w * 0.7, y + 28]]).flat(), 0.5);
+    a.line(0x2c7a78, 1.7, curve([[x, y], [x + 40, y + 26], [x + 20, y + 62]]).flat(), 0.45);
+  }
+  c.restore();
+  a.line(G.hi, 3, top, 0.8);
+  // xóm nhà, lùm cây và cột điện nhỏ ở chân trời
+  for (const [x, h] of [[3080, 150], [3196, 104], [3276, 74]]) farPylon(a, x, ridge(x) + 6, h, 0x6f6496);
+  for (let i = 0; i < 13; i++) {
+    const x = 3400 + i * 34 + rnd() * 12;
+    house(a, x, ridge(x) + 6 + (i % 3) * 8, 15 + rnd() * 6, [0xb85d6a, 0x5f6fae, 0x8a5f94][i % 3]);
+  }
+  for (let i = 0; i < 60; i++) {
+    const x = L + rnd() * (R - L);
+    if (Math.abs(x - 3620) > 260 || rnd() > 0.6) clump(a, x, ridge(x) + 6 + rnd() * 12, 34 + rnd() * 50, 13 + rnd() * 10, rnd, 0x2f8f7c);
+  }
+
+  // cánh đồng vàng chia ô bằng lối đi sẫm (anime 31)
+  const q = (u, v) => {
+    const [x0, x1] = [330 - 130 * v, 1010 + 170 * v];
+    return [x0 + (x1 - x0) * u, 484 - 12 * u + (100 - 12 * u) * v];
   };
-  br(13, [x, y, x - 8, y - 60, x + 4, y - 112]);
-  br(8, [x - 6, y - 58, x - 42, y - 98, x - 48, y - 140]);
-  br(5, [x - 40, y - 96, x - 72, y - 108]);
-  br(7, [x + 3, y - 108, x + 28, y - 150, x + 22, y - 186]);
-  br(5, [x + 26, y - 146, x + 58, y - 166]);
-  br(4, [x + 2, y - 104, x - 14, y - 150]);
-}
-
-function shed(a) {
-  const { x, y, w } = SHED;
-  const l = x - w / 2 + 16;
-  const r = x + w / 2 - 16;
-  for (let i = l, k = 0; i < r; i += 18, k++) {
-    a.rect(k % 2 ? 0x9c6a50 : 0xa97858, i, y + 14, Math.min(18, r - i), FLOOR - y - 14);
-    a.line(0x5f3c44, 1.6, [i, y + 16, i, FLOOR]);
+  a.poly(0x3b6f62, [...q(-0.02, -0.06), ...q(1.02, -0.06), ...q(1.02, 1.05), ...q(-0.02, 1.05)]);
+  const rows = [0, 0.26, 0.58, 1];
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) {
+    const [u0, u1, v0, v1] = [i / 4 + 0.01, (i + 1) / 4 - 0.01, rows[j] + 0.03, rows[j + 1] - 0.03];
+    a.poly([0xeab92c, 0xf3c93c, 0xdba722][(i + j) % 3], [...q(u0, v0), ...q(u1, v0), ...q(u1, v1), ...q(u0, v1)]);
+    for (let k = 0; k < 70; k++) {
+      const [x, y] = q(u0 + rnd() * (u1 - u0 - 0.02), v0 + 0.02 + rnd() * (v1 - v0 - 0.03));
+      a.line(rnd() > 0.5 ? 0xb07c1c : 0xffe67a, 1.8, [x, y, x + 5 + rnd() * 9, y - 1.5], 0.8);
+    }
   }
-  a.rect(0x3c2a44, l, y + 14, r - l, 16, 0.55);
-  // Cửa lùa, cuốc xẻng dựng bên
-  a.rect(0x4a3048, l + 26, y + 46, 84, FLOOR - y - 46);
-  a.rect(0xc0906a, l + 32, y + 52, 72, FLOOR - y - 52);
-  a.line(0x6f4648, 4, [l + 34, y + 56, l + 102, FLOOR - 6]);
-  a.line(0x6f4648, 4, [l + 32, y + 108, l + 104, y + 108]);
-  a.line(0xe0b47a, 4.5, [l + 142, FLOOR, l + 150, y + 56]);
-  a.poly(0x8a8fae, [l + 147, y + 58, l + 153, y + 50, l + 174, y + 60, l + 172, y + 66]);
-  a.line(0xe0b47a, 4.5, [l + 178, FLOOR, l + 186, y + 66]);
-  a.poly(0x8a8fae, [l + 180, y + 66, l + 194, y + 66, l + 193, y + 44, l + 187, y + 38, l + 181, y + 44]);
-  // Mái tôn lượn sóng, phẳng để đứng
-  const a0 = x - w / 2;
-  a.rect(0x2f4f78, a0, y + 8, w, 12);
-  for (let i = a0; i < a0 + w - 5; i += 14) a.ell(0x4f7fae, i + 7, y + 12, 7, 9);
-  a.rect(0x6fa3cc, a0, y, w, 10);
-  a.rect(0xd8eefa, a0, y, w, 4);
-}
 
-function truck(a) {
-  const { x, y, w } = TRUCK;
-  const l = x - w / 2;
-  const by = FLOOR - 22;
-  a.ell(0x2a3f5c, x, FLOOR + 3, w * 0.56, 7, 0.4);
-  // Thùng có khung bạt phẳng, cabin bên trái
-  a.rect(0x3b3a58, l + 6, by - 12, w - 14, 14);
-  a.poly(0xe8ecf4, [l, by, l, by - 46, l + 16, y + 14, l + 70, y + 14, l + 70, by]);
-  a.poly(0xb9bfd6, [l, by, l, by - 18, l + 70, by - 18, l + 70, by]);
-  a.poly(0x3a5678, [l + 9, by - 48, l + 21, y + 22, l + 40, y + 22, l + 40, by - 48]);
-  a.poly(0x8fd0e4, [l + 14, by - 50, l + 24, y + 25, l + 31, y + 25, l + 22, by - 50]);
-  a.rect(0x3a5678, l + 45, y + 22, 19, by - 70 - y);
-  a.line(0x8a8fae, 2, [l + 42, y + 20, l + 42, by - 4]);
-  a.rect(0xffd84a, l, by - 32, 8, 10);
-  a.rect(0x4a4666, l - 5, by - 10, 14, 9);
-  a.rect(0x3f8f7c, l + 74, y + 10, w - 74, by - y - 38);
-  for (let i = l + 76; i < l + w - 8; i += 22) a.poly(0x5fb592, [i, y + 10, i + 11, y + 10, i + 9, by - 30, i + 2, by - 30]);
-  a.rect(0xdfe3ee, l + 72, by - 32, w - 72, 26);
-  a.rect(0xb0b6d0, l + 72, by - 14, w - 72, 8);
-  for (let i = l + 100; i < l + w; i += 30) a.line(0xb0b6d0, 2, [i, by - 31, i, by - 8]);
-  a.rect(0x2f7a6a, l + 4, y + 8, w - 4, 8);
-  a.rect(0x74c9a4, l, y, w, 10);
-  a.rect(0xd8f4dc, l, y, w, 4);
-  for (const d of [38, w - 42]) {
-    a.circ(0x2b2944, l + d, FLOOR - 19, 21);
-    a.circ(0xb9bfd6, l + d, FLOOR - 19, 11);
-    a.circ(0x6c6f8e, l + d, FLOOR - 19, 5);
+  // con suối từ sau chân cột chảy về bên trái, bờ xa là vách đất lở (manga)
+  const mid = [[1985, 470, 4], [1880, 480, 8], [1740, 502, 14], [1560, 540, 20], [1380, 578, 25], [1180, 604, 25], [900, 612, 22], [560, 606, 20], [200, 600, 19]];
+  const far = curve(mid.map(([x, y, w]) => [x, y - w * 0.8]));
+  const nigh = curve(mid.map(([x, y, w]) => [x, y + w * 0.8]));
+  scarp(a, rnd, mid.map(([x, y, w]) => [x, y - w * 0.8 - w * 0.9 - (x > 1180 ? w * 0.5 : 0)]), mid.map(([x, y, w]) => [x, y - w * 0.8 + 3]));
+  a.poly(0x4a5fb2, [...far, ...[...nigh].reverse()].flat());
+  a.poly(0x6f8ad6, [...far.map(([x, y], i) => [x, y + (nigh[i][1] - y) * 0.42]), ...[...nigh].reverse()].flat());
+  for (let k = 0; k < 90; k++) {
+    const i = Math.floor(rnd() * (far.length - 1));
+    const t = 0.15 + rnd() * 0.7;
+    const [x, y] = [far[i][0], far[i][1] + (nigh[i][1] - far[i][1]) * t];
+    a.line(rnd() > 0.35 ? 0xb9d0f6 : 0xffe08a, 2, [x, y, x - 8 - rnd() * 24, y + 1], 0.8);
   }
+  a.line(0xd8a67c, 4, nigh.flat());
+  a.line(0x7a5254, 2, nigh.map(([x, y]) => [x, y + 3]).flat());
+
+  // bờ đất lở sau lưng bên phải (manga, anime)
+  scarp(a, rnd, [[2790, 566], [2880, 512], [3000, 494], [3300, 486], [3600, 492], [3900, 498], [4300, 488], [4600, 512], [4860, 516]], [[2790, 568], [2890, 570], [3010, 552], [3300, 540], [3600, 546], [3900, 552], [4300, 540], [4600, 564], [4860, 570]]);
 }
 
-function field(a, rnd, bottom) {
-  a.vgrad([[0, G.top], [0.22, G.mid], [1, 0x1f5566]], -SIDE, FLOOR, W + SIDE * 2, bottom - FLOOR);
+// Đất dưới chân: từ sàn đấu về phía người xem. Đường mòn uốn từ chân cột ra
+const PATH = [[2400, 700, 330], [2330, 740, 150], [2400, 800, 120], [2470, 880, 150], [2380, 1000, 200], [2250, 1160, 260], [2370, 1360, 340], [2560, 1580, 440], [2480, 1800, 560]];
+function field(a, rnd, y0, y1) {
+  a.vgrad([[0, G.top], [0.05, G.mid], [0.24, 0x2a6f78], [1, 0x173f58]], -SIDE, FLOOR, W + SIDE * 2, 1790 - FLOOR);
+  const inPath = (x, y) => {
+    const i = PATH.findIndex((p) => p[1] > y);
+    if (i < 1) return false;
+    const [p, q] = [PATH[i - 1], PATH[i]];
+    const k = (y - p[1]) / (q[1] - p[1]);
+    return Math.abs(x - p[0] - (q[0] - p[0]) * k) < p[2] + (q[2] - p[2]) * k + 10;
+  };
+  const band = (g) => [...curve(PATH.map(([x, y, w]) => [x - w - g, y])), ...curve(PATH.map(([x, y, w]) => [x + w + g, y])).reverse()].flat();
+  a.poly(0x7c5650, band(12));
+  a.poly(0xb98a68, band(0));
+  a.poly(0xc99a72, band(-24), 0.7);
   // Khoảnh đất trọc quanh chân cột
   a.poly(0x9a7060, [CX - 420, FLOOR, CX + 420, FLOOR, CX + 560, FLOOR + 46, CX + 390, FLOOR + 84, CX + 60, FLOOR + 74, CX - 260, FLOOR + 92, CX - 570, FLOOR + 50]);
   a.poly(0xc99a72, [CX - 420, FLOOR, CX + 420, FLOOR, CX + 500, FLOOR + 32, CX + 300, FLOOR + 54, CX - 60, FLOOR + 44, CX - 330, FLOOR + 60, CX - 500, FLOOR + 34]);
   // Bóng cột đổ về phía người xem
-  const sh = (p) => {
-    a.path(p);
-    a.c.fillStyle = css(0x3a2f5c, 0.24);
-    a.c.fill();
-  };
-  for (const s of [-1, 1]) sh([CX + s * 270 - 12, FLOOR + 4, CX + s * 270 + 12, FLOOR + 4, CX + s * 240 + 215, bottom, CX + s * 240 + 180, bottom]);
-  a.line(0x3a2f5c, 8, [CX - 250, FLOOR + 20, CX + 380, FLOOR + 170], 0.22);
-  a.line(0x3a2f5c, 8, [CX + 300, FLOOR + 20, CX - 120, FLOOR + 170], 0.22);
-  for (let i = 0; i < 150; i++) {
-    const y = FLOOR + 12 + rnd() * (bottom - FLOOR - 20);
-    const x = -SIDE + rnd() * (W + SIDE * 2);
-    if (Math.abs(x - CX) < 480 && y < FLOOR + 78) a.ell(rnd() > 0.5 ? 0xe2b88c : 0x7a5254, x, y, 3 + rnd() * 9, 1.6 + rnd() * 2, 0.8);
-    else blades(a, rnd, x, x + 8, y, 1, 13 + (y - FLOOR) * 0.07);
+  for (const s of [-1, 1]) a.poly(0x3a2f5c, [CX + s * 270 - 12, FLOOR + 4, CX + s * 270 + 12, FLOOR + 4, CX + s * 190 + 860, 1790, CX + s * 190 + 800, 1790], 0.22);
+  for (let i = 0; i < 6; i++) {
+    const [p, q] = [FLOOR + 20 + i * 180, FLOOR + 190 + i * 180];
+    const m = (y) => CX + ((y - FLOOR) / 1150) * 830;
+    a.line(0x3a2f5c, 8 + i * 2, [m(p) - 255 + i * 12, p, m(q) + 245 - i * 12, q], 0.18);
+    a.line(0x3a2f5c, 8 + i * 2, [m(p) + 255 - i * 12, p, m(q) - 245 + i * 12, q], 0.18);
   }
-  a.rect(G.hi, -SIDE, FLOOR, CX - 420 + SIDE, 5);
-  a.rect(G.hi, CX + 420, FLOOR, CX - 420 + SIDE, 5);
-  a.rect(0xf0cc9c, CX - 420, FLOOR, 840, 5);
+  for (let i = 0; i < (y1 - y0) * 1.25; i++) {
+    const y = y0 + rnd() * (y1 - y0);
+    if (y < FLOOR + 12) continue;
+    const k = 1 + (y - FLOOR) / 480;
+    const x = -SIDE + rnd() * (W + SIDE * 2);
+    if (inPath(x, y) || (Math.abs(x - CX) < 480 && y < FLOOR + 78)) a.ell(rnd() > 0.5 ? 0xe2b88c : 0x7a5254, x, y, (3 + rnd() * 9) * k, (1.6 + rnd() * 2) * k, 0.7);
+    else blades(a, rnd, x, x + 8, y, 1, 14 * k);
+  }
 }
 
-function near(a, w, bottom) {
+// Phần dưới cùng, chỉ thấy lúc camera lùi xa: đồng cỏ, đường mòn, đá lở và bụi cây sát người xem (góc dưới của trang manga)
+const BELOW = { top: 896, bottom: 1790, paint: below };
+function below(a) {
+  const rnd = seeded(87);
+  field(a, rnd, 890, 1790);
+  // chân hai vách đất ở mép map
+  for (const s of [-1, 1]) {
+    const [e, o] = s < 0 ? [BL, -SIDE - 10] : [BR, W + SIDE + 10];
+    const p = [o, 890, e, 890];
+    for (let i = 0; i <= 8; i++) p.push(e + ((o - e) * i) / 8 + (i % 2 ? 12 : -8), 1010 + (i % 2) * 34 + rnd() * 22);
+    a.poly(0x5d3f50, [...p, o, 1040]);
+    for (let i = 0; i < 7; i++) a.poly(0x85584f, [e + ((o - e) * (i + 0.2)) / 7, 892, e + ((o - e) * (i + 0.6)) / 7, 892, e + ((o - e) * (i + 0.45)) / 7, 960 + rnd() * 50], 0.7);
+    clump(a, (e + o) / 2, 1076, 330, 90, rnd, 0x2f7f78);
+  }
+  const rocks = [[560, 1130, 170, 120], [1540, 1010, 120, 74], [3340, 1090, 190, 130], [4200, 1010, 130, 80], [1220, 1480, 250, 190], [3700, 1520, 220, 150], [2950, 1330, 130, 80]];
+  for (const [x, y, w, h] of rocks) {
+    rock(a, { x, w, h, y });
+    blades(a, rnd, x - w, x + w, y + 8, 14, 40);
+  }
+  for (const [x, y, w, h] of [[1050, 1240, 280, 110], [1900, 1290, 240, 90], [3080, 1000, 220, 80], [3950, 1290, 340, 130], [4640, 1180, 300, 130], [640, 1700, 520, 220], [1720, 1770, 420, 180], [3260, 1770, 480, 200], [4500, 1740, 620, 250], [60, 1560, 340, 170]]) clump(a, x, y, w, h, rnd, 0x2f7f78);
+}
+
+function near(a) {
   const rnd = seeded(38);
-  // Bụi cây sau bãi đất, chỗ thân cột để trống cho thoáng
-  for (let x = 240; x < W - 240; x += 74) if (Math.abs(x - CX) > 330 && (x < 1420 || x > 1540)) clump(a, x + rnd() * 30, FLOOR + 6, 110, (x > 1500 ? 24 : 40) + rnd() * 30, rnd, 0x2f8a78);
-  blades(a, rnd, 240, W - 280, FLOOR + 2, 120, 26);
+  meadow(a, seeded(310));
+  // cây thông, lùm cây lá rộng, bụi thấp (manga); chỗ thân cột để trống cho thoáng
+  const wood = seeded(77);
+  for (const [x, y, h] of [[1290, 552, 110], [1130, 640, 180], [1040, 646, 120], [2850, 578, 220], [2960, 606, 180], [3035, 574, 210], [3125, 616, 140], [3640, 596, 200], [3725, 628, 160], [4010, 606, 230], [4096, 644, 170], [330, 640, 190], [420, 644, 130]]) pine(a, wood, x, y, h);
+  for (const [x, y, w, h] of [[3420, 626, 190, 210], [3250, 612, 220, 250], [4470, 640, 190, 200], [4340, 632, 240, 270]]) tree(a, wood, x, y, w, h);
+  for (const [x, w, h] of [[2010, 120, 46], [2830, 110, 40], [1230, 150, 52], [3520, 150, 56], [590, 140, 48], [1690, 130, 40], [3060, 130, 38], [4010, 160, 46]]) clump(a, x, FLOOR + 6, w, h, rnd, 0x2f8a78);
+  blades(a, rnd, BL, BR, FLOOR + 2, 240, 26);
   for (const s of [-1, 1]) footing(a, bx(FLOOR, s), 24, 0xa79cb8, 0xd8cede);
   backFace(a);
   deck(a, DECKS[2], 0xb08058);
@@ -583,14 +682,17 @@ function near(a, w, bottom) {
   garden(a, rnd);
   DECKS.forEach((y) => a.rect(0xffe9b8, CX - half(y) + 8, y, half(y) * 2 - 16, 4));
   pulley(a);
-  shed(a);
-  truck(a);
   for (const s of [-1, 1]) footing(a, legX(FLOOR, s), 36, 0xc6bccf, 0xf2ecf2);
-  field(a, rnd, bottom);
+  for (const o of ROCKS) rock(a, o);
+  field(a, rnd, FLOOR, 900);
+  a.rect(G.hi, -SIDE, FLOOR, CX - 420 + SIDE, 5);
+  a.rect(G.hi, CX + 420, FLOOR, CX - 420 + SIDE, 5);
+  a.rect(0xf0cc9c, CX - 420, FLOOR, 840, 5);
+  for (const o of ROCKS) blades(a, rnd, o.x - o.w * 0.9, o.x + o.w * 0.9, FLOOR + 5, 7, 24);
   bank(a, rnd, -1);
   bank(a, rnd, 1);
-  clump(a, 90, BANK + 4, 170, 74, rnd, 0x2f8a78);
-  deadTree(a, W - 110, BANK + 2);
+  clump(a, 80, BANK + 4, 170, 74, rnd, 0x2f8a78);
+  clump(a, W - 90, BANK + 4, 150, 62, rnd, 0x2f8a78);
   blades(a, rnd, 0, BL - 10, BANK + 2, 16, 22);
   blades(a, rnd, BR + 10, W, BANK + 2, 18, 22);
 }
@@ -605,14 +707,15 @@ export const superfly = {
   w: W,
   pad: { x: SIDE, top: TOP, bottom: 900 },
   sky: SKY,
-  farW: 2300, // hai số này chỉ dùng cho trang xem map
-  farTop: -150,
-  spawns: [780, 1420],
+  cuts: [1840], // cảnh gần cắt làm hai ảnh ở đây (điện thoại không nhận ảnh rộng quá 4096)
+  below: BELOW,
+  farW: 4960, // hai số này chỉ dùng cho trang xem map
+  farTop: -640,
+  spawns: [1760, 3040],
   ground: [[0, BANK], [BL, BANK], [BL, FLOOR], [BR, FLOOR], [BR, BANK], [W, BANK]],
   plats: [
     ...DECKS.map((y) => spot(CX, y, half(y) * 2 - 16)),
-    { ...spot(SHED.x, SHED.y, SHED.w), thick: 150 }, // cả cái nhà, cả cái xe: Star Finger không xuyên từ trên xuống được
-    { ...spot(TRUCK.x, TRUCK.y, TRUCK.w), thick: 150 },
+    ...ROCKS.map(({ x, w, h }) => ({ ...spot(x, FLOOR - h, w), thick: h })), // đá: vật đặc, chặn vật bay
   ],
   far,
   near,

@@ -917,7 +917,7 @@ export const castle = {
   cuts: [2165], // cảnh gần cắt làm hai ảnh ở cột giữa hai vòm
   farW: 4960, // hai số này chỉ dùng cho trang xem map
   farTop: -830,
-  spawns: [2130, 2670],
+  spawns: [1860, 2940],
   ground: [[0, FLOOR], [W, FLOOR]],
   plats: [], // sàn phẳng, đồ đạc chỉ để trang trí
   far,

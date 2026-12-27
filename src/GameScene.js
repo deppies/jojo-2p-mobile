@@ -13,6 +13,7 @@ import { useMesh } from './gfxmesh.js';
 import { px } from './figures/props.js';
 import { ITEMS } from './figures/stick/index.js';
 import { PIT, FALL_Y } from './terrain.js';
+import { newSplit, placeCameras, turnSplit } from './splitview.js';
 import { drawCalled, endMeteor, hitGrab, hitKick, isCalled, meteorBlow, meteorHit, stepMeteor } from './moves/westwood.js';
 import { deflectShots, driftScraps, stepScraps } from './deflect.js';
 import { bulletWound, drawBlood, stepBlood } from './blood.js';
@@ -59,7 +60,6 @@ const EDGE = 24; // đạn và thiên thạch xuất hiện, khựng lại cách
 const CAM_TURN_MS = 850; // map xoay vì trọng lực đổi chiều trong bao lâu
 
 // Màn đấu: 2 người que trên cùng một màn hình
-const SKY = -1500; // vật bay thẳng lên quá đây thì bỏ
 
 export default class GameScene extends Phaser.Scene {
   constructor() {
@@ -86,11 +86,17 @@ export default class GameScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const cams = this.cameras;
     cams.main.setBackgroundColor('rgba(0,0,0,0)');
+    this.twin = cams.add(0, 0, width, height).setVisible(false); // nửa phải lúc chia đôi màn hình (splitview.js)
+    const { shake } = cams.main;
+    cams.main.shake = (...a) => {
+      if (this.twin.visible) this.twin.shake(...a);
+      return shake.apply(cams.main, a);
+    };
     this.uiCam = cams.add(0, 0, width, height);
     this.bgCam = cams.add(0, 0, width, height);
     cams.cameras.splice(cams.cameras.indexOf(this.bgCam), 1);
     cams.cameras.unshift(this.bgCam); // vẽ trước tiên
-    const ids = { world: cams.main.id, ui: this.uiCam.id, bg: this.bgCam.id };
+    const ids = { world: cams.main.id | this.twin.id, ui: this.uiCam.id, bg: this.bgCam.id };
     const all = ids.world | ids.ui | ids.bg;
     this.layer = 'world';
     const assign = (obj) => (obj.cameraFilter = all & ~ids[this.layer]);
@@ -184,6 +190,7 @@ export default class GameScene extends Phaser.Scene {
     for (const o of this.addPauseButton(0, 72)) this.pin(o, 0.5, this.scale.fullscreen.available ? -44 : 0);
     onLayout(this, () => this.layoutUi());
     this.showStageName(def);
+    this.split = newSplit(this);
     this.layer = 'world';
     this.cam = null;
     this.camTurn = null;
@@ -293,6 +300,7 @@ export default class GameScene extends Phaser.Scene {
     const from = T.p(this.camView.x, this.camView.y);
     this.camTurn = { t: 0, ...from, rot: this.cameras.main.rotation - T.a };
     Object.assign(this.cam, T.p(this.cam.x, this.cam.y));
+    turnSplit(this.split, T);
   }
 
   updateCamera(dt) {
@@ -314,7 +322,6 @@ export default class GameScene extends Phaser.Scene {
     const hh = height / 2 / c.zoom;
     let x = hw * 2 >= this.worldW ? this.worldW / 2 : Phaser.Math.Clamp(c.x, hw, this.worldW - hw);
     let y = Phaser.Math.Clamp(c.y, camTop + hh, CAM_BOTTOM - hh);
-    const cam = this.cameras.main;
     let rot = 0;
     const turn = this.camTurn;
     if (turn) {
@@ -326,9 +333,7 @@ export default class GameScene extends Phaser.Scene {
       if (turn.t >= CAM_TURN_MS) this.camTurn = null;
     }
     this.camView = { x, y };
-    cam.setRotation(rot);
-    cam.setZoom(c.zoom);
-    cam.centerOn(x, y);
+    placeCameras(this, dt, { x, y, zoom: c.zoom, rot }, { top: camTop, bottom: CAM_BOTTOM, zoom: ZOOM_MAX });
     if (this.stage.def.box) this.stage.placeBox(x, y);
     else this.stage.parallax(x / this.worldW, Phaser.Math.Clamp((y + 100) / 600, 0, 1));
   }
@@ -1006,7 +1011,7 @@ export default class GameScene extends Phaser.Scene {
         p.dead = true;
         continue;
       }
-      if (!called && p.y < SKY && p.vy <= 0 && !(p.gravity > 0)) {
+      if (!called && p.y < this.stage.skyY && p.vy <= 0 && !(p.gravity > 0)) {
         p.dead = true; // bắn thẳng lên trời, không rơi lại
         continue;
       }

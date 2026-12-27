@@ -4,6 +4,7 @@
 // gimmick: { init(r), update(r, s, dt), back(g, r, s, now), front(g, r, s, now), advise(r, s, f) }.
 // below: { top, bottom, paint(a, w) }: map dài hơn khoảng 3300 thì lúc hai người ở hai góc, camera lùi ra thấy sâu tới y = 1700; phần dưới cảnh gần vẽ ở đây (ảnh nửa cỡ cho nhẹ).
 // above: như below, cho phần trên cảnh gần (mái nhà, tháp) ở map trong nhà; chừa trống chỗ nào thì thấy trời ở đó.
+// farPx: ảnh nền xa rộng bao nhiêu điểm ảnh (map hình hộp rộng thì cần hơn FAR_W cho khỏi mờ).
 // Thêm nếu cần: focusY, camera, skip, ward (chặn đòn trước khi trừ máu, xem lovetrain.js). quiet: dùng thay gimmick khi tắt GIMMICKS.
 // Mọi trạng thái của cơ chế nằm trong s (dữ liệu thuần, đếm giờ bằng dt) để Mandom tua ngược được.
 
@@ -31,6 +32,7 @@ export const pickStage = (id) => (id === 'random' ? STAGES[Math.floor(Math.rando
 
 export const FAR_W = 1700; // nền xa rộng hơn màn hình để trôi nhẹ theo camera
 export const FAR_H = 800;
+const farPx = (def) => def.farPx ?? FAR_W;
 const NEAR_TOP = -200; // cảnh gần vẽ từ độ cao này xuống
 const NEAR_BOTTOM = 900;
 
@@ -45,13 +47,13 @@ export function stageThumb(scene, def, w, h) {
     c.save();
     if (def.box) {
       c.translate((def.w - def.farW) / 2, def.farTop);
-      c.scale(def.farW / FAR_W, def.farW / FAR_W);
+      c.scale(def.farW / farPx(def), def.farW / farPx(def));
     } else {
       const k = Math.max(1, (Math.min(def.w, 2400) + 100) / FAR_W, h / s / FAR_H); // map rộng: phóng nền xa cho phủ kín ảnh
       c.translate((def.w - FAR_W * k) / 2, 790 - FAR_H * k);
       c.scale(k, k);
     }
-    def.far(a, FAR_W, FAR_H);
+    def.far(a, farPx(def), FAR_H);
     c.restore();
     def.near(a, def.w, NEAR_BOTTOM);
   });
@@ -73,7 +75,7 @@ export class StageRunner {
       if (d === def) continue;
       for (const k of ['far-', 'near-', 'near2-', 'below-', 'above-']) if (scene.textures.exists(k + d.id)) scene.textures.remove(k + d.id);
     }
-    paintTexture(scene, 'far-' + def.id, FAR_W, FAR_H, def.far);
+    paintTexture(scene, 'far-' + def.id, farPx(def), FAR_H, def.far);
     const top = def.pad?.top ?? NEAR_TOP; // pad: cảnh gần vẽ tràn ra ngoài sân thêm x mỗi bên và cao tới top
     const side = def.pad?.x ?? 0;
     const bottom = def.pad?.bottom ?? NEAR_BOTTOM;
@@ -105,8 +107,9 @@ export class StageRunner {
     });
     this.under = scene.add.graphics().setDepth(-9.5); // sau mặt đất (dung nham)
     this.near = scene.add.image(-side, top, 'near-' + def.id, '__BASE').setOrigin(0).setDepth(-9);
-    if (cut) scene.add.image(cut, top, 'near2-' + def.id, '__BASE').setOrigin(0).setDepth(-9);
-    for (const [key, e] of extra) scene.add.image(-side, e.top, key + def.id).setOrigin(0).setScale(2).setDepth(-8.95);
+    this.sheets = [{ img: this.near, x: -side, y: top, k: 1 }]; // mọi mảnh của cảnh gần: ảnh, góc trên trái trên map, phóng mấy lần
+    if (cut) this.sheets.push({ img: scene.add.image(cut, top, 'near2-' + def.id, '__BASE').setOrigin(0).setDepth(-9), x: cut, y: top, k: 1 });
+    for (const [key, e] of extra) this.sheets.push({ img: scene.add.image(-side, e.top, key + def.id).setOrigin(0).setScale(2).setDepth(-8.95), x: -side, y: e.top, k: 2 });
     // Map hẹp hơn màn hình thật dài: kéo dài cột ngoài cùng của cảnh gần ra hai bên, phủ tối cho biết là ngoài sân
     const tex = scene.textures.get('near-' + def.id);
     const h = NEAR_BOTTOM - NEAR_TOP;
@@ -117,7 +120,7 @@ export class StageRunner {
       scene.add.rectangle(x, -2000, MAX_W / 2, 4000, 0x000000, 0.4).setOrigin(ox, 0).setDepth(-8.9);
     }
     if (def.box) {
-      this.near.setOrigin((def.w / 2 + side) / (def.w + side * 2), (this.boxY - top) / (bottom - top));
+      for (const { img, x, y, k } of this.sheets) img.setOrigin((def.w / 2 - x) / (img.width * k), (this.boxY - y) / (img.height * k)); // xoay quanh tâm hộp
       this.far.setOrigin(0.5);
       setFrame(this, 0);
     }
@@ -129,11 +132,22 @@ export class StageRunner {
 
   // Camera được nhìn rộng tới đâu và cao tới đâu (map hộp: trong phần cảnh đã vẽ)
   get viewW() {
-    return this.def.box ? Math.max(this.def.box.w, this.def.box.h) : this.w;
+    if (!this.def.box) return this.w;
+    return this.o % 2 ? this.def.box.sideW : this.def.box.w; // mặt nhà làm sàn: chỉ rộng bằng phần cảnh đã vẽ
   }
 
   get camTop() {
     return this.def.box ? 640 - frameOf(this.def.box, this.o).h - 180 : undefined;
+  }
+
+  // Map hộp đang dựng đứng (mặt nhà làm sàn): xa nhau thì chia đôi màn hình, xem splitview.js
+  get upright() {
+    return !!this.def.box && this.o % 2 === 1;
+  }
+
+  // Vật bay lên quá đây thì bỏ (map hộp nằm dọc thì cao tới mấy nghìn)
+  get skyY() {
+    return this.def.box ? Math.min(-1500, 640 - frameOf(this.def.box, this.o).h - 100) : -1500;
   }
 
   // Độ cao cần lọt vào khung hình ngoài hai người chơi (null: không có gì)
@@ -160,9 +174,9 @@ export class StageRunner {
   placeBox(camX, camY) {
     const F = frameOf(this.def.box, this.o);
     const a = (this.o * Math.PI) / 2;
-    this.near.setPosition(F.x, F.y).setRotation(a);
+    for (const { img } of this.sheets) img.setPosition(F.x, F.y).setRotation(a);
     this.sky.setPosition(F.x, F.y).setRotation(a);
-    const s = this.def.farW / FAR_W;
+    const s = this.def.farW / farPx(this.def);
     const dy = this.def.farTop + (FAR_H * s) / 2 - this.boxY;
     this.far.setScale(s).setRotation(a).setPosition(F.x - Math.sin(a) * dy + (camX - F.x) * 0.16, F.y + Math.cos(a) * dy + (camY - F.y) * 0.16);
   }

@@ -193,3 +193,15 @@ Chọn theo hình sóng và phổ, chưa ai nghe bằng tai.
 - [ ] Trang chỉnh số: đổi số trong Thông số map ở từng map thì trận đổi theo ngay; Lưu vào file ghi đúng file map, chú thích giữ nguyên, trang không tự tải lại.
 - [ ] Trang chỉnh số: Luật chung và Thông số map mở cùng lúc, kéo dời, đóng; đang gõ số trong bảng thì phím không điều khiển nhân vật.
 - [ ] Cơ chế của cả 6 map cũ và mới chạy như trước sau khi gom số (Pucci, cột thép và dội đòn, Chariot Requiem, nhân vật truyện, mưa dao, khoang ánh sáng).
+
+## Bốn map nới ra 4800, 2026-12-27
+Hình đã soát trong trận (hai góc xa nhất, sát hai mép, giữa, trên cao, màn dài, ảnh nhỏ, bốn mặt Cape Canaveral). Còn phải chơi:
+- [ ] CAPE CANAVERAL: Pucci đi hết mặt dài mất khoảng 25 giây, xem map xoay có quá thưa không (số `speed`); lúc xoay không hở, người rơi từ đầu này sang đầu kia không quá lâu; đòn, bẫy xoay theo đúng chỗ.
+- [ ] CAPE CANAVERAL chia đôi màn hình (mặt nhà làm sàn, cách nhau hơn 1300 theo chiều dọc; người 1 bên trái, người 2 bên phải): chơi thật xem có rối mắt không, tách nhập có nhiều quá không; tạm dừng, hết trận, Ringo tua lúc đang tách.
+- [ ] 📱 Độ mượt lúc đang chia đôi màn hình (cảnh vẽ hai lần).
+- [ ] SUPER FLY: Toyohiro đu dây tới tảng đá hai bên, ngồi, xuống đi bộ về không xuyên đá; đứng lên, trèo sáu tảng đá và hai vách đất; đá chặn vật bay; đòn dội lại từ cột vẫn đúng.
+- [ ] COLOSSEUM: Chariot Requiem hiện gần hai người; đi hết các bậc, tường, mái mới không kẹt; cảnh xoá thời gian phủ kín màn hình ở sát mép map.
+- [ ] BOHEMIAN RHAPSODY: ba nhóm truyện mở sách gần người chơi ở cả hai đầu map; đứng lên hiên, nóc, ban công mới; người nền đi hết map không biến mất giữa chừng.
+- [ ] CLASSIC rộng 4800 và khoảng cách vào trận gấp đôi ở mọi map: người đánh gần có quá khó áp sát tay tầm xa (Ringo, Westwood) không; đo lại tỉ lệ thắng, số cũ đo trên sân 1600 không còn đúng.
+- [ ] Máy ở cả bốn map: tìm được nhau khi ở hai đầu, không kẹt trước tảng đá hay tường mới.
+- [ ] 📱 Độ mượt và thời gian vào trận của bốn map trên điện thoại tầm trung.

@@ -52,6 +52,10 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Bản cài Android** [Bản 1.0, Hệ thống]: Đóng gói bằng Capacitor, chạy mượt trên máy tầm trung.
 
 ## Đang làm
+- **Nới bốn map ra rộng 4800** [Bản 1.0, Map]: Cả CLASSIC cũng rộng 4800, hai người vào trận đứng xa nhau gấp đôi ở mọi map. Cape Canaveral, Super Fly, Colosseum, Bohemian Rhapsody rộng bằng các map mới, có thêm cảnh và chỗ đứng. Super Fly và Colosseum vẽ lại sát truyện hơn.
+  - [x] Bản phác thảo
+  - [x] Cảnh
+  - [ ] Chơi thử
 - **ĐÃ SỬA, chưa lên web: chân còn chạy lúc đứng im** [Nhân vật]: Sửa xong 2026-12-27. Dừng lúc chân nào ở bên nào thì đứng luôn bên đó, hai chân không còn bắt chéo đổi chỗ.
 - **ĐÃ SỬA, chưa lên web: chân cừu mẹ, cừu con quá nhanh** [Map]: Sửa xong 2026-12-27. Nhịp chân lúc đuổi sói chậm còn khoảng ba giây một vòng bước.
 - **DIO'S CASTLE** [Bản 1.0, Map]: Lâu đài nơi Jonathan đấu Dio. Còn dưới 50 máu mà trúng đòn mạnh ở hai bên ban công thì văng ra ngoài, thua ngay.

@@ -1,6 +1,6 @@
 // Cơ chế của SUPER FLY. Cảnh: superfly.js. Số liệu ngay dưới đây là TẠM, người dùng chơi thử rồi chỉnh.
 // - Toyohiro ngồi chờ ở chân cột. Có người chơi trong cột thì hắn trèo dần lên sàn trên cùng (cột trống thì đứng nguyên tại chỗ, có người vào lại trèo tiếp),
-//   tới nơi thì bắn dây ra bờ đất rồi đu ra ngoài. Đánh hắn không có tác dụng gì.
+//   tới nơi thì bắn dây xuống một tảng đá rồi đu ra ngoài. Đánh hắn không có tác dụng gì.
 // - Từ lúc hắn ra được, Super Fly phải có người ở trong (s.armed): ai ra SAU CÙNG thì hoá thép
 //   từng bộ phận từ chân lên đầu (hình: src/steel.js), đủ steel.ms là kín cả người và chết.
 //   Có người vào cột (người kia vào thay, hoặc chính người đó lùi lại kịp như trong truyện) thì thép tan.
@@ -13,7 +13,7 @@ import { TUNE as ECHO, echoAdvise, echoDraw, echoInit, echoUpdate } from './towe
 import { sfx } from '../audio/sfx.js';
 
 // Kích thước cột, dùng chung với cảnh
-export const CX = 1100;
+export const CX = 2400;
 export const FLOOR = 640;
 export const NECK = -300;
 export const DECKS = [450, 265, 80]; // ba sàn trong thân cột
@@ -21,15 +21,15 @@ export const half = (y) => (y > NECK ? 62 + ((y - NECK) / (FLOOR - NECK)) * 208 
 
 // Số cân bằng của map, chỉnh trên design/chinh-so.html (nút "Thông số map"); mã đọc TUNE lúc chạy nên đổi là trận dùng ngay.
 export const TUNE = {
-  // Người trong cột: trèo lên, bắn dây đu ra bờ rồi quay về
+  // Người trong cột: trèo lên, bắn dây đu ra ngoài rồi quay về
   man: {
     walk: 230, // đi bộ, px mỗi giây
     climb: 110, // trèo, px mỗi giây
     rest: 400, // nghỉ ở mỗi sàn (ms)
     wind: 450, // lấy đà bắn dây (ms)
     fly: 350, // dây bay tới nơi (ms)
-    slide: 1500, // đu ra tới bờ (ms)
-    hop: 420, // buông dây nhảy lên mỏm đất (ms)
+    slide: 1500, // đu ra tới tảng đá (ms)
+    hop: 420, // buông dây nhảy lên tảng đá (ms)
     sit: 500, // ngồi xuống, đứng dậy (ms)
     stayOut: 15000, // ở ngoài bao lâu rồi quay về (ms)
     wait: 3000, // về tới nơi, bao lâu sau mới trèo tiếp (ms)
@@ -42,7 +42,8 @@ export const TUNE = {
     edge: 22, // phải ra khỏi mép cột bấy nhiêu px mới tính là ra
   },
 };
-const BANK = { y: 505, x: [170, 1990] }; // chỗ dây cắm trên hai bờ đất
+export const PERCH = { x: 890, y: 562 }; // hai tảng đá hắn ngồi: cách cột bao xa, mặt trên ở đâu
+const BANK = { y: PERCH.y, x: [CX - PERCH.x - 24, CX + PERCH.x + 24] }; // chỗ dây cắm
 
 const D = Math.PI / 180;
 
@@ -176,8 +177,8 @@ const along = (side, t) => {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + SAG * 4 * t * (1 - t) };
 };
 const SLIDE_END = 0.7; // buông dây lúc chân ngang mặt bờ
-const lip = (side) => (side > 0 ? 1910 : 250); // mép hai bờ đất
-const seatX = (side) => lip(side) + side * 24;
+const lip = (side) => CX + side * (PERCH.x - 36); // mép tảng đá phía cột
+const seatX = (side) => lip(side) + side * 16;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 // ---------- Ai đang ở trong cột ----------

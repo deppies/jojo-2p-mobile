@@ -2,6 +2,7 @@
 // Lối chơi: lính gác vật lộn, giữ hay đẩy đối thủ vào đường bay của thiên thạch. Khắc tinh: kẻ nhanh, khó giữ.
 // Số liệu để cân bằng nằm hết trong TUNE ngay dưới đây; file chung (Fighter, GameScene, ComAI) chỉ gọi các hàm ở đây.
 // Trạng thái là dữ liệu thuần (WESTWOOD_STATE, WESTWOOD_TIMERS, f.attack, viên thiên thạch) nên Mandom tua lại được.
+import { eyeOn } from '../splitview.js';
 import Phaser from 'phaser';
 import { tuned } from '../specials.js';
 import { showReach } from '../reach.js';
@@ -370,9 +371,7 @@ function afterglow(scene, p) {
 export function drawCalled(g, scene, p, now) {
   if (!p.star) return streakShape(g, p, p.x, p.y, 1, 1);
   // Viên đá còn ở rất xa ngoài màn hình: đốm sáng nằm đúng trên đường nó sẽ bay tới, sát mép màn hình
-  const { zoom } = scene.cameras.main;
-  const { x: cx, y: cy } = scene.camView;
-  const [hw, hh] = [scene.scale.width / 2 / zoom, scene.scale.height / 2 / zoom];
+  const { x: cx, y: cy, zoom, hw, hh } = eyeOn(scene, p.owner);
   const o = { x: p.owner.x, y: p.owner.torso.position.y };
   const tx = Math.abs(p.dx) < 0.01 ? Infinity : (cx + Math.sign(p.dx) * (hw - 40) - o.x) / p.dx;
   const ty = (cy - hh + 150 / zoom - o.y) / p.dy; // chừa chỗ thanh máu
