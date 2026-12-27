@@ -6,7 +6,7 @@
     {"file": "tw2-02.mp3", "from": 1.28, "to": 2.37, "note": "ầm nặng rung, bật ngay từ đầu, dồn vài lớp rồi tắt dần, không giọng; là tiếng The World hiện ra trong bản phối tw1-02", "used": "stand_out_dio (The World hiện ra)"},
     {"file": "tw2-03.mp3", "from": 2.57, "to": 4.12, "note": "ầm rền có lớp tích tắc, tiếng ngân cao dâng lên rồi khựng lại; bản ngắn của tiếng dừng thời gian; hợp dừng thời gian ngắn", "used": "blink"},
     {"file": "tw2-04.mp3", "from": 4.49, "to": 6.79, "note": "ầm cực mạnh, gầm rung to dần, tích tắc chậm dần, tiếng ngân cao dâng lên rồi khựng bằng một cú gõ; tiếng dừng thời gian đầy đủ", "used": "time_stop (thời gian dừng)"},
-    {"file": "tw2-05.mp3", "from": 7.37, "to": 8.36, "note": "trầm dâng dần 0,85 giây kèm tiếng ngân cao rồi tắt phụt; là tiếng nổ trầm phát ngược; hợp hút hơi, lấy đà", "used": "inhale_in"},
+    {"file": "tw2-05.mp3", "from": 7.37, "to": 8.36, "note": "trầm dâng dần 0,85 giây kèm tiếng ngân cao rồi tắt phụt; là tiếng nổ trầm phát ngược; hợp hút hơi, lấy đà", "used": ""},
     {"file": "tw2-06.mp3", "from": 9.12, "to": 10.74, "note": "trầm rất dày đều, tiếng ngân cao dâng dần rồi tắt phụt ở 1,3 giây; có thể là lúc thời gian chạy lại", "used": "time_resume (thời gian chạy lại)"},
     {"file": "tw2-07.mp3", "from": 11.05, "to": 20.02, "note": "vật lớn lướt qua: rền nhỏ xa dần tới, vút to nhất ở 3,7 giây rồi xa dần, đuôi rất dài; có thể là gió hay xe chạy ngang", "used": ""},
     {"file": "tw2-08.mp3", "from": 20.48, "to": 25.8, "note": "cùng tiếng lướt qua như tw2-07, đuôi cắt ngắn hơn", "used": ""},

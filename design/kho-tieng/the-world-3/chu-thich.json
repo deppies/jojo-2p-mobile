@@ -165,8 +165,6 @@
     {"name": "knife_throw", "from": 162.925, "to": 163.6, "level": -8, "in": 0.002, "out": 0.35},
     {"name": "knife_stick", "from": 163.695, "to": 163.86, "level": -10, "in": 0.001, "out": 0.1, "hp": 500},
     {"name": "blink", "level": -8, "out": 0.12, "layers": [{"source": "tai-ve/The world 2.mp3", "from": 2.565, "to": 3.0, "in": 0.002, "out": 0.3}, {"source": "tai-ve/The world 2.mp3", "from": 3.72, "to": 4.12, "at": 0.1, "gain": 5, "in": 0.02, "out": 0.05}]},
-    {"name": "donut_fly", "from": 81.27, "to": 81.8, "level": -10, "in": 0.12, "out": 0.2},
-    {"name": "donut_hit", "level": -5, "out": 0.4, "layers": [{"source": "tai-ve/The world 2.mp3", "from": 78.44, "to": 79.5, "in": 0.001, "out": 0.5}, {"source": "tai-ve/The world 2.mp3", "from": 84.45, "to": 85.3, "gain": 2, "in": 0.001, "out": 0.4}]},
-    {"name": "donut_pull", "from": 87.3, "to": 87.99, "source": "tai-ve/The world 2.mp3", "rate": 1.35, "lp": 2600, "level": -10, "in": 0.03, "out": 0.02}
+    {"name": "donut_fly", "from": 81.27, "to": 81.8, "level": -10, "in": 0.12, "out": 0.2}
   ]
 }

@@ -38,7 +38,7 @@ Tự đánh. Stand chỉ hiện khi gọi thiên thạch. Tay để giữ, quăn
 | – | **Guard Toss** (thường) | 4 | 2,5 giây | Vươn tay túm theo hướng joystick, túm được thì ghì 1 giây, nhấc vòng qua đầu lấy đà rồi quăng. Đang giữ thì đẩy joystick để đổi hướng ném (có mũi tên chỉ); không đẩy thì ném theo hướng đã túm. Hụt thì hở lâu (khoảng 0,6 giây). |
 | 1 | **Deadlock** | 6 | 12 giây | Không lao, phải đứng sát. Khoá cổ từ sau lưng 6 giây rồi quật ra; đối thủ lắc joystick liên tục thì còn 4 giây. Đang khoá chỉ gọi được thiên thạch. Hụt thì hở ngắn. |
 | 2 | **Boot Kick** | 25 | 6 giây | Đá, luôn hất đối thủ chéo lên trời. |
-| 3 | **Meteor Call** | 45 | 5 giây | Gọi một viên thiên thạch. Gặp bục hay vách thì nổ, nên đối thủ núp được. |
+| 3 | **Meteor Call** | 45 | 5 giây | Gọi một viên thiên thạch. Gặp vật đặc (xe, tường đá...) hay vách thì nổ, nên đối thủ núp được; bục mỏng thì xuyên qua. |
 | 4 | **Giant Meteor** | 60 | 8 giây | Viên to hơn, xuyên qua bục và vách. |
 
 Gọi thiên thạch: bấm nút rồi giữ joystick xoay hướng nó sẽ tới, buông ra là gọi (không tính là đánh thường). Không đẩy joystick thì nó tới từ thẳng trên đầu. Đứng yên lúc chọn, giữ bao lâu cũng được; bị đánh văng hay bị giữ vẫn chọn tiếp, chỉ chết mới mất.
@@ -58,7 +58,7 @@ Stand cận chiến: Kraft Work đứng trước đánh thay Sale. Kẻ phản �
 | 1 | **Kinetic Barrage** | 30 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 2), đi chậm, đẩy joystick thì loạt đấm xoay theo (cú cuối thì chốt hướng). Trúng thì đối thủ choáng tại chỗ (không bị kéo theo), cú cuối hất văng. Chặn mọi vật bay ở phía đang đấm (từ sau lưng thì vẫn trúng Sale) và gõ nhanh vật đang ghim. Chỉ đòn mạnh cắt được. |
 | 2 | **Release** | theo vật | 1 giây | Kraft Work đứng sau lưng búng tay: mọi vật đang ghim trên cả map cùng bay đi, chưa gõ thì rơi xuống. Đang choáng, bị đánh hay bị khoá vẫn dùng được, lúc đó vẫn đổi sang ô này được. Không có gì để thả thì không mất hồi chiêu. |
 | 3 | **Tap Shot** | 50 | 15 giây | Đứng yên gõ nhẹ 3 giây, rồi đạn nổ và bay rất nhanh. Tự nhắm, chốt hướng đúng lúc bắn. Bị đánh giữa chừng thì viên đạn vẫn đứng đó, giữ lực đã gõ. |
-| 4 | **Rubble Lock** | 12 mỗi viên | 8 giây | Đấm đất, 8 mảnh đá to nhỏ khác nhau bật lên, đứng ở chỗ và độ cao ngẫu nhiên quanh Sale 20 giây. Ai cũng đi xuyên qua đá, đá chỉ cản vật bay của đối thủ. Release hay hết giờ thì rơi xuống, chạm vào đâu trên người đối thủ cũng gây sát thương. Không trúng Sale. |
+| 4 | **Rubble Lock** | 12 mỗi viên | 8 giây | Đấm đất, 8 mảnh đá to nhỏ khác nhau bật lên, đứng ở chỗ và độ cao ngẫu nhiên quanh Sale 20 giây. Người và vật bay đều đi xuyên qua đá, đá không chặn gì. Release hay hết giờ thì rơi xuống, chạm vào đâu trên người đối thủ cũng gây sát thương. Không trúng Sale. |
 
 Nội tại:
 - **Tự gõ:** đứng cách vật đang ghim dưới 180 thì Kraft Work gõ, 1 giây là đầy, đầy vật này mới sang vật kia; bị ngắt thì quay lại gõ tiếp đúng vật đang dở.
@@ -70,7 +70,6 @@ Luật ghim:
 - Đối thủ chỉ thấy vật xanh lên, không thấy lực hay hướng.
 - Hết 10 giây: vật đã gõ tự bắn đi như lúc Release, vật chưa gõ thì rơi. Đá Rubble Lock hết 20 giây thì luôn rơi. Rơi trúng người đau nhẹ (đá thì đủ 12).
 - Thiên thạch bị trả gây sát thương được cho cả Westwood.
-- Thiên thạch khổng lồ đập vỡ đá Rubble Lock mà đi tiếp.
 
 Bẫy Kinetic Punch:
 - Không có dấu hiệu gì. Đối thủ chạm phần nào vào bẫy (một bàn chân, một bàn tay, hoặc đầu) thì chỉ đúng phần đó bị ghim 2 giây (LOCKED!) và chuyển xanh.
@@ -85,6 +84,7 @@ Stand cận chiến: Star Platinum hiện ra đánh thay Jotaro rồi biến m�
 |---|---|---|---|---|
 | – | **ORA!** (thường) | 15 | 2,5 giây | Co tay lấy đà 0,2 giây rồi đấm một cú nặng, trúng thì đánh bay. Vật bay của đối thủ chạm cú đấm thì bị đánh bật đi hướng ngẫu nhiên, không gây sát thương; cú đấm vẫn đi tiếp. Đấm được cả vật đang treo lúc dừng thời gian. |
 | 1 | **Ora Ora Rush** | 45 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 3), đi chậm, đẩy joystick thì loạt đấm xoay theo. Trúng thì đối thủ choáng tại chỗ, cú cuối đánh bay. Đánh bật mọi vật bay của đối thủ ở phía đang đấm (kể cả thiên thạch, xe không người lái): chúng bay đi hướng ngẫu nhiên về phía đang đấm, với đúng hình, vệt và tốc độ lúc mới bắn ra, không gây sát thương cho ai; từ sau lưng thì vẫn trúng. Chỉ đòn mạnh cắt được. |
+| 1 (giữ nút 0,26 giây) | **Judge** | 55 | 14 giây, chung ô 1 | Lấy đà 0,55 giây rồi Star Platinum lao tới (tầm 330) tóm cổ. Trúng thì một tay giữ cổ, tay kia đấm 14 cú trong 2,3 giây (mỗi cú 2, không kết liễu), Jotaro nói một câu, rồi đấm mạnh 25, đánh bay. Từ lúc lấy đà tới cú đấm cuối vẫn mất máu nhưng không gì cắt được, trừ khi hết máu. Chộp hụt thì đứng hở 0,7 giây. |
 | 2 | **Star Finger** | 35 | 8 giây | Lấy đà 0,5 giây rồi hai ngón tay vươn dài đâm thẳng, tầm 450, chảy máu, đánh bay. Một mục tiêu, trúng rồi ngón tay vẫn vươn hết chiều dài. Xuyên qua bục mỏng (dưới 60); đất, vách, đồ dày thì chặn. Hụt thì đứng hở 0,6 giây. |
 | 3 | **Inhale** | 0 | 8 giây | Đứng yên hít tối đa 1 giây (đối thủ tới sát là tự dừng, đánh tiếp được ngay), kéo đối thủ ở hướng đang hít (tầm 400) lại gần; đẩy joystick thì xoay hướng, chéo hay ra sau đều được. Từ lúc lấy đà tới lúc hít xong Jotaro được giảm 30% sát thương. Chỉ đòn mạnh cắt được. Chạy ngược lại thì bị kéo chậm hơn, có thể thoát. Ai đang bị hút thì chỉ đi, nhảy, đổi chiêu được, không ra đòn được; hút xong hai bên ra đòn được cùng lúc. Không kéo vật bay. |
 | 4 | **Star Platinum: The World** | – | 45 giây | Lấy đà 0,5 giây (bị đánh cũng không mất), sóng đảo màu 1 giây, rồi thời gian dừng 5 giây. Jotaro đi lại và tung mọi chiêu theo hồi chiêu bình thường. |
@@ -121,9 +121,10 @@ Stand cận chiến: The World hiện ra đánh thay DIO rồi biến mất. Kh�
 | Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
 |---|---|---|---|---|
 | – | **MUDA!** (thường) | 15 | 2,5 giây | Giống hệt ORA! của Jotaro, cũng đánh bật vật bay. |
-| 3 (lúc DIO đang dừng thời gian) | **Donut** | 50 | mỗi lần dừng một lần | Thay Blink. Đối thủ cách tối đa 380: The World bay ra sau lưng họ, đấm thủng bụng, giữ 0,4 giây rồi rụt tay về. Sát thương dồn tới lúc hết dừng. Phá được: ai tự dừng thời gian để cử động lại (Jotaro, DIO) mà đánh trúng DIO hay The World trước cú đấm thì Donut mất, không trả lại lượt. Ô 3 tối là ngoài tầm, đã dùng, hoặc không còn đủ 1,1 giây. |
+| 3 (lúc DIO đang dừng thời gian) | **Donut** | 50 | mỗi lần dừng một lần | Thay Blink. Đối thủ cách tối đa 380: DIO nói một câu (1,7 giây), The World bay ra sau lưng họ, đấm thủng bụng, giữ 0,8 giây rồi rụt tay về. Sát thương dồn tới lúc hết dừng. Phá được: ai tự dừng thời gian để cử động lại (Jotaro, DIO) mà đánh trúng DIO hay The World trước cú đấm thì Donut mất, không trả lại lượt. Ô 3 tối là ngoài tầm, đã dùng, hoặc không còn đủ 3,75 giây. |
 | 1 | **Muda Muda Rush** | 45 | 8 giây | Giống hệt Ora Ora Rush của Jotaro, cũng đánh bật vật bay. |
-| 2 | **Checkmate** | 5 mỗi con, tối đa 50 | 12 giây | Đứng yên, The World ném 2 lượt, mỗi lượt 5 con dao xoè quạt 30 độ; giữa hai lượt đẩy joystick thì đổi hướng. Mỗi con chỉ làm khựng, đẩy lùi nhẹ, chảy máu. Dao cắm vào đất, bục, vách rồi mờ dần. Chỉ đòn mạnh cắt được. Sale ghim được, cột Super Fly dội lại được. |
+| 2 | **Checkmate** | 5 mỗi con, tối đa 50 | 12 giây | Đứng yên, The World ném 2 lượt, mỗi lượt 5 con dao xoè quạt 30 độ; giữa hai lượt đẩy joystick thì đổi hướng. Mỗi con chỉ làm khựng, đẩy lùi nhẹ, chảy máu. Dao cắm vào đất, vật đặc, vách rồi mờ dần; bục mỏng thì xuyên qua. Chỉ đòn mạnh cắt được. Sale ghim được, cột Super Fly dội lại được. |
+| 2 (giữ nút 0,26 giây) | **Muda Knife** | 50 | 12 giây, chung ô 2 | DIO hô MUDA liên tục 2,55 giây rồi tự tay ném một con dao thật mạnh (The World không hiện ra), chảy máu, đánh bay. Đang hô thì đẩy joystick để ngắm lại. Chỉ đòn mạnh cắt được. Sale ghim được, cột Super Fly dội lại được. Lúc dừng thời gian: mỗi lần dừng một lần. |
 | 3 | **Blink** | – | 5 giây | Lấy đà 0,2 giây rồi dịch chuyển khoảng 250 theo joystick (không đẩy thì theo hướng mặt), xuyên người, bục, vách; dùng được trên không. Bị đánh lúc lấy đà thì mất chiêu. Không dùng được lúc đang dừng thời gian. |
 | 4 | **The World** | – | 45 giây | Dừng thời gian 5 giây, cùng luật với Jotaro (xem Luật dừng thời gian ở trên). |
 

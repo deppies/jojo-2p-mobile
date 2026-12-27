@@ -2,7 +2,8 @@
 // Mỗi màn (def) gồm: id, name, part, tip (một câu tả cơ chế), w (bề rộng), spawns, ground, plats (xem terrain.js),
 // far(a, w, h): nền xa; near(a, w, bottom): đất và cảnh gần, vẽ theo tọa độ trận đấu;
 // gimmick: { init(r), update(r, s, dt), back(g, r, s, now), front(g, r, s, now), advise(r, s, f) }.
-// Thêm nếu cần: focusY, camera, skip.
+// below: { top, bottom, paint(a, w) }: map dài hơn khoảng 3300 thì lúc hai người ở hai góc, camera lùi ra thấy sâu tới y = 1700; phần dưới cảnh gần vẽ ở đây (ảnh nửa cỡ cho nhẹ).
+// Thêm nếu cần: focusY, camera, skip, ward (chặn đòn trước khi trừ máu, xem lovetrain.js). quiet: dùng thay gimmick khi tắt GIMMICKS.
 // Mọi trạng thái của cơ chế nằm trong s (dữ liệu thuần, đếm giờ bằng dt) để Mandom tua ngược được.
 
 import Terrain from '../terrain.js';
@@ -14,11 +15,13 @@ import { canaveral } from './canaveral.js';
 import { superfly } from './superfly.js';
 import { colosseum } from './colosseum.js';
 import { bohemian } from './bohemian.js';
+import { cairo } from './cairo.js';
+import { philadelphia } from './philadelphia.js';
 import { frameOf, setFrame, turnOf } from './cmoon.js';
 import { useMesh } from '../gfxmesh.js';
 
 // Các map JoJo cũ nằm trong lịch sử git, trước commit bỏ map.
-export const STAGES = [classic, canaveral, superfly, colosseum, bohemian];
+export const STAGES = [classic, canaveral, superfly, colosseum, bohemian, cairo, philadelphia];
 export const getStage = (id) => STAGES.find((s) => s.id === id) || STAGES[0];
 
 // 'random' thì bốc một map, kể cả CLASSIC
@@ -42,7 +45,7 @@ export function stageThumb(scene, def, w, h) {
       c.translate((def.w - def.farW) / 2, def.farTop);
       c.scale(def.farW / FAR_W, def.farW / FAR_W);
     } else {
-      const k = Math.max(1, (def.w + 100) / FAR_W, h / s / FAR_H); // map rộng: phóng nền xa cho phủ kín ảnh
+      const k = Math.max(1, (Math.min(def.w, 2400) + 100) / FAR_W, h / s / FAR_H); // map rộng: phóng nền xa cho phủ kín ảnh
       c.translate((def.w - FAR_W * k) / 2, 790 - FAR_H * k);
       c.scale(k, k);
     }
@@ -59,23 +62,35 @@ export class StageRunner {
     this.def = def;
     this.w = def.w;
     this.terrain = new Terrain(scene, def);
-    this.gimmick = (gimmicks && def.gimmick) || null;
+    this.gimmick = (gimmicks ? def.gimmick : def.quiet) || null; // quiet: phần chỉ để nhìn vẫn chạy khi tắt GIMMICKS
     this.o = 0; // map hình hộp (def.box): mặt nào đang làm sàn, xem cmoon.js
     this.s = { clock: 0, ...(this.gimmick?.init ? this.gimmick.init(this) : {}) };
 
     // Chỉ giữ ảnh nền của màn đang chơi cho nhẹ bộ nhớ điện thoại
     for (const d of STAGES) {
       if (d === def) continue;
-      for (const k of ['far-', 'near-']) if (scene.textures.exists(k + d.id)) scene.textures.remove(k + d.id);
+      for (const k of ['far-', 'near-', 'near2-', 'below-']) if (scene.textures.exists(k + d.id)) scene.textures.remove(k + d.id);
     }
     paintTexture(scene, 'far-' + def.id, FAR_W, FAR_H, def.far);
     const top = def.pad?.top ?? NEAR_TOP; // pad: cảnh gần vẽ tràn ra ngoài sân thêm x mỗi bên và cao tới top
     const side = def.pad?.x ?? 0;
     const bottom = def.pad?.bottom ?? NEAR_BOTTOM;
-    paintTexture(scene, 'near-' + def.id, def.w + side * 2, bottom - top, (a) => {
-      a.c.translate(side, -top);
+    // Map dài quá cỡ ảnh điện thoại nhận được thì khai báo cuts: [x], cảnh gần cắt làm hai ảnh ở x
+    const cut = def.cuts?.[0];
+    const piece = (key, x0, x1) => paintTexture(scene, key + def.id, x1 - x0, bottom - top, (a) => {
+      a.c.translate(-x0, -top);
       def.near(a, def.w, bottom);
     });
+    piece('near-', -side, cut ?? def.w + side);
+    if (cut) piece('near2-', cut, def.w + side);
+    const low = def.below;
+    if (low) {
+      paintTexture(scene, 'below-' + def.id, (def.w + side * 2) / 2, (low.bottom - low.top) / 2, (a) => {
+        a.c.scale(0.5, 0.5);
+        a.c.translate(side, -low.top);
+        low.paint(a, def.w);
+      });
+    }
     // Map hình hộp xoay được nên nền xa nằm chung lớp với sân, xoay theo
     scene.asLayer(def.box ? 'world' : 'bg', () => {
       if (def.box) {
@@ -88,6 +103,8 @@ export class StageRunner {
     });
     this.under = scene.add.graphics().setDepth(-9.5); // sau mặt đất (dung nham)
     this.near = scene.add.image(-side, top, 'near-' + def.id, '__BASE').setOrigin(0).setDepth(-9);
+    if (cut) scene.add.image(cut, top, 'near2-' + def.id).setOrigin(0).setDepth(-9);
+    if (low) scene.add.image(-side, low.top, 'below-' + def.id).setOrigin(0).setScale(2).setDepth(-8.95);
     // Map hẹp hơn màn hình thật dài: kéo dài cột ngoài cùng của cảnh gần ra hai bên, phủ tối cho biết là ngoài sân
     const tex = scene.textures.get('near-' + def.id);
     const h = NEAR_BOTTOM - NEAR_TOP;
@@ -207,6 +224,11 @@ export class StageRunner {
 
   advise(f) {
     return this.gimmick?.advise ? this.gimmick.advise(this, this.s, f) : null;
+  }
+
+  // Đòn sắp trúng target có bị map chặn hay chuyển đi không (GameScene.applyHit hỏi)
+  ward(attacker, target, atk, now) {
+    return !!this.gimmick?.ward?.(this, this.s, attacker, target, atk, now);
   }
 
   // Cơ chế của map sắp cắt ngang mọi thứ (máy hỏi trước khi bắt đầu chiêu phải đứng yên lâu)

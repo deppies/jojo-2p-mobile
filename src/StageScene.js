@@ -8,11 +8,11 @@ const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
 const GOLD = 0xffd84a;
 const INK = 0x14081f;
 const bold = (size, color, stroke = 5) => ({ fontFamily: FONT, fontSize: size + 'px', color, stroke: '#14081f', strokeThickness: stroke });
-const COLS = 3;
-const CW = 330;
-const CH = 186;
-const GX = 386;
-const GY = 236;
+const COLS = 4;
+const CW = 276;
+const CH = 156;
+const GX = 308;
+const GY = 232;
 const RANDOM = { id: 'random', name: 'RANDOM', part: '', tip: 'A different stage every match.' };
 
 // Màn chọn map, sau khi chọn nhân vật. Chạm một lần để xem, chạm lần nữa (hoặc nút FIGHT) để vào trận.

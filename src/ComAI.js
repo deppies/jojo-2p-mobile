@@ -461,13 +461,19 @@ export default class ComAI {
       this.nextCycle = now + 120 + Math.random() * 100;
     };
     if (!me.halted) {
+      const run = scene.stage.advise(me); // sắp hết giờ mà đang đứng dưới dao treo
+      if (run) {
+        out.move = run.move;
+        this.travel(out, me, now, scene);
+        return out;
+      }
       cycleTo((aiOf(me).stop || this.stopPlain)(me, foe, now, out, scene));
       this.travel(out, me, now, scene);
       return out;
     }
     if (this.stopSeen !== scene.stop) {
       this.stopSeen = scene.stop;
-      this.answerAt = now + 500 + Math.random() * 1500;
+      this.answerAt = now + (scene.stop.map ? 300 + Math.random() * 900 : 500 + Math.random() * 1500); // map dừng ngắn hơn: bấm sớm hơn
     }
     const slot = me.char.specials.findIndex((sp) => sp.stopsTime);
     if (slot < 0 || me.specialReady(now, slot) < 1) return out;

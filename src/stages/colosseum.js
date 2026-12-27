@@ -603,7 +603,7 @@ export const colosseum = {
   farTop: -200,
   spawns: [540, 1590],
   ground: [[0, L1.y], [L1.x, L1.y], [L1.x, L2.y], [L2.x, L2.y], [L2.x, FLOOR], [R1.x, FLOOR], [R1.x, R1.y], [W, R1.y]],
-  plats: [WALL_L, MID, MID_UP, { ...DRUM, thick: 70 }, WALL_R].map(spot),
+  plats: [...[WALL_L, MID, MID_UP, WALL_R].map((o) => ({ ...o, thick: 170 })), { ...DRUM, thick: 70 }].map(spot), // tường đá, khúc cột: vật đặc, chặn vật bay
   far,
   near,
   gimmick: requiem,

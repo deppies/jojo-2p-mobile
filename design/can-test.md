@@ -125,3 +125,63 @@ Chọn theo hình sóng và phổ, chưa ai nghe bằng tai.
 
 ## Xe Josuke đâm rễ của Giorno, 2026-12-26
 - [ ] Người dùng chơi thử: lái xe hay thả xe vào rễ, ếch của Giorno thì xe nổ, Josuke bị đánh bay ngược lại.
+
+## Map CAIRO BRIDGE và luật vật đặc, 2026-12-26
+- [ ] Meteor Call của Westwood xuyên bục mỏng, nổ ở vật đặc; Giant Meteor vẫn xuyên hết. Đạn Ringo, mảnh kính và sỏi của Josuke, vật Sale thả ra gặp xe hay tường đá thì dừng, không mất oan lúc bắn sát xe.
+- [ ] Dao ném lúc dừng thời gian: xuyên bục mỏng, treo lại đúng khi gặp vật đặc.
+- [ ] Vật bay chạm sàn trong cột Super Fly vẫn dội.
+- [ ] Máy đấu máy trên CAIRO BRIDGE: hai máy tìm được nhau, không đứng ì ở hai đầu cầu.
+- [ ] CAIRO BRIDGE: Ringo tua về trước lúc map dừng thì dao và đồng hồ map quay lại đúng.
+- [ ] CAIRO BRIDGE: Sale đấm hay bị dao trúng thì ghim dao, thả ra bay về đối thủ; Star Platinum, The World đấm dao đang treo thì dao văng.
+- [ ] CAIRO BRIDGE: map dừng đúng lúc đang nhảy, đang đấm liên hoàn, đang bị Westwood khoá, Josuke đang lái xe, linh hồn đang tách ra (Sensory Overload): hết dừng thì chạy tiếp bình thường.
+- [ ] CAIRO BRIDGE: hai máy cùng có chiêu dừng (DIO, Jotaro) bấm chen vào, sắp hết giờ thì chạy khỏi cụm dao. GIMMICKS OFF thì không dừng, không có dao.
+- [ ] Ringo do máy EXPERT cầm trên CAIRO BRIDGE: đo nhiều trận (24 trận đầu thắng 96%, CLASSIC 77%).
+- [ ] 📱 Độ mượt lúc 150 con dao cùng rơi, và cỡ nhân vật trên CAIRO BRIDGE khi hai người ở hai đầu cầu.
+
+## Hai lỗi trên Trello, 2026-12-26
+- [ ] Đang chạy rồi thả joystick: chân thu về một lần rồi đứng yên, không quẫy tiếp. Thử cả lúc vừa đáp đất, vừa đánh xong, vừa hết dừng thời gian.
+- [ ] Bohemian Rhapsody: chân dê mẹ, dê con thong thả lúc đi dạo lẫn lúc đuổi sói; dê mẹ vẫn cắt, dê con vẫn húc.
+- [ ] DIO gặp Jotaro: đấm dao đang treo lúc dừng thời gian (dao DIO ném, dao đang bay thì bị dừng, dao của CAIRO BRIDGE): dao văng khoảng 100 điểm rồi treo lại, không biến mất; hết dừng thì văng tiếp. Thử cả bằng ORA!, MUDA!.
+
+## Judge, Muda Knife, Donut nói trước, 2026-12-26
+- [ ] Giữ nút và bấm nút: Jotaro ô 1, DIO ô 2, cả phím lẫn nút cảm ứng, một người và hai người. Bấm nhanh vẫn ra Ora Ora Rush, Checkmate (ra lúc thả nút); giữ lúc sắp hồi xong; đổi chiêu giữa lúc giữ; Giorno ô 4 vẫn như cũ.
+- [ ] Judge: xem từng khung lấy đà, lao tới, một tay giữ cổ một tay đấm, kéo tay lấy đà, đấm mạnh, thu về; hướng trái và phải, chếch lên; tay có nắm đúng cổ không. Tầm đánh đúng hình. Đủ 55 sát thương.
+- [ ] Judge không bị cắt: ăn đấm nặng, thiên thạch, đạn, bẫy map giữa chừng; Westwood túm; hết máu thì vẫn thua. Hụt thì hở, đánh được.
+- [ ] Judge với: đối thủ đứng sát, đang bay, bị nhốt tường, đang ghim cứng, Ringo True Man's World, Josuke lái xe, linh hồn tách ra, đối thủ còn ít máu, sát mép vực, sát vách; tung lúc dừng thời gian; Ringo tua giữa chừng.
+- [ ] Judge trên Super Fly (cột dội), Bohemian Rhapsody (đấm nhân vật truyện), Cape Canaveral (map xoay lúc đang giữ), CAIRO BRIDGE (map dừng lúc đang giữ).
+- [ ] Muda Knife: DIO hô MUDA không ngắt tới đúng lúc dao rời tay; chính DIO cầm và ném, The World không hiện (cả lúc giữ nút), bấm nhanh Checkmate thì The World vẫn ném;
+- [ ] Muda Knife: hô, ngắm lại, co tay, ném, thu về; 50 sát thương, đánh bay; đòn nhẹ không cắt, đòn mạnh cắt thì tiếng hô tắt; Sale ghim, cột Super Fly dội; lúc dừng thời gian dao treo, mỗi lần dừng một lần.
+- [ ] Donut: lúc nói The World quay cùng hướng DIO, tới sau lưng đối thủ mới quay về lưng họ; thử cả đối thủ quay mặt về DIO lẫn quay lưng, DIO đứng hai bên.
+- [ ] Donut: DIO nói xong The World mới bay; The World rụt tay về kịp trước khi hết dừng; bị phá thì tiếng nói tắt; hết dừng kêu tiếng nổ mới.
+- [ ] Máy: Jotaro có dùng Judge, DIO có dùng Muda Knife và Donut; đo lại tỉ lệ thắng của hai người (Donut dài hơn, có thêm hai chiêu mạnh).
+- [ ] Người dùng nghe: Giorno gọi Gold Experience ở Root Surge, Life Giver, Self Heal; USELESS!, Useless Rush, Sensory Overload vẫn chỉ hô MUDA.
+- [ ] Người dùng nghe: Judge (đấm liên hoàn, câu nói, cú đấm mạnh), Muda Knife (hô, trúng), Donut (câu nói, đấm, nổ), Inhale; có đúng đoạn, đúng lúc không. Claude chọn đoạn bằng cách soi phổ, chưa nghe.
+
+## Đá Rubble Lock không chặn vật bay, 2026-12-26
+- [ ] Đạn, dao, thiên thạch (cả khổng lồ), mảnh kính bay xuyên qua đá đang treo và vẫn trúng Sale; đá không vỡ. Đá rơi vẫn trúng đối thủ, đủ 12.
+- [ ] Máy cầm Sale vẫn dùng Rubble Lock; đo lại tỉ lệ thắng của Sale trước Ringo, Westwood, DIO (mất phần chặn đạn).
+
+## Map PHILADELPHIA SEASIDE, 2026-12-26
+Đã thử nhanh trong trận thật: vách dựng, chặn người đi vào, ORA!, Ora Ora Rush, Star Finger, Kinetic Punch, Kinetic Barrage, DORA!, Dorarara Rush, xe Josuke, Checkmate, súng Ringo, Boot Kick, Guard Toss, Deadlock, Root Surge đánh vào vách. Còn lại:
+- [ ] PHILADELPHIA SEASIDE: màn chọn map đủ 8 ô, ảnh nhỏ đúng, chữ không tràn.
+- [ ] PHILADELPHIA SEASIDE: Gyro chạy tới mép thì chồm lên quay đầu; dừng, dựng vách, tắt vách, chạy tiếp; hai bên mép map đều được. Johnny chạy ở xa.
+- [ ] PHILADELPHIA SEASIDE: vách sáng nhỏ dưới chân ngựa đứng lại khoảng 5 giây rồi mờ dần, liền nhau không hở, cả lúc ngựa quay đầu chạy lại; Ringo tua thì vách cũng tua theo.
+- [ ] 📱 PHILADELPHIA SEASIDE: hai người đứng ở hai góc map thì phần dưới là biển, không trống, không giật.
+- [ ] 📱 PHILADELPHIA SEASIDE: nước vẽ mới hiện đủ, vào trận không bị chờ lâu.
+- [ ] 📱 PHILADELPHIA SEASIDE: dải vách sáng dài sau chân ngựa không làm giật máy.
+- [ ] PHILADELPHIA SEASIDE: người trong khoang bước ra được, không vào lại được; nhảy, Blink của DIO, đi trong lúc dừng thời gian cũng không vào được; bị đánh bay ra khỏi khoang được.
+- [ ] PHILADELPHIA SEASIDE: bị đánh bay từ ngoài đập vào vách thì dính lại, mất 5 máu.
+- [ ] PHILADELPHIA SEASIDE: người trong khoang ra đòn (từng nhân vật, cả bắn súng, gọi thiên thạch) thì vách nhấp nháy tới lúc thu đòn, lúc đó đòn từ ngoài trúng được; đòn từ trong ra ngoài bình thường.
+- [ ] PHILADELPHIA SEASIDE: Meteor Call, Giant Meteor, Judge, dao và đá đã ghim rồi thả, mảnh tường, tim kính, xe không người lái chạm vách; Donut và đòn đánh lúc dừng thời gian nhắm vào người trong khoang.
+- [ ] PHILADELPHIA SEASIDE: chuyển trúng ếch (đang bám ngực, đang ở dưới đất) và rễ của Giorno thì người đánh chịu. Đòn kết liễu tự chuyển trúng mình thì đối thủ thắng.
+- [ ] PHILADELPHIA SEASIDE: hai người đứng hai bên khoang, cả hai cùng ở trong khoang (đánh nhau bình thường), đang khoá cổ lúc vách dựng, đang bị nhốt tường lúc vách dựng.
+- [ ] PHILADELPHIA SEASIDE: Ringo tua lúc vách đang đứng, đang dựng, vừa tắt. GIMMICKS OFF thì Gyro vẫn chạy, không có vách.
+- [ ] PHILADELPHIA SEASIDE: máy đứng ngoài không đánh vào vách, lùi ra chờ, đánh lúc nhấp nháy; máy đấu máy nhiều trận xem có lỗi và tỉ lệ thắng.
+- [ ] Các map khác: ward trong applyHit không đổi gì; tắt GIMMICKS ở mọi map vẫn như cũ.
+- [ ] 📱 Độ mượt lúc khoang đang dựng và Gyro đang chạy.
+
+## Trang chỉnh số: bảng nổi, 2026-12-27
+
+- [ ] Trang chỉnh số: đổi số trong Thông số map ở từng map thì trận đổi theo ngay; Lưu vào file ghi đúng file map, chú thích giữ nguyên, trang không tự tải lại.
+- [ ] Trang chỉnh số: Luật chung và Thông số map mở cùng lúc, kéo dời, đóng; đang gõ số trong bảng thì phím không điều khiển nhân vật.
+- [ ] Cơ chế của cả 6 map cũ và mới chạy như trước sau khi gom số (Pucci, cột thép và dội đòn, Chariot Requiem, nhân vật truyện, mưa dao, khoang ánh sáng).

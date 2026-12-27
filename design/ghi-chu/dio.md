@@ -64,3 +64,6 @@ Trang đã đọc: https://jojowiki.com/The_World (Abilities), https://jojowiki.
 - Mồi tóc (flesh bud) cắm vào trán để điều khiển người.
 - Đòn cuối: cú đá của The World đối cú đấm của Star Platinum.
 - Tính cách khi đánh: ung dung, trêu đùa, bước chậm tới gần; giữ khoảng cách khi thấy nguy hiểm; dùng mọi thủ đoạn để thắng.
+
+## Một con dao (đọc 2026-12-26, jojowiki.com/The_World, DIO/History, Chapter_120)
+- DIO dừng thời gian rồi ném một con dao vào cổ Joseph; loạt dao vây quanh là ném Jotaro. Không trang nào ghi DIO hô MUDA lúc ném dao.

@@ -106,8 +106,10 @@ const jotaro = {
   stop_cast_jotaro: { vi: 'hô gọi Stand lúc lấy đà dừng thời gian', d: 1.36, v: 0.9, duck: 0.3 },
   finger: { vi: 'Star Finger vươn ra', d: 0.98, v: 0.6 },
   finger_wind: { vi: 'Jotaro hô Star Finger!', d: 1.93, v: 1, duck: 0.3 },
-  inhale: { vi: 'Inhale: gió hút vào', d: 2, v: 0.85, loop: true },
-  inhale_in: { vi: 'Inhale lấy hơi', d: 0.99, v: 0.55 },
+  inhale: { vi: 'Inhale: tiếng hút gió, từ lúc lấy hơi', d: 2.38, v: 0.85 },
+  judge_rush: { vi: 'Judge: một tay giữ cổ, một tay đấm liên hoàn', d: 2.39, v: 0.95 },
+  judge_line: { vi: 'Judge: Jotaro nói "sabaku no wa... ore no Stand da"', d: 3.5, v: 1, duck: 0.4 },
+  judge_punch: { vi: 'Judge: cú đấm mạnh cuối', d: 1.36, v: 1, duck: 0.6 },
 };
 
 const dio = {
@@ -115,11 +117,14 @@ const dio = {
   stop_call_dio: { vi: 'DIO hô câu thứ hai, lúc thời gian vừa dừng', d: 1.67, v: 0.9, duck: 0.3 },
   stop_cast_dio: { vi: 'DIO hô The World lúc lấy đà dừng thời gian', d: 1.5, v: 0.9, duck: 0.3 },
   donut_fly: { vi: 'Donut: The World bay ra sau lưng', d: 0.5, v: 0.7 },
-  donut_hit: { vi: 'Donut: đấm thủng bụng', d: 1.1, v: 1, duck: 0.5 },
-  donut_pull: { vi: 'Donut: rụt tay ra', d: 0.5, v: 0.8 },
+  donut_call: { vi: 'Donut: DIO nói "kore ga The World da"', d: 2.18, v: 1, duck: 0.3 },
+  donut_hit: { vi: 'Donut: đấm thủng bụng rồi rụt tay ra', d: 1.31, v: 1, duck: 0.5 },
+  donut_burst: { vi: 'Donut: hết dừng thời gian, đòn phát huy tác dụng', d: 1.03, v: 1, duck: 0.6 },
   donut_break: { vi: 'Donut bị phá, The World tan biến', d: 0.8, v: 0.7, use: 'stand_hit', rate: 0.75 },
   knife_ready: { vi: 'rút dao', d: 0.8, v: 0.6 },
   knife_throw: { vi: 'ném một lượt dao', d: 0.7, v: 0.6 },
+  muda_knife: { vi: 'Muda Knife: DIO hô MUDA liền một mạch tới lúc ném', d: 3.72, v: 1, lead: 2.55, duck: 0.3 }, // lead: từ đầu file tới lúc dao rời tay (giây)
+  muda_knife_hit: { vi: 'Muda Knife trúng', d: 1.28, v: 1, duck: 0.5 },
   knife_stick: { vi: 'dao cắm vào đất, tường', d: 0.6, v: 0.45 },
   blink: { vi: 'Blink: thoắt biến mất', d: 1.2, v: 0.75, duck: 0.4 },
 };
@@ -151,6 +156,7 @@ const josuke = {
 
 const giorno = {
   stand_out_giorno: { vi: 'Gold Experience hiện ra', d: 0.8, v: 0.5, gap: 0.25 },
+  gold_call: { vi: 'Giorno gọi "Gold Experience!": Root Surge, Life Giver, Self Heal', d: 1.77, v: 0.9, duck: 0.2 },
   root_wind: { vi: 'Root Surge: Gold Experience cúi xuống chạm đất', d: 0.4, v: 0.5, use: 'punch_swing', rate: 0.75 },
   root_grow: { vi: 'Root Surge: rễ cây trồi lên, lao trên mặt đất', d: 1.72, v: 0.9, duck: 0.3 },
   root_hit: { vi: 'Root Surge: rễ quật trúng người', d: 0.8, v: 0.9, duck: 0.3 },
@@ -187,7 +193,7 @@ const voice = {
   useless: { vi: 'MUDA của Giorno: mỗi cú trong Useless Rush', d: 0.19, v: 0.42 },
   useless_big: { vi: 'MUDAAA! của Giorno: cú đấm nặng, cú cuối của Useless Rush', d: 0.95, v: 0.62 },
   muda: { vi: 'MUDA: mỗi cú trong Muda Muda Rush', d: 0.19, v: 0.42 },
-  muda_big: { vi: 'MUDAAA!: cú đấm nặng, Donut, cú cuối của Muda Muda Rush', d: 0.95, v: 0.62 },
+  muda_big: { vi: 'MUDAAA!: cú đấm nặng, cú cuối của Muda Muda Rush', d: 0.95, v: 0.62 },
 };
 
 const time = {
@@ -214,6 +220,12 @@ const map = {
   amb_canaveral: { vi: 'nền Cape Canaveral: gió, sóng biển xa', d: 7, v: 0.13, loop: true },
   amb_superfly: { vi: 'nền Super Fly: gió rít qua khung thép', d: 6, v: 0.13, loop: true },
   amb_colosseum: { vi: 'nền Colosseum: gió trầm trong hầm đá', d: 6, v: 0.14, loop: true },
+  amb_cairo: { vi: 'nền CAIRO BRIDGE: gió đêm, nước sông, thành phố xa', d: 6, v: 0.1, loop: true },
+  amb_philadelphia: { vi: 'nền PHILADELPHIA SEASIDE: gió biển, sóng xa', d: 6, v: 0.1, loop: true },
+  love_rise: { vi: 'vách sáng Love Train dựng lên quanh Gyro', d: 1.2, v: 0.8 },
+  love_wall: { vi: 'khoang sáng đóng kín', d: 0.8, v: 0.7 },
+  love_shift: { vi: 'đòn chạm vách sáng, chuyển sang người khác', d: 0.9, v: 0.8, gap: 0.08 },
+  love_fade: { vi: 'vách sáng tắt', d: 0.8, v: 0.6 },
   amb_bohemian: { vi: 'nền Bohemian Rhapsody: phố xá xa xa', d: 6, v: 0.1, loop: true },
   gravity_warn: { vi: 'C-MOON giơ tay, sắp đổi trọng lực', d: 2, v: 0.8 },
   gravity_turn: { vi: 'trọng lực đổi chiều, cả map xoay', d: 4.4, v: 1, duck: 0.8 },

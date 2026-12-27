@@ -18,7 +18,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'design/trello');
 const URL = (process.env.GAME_URL || 'http://localhost:5173').replace(/\/$/, '');
 const NAMES = { westwood: 'Viviano Westwood', sale: 'Sale', ringo: 'Ringo Roadagain', jotaro: 'Jotaro Kujo', dio: 'DIO', josuke: 'Josuke Higashikata', giorno: 'Giorno Giovanna' };
-const MAPS = { classic: 'CLASSIC', canaveral: 'CAPE CANAVERAL', superfly: 'SUPER FLY', colosseum: 'COLOSSEUM', bohemian: 'BOHEMIAN RHAPSODY' };
+const MAPS = { classic: 'CLASSIC', canaveral: 'CAPE CANAVERAL', superfly: 'SUPER FLY', colosseum: 'COLOSSEUM', bohemian: 'BOHEMIAN RHAPSODY', cairo: 'CAIRO BRIDGE', philadelphia: 'PHILADELPHIA SEASIDE' };
 
 // Kịch bản: [nhân vật, tên chiêu, đối thủ, khoảng cách, số giây quay, việc người dùng làm, việc đối thủ làm, bắt đầu quay từ giây, số khung đứng yên trước đó]
 // Mỗi việc: [ms bắt đầu, làm gì, ms giữ (bỏ trống: một khung), hướng joystick]. Số 1–4: tung ô chiêu đó; 'hit': đánh thường.
@@ -44,12 +44,14 @@ export const CLIPS = [
   ['ringo', 'Six Second Rewind', 'jotaro', 330, 6, [[600, 'hit', 0, R], [3200, 4]], [[1300, 'left', 900], [2250, 'hit', 0, L]], 0, 400],
   ['jotaro', 'ORA!', 'dio', 120, 2.4, [[300, 'hit', 0, R]]],
   ['jotaro', 'Ora Ora Rush', 'dio', 125, 3.8, [[300, 1]]],
+  ['jotaro', 'Judge', 'dio', 230, 9, [[300, 'hold1']]],
   ['jotaro', 'Star Finger', 'dio', 380, 2.8, [[300, 2]]],
   ['jotaro', 'Inhale', 'dio', 380, 2.8, [[300, 3]]],
   ['jotaro', 'Star Platinum: The World', 'dio', 260, 9, [[300, 4], [2300, 'right', 450], [3000, 'hit', 0, R], [4000, 1]]],
   ['dio', 'MUDA!', 'jotaro', 120, 2.4, [[300, 'hit', 0, R]]],
   ['dio', 'Muda Muda Rush', 'jotaro', 125, 3.8, [[300, 1]]],
   ['dio', 'Checkmate', 'jotaro', 420, 3.2, [[300, 2]]],
+  ['dio', 'Muda Knife', 'jotaro', 420, 4.6, [[300, 'hold2']]],
   ['dio', 'Blink', 'jotaro', 180, 2, [[400, 3]]],
   ['dio', 'The World', 'jotaro', 420, 9, [[300, 4], [2300, 2], [4300, 2]]],
   ['dio', 'Donut', 'jotaro', 300, 8.5, [[300, 4], [2600, 3]], [], 1.4],
@@ -100,6 +102,7 @@ async function record(page, clip) {
             if (!first) return;
             if (act === 'hit') out.basic = true;
             if (act === 'heal') { f.slot = 3; f.gio.want = 'heal'; out.special = true; } // Giorno giữ nút ở ô 4
+            if (act === 'hold1' || act === 'hold2') { f.slot = act === 'hold1' ? 0 : 1; out.special = out.held = true; } // giữ nút ở ô đó (src/holdkey.js)
             if (typeof act === 'number') { f.slot = act - 1; out.special = true; }
           });
           if (out.move) out.aim ||= { x: out.move, y: 0 };

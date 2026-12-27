@@ -1,7 +1,7 @@
 // Trang chỉnh số liệu (chỉ dùng với `npm run dev`): game ở giữa, khối TUNE của hai nhân vật đang đấu ở hai bên, nút thử ở dưới.
 // Đổi số là trận đang chạy dùng ngay số mới; "Lưu vào file" ghi vào src/moves/<tên>.js (tools/tune-server.js).
-// Thẻ "Luật chung" ở mỗi bên: máu, chạy nhảy, trúng đòn... của mọi nhân vật (src/rules.js, id 'rules').
-// Nhân vật nào có `tune` trong khai báo thì tự hiện ở đây, không phải khai báo thêm.
+// Hai nút ở thanh dưới mở bảng nổi: "Luật chung" (src/rules.js, id 'rules') và "Thông số map" (cơ chế của map đang chọn, src/stages/<tên>.js, id 'map-<tên>').
+// Nhân vật nào có `tune`, cơ chế map nào có `tunes: { <tên file>: TUNE }` trong khai báo thì tự hiện ở đây, không phải khai báo thêm.
 import '../src/main.js';
 import { CHARACTERS } from '../src/characters.js';
 import { STAGES } from '../src/stages/index.js';
@@ -53,15 +53,20 @@ const state = {
   noKnock: false, // trúng đòn không bị đánh bay hay đẩy lùi
   freezeShots: false, // vật bay treo tại chỗ
   noCd: false, // không phải hồi chiêu
-  view: ['char', 'char'], // mỗi bên đang xem số nhân vật hay luật chung
-  open: ['basic', 'basic'], // ô chiêu đang mở ở mỗi bên (khoá trong TUNE, null: đóng hết)
+  open: { 0: 'basic', 1: 'basic', rules: null, map: null }, // ô đang mở ở mỗi bên và mỗi bảng nổi ('nhóm trong TUNE', null: đóng hết)
+  pops: { rules: false, map: false }, // bảng nổi nào đang hiện
 };
 const saved = {}; // id nhân vật -> { 'basic.damage': số đang nằm trong file }
 const notes = {}; // id nhân vật -> { đường dẫn: chú thích }
 const charOf = (id) => CHARACTERS.find((c) => c.id === id);
-const tuneOf = (id) => (id === 'rules' ? RULES : charOf(id)?.tune);
-const fileOf = (id) => (id === 'rules' ? 'src/rules.js' : `src/moves/${id}.js`);
-const tuneIds = () => [...new Set(state.chars), 'rules']; // mọi khối số đang chỉnh được
+const MAPS = {}; // 'map-<tên file>' -> TUNE của cơ chế map (một map có thể có nhiều file)
+for (const s of STAGES) for (const [f, t] of Object.entries(s.gimmick?.tunes || {})) MAPS['map-' + f] = t;
+const stageOf = () => STAGES.find((s) => s.id === state.stage);
+const mapIds = () => Object.keys(stageOf()?.gimmick?.tunes || {}).map((f) => 'map-' + f); // của map đang chọn
+const tuneOf = (id) => (id === 'rules' ? RULES : MAPS[id] || charOf(id)?.tune);
+const fileOf = (id) => (id === 'rules' ? 'src/rules.js' : MAPS[id] ? `src/stages/${id.slice(4)}.js` : `src/moves/${id}.js`);
+// Mọi khối số đang chỉnh được. Đổi sang map khác thì số map cũ vừa sửa vẫn còn trong danh sách chờ lưu
+const tuneIds = () => [...new Set(state.chars), 'rules', ...Object.keys(MAPS)];
 const scene = () => game.scene.getScene('GameScene');
 const inMatch = () => game.scene.isActive('GameScene') || game.scene.isActive('PauseScene');
 
@@ -109,22 +114,6 @@ function renderSide(side) {
   box.innerHTML = '';
   const color = side ? '#ff5a5a' : '#4aa8ff';
   box.append(el('h2', {}, el('span', { className: 'dot', style: `background:${color}` }), side ? 'NGƯỜI 2' : 'NGƯỜI 1'));
-  const tabs = el('div', { className: 'tabs' });
-  for (const [v, label, tip] of [['char', 'Nhân vật', 'Số riêng của nhân vật này (src/moves/<tên>.js)'], ['rules', 'Luật chung', 'Máu, chạy nhảy, trúng đòn... chung cho mọi nhân vật (src/rules.js)']]) {
-    const t = el('button', { textContent: label, title: tip, className: state.view[side] === v ? 'on' : '' });
-    t.onclick = () => {
-      state.view[side] = v;
-      renderSide(side);
-    };
-    tabs.append(t);
-  }
-  box.append(tabs);
-  if (state.view[side] === 'rules') {
-    box.append(el('div', { className: 'empty', textContent: 'Áp dụng cho cả hai bên và mọi nhân vật. Máu gốc (life.hp) đổi từ trận mới.' }));
-    tuneRows(box, 'rules', RULES, side);
-    return;
-  }
-
   const pickChar = el('select', { title: 'Nhân vật (bấm Trận mới để đổi người trong trận)' });
   for (const c of CHARACTERS) pickChar.append(el('option', { value: c.id, textContent: c.name, selected: c.id === id }));
   pickChar.onchange = async () => {
@@ -139,7 +128,7 @@ function renderSide(side) {
     box.append(el('div', { className: 'empty', textContent: `${ch.name} chưa có khối TUNE (chưa có chiêu riêng).` }));
     return;
   }
-  moveBoxes(box, id, ch, side);
+  boxes(box, movesOf(id, ch).map((m) => ({ id, ...m })), side, () => renderSide(side));
 }
 
 // Mỗi nhóm số trong TUNE là một ô: đánh thường, các chiêu đặc biệt theo thứ tự ô chiêu, rồi các nhóm còn lại (nội tại, bẫy...)
@@ -153,26 +142,28 @@ function movesOf(id, ch) {
   return list;
 }
 
+// Các ô gập mở của hai cột và hai bảng nổi. where: 0, 1 (cột), 'rules', 'map'; list: [{ id, key, tag, title }]
 // Bấm một ô thì số của nó hiện ra ngay bên dưới, ô đang mở tự đóng; bấm lại thì đóng
-function moveBoxes(box, id, ch, side) {
-  for (const m of movesOf(id, ch)) {
-    const open = state.open[side] === m.key;
+function boxes(box, list, where, redraw) {
+  for (const m of list) {
+    const me = typeof where === 'number' ? m.key : m.id + '.' + m.key; // map có hai file thì tên nhóm có thể trùng
+    const open = state.open[where] === me;
     const head = el('button', { className: 'move' + (open ? ' on' : ''), type: 'button' },
-      el('span', { className: 'tag', textContent: m.tag }), el('span', { className: 'name', textContent: m.title }), el('span', { className: 'count' }), el('span', { className: 'arrow', textContent: open ? '▾' : '▸' }));
-    head.dataset.tune = id;
+      m.tag ? el('span', { className: 'tag', textContent: m.tag }) : null, el('span', { className: 'name', textContent: m.title }), el('span', { className: 'count' }), el('span', { className: 'arrow', textContent: open ? '▾' : '▸' }));
+    head.dataset.tune = m.id;
     head.dataset.group = m.key;
     head.setAttribute('aria-expanded', open);
     head.onclick = () => {
-      state.open[side] = open ? null : m.key;
+      state.open[where] = open ? null : me;
       const top = box.scrollTop;
-      renderSide(side);
+      redraw();
       box.scrollTop = top;
-      box.querySelector(`.move[data-group="${m.key}"]`).scrollIntoView({ block: 'nearest' });
+      box.querySelector(`.move[data-tune="${m.id}"][data-group="${m.key}"]`).scrollIntoView({ block: 'nearest' });
     };
     box.append(head);
     if (open) {
       const body = el('div', { className: 'moveBody' });
-      tuneRows(body, id, ch.tune, side, m.key);
+      tuneRows(body, m.id, tuneOf(m.id), where, m.key);
       box.append(body);
     }
   }
@@ -189,16 +180,16 @@ function markBoxes() {
   }
 }
 
-// Các dòng số của một khối TUNE (id: tên nhân vật hoặc 'rules'); có only thì chỉ nhóm đó (tên nhóm đã nằm trên ô)
-function tuneRows(box, id, tune, side, only) {
+// Các dòng số của một nhóm trong khối TUNE (id: tên nhân vật, 'rules' hoặc 'map-<tên file>'); tên nhóm đã nằm trên ô
+function tuneRows(box, id, tune, where, only) {
   const N = notes[id] || {};
   let group = null;
   for (const [p, v] of leaves(tune)) {
     const top = p.split('.')[0];
-    if (only && top !== only) continue;
+    if (top !== only) continue;
     if (top !== group) {
       group = top;
-      if (!only || N[top]) box.append(el('div', { className: 'group' }, only ? null : el('b', { textContent: top }), N[top] ? el('small', { textContent: N[top] }) : null));
+      if (N[top]) box.append(el('div', { className: 'group' }, el('small', { textContent: N[top] })));
     }
     const key = p.split('.').pop();
     const note = N[p] || COMMON[key] || '';
@@ -207,8 +198,7 @@ function tuneRows(box, id, tune, side, only) {
     const row = el('div', { className: 'row' }, el('label', { textContent: p.split('.').slice(1).join('.') || key }, note ? el('small', { textContent: note }) : null), input, reset);
     const mark = () => row.classList.toggle('changed', saved[id] && p in saved[id] && saved[id][p] !== getAt(tune, p));
     const syncOther = () => {
-      const o = 1 - side;
-      if ((state.view[o] === 'rules' ? 'rules' : state.chars[o]) === id) renderSide(o); // bên kia đang xem cùng khối số
+      if (typeof where === 'number' && state.chars[1 - where] === id) renderSide(1 - where); // hai bên cùng nhân vật
     };
     input.oninput = () => {
       const n = Number(input.value);
@@ -230,7 +220,72 @@ function tuneRows(box, id, tune, side, only) {
     box.append(row);
   }
 }
-const renderSides = () => [0, 1].forEach(renderSide);
+
+// ---------- Bảng nổi: Luật chung, Thông số map ----------
+const POPS = {
+  rules: {
+    title: () => 'Luật chung',
+    note: () => 'Áp dụng cho cả hai bên và mọi nhân vật. Máu gốc (life.hp) đổi từ trận mới.',
+    ids: () => ['rules'],
+  },
+  map: {
+    title: () => 'Thông số map: ' + (stageOf().name || stageOf().id),
+    note: () => (mapIds().length ? 'Cơ chế của map đang chọn. Quãng chờ đang đếm dở thì từ lần sau mới theo số mới.' : 'Map này không có cơ chế nên không có số để chỉnh.'),
+    ids: mapIds,
+  },
+};
+const popBox = (which) => $('#pop-' + which);
+
+function renderPop(which) {
+  const box = popBox(which);
+  box.hidden = !state.pops[which];
+  buttons[which]?.classList.toggle('on', state.pops[which]);
+  if (box.hidden) return;
+  if (!box.style.top) box.style.bottom = $('#bar').offsetHeight + 10 + 'px'; // nằm ngay trên thanh nút (chưa bị kéo đi)
+  const P = POPS[which];
+  const x = el('button', { textContent: '✕', title: 'Đóng bảng', className: 'close' });
+  x.onclick = () => togglePop(which);
+  const head = el('div', { className: 'popHead', title: 'Kéo để dời bảng' }, el('b', { textContent: P.title() }), x);
+  head.onpointerdown = (e) => dragPop(e, box);
+  const body = el('div', { className: 'popBody' }, el('div', { className: 'empty', textContent: P.note() }));
+  box.replaceChildren(head, body);
+  const list = P.ids().flatMap((id) => Object.keys(tuneOf(id)).map((key) => ({ id, key, title: (notes[id]?.[key] || key).split(/[:(.]/)[0].trim() })));
+  boxes(body, list, which, () => {
+    const top = body.scrollTop;
+    renderPop(which);
+    box.querySelector('.popBody').scrollTop = top;
+  });
+}
+
+function togglePop(which) {
+  state.pops[which] = !state.pops[which];
+  renderPop(which);
+}
+
+// Kéo thanh tên để dời bảng khỏi chỗ đang đánh nhau
+function dragPop(e, box) {
+  if (e.target.closest('button')) return;
+  const r = box.getBoundingClientRect();
+  const [dx, dy] = [e.clientX - r.left, e.clientY - r.top];
+  const move = (m) => {
+    box.style.left = Math.max(0, Math.min(innerWidth - r.width, m.clientX - dx)) + 'px';
+    box.style.top = Math.max(0, Math.min(innerHeight - 60, m.clientY - dy)) + 'px';
+    box.style.right = box.style.bottom = 'auto';
+  };
+  const up = () => {
+    removeEventListener('pointermove', move);
+    removeEventListener('pointerup', up);
+    removeEventListener('pointercancel', up);
+  };
+  addEventListener('pointermove', move);
+  addEventListener('pointerup', up);
+  addEventListener('pointercancel', up);
+}
+
+const renderSides = () => {
+  [0, 1].forEach(renderSide);
+  Object.keys(POPS).forEach(renderPop);
+};
 
 // ---------- Thanh nút ----------
 const buttons = {};
@@ -268,6 +323,7 @@ function bar() {
   for (const s of STAGES) stage.append(el('option', { value: s.id, textContent: s.name || s.id, selected: s.id === state.stage }));
   stage.onchange = () => {
     state.stage = stage.value;
+    state.open.map = null;
     newMatch();
   };
   const levels = [0, 1].map((i) => {
@@ -317,8 +373,11 @@ function bar() {
     refreshButtons();
   });
   sep();
+  btn('rules', 'Luật chung', 'Máu, chạy nhảy, trúng đòn, mức khó của máy... chung cho mọi nhân vật (src/rules.js)', () => togglePop('rules'));
+  btn('map', 'Thông số map', 'Số của cơ chế map đang chọn (src/stages)', () => togglePop('map'));
+  sep();
   btn('revert', 'Về số trong file', 'Bỏ hết số vừa đổi chưa lưu', revertAll);
-  btn('save', 'Lưu vào file', 'Ghi các số đã đổi vào src/moves/<tên>.js và src/rules.js', saveAll).classList.add('save');
+  btn('save', 'Lưu vào file', 'Ghi các số đã đổi vào src/moves/<tên>.js, src/rules.js và src/stages/<tên>.js', saveAll).classList.add('save');
   b.append(el('span', { id: 'status' }));
   refreshButtons();
 }
@@ -411,7 +470,7 @@ async function saveAll() {
       const j = await r.json();
       if (!j.ok) throw new Error(j.error);
       for (const [p, v] of list) saved[id][p] = v;
-      done.push(`${id}.js: ${j.changed} số`);
+      done.push(`${fileOf(id).split('/').pop()}: ${j.changed} số`);
     } catch (e) {
       s.textContent = 'Lưu lỗi: ' + e.message;
       return;
@@ -726,7 +785,7 @@ document.addEventListener('change', (e) => {
 document.addEventListener('click', (e) => {
   if (e.target.closest('#app button')) setTimeout(release, 0);
 }, true);
-for (const id of ['#p1', '#p2', '#bar']) {
+for (const id of ['#p1', '#p2', '#bar', '#pop-rules', '#pop-map']) {
   for (const type of ['keydown', 'keyup']) {
     $(id).addEventListener(type, (e) => {
       if (!e.target.matches('input, select')) return;
@@ -747,7 +806,7 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- Bắt đầu ----------
 async function start() {
-  await Promise.all([...CHARACTERS.map((c) => c.id), 'rules'].map(loadInfo));
+  await Promise.all([...CHARACTERS.map((c) => c.id), 'rules', ...Object.keys(MAPS)].map(loadInfo));
   bar();
   hookLoop();
   window.dispatchEvent(new Event('resize')); // khung game vừa ô giữa

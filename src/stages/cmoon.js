@@ -14,15 +14,24 @@ import { sfx } from '../audio/sfx.js';
 const M = Phaser.Physics.Matter.Matter;
 const FLOOR = 640;
 
-// Số liệu tạm, người dùng chơi thử rồi chỉnh
-const SPEED = 170; // Pucci đi bao nhiêu px mỗi giây
-const PAUSE = [1500, 3000]; // dừng lại giữa mỗi mặt bao lâu (ms)
-const REVERSE = 0.3; // dừng xong thì quay đầu với khả năng này
-const WARN = 260; // còn cách góc bấy nhiêu px thì C-MOON giơ tay (không hiện chữ hay mũi tên báo trước: người dùng chọn)
-const CORNER = 34; // đứng cách góc bấy nhiêu thì bước lên mặt kế
-const STEP_MS = 520; // bước từ mặt này lên mặt kia
-const PULL = 0.2; // map vừa xoay: kéo thêm mỗi khung hình tới lúc chạm sàn mới, để cú rơi dài không lê thê
-const FALL_MAX = 30;
+// Số cân bằng của map, chỉnh trên design/chinh-so.html (nút "Thông số map"); mã đọc TUNE lúc chạy nên đổi là trận dùng ngay.
+export const TUNE = {
+  // Pucci: đi vòng quanh bốn mặt map, tới góc thì C-MOON xoay map
+  pucci: {
+    speed: 170, // đi bao nhiêu px mỗi giây
+    pauseMin: 1500, // dừng lại giữa mỗi mặt: ngắn nhất (ms)
+    pauseMax: 3000, // dừng lại giữa mỗi mặt: dài nhất (ms)
+    reverse: 0.3, // dừng xong thì quay đầu với khả năng này (0 tới 1)
+    warn: 260, // còn cách góc bấy nhiêu px thì C-MOON giơ tay
+    corner: 34, // đứng cách góc bấy nhiêu px thì bước lên mặt kế
+    stepMs: 520, // bước từ mặt này lên mặt kia (ms)
+  },
+  // Rơi: lúc map vừa xoay, tới khi chạm sàn mới
+  fall: {
+    pull: 0.2, // kéo thêm mỗi khung hình, để cú rơi dài không lê thê
+    max: 30, // rơi nhanh hơn mức này thì thôi kéo thêm
+  },
+};
 const DEPTH = 1.06; // đi ở phía sau hai người chơi một chút
 
 // Khung toạ độ khi mặt o làm sàn: rộng w, cao h, tâm hộp ở (x, y)
@@ -103,6 +112,7 @@ function turnFighter(f, T) {
     const n = T.v(spot.nx, spot.ny);
     f.attack = { ...f.attack, spot: { ...at({ ...spot }), nx: n.x, ny: n.y } };
   }
+  if (f.attack?.judge) f.attack = null; // Judge nhớ chỗ đang giữ đối thủ: map xoay thì buông tay
   f.climbUntil = 0;
   if (f.flyFrom) {
     const u = T.v(f.flyX, f.flyY);
@@ -158,7 +168,7 @@ function pullDown(r, s) {
   r.fighters.forEach((f, i) => {
     if (!s.drop[i]) return;
     if (f.isGrounded() || f.isStunned(r.scene.now) || f.pins.length) s.drop[i] = false;
-    else if (f.torso.velocity.y < FALL_MAX) f.push(0, PULL);
+    else if (f.torso.velocity.y < TUNE.fall.max) f.push(0, TUNE.fall.pull);
   });
 }
 
@@ -224,10 +234,10 @@ function moonPose(dir, now, lift) {
 function drawPair(g, r, s, now) {
   const { dir } = s;
   const F = frameOf(r.def.box, s.o);
-  const k = s.phase === 'step' ? ease(clamp(s.t / STEP_MS, 0, 1)) : 0;
+  const k = s.phase === 'step' ? ease(clamp(s.t / TUNE.pucci.stepMs, 0, 1)) : 0;
   // Chân Pucci: bước từ sàn (cách góc CORNER) lên mặt kế (cách góc CORNER), người nghiêng dần theo
-  const x = s.x + dir * CORNER * k;
-  const y = FLOOR - CORNER * k;
+  const x = s.x + dir * TUNE.pucci.corner * k;
+  const y = FLOOR - TUNE.pucci.corner * k;
   const ox = F.x + (x - F.x) / DEPTH;
   const oy = F.y + (y - F.y) / DEPTH;
   const a = -dir * k * (Math.PI / 2);
@@ -247,13 +257,14 @@ function drawPair(g, r, s, now) {
   if (!k) g.fillEllipse(ox, oy + 2, 78, 11);
   // C-MOON bay sau lưng Pucci; vừa qua góc thì chưa có chỗ nên bay trên đầu
   const room = dir > 0 ? s.x - 30 : r.w - 30 - s.x;
-  const back = clamp(s.phase === 'step' ? 62 - (62 - (CORNER - 30)) * k : room, 0, 62);
+  const back = clamp(s.phase === 'step' ? 62 - (62 - (TUNE.pucci.corner - 30)) * k : room, 0, 62);
   drawStickNodes(g, put(moonPose(dir, now, ease(s.lift)), -dir * back, -26 - (62 - back) * 0.9 + Math.sin(now / 500) * 5), 'cMoon');
   const moving = s.phase === 'pause' ? s.gait : 1;
   drawStickNodes(g, put(walkPose(dir, s.walk / 15, moving), 0, 0), 'pucciMoon');
 }
 
 export const cmoon = {
+  tunes: { cmoon: TUNE },
   init(r) {
     return { o: 0, x: r.w / 2, dir: Math.random() < 0.5 ? 1 : -1, phase: 'walk', t: 0, walk: 0, gait: 1, lift: 0, warned: false, pauseAt: 0, drop: [false, false] };
   },
@@ -271,9 +282,9 @@ export const cmoon = {
     if (s.phase === 'step') {
       s.t += dt;
       s.walk += (dt * 60) / 1000;
-      if (s.t < STEP_MS) return;
+      if (s.t < TUNE.pucci.stepMs) return;
       turnWorld(r, s, (s.o + (s.dir > 0 ? 1 : 3)) % 4);
-      s.x = s.dir > 0 ? CORNER : r.w - CORNER;
+      s.x = s.dir > 0 ? TUNE.pucci.corner : r.w - TUNE.pucci.corner;
       s.phase = 'walk';
       s.warned = false;
       s.pauseAt = r.w * r.rand(0.35, 0.65);
@@ -285,25 +296,25 @@ export const cmoon = {
       if (s.t > 0) return;
       s.phase = 'walk';
       s.gait = 1;
-      if (Math.random() < REVERSE) s.dir = -s.dir;
+      if (Math.random() < TUNE.pucci.reverse) s.dir = -s.dir;
       return;
     }
-    const d = (SPEED * dt) / 1000;
+    const d = (TUNE.pucci.speed * dt) / 1000;
     s.x += s.dir * d;
     s.walk += d;
     if (s.pauseAt && (s.x - s.pauseAt) * s.dir >= 0) {
       s.pauseAt = 0;
       s.phase = 'pause';
-      s.t = r.rand(...PAUSE);
+      s.t = r.rand(TUNE.pucci.pauseMin, TUNE.pucci.pauseMax);
       return;
     }
     const left = toEdge(r, s);
-    if (left < WARN && !s.warned) {
+    if (left < TUNE.pucci.warn && !s.warned) {
       s.warned = true;
       sfx(scene, 'gravity_warn');
     }
-    if (left <= CORNER) {
-      s.x = s.dir > 0 ? r.w - CORNER : CORNER;
+    if (left <= TUNE.pucci.corner) {
+      s.x = s.dir > 0 ? r.w - TUNE.pucci.corner : TUNE.pucci.corner;
       s.phase = 'step';
       s.t = 0;
     }

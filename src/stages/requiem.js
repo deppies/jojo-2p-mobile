@@ -11,14 +11,22 @@ import { sfx } from '../audio/sfx.js';
 import { CRUMBLE, END, SOUL_BACK, eraseActors, eraseCamera, eraseInit, eraseSkip, eraseUpdate } from './timeerase.js';
 
 const FLOOR = 640;
-const WAIT = 10000; // vào trận bao lâu thì hiện
-const RISE = 1300; // trồi lên khỏi bóng
-const SLEEP = 4000; // ngủ gục, tính cả lúc gượng dậy
-const SOUL_FROM = 1500; // trong lúc ngủ: linh hồn rời xác
-const SWAP_AT = 2950; // tới xác kia, rồi gượng dậy
-const STAY = 45000 - RISE - SLEEP - END; // ở lại trong xác kia bao lâu: cộng cả trồi lên, ngủ và cảnh Diavolo là 45 giây
-const SPEED = 24; // px mỗi giây, đi rất chậm
-const AREA = [600, 1640]; // đi qua đi lại trong khoảng này
+// Số cân bằng của map, chỉnh trên design/chinh-so.html (nút "Thông số map"); mã đọc TUNE lúc chạy nên đổi là trận dùng ngay.
+export const TUNE = {
+  // Chariot Requiem: hiện ra, ru ngủ, tráo xác hai người
+  requiem: {
+    wait: 10000, // vào trận bao lâu thì hiện (ms)
+    rise: 1300, // trồi lên khỏi bóng (ms)
+    sleep: 4000, // hai người ngủ gục, tính cả lúc gượng dậy (ms)
+    soulFrom: 1500, // trong lúc ngủ: linh hồn rời xác (ms)
+    swapAt: 2950, // trong lúc ngủ: linh hồn tới xác kia, rồi gượng dậy (ms)
+    total: 45000, // từ lúc hiện tới lúc biến mất, tính cả trồi lên, ngủ và cảnh Diavolo (ms)
+    speed: 24, // đi bao nhiêu px mỗi giây
+    areaMin: 600, // đi qua đi lại từ chỗ này (px)
+    areaMax: 1640, // tới chỗ này (px)
+  },
+};
+const stayMs = () => TUNE.requiem.total - TUNE.requiem.rise - TUNE.requiem.sleep - END; // ở lại trong xác kia bao lâu
 const COLORS = [0x5aa8ff, 0xff5a5a]; // hồn người chơi XANH, ĐỎ
 const VEIL = 0x120a2a;
 
@@ -135,7 +143,7 @@ function drawSoul(g, from, to, k, color, bend, now) {
 
 // k của linh hồn đang bay, hoặc -1
 function soulK(s) {
-  if (s.phase === 'sleep' && s.t >= SOUL_FROM && s.t < SWAP_AT) return (s.t - SOUL_FROM) / (SWAP_AT - SOUL_FROM);
+  if (s.phase === 'sleep' && s.t >= TUNE.requiem.soulFrom && s.t < TUNE.requiem.swapAt) return (s.t - TUNE.requiem.soulFrom) / (TUNE.requiem.swapAt - TUNE.requiem.soulFrom);
   if (s.phase === 'erase' && s.t >= SOUL_BACK[0] && s.t < SOUL_BACK[1]) return (s.t - SOUL_BACK[0]) / (SOUL_BACK[1] - SOUL_BACK[0]);
   return -1;
 }
@@ -145,18 +153,19 @@ const swapNow = (r, s, text) => {
   r.scene.soulSwap(text);
 };
 // Trồi lên tới đâu là bước đi tới đó, đi suốt cả lúc hai người ngủ và tráo hồn; tới cảnh Diavolo thì đứng lại
-const upK = (s) => (s.phase === 'wait' || s.phase === 'gone' ? 0 : s.phase === 'rise' ? ease(s.t / RISE) : 1);
+const upK = (s) => (s.phase === 'wait' || s.phase === 'gone' ? 0 : s.phase === 'rise' ? ease(s.t / TUNE.requiem.rise) : 1);
 function wander(s, dt) {
   if (s.phase === 'erase') return;
-  const d = (SPEED * upK(s) * dt) / 1000;
+  const d = (TUNE.requiem.speed * upK(s) * dt) / 1000;
   s.step += d;
   s.x += s.dir * d;
-  if (s.x < AREA[0]) s.dir = 1;
-  if (s.x > AREA[1]) s.dir = -1;
+  if (s.x < TUNE.requiem.areaMin) s.dir = 1;
+  if (s.x > TUNE.requiem.areaMax) s.dir = -1;
 }
 const go = (s, phase) => Object.assign(s, { phase, t: 0 });
 
 export const requiem = {
+  tunes: { requiem: TUNE },
   init() {
     return { phase: 'wait', t: 0, x: 1100, dir: 1, step: 0, swapped: false };
   },
@@ -167,28 +176,28 @@ export const requiem = {
     s.t += dt;
     wander(s, dt);
     if (s.phase === 'wait') {
-      if (s.t < WAIT) return;
-      s.x = r.rand(...AREA);
+      if (s.t < TUNE.requiem.wait) return;
+      s.x = r.rand(TUNE.requiem.areaMin, TUNE.requiem.areaMax);
       s.dir = Math.random() < 0.5 ? 1 : -1;
       go(s, 'rise');
       scene.banner('CHARIOT REQUIEM', '#cfc6ff');
       sfx(scene, 'requiem_rise', s.x);
     } else if (s.phase === 'rise') {
-      if (s.t < RISE) return;
+      if (s.t < TUNE.requiem.rise) return;
       go(s, 'sleep');
       sfx(scene, 'sleep');
       for (const f of r.fighters) f.calm();
     } else if (s.phase === 'sleep') {
-      const down = s.t < SWAP_AT;
+      const down = s.t < TUNE.requiem.swapAt;
       if (!down && !s.swapped) swapNow(r, s, 'SWAPPED!');
-      if (s.t >= SLEEP) return go(s, 'stay');
+      if (s.t >= TUNE.requiem.sleep) return go(s, 'stay');
       for (const f of r.fighters) {
         f.mods.sleep = down ? 'limp' : 'wake'; // gục hẳn, rồi gượng dậy
-        f.mods.wake = clamp01((s.t - SWAP_AT) / (SLEEP - SWAP_AT));
+        f.mods.wake = clamp01((s.t - TUNE.requiem.swapAt) / (TUNE.requiem.sleep - TUNE.requiem.swapAt));
         f.iframeUntil = Math.max(f.iframeUntil, scene.now + 300);
       }
     } else if (s.phase === 'stay') {
-      if (s.t < STAY) return;
+      if (s.t < stayMs()) return;
       go(s, 'erase');
       for (const f of r.fighters) f.calm();
       eraseInit(r, s);
@@ -205,7 +214,7 @@ export const requiem = {
   skip: (s) => (s.phase === 'erase' ? eraseSkip(s) : null),
 
   back(g, r, s, now) {
-    const k = s.phase === 'sleep' ? Math.min(1, s.t / 500, (SLEEP - s.t) / 500) : 0;
+    const k = s.phase === 'sleep' ? Math.min(1, s.t / 500, (TUNE.requiem.sleep - s.t) / 500) : 0;
     if (k > 0) {
       g.fillStyle(VEIL, 0.5 * k); // cả Rome chìm vào giấc ngủ
       g.fillRect(-1200, -1600, r.w + 2400, 3200);

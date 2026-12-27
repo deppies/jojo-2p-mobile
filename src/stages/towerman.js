@@ -2,14 +2,14 @@
 // - Toyohiro ngồi chờ ở chân cột. Có người chơi trong cột thì hắn trèo dần lên sàn trên cùng (cột trống thì đứng nguyên tại chỗ, có người vào lại trèo tiếp),
 //   tới nơi thì bắn dây ra bờ đất rồi đu ra ngoài. Đánh hắn không có tác dụng gì.
 // - Từ lúc hắn ra được, Super Fly phải có người ở trong (s.armed): ai ra SAU CÙNG thì hoá thép
-//   từng bộ phận từ chân lên đầu (hình: src/steel.js), đủ STEEL_MS là kín cả người và chết.
+//   từng bộ phận từ chân lên đầu (hình: src/steel.js), đủ steel.ms là kín cả người và chết.
 //   Có người vào cột (người kia vào thay, hoặc chính người đó lùi lại kịp như trong truyện) thì thép tan.
 // - Đánh vào chân cột hay mặt sàn trong cột thì đòn dội lại sau 2 giây: towerecho.js.
 // - Một lúc sau hắn quay về cột, mọi thứ lặp lại từ đầu.
 import { drawStickNodes } from '../sticknodes.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { begin } from '../figures/core.js';
-import { echoAdvise, echoDraw, echoInit, echoUpdate } from './towerecho.js';
+import { TUNE as ECHO, echoAdvise, echoDraw, echoInit, echoUpdate } from './towerecho.js';
 import { sfx } from '../audio/sfx.js';
 
 // Kích thước cột, dùng chung với cảnh
@@ -19,20 +19,29 @@ export const NECK = -300;
 export const DECKS = [450, 265, 80]; // ba sàn trong thân cột
 export const half = (y) => (y > NECK ? 62 + ((y - NECK) / (FLOOR - NECK)) * 208 : 62 * Math.max(0, (y + 650) / (NECK + 650))); // nửa bề ngang ở độ cao y
 
-const WALK = 230; // px mỗi giây
-const CLIMB = 110;
-const REST = 400; // nghỉ ở mỗi sàn (ms)
-const WIND = 450; // lấy đà bắn dây
-const FLY = 350; // dây bay tới nơi
-const SLIDE = 1500; // đu ra tới bờ
-const HOP = 420; // buông dây nhảy lên mỏm đất
-const SIT = 500; // ngồi xuống, đứng dậy
-const STAY_OUT = 15000; // ở ngoài bao lâu rồi quay về
-const WAIT = 3000; // về tới nơi, bao lâu sau mới trèo tiếp
-const STEEL_MS = 5000; // hoá thép bao lâu thì chết
-const MELT_MS = 1200; // thép tan hết trong bấy lâu
-const SLOW = 0.75; // thép đầy thì chậm đi bấy nhiêu phần
-const EDGE = 22; // phải ra khỏi mép cột bấy nhiêu mới tính là ra (đứng ngay mép không bị chập chờn)
+// Số cân bằng của map, chỉnh trên design/chinh-so.html (nút "Thông số map"); mã đọc TUNE lúc chạy nên đổi là trận dùng ngay.
+export const TUNE = {
+  // Người trong cột: trèo lên, bắn dây đu ra bờ rồi quay về
+  man: {
+    walk: 230, // đi bộ, px mỗi giây
+    climb: 110, // trèo, px mỗi giây
+    rest: 400, // nghỉ ở mỗi sàn (ms)
+    wind: 450, // lấy đà bắn dây (ms)
+    fly: 350, // dây bay tới nơi (ms)
+    slide: 1500, // đu ra tới bờ (ms)
+    hop: 420, // buông dây nhảy lên mỏm đất (ms)
+    sit: 500, // ngồi xuống, đứng dậy (ms)
+    stayOut: 15000, // ở ngoài bao lâu rồi quay về (ms)
+    wait: 3000, // về tới nơi, bao lâu sau mới trèo tiếp (ms)
+  },
+  // Hoá thép: người bị nhốt mà ra khỏi cột
+  steel: {
+    ms: 5000, // hoá thép bao lâu thì chết (ms)
+    melt: 1200, // thép tan hết trong bấy lâu (ms)
+    slow: 0.75, // thép đầy thì chậm đi bấy nhiêu phần (0 tới 1)
+    edge: 22, // phải ra khỏi mép cột bấy nhiêu px mới tính là ra
+  },
+};
 const BANK = { y: 505, x: [170, 1990] }; // chỗ dây cắm trên hai bờ đất
 
 const D = Math.PI / 180;
@@ -134,15 +143,15 @@ function route(side) {
   const leg = (y, s) => CX + s * (half(y) - 26); // chỗ bám trên chân cột
   let [x, y] = [CX, FLOOR];
   const walkTo = (to) => {
-    out.push({ kind: 'walk', x0: x, y0: y, x1: to, y1: y, dir: Math.sign(to - x), ms: (Math.abs(to - x) / WALK) * 1000 });
+    out.push({ kind: 'walk', x0: x, y0: y, x1: to, y1: y, dir: Math.sign(to - x), ms: (Math.abs(to - x) / TUNE.man.walk) * 1000 });
     x = to;
   };
   DECKS.forEach((deck, i) => {
     const s = i % 2 ? -side : side;
     walkTo(leg(y, s));
-    out.push({ kind: 'climb', x0: x, y0: y, x1: leg(deck, s), y1: deck, dir: s, ms: ((y - deck) / CLIMB) * 1000 });
+    out.push({ kind: 'climb', x0: x, y0: y, x1: leg(deck, s), y1: deck, dir: s, ms: ((y - deck) / TUNE.man.climb) * 1000 });
     [x, y] = [leg(deck, s), deck];
-    out.push({ kind: 'rest', x0: x, y0: y, x1: x, y1: y, dir: -s, ms: REST });
+    out.push({ kind: 'rest', x0: x, y0: y, x1: x, y1: y, dir: -s, ms: TUNE.man.rest });
   });
   if (Math.sign(x - CX) !== side) walkTo(leg(y, side));
   routes[side] = { legs: out, ms: out.reduce((n, q) => n + q.ms, 0) };
@@ -173,7 +182,7 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 // ---------- Ai đang ở trong cột ----------
 const depth = (f) => half(Math.min(FLOOR, f.torso.position.y)) - Math.abs(f.x - CX); // cách mép bao xa (dương: ở trong)
-const isIn = (f, was) => f.torso.position.y > NECK && depth(f) > (was ? -EDGE : 0);
+const isIn = (f, was) => f.torso.position.y > NECK && depth(f) > (was ? -TUNE.steel.edge : 0);
 
 function steelStep(r, s, dt) {
   const { scene } = r;
@@ -190,8 +199,8 @@ function steelStep(r, s, dt) {
   s.in = now;
   r.fighters.forEach((f, i) => {
     const on = i === s.victim;
-    s.steel[i] = clamp01(s.steel[i] + (on ? dt / STEEL_MS : -dt / MELT_MS));
-    f.mods.speed *= 1 - SLOW * s.steel[i];
+    s.steel[i] = clamp01(s.steel[i] + (on ? dt / TUNE.steel.ms : -dt / TUNE.steel.melt));
+    f.mods.speed *= 1 - TUNE.steel.slow * s.steel[i];
     if (on && s.steel[i] >= 1) turnToSteel(scene, f);
   });
 }
@@ -224,12 +233,12 @@ function drawToyohiro(g, s, now) {
   const [a, b] = [cableFrom(side), cableTo(side)];
   if (s.phase === 'shoot') {
     const q = placeOn(side, 1e9);
-    const k = clamp01((s.t - WIND) / FLY);
+    const k = clamp01((s.t - TUNE.man.wind) / TUNE.man.fly);
     if (k > 0) drawCable(g, a, along(side, k), SAG * k);
-    return drawMan(g, shoot(side, clamp01((s.t - WIND + 90) / 90)), q.x - side * 16, q.y);
+    return drawMan(g, shoot(side, clamp01((s.t - TUNE.man.wind + 90) / 90)), q.x - side * 16, q.y);
   }
   if (s.phase === 'slide') {
-    const e = clamp01(s.t / SLIDE);
+    const e = clamp01(s.t / TUNE.man.slide);
     const p = along(side, (0.35 * e + 0.65 * e * e) * SLIDE_END);
     drawCable(g, a, b, SAG);
     return drawMan(g, hang(side, now), p.x, p.y);
@@ -240,18 +249,18 @@ function drawToyohiro(g, s, now) {
   const down = move(sit(-side, now), x, BANK.y - 8);
   const ease = (v) => { const k = clamp01(v); return k * k * (3 - 2 * k); };
   if (s.phase === 'out') {
-    const back = 1 - clamp01((s.t - HOP) / 500);
+    const back = 1 - clamp01((s.t - TUNE.man.hop) / 500);
     if (back > 0) drawCable(g, a, along(side, back), SAG * back); // dây thu về
-    if (s.t < HOP) {
-      const k = s.t / HOP;
+    if (s.t < TUNE.man.hop) {
+      const k = s.t / TUNE.man.hop;
       const p = along(side, SLIDE_END);
       const from = move(hang(side, now), p.x, p.y);
       const mid = move(leap(side), p.x + (x - p.x) * k, BANK.y - Math.sin(k * Math.PI) * 46);
       return drawStickNodes(g, k < 0.3 ? mix(from, mid, ease(k / 0.3)) : k > 0.75 ? mix(mid, move(stand(side, now), x, BANK.y), ease((k - 0.75) / 0.25)) : mid, 'toyohiro');
     }
-    return drawStickNodes(g, mix(up, down, ease((s.t - HOP - 200) / SIT)), 'toyohiro');
+    return drawStickNodes(g, mix(up, down, ease((s.t - TUNE.man.hop - 200) / TUNE.man.sit)), 'toyohiro');
   }
-  if (s.t < SIT) return drawStickNodes(g, mix(down, up, ease(s.t / SIT)), 'toyohiro');
+  if (s.t < TUNE.man.sit) return drawStickNodes(g, mix(down, up, ease(s.t / TUNE.man.sit)), 'toyohiro');
   if (held(s)) return drawMan(g, stand(-side, now), s.x, FLOOR);
   return drawMan(g, walk(-side, s.t / 95), s.x, groundAt(s));
 }
@@ -292,6 +301,7 @@ function drawTimer(g, f, k) {
 }
 
 export const towerman = {
+  tunes: { towerman: TUNE, towerecho: ECHO },
   init() {
     return { phase: 'in', side: Math.random() < 0.5 ? 1 : -1, u: 0, t: 0, wait: 0, idle: true, x: 0, in: [false, false], armed: false, victim: -1, steel: [0, 0], ...echoInit() };
   },
@@ -311,24 +321,24 @@ export const towerman = {
       if (!s.idle) s.u += dt;
       if (s.u >= ms) {
         Object.assign(s, { phase: 'shoot', t: 0 });
-        sfx(r.scene, 'cable_shoot', CX, { delay: WIND });
+        sfx(r.scene, 'cable_shoot', CX, { delay: TUNE.man.wind });
       }
     } else if (s.phase === 'shoot') {
       if (!any) Object.assign(s, { phase: 'in', u: ms - 1 }); // cột vừa trống: hắn không ra được nữa
-      else if (s.t >= WIND + FLY) {
+      else if (s.t >= TUNE.man.wind + TUNE.man.fly) {
         Object.assign(s, { phase: 'slide', t: 0, armed: true });
         sfx(r.scene, 'cable_slide', CX + s.side * 100);
         r.fighters.forEach((f, i) => s.in[i] && r.scene.popText(f, 'TRAPPED!', '#e3b8ff'));
       }
     } else if (s.phase === 'slide') {
-      if (s.t >= SLIDE) Object.assign(s, { phase: 'out', t: 0, x: seatX(s.side) });
+      if (s.t >= TUNE.man.slide) Object.assign(s, { phase: 'out', t: 0, x: seatX(s.side) });
     } else if (s.phase === 'out') {
-      if (s.t >= STAY_OUT && s.victim < 0) Object.assign(s, { phase: 'back', t: 0 });
-    } else if (s.t >= SIT && !held(s)) {
-      s.x -= (s.side * WALK * dt) / 1000;
+      if (s.t >= TUNE.man.stayOut && s.victim < 0) Object.assign(s, { phase: 'back', t: 0 });
+    } else if (s.t >= TUNE.man.sit && !held(s)) {
+      s.x -= (s.side * TUNE.man.walk * dt) / 1000;
       if (Math.abs(s.x - CX) < half(FLOOR)) s.armed = false; // hắn vào lại: ai cũng được ra
       if (!s.armed) s.victim = -1;
-      if ((s.x - CX) * s.side <= 0) Object.assign(s, { phase: 'in', u: 0, wait: WAIT, side: Math.random() < 0.5 ? 1 : -1 });
+      if ((s.x - CX) * s.side <= 0) Object.assign(s, { phase: 'in', u: 0, wait: TUNE.man.wait, side: Math.random() < 0.5 ? 1 : -1 });
     }
   },
 
@@ -346,7 +356,7 @@ export const towerman = {
   // Lúc hắn sắp thoát thì camera lùi ra cho thấy
   focusY(s) {
     if (s.phase === 'shoot') return 20;
-    return s.phase === 'slide' ? along(s.side, clamp01(s.t / SLIDE) * SLIDE_END).y + 60 : null;
+    return s.phase === 'slide' ? along(s.side, clamp01(s.t / TUNE.man.slide) * SLIDE_END).y + 60 : null;
   },
 
   // Máy: đang hoá thép thì chạy vào cột; đối thủ đang hoá thép thì đừng vào cứu; bị nhốt thì đừng ra

@@ -1,4 +1,4 @@
-// Chỉ chạy trong `npm run dev`: cho trang design/chinh-so.html đọc chú thích và ghi số vào khối TUNE của src/moves/<tên>.js.
+// Chỉ chạy trong `npm run dev`: cho trang design/chinh-so.html đọc chú thích và ghi số vào khối TUNE của src/moves/<tên>.js, src/rules.js (rules), src/stages/<tên>.js (map-<tên>).
 // GET  /__tune/info?file=ringo  -> { notes: { 'basic.damage': 'chú thích', ... }, values: { 'basic.damage': 10, ... } }
 // POST /__tune/save  { file: 'ringo', values: { 'basic.damage': 12 } } -> { ok, changed }
 // Chỉ thay đúng những con số được gửi lên, mọi chữ và chú thích khác trong file giữ nguyên.
@@ -77,7 +77,9 @@ export function scanTune(src) {
 
 const fileOf = (name) => {
   if (!/^[a-z0-9-]+$/.test(name || '')) return null;
-  const f = name === 'rules' ? path.resolve('src/rules.js') : path.join(MOVES, name + '.js'); // rules: luật chung
+  const f = name === 'rules' ? path.resolve('src/rules.js') // luật chung
+    : name.startsWith('map-') ? path.resolve('src/stages', name.slice(4) + '.js') // cơ chế map
+    : path.join(MOVES, name + '.js');
   return fs.existsSync(f) ? f : null;
 };
 

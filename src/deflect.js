@@ -37,7 +37,7 @@ export function deflectShots(scene, f, fist = null) {
   const from = fist && { x: f.x, y: fist.shoulder.y };
   let any = false;
   for (const p of scene.projectiles) {
-    if (p.dead || p.owner === f || p.pinned || p.harmless) continue;
+    if (p.dead || (p.owner === f && !p.rain) || p.pinned || p.harmless) continue;
     const at = fist ? onLine(f, p, from, fist, FIST) : punchedAt(f, p);
     if (!at) continue;
     any = true;
@@ -49,7 +49,9 @@ export function deflectShots(scene, f, fist = null) {
     scene.scraps.push({
       ...p, ...at, r: p.rFull || p.r, vx: Math.cos(a) * v, vy: bike ? -10 : Math.sin(a) * v,
       gravity: bike ? 0.8 : p.gravity, age: 0, dead: false, hung: false, boomAt: 0, drift: scene.stop ? 1 : 0,
+      live: !!scene.stop, // đánh bật lúc đang dừng: drawStop vẽ mỗi khung, giữ màu thật
     });
+    if (scene.stop) scene.stop.shots = true; // hình cũ của nó còn nằm trong lớp đứng yên: vẽ lại lớp đó
     barrageHit(scene, at, aim, colors, p.r > 30 ? 1.4 : 0.8);
     sfx(scene, 'deflect', at.x);
   }
@@ -87,5 +89,6 @@ export function driftScraps(scene) {
     p.x += (p.vx / v) * DRIFT * p.drift;
     p.y = Math.min(p.y + (p.vy / v) * DRIFT * p.drift, scene.terrain.h(p.x) - p.r);
     p.drift *= 0.85;
+    p.hung = p.drift < 0.3; // sắp đứng hẳn: hết vệt bay
   }
 }

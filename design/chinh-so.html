@@ -33,9 +33,14 @@
       .row.changed input { border-color: #ffb020; color: #ffd84a; }
       .row button { padding: 0; width: 18px; height: 18px; border: 0; background: none; color: #ffb020; cursor: pointer; visibility: hidden; }
       .row.changed button { visibility: visible; }
-      .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
-      .tabs button { flex: 1; background: #22273a; color: #c9cbd8; border: 1px solid #333a52; border-radius: 5px; padding: 4px 0; font: inherit; cursor: pointer; }
-      .tabs button.on { background: #ffd84a; color: #14081f; border-color: #ffd84a; font-weight: bold; }
+      .pop { position: fixed; bottom: 96px; width: 340px; max-height: 62vh; display: flex; flex-direction: column; background: #161925; border: 1px solid #ffd84a; border-radius: 8px; box-shadow: 0 10px 40px #000; z-index: 20; }
+      .pop[hidden] { display: none; }
+      #pop-rules { left: calc(clamp(210px, 19vw, 300px) + 12px); }
+      #pop-map { right: calc(clamp(210px, 19vw, 300px) + 12px); }
+      .popHead { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid #262a3a; color: #ffd84a; font-size: 14px; cursor: move; touch-action: none; user-select: none; }
+      .popHead .close { background: none; border: 0; color: #c9cbd8; font: inherit; cursor: pointer; padding: 2px 6px; }
+      .popHead .close:hover { color: #fff; }
+      .popBody { overflow-y: auto; min-height: 0; padding: 0 10px 12px; }
       .empty { color: #8a8da0; margin-top: 10px; line-height: 1.4; }
       #bar { grid-column: 1 / 4; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; background: #1b1f2e; border-top: 1px solid #2b3045; }
       #bar .sep { width: 1px; height: 22px; background: #333a52; margin: 0 4px; }
@@ -70,6 +75,8 @@
       <div id="game"></div>
       <div class="side right" id="p2"></div>
       <div id="bar"></div>
+      <div class="pop" id="pop-rules" hidden></div>
+      <div class="pop" id="pop-map" hidden></div>
     </div>
     <script type="module" src="./chinh-so.js"></script>
   </body>

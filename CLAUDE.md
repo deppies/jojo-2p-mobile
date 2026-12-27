@@ -25,6 +25,8 @@ Xem tất cả hình một lượt: design/tat-ca.html. Trang xem tự tìm file
 Chariot Requiem (stick/requiem.js, chỉ đi trên map Colosseum, luôn cầm Mũi tên).
 Diavolo + King Crimson (stick/diavolo.js, nhân vật phụ trên map Colosseum, cảnh kết ở src/stages/timeerase.js).
 Van Gogh, Pinocchio, đàn dê và sói, dàn nhân vật truyện (stick/vangogh.js, pinocchio.js, beasts.js, fablecast.js; chỉ trên map Bohemian Rhapsody).
+Gyro chở Lucy trên Valkyrie, Johnny trên Slow Dancer (stick/gyro.js, johnny.js, khung ngựa chung horse.js; nhân vật phụ, chỉ trên map Philadelphia Seaside).
+  Hình của Gyro, Lucy, Johnny và hai con ngựa chỉ là TẠM THỜI (người dùng chốt 2026-12-27): đừng tự vẽ lại; khi người dùng bảo làm ngoại hình cho họ thì vẽ mới rồi thay vào map này.
 Jonathan, Dio Phần 1 (dio1.js), Johngalli A. + Manhattan Transfer đã vẽ, CHƯA nối. Hình cũ (part*.js, đồ vật trong props.js) đã xoá 2026-12-22, còn trong lịch sử git.
 Nhiều session vẽ cùng lúc: mỗi session một nhân vật, chỉ sửa file của nhân vật đó, KHÔNG sửa stick/common.js, core.js hay trang xem; cần thêm đồ nghề thì viết ngay trong file của mình.
 Lúc vẽ: mở trang ảnh gốc và trang xem bản vẽ ở khung bên phải cho người dùng theo dõi; vẽ xong đặt cạnh ảnh gốc soát ít nhất một lần rồi mới gửi.
@@ -65,9 +67,9 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 
 ## Bản 1.0 (người dùng chốt 2026-12-20)
 - 6 nhân vật (người dùng chốt 2026-12-26): Westwood, Sale, Ringo, Jotaro, DIO, Josuke Phần 4. Jonathan, Dio Phần 1 để sau 1.0 (Secco đã bỏ 2026-12-22). Nghĩa các từ: GLOSSARY.md.
-- CLASSIC + 5 map, làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.
+- CLASSIC + 6 map, làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.
   Người chơi tự chọn map, có ô RANDOM; Settings có nút tắt cơ chế; KHÔNG có Mũi tên Stand. Số liệu map đặt tạm, người dùng chơi thử rồi chỉnh.
-  - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), Bohemian Rhapsody (đã làm), cầu trên sông Nile: ý tưởng từng map ở design/chi-tiet/map.md.
+  - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), Bohemian Rhapsody (đã làm), Cairo Bridge, cầu trên sông Nile (đã làm, chờ chơi thử), Philadelphia Seaside (đã làm, chờ chơi thử): ý tưởng từng map ở design/chi-tiet/map.md.
 - Chiêu tối thượng cho cả 6 người, làm sau cùng: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
 - Một trận một hiệp. Chiêu đặc biệt chọn bằng nút đổi chiêu (không còn bốc ngẫu nhiên).
 - Âm thanh: mọi tiếng cắt từ file người dùng đưa (đổi 2026-12-25, không tự tạo bằng mã nữa), dùng cả web lẫn Android.
@@ -90,9 +92,10 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Bẫy của Kinetic Punch vô hình nên KHÔNG có tiếng riêng lúc đặt, để không lộ chỗ.
 
 ## Màn đấu (stage)
-- Hiện có: CLASSIC (phẳng, không cơ chế), CAPE CANAVERAL, SUPER FLY, COLOSSEUM và BOHEMIAN RHAPSODY. Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
+- Hiện có: CLASSIC (phẳng, không cơ chế), CAPE CANAVERAL, SUPER FLY, COLOSSEUM, BOHEMIAN RHAPSODY, CAIRO BRIDGE và PHILADELPHIA SEASIDE. Chọn nhân vật xong thì sang màn chọn map (src/StageScene.js), có ô RANDOM; Settings có GIMMICKS ON/OFF để tắt cơ chế. 11 map cũ đã bỏ, còn trong lịch sử git.
 - Chi tiết map (ý tưởng 5 map của bản 1.0, Cape Canaveral, địa hình, cơ chế, cách vẽ nền): design/chi-tiet/map.md. BẮT BUỘC đọc TRƯỚC khi làm hay sửa map, cơ chế map, địa hình.
-- Làm nhân vật mới, thêm hay sửa chiêu: BẮT BUỘC làm cho cột Super Fly phản lại được đòn đó (src/stages/towerecho.js) và thử trong trận. Cách làm: mục Super Fly trong design/chi-tiet/map.md. Đòn tay kiểu mới còn phải thêm vào strikes() trong src/stages/fables.js (map Bohemian Rhapsody).
+- Làm hay sửa hình map nào cũng phải kiểm tra kĩ (người dùng chốt 2026-12-27, sau khi thấy map Philadelphia trống phần dưới): TRƯỚC KHI báo xong, tự xem ảnh chụp trong trận ở đủ các vị trí trong mục "Soát map trước khi báo xong" của design/chi-tiet/map.md, không chỉ chỗ hai người đứng lúc vào trận. Việc này KHÔNG đợi người dùng bảo test.
+- Làm nhân vật mới, thêm hay sửa chiêu: BẮT BUỘC làm cho cột Super Fly phản lại được đòn đó (src/stages/towerecho.js) và thử trong trận. Cách làm: mục Super Fly trong design/chi-tiet/map.md. Đòn tay kiểu mới còn phải thêm vào strikes() trong src/stages/fables.js (map Bohemian Rhapsody), và catchBlows, catchShots trong src/stages/lovetrain.js (map Philadelphia Seaside); chiêu sinh ra sinh vật sống thì thêm vào LIVING ở file đó.
 - Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.
 - Không có Mũi tên Stand (đã bỏ khỏi mã).
 - Trong trận dùng scene.now (đứng yên khi tạm dừng, khựng, ngưng đọng thời gian), không dùng this.time.now.
@@ -109,9 +112,10 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
     Hướng vừa thả giữ cho đòn đó input.aimKeep ms (src/rules.js). Mỗi nhân vật một chiêu riêng, hồi khoảng 2–3 giây (TUNE.basic trong src/moves/<tên>.js); vòng vàng quanh joystick là đang hồi. Không có chuỗi đòn.
   - Nút chiêu (nút ✊, KHÔNG hiện số chiêu; chiêu đang chọn xem ở ô dưới tên): bấm là tung chiêu đặc biệt đang chọn, theo hướng đang đẩy joystick; không đẩy thì ra thẳng theo hướng mặt. KHÔNG có tự nhắm (aim assist, người dùng bỏ 2026-12-22) cho đánh thường lẫn chiêu đặc biệt: đang ngắm súng không tự xoay theo đối thủ; máy tự đưa hướng joystick như người chơi (ComAI.read). Đang bận thì nhớ 0,18 giây (input.buffer).
     Ngoại lệ (bản chất chiêu): thiên thạch chỉ chọn được hướng nó tới, luôn bay về Westwood; phát bắn trả True Man's World của Ringo tự nhắm; Tap Shot của Sale tự nhắm; nội tại của Sale tự gõ vật bị ghim về hướng đối thủ.
+    Một ô có thể có hai chiêu, bấm hay GIỮ nút (src/holdkey.js; ô có bản giữ thì chiêu bấm ra lúc thả): ô 1 của Jotaro giữ là Judge, ô 2 của DIO giữ là Muda Knife, ô 4 của Giorno giữ là Self Heal.
   - Nút đổi chiêu ⇄ (trên joystick): bấm là đổi sang chiêu kế tiếp theo thứ tự 1 → 2 → 3 → ... → 1. Đổi được cả lúc đang choáng, khựng, bị đánh bay, bị khoá (người dùng chốt 2026-12-24). Mỗi nhân vật số chiêu khác nhau (thứ tự = thứ tự specials trong src/moves/<tên>.js).
   - Ô chiêu 1 2 3... dưới tên (drawSlots trong GameScene.js): viền trắng là chiêu đang chọn, vàng là dùng được, tối là đang hồi. KHÔNG còn chữ "Special:" hay thanh tích tụ, KHÔNG bốc chiêu ngẫu nhiên.
-  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Jotaro 8, 8, 8, 45 giây; DIO 8, 12, 5, 45 giây; Josuke 8, 12, 8 (tính từ lần bấm 2), 15 giây (tính từ lúc hết xe); Giorno 8, 6 (tính từ lúc rễ mất), 5 (tính từ lúc ếch chết), 12 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
+  - Hồi chiêu: mỗi chiêu có số hồi riêng, là cooldown trong TUNE của chiêu đó (đa số 8 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Jotaro 8 (Judge 14), 8, 8, 45 giây; DIO 8, 12, 5, 45 giây; Josuke 8, 12, 8 (tính từ lần bấm 2), 15 giây (tính từ lúc hết xe); Giorno 8, 6 (tính từ lúc rễ mất), 5 (tính từ lúc ếch chết), 12 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung; chiêu mới BẮT BUỘC có cooldown (thiếu thì dùng special.cooldown trong src/rules.js), chỉ theo thời gian, đánh thường trúng KHÔNG rút hồi. Fighter: slot, readyAts[], special là getter của chiêu đang chọn.
   - Chiêu tối thượng (ultimate): chỉ dùng được khi đạt điều kiện đặc biệt. Điều kiện và cách hiện trong ô chiêu chưa chốt.
   - Không có nút nhảy riêng. Nút to, trong suốt, hai người bấm cùng lúc không bị kẹt.
 - Người chơi tự chỉnh được (SETTINGS → CONTROLS, lưu trong máy, src/settings.js): chỗ và cỡ joystick, nút (src/LayoutScene.js, bố cục riêng cho 1 người và 2 người), phím bàn phím (src/KeysScene.js). Thêm nút hay phím mới thì phải thêm vào TOUCH / ACTIONS trong settings.js và hai màn này; đừng viết cứng tên phím trong chữ hiển thị (dùng keyName).
@@ -174,7 +178,9 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   - Làm xong chiêu thì thử trên design/chinh-so.html: tự cầm nhân vật tung chiêu đó (bật No cooldown để thử liền), bật Tầm đánh, dừng và chạy từng khung để soát ba phần lấy đà, ra đòn, thu về và tầm trúng; đổi thử vài số trong TUNE xem trận có đổi theo không.
   - Đổi cách chạy trận (vòng lặp, scene, camera, phím) thì thử lại trang chỉnh số: Dừng, +1 khung, tốc độ, Hộp va chạm, Tầm đánh, Lưu vào file (có bảng xác nhận).
   - Luật chung cho mọi nhân vật (máu, va đập, chạy nhảy, giữ joystick/nút, hồi chiêu đặc biệt, trúng đòn) nằm trong khối TUNE của src/rules.js, cùng cách viết như trên;
-    trang chỉnh số có thẻ "Luật chung" ở mỗi bên. Thêm luật chung mới có số thì đặt vào đây, đọc qua TUNE lúc chạy, không viết hằng số trong Fighter.js.
+    trang chỉnh số mở bằng nút "Luật chung" ở thanh dưới. Thêm luật chung mới có số thì đặt vào đây, đọc qua TUNE lúc chạy, không viết hằng số trong Fighter.js.
+  - Số cân bằng của cơ chế map (người dùng yêu cầu 2026-12-27) nằm trong khối TUNE đầu file cơ chế (src/stages/<tên>.js), cùng cách viết như trên: số luôn nằm trong một nhóm, không dùng mảng (tách thành ...Min, ...Max).
+    Khai `tunes: { <tên file>: TUNE }` trong gimmick thì nút "Thông số map" trên trang chỉnh số tự hiện; map mới BẮT BUỘC có.
 - Theo dõi tiến độ (người dùng chốt 2026-12-26): file là bản chính, hai bảng Trello được chép từ file bằng `npm run trello` (tools/trello.mjs). KHÔNG sửa Trello bằng kết nối Trello (tốn token, lệch với file).
   - Việc lớn, ý tưởng, thứ đã xong: design/tien-do.md. Việc cần sửa: design/can-sua.md. Cần test: design/can-test.md. Bắt đầu, làm xong hay có ý tưởng mới thì sửa file ngay trong lần làm đó.
   - Thấy có gì cần thêm hay sửa trên Trello (việc mới, lỗi, ý tưởng, mục test, ảnh thẻ) thì cứ ghi vào file rồi tự chạy `npm run trello`, không phải hỏi (người dùng đổi lại 2026-12-26). Gộp chạy một lần cuối việc; không có gì đáng thêm thì thôi. Báo người dùng đã thêm gì. Script in ra những gì người dùng đã sửa trên Trello thì báo người dùng, họ đồng ý mới ghi vào file, ghi xong chạy `npm run trello -- --xong`. RIÊNG lỗi người dùng thêm trên Trello thì sửa luôn, không phải hỏi (người dùng chốt 2026-12-26); sửa xong ghi cái cần thử vào design/can-test.md.

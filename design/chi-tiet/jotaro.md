@@ -54,6 +54,13 @@ Máy đấu máy trên CLASSIC 2026-12-24, sau khi nâng máy (thắng – thua 
 Các cặp khác: Sale – Ringo và Westwood – Ringo xem chi-tiet/ringo.md, Sale – Westwood 24 – 16. Trước khi nâng máy (50 trận): Jotaro thắng Sale 43 – 7, Ringo 36 – 11 – 3, Westwood 33 – 17.
 Chưa chỉnh số của Jotaro, chờ người dùng quyết.
 
+## Judge (người dùng yêu cầu trên Trello 2026-12-26)
+Giữ nút ở ô 1. Người dùng nêu: Star Platinum lao tới một đoạn rồi tóm cổ, trúng thì một tay giữ, một tay đấm liên hoàn, Jotaro nói "the one to judge... is my Stand" rồi đấm mạnh; không phá được nhưng hơi chậm.
+Lấy từ trận với Kakyoin (chương 119): Star Platinum bóp cổ Hierophant Green, đấm liên tục rồi kết bằng cú móc mạnh.
+Claude tự chọn: tên Judge, giữ nút 0,26 giây, lấy đà 0,55 giây, tầm 330, 55 sát thương (2 + 14 cú 2 + 25), hồi 14 giây chung ô 1, hụt thì hở 0,7 giây. "Không phá được" = từ lúc lấy đà tới cú đấm cuối vẫn mất máu nhưng không bị cắt, không bị túm; hết máu thì vẫn thua. Loạt đấm không kết liễu, để dành cho cú cuối. Đối thủ đang bị nhốt trong tường, bị ghim cứng hay đang là sói thì không tóm mà ăn luôn cú đấm mạnh. Map xoay (Cape Canaveral) thì buông ra.
+Máy: chờ đối thủ hở (`openFor`) rồi mới chộp, hợp tính lạnh, đợi sơ hở; lâu lâu liều chộp người đang đứng ngoài tầm đấm. Người khác thấy Star Platinum lấy đà thì chạy khỏi tầm.
+Super Fly: cú lao tới dội như cú đấm; lúc đang giữ cổ thì không dội.
+
 ## Máy: tính cách (2026-12-26)
 Lạnh, đọc đối thủ: ít đổi ý, chờ họ đánh hụt là phạt, áp sát dồn đòn, để dành dừng thời gian.
 Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/jotaro.js.

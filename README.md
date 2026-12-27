@@ -3,7 +3,7 @@
 Game đối kháng người que 2D, vật lý ragdoll, lấy cảm hứng từ JoJo's Bizarre Adventure. Hai người chơi trên cùng một điện thoại hoặc máy tính, đấu với máy, hoặc ngồi xem hai máy tự đấu.
 
 - **7 nhân vật**, mỗi người một Stand và bộ chiêu riêng: Viviano Westwood, Sale, Ringo Roadagain, Jotaro, DIO, Josuke (Phần 4), Giorno.
-- **5 map**: Classic, Cape Canaveral, Super Fly, Colosseum, Bohemian Rhapsody.
+- **7 map**: Classic, Cape Canaveral, Super Fly, Colosseum, Bohemian Rhapsody, Cairo Bridge, Philadelphia Seaside.
 
 ## Link
 

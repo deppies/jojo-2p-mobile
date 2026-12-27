@@ -4,6 +4,7 @@ const M = Phaser.Physics.Matter.Matter;
 
 export const PIT = 1100; // độ cao "không có đất" (vực)
 export const FALL_Y = 900; // rơi quá đây là rớt khỏi màn
+const THIN = 60; // bục mỏng tới bấy nhiêu (đỉnh cột đèn, mái hiên, gờ tường) thì vật bay xuyên qua, dày hơn là vật đặc, chặn vật bay
 const SINK = 3; // thân vật lý thấp hơn mặt đất vẽ một chút: chân đứng bằng hàm đỡ mềm trong Fighter nên không vấp mép
 
 // Địa hình của một màn:
@@ -62,6 +63,23 @@ export default class Terrain {
       if (!best || p.y < best.y) best = p;
     }
     return best;
+  }
+
+  // Vật đặc (xe, tường đá, nhà kho...): bề dày thick khai báo trong plats của map
+  isSolid(p) {
+    return p.active && (p.thick || 0) > THIN;
+  }
+
+  // Vật bay đi từ (ax, ay) tới (bx, by) có chạm mặt trên của vật đặc nào không: chỗ chạm { x, y }, không thì null
+  solidHit(ax, ay, bx, by) {
+    let hit = null;
+    for (const p of this.plats) {
+      if (!this.isSolid(p) || ay > p.y === by > p.y) continue;
+      const k = (p.y - ay) / (by - ay);
+      const x = ax + (bx - ax) * k;
+      if (Math.abs(x - p.x) < p.w / 2 && (!hit || k < hit.k)) hit = { x, y: p.y, k };
+    }
+    return hit;
   }
 
   topUnder(f, x, y, vy = 0) {

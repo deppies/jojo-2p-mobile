@@ -1,5 +1,5 @@
 // Luật chung cho mọi nhân vật (máu, chạy nhảy, trúng đòn...). Số riêng từng nhân vật nằm ở src/moves/<tên>.js.
-// Trang design/chinh-so.html (thẻ "Luật chung") đọc và ghi thẳng khối này; mã đọc TUNE lúc chạy nên đổi là trận dùng ngay.
+// Trang design/chinh-so.html (nút "Luật chung") đọc và ghi thẳng khối này; mã đọc TUNE lúc chạy nên đổi là trận dùng ngay.
 export const TUNE = {
   // Máu và va đập
   life: {

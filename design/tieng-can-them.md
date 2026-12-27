@@ -2,7 +2,7 @@
 
 <!-- File này do tools/sound-list.js tự viết, đừng sửa tay: chạy lại là mất. -->
 
-**Đã có tiếng: 125/196** (nhóm nên thêm trước: 7/13)
+**Đã có tiếng: 132/208** (nhóm nên thêm trước: 7/13)
 
 - ✅ **Đã có**: có file thật trong `src/audio/files/`, game đang dùng file đó.
 - ♻️ **Dùng lại**: chưa có file riêng, đang mượn file của tiếng khác; bỏ file riêng vào là tự thay.
@@ -32,7 +32,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `ora.mp3` | ORA: mỗi cú trong Ora Ora Rush | 0,19 giây | MỘT tiếng ORA thật ngắn, mỗi cú đấm phát một lần |
 | ⬜ Chưa có | `ora_big.mp3` | ORAAA!: cú đấm nặng, cú cuối của Ora Ora Rush | 0,9 giây | một tiếng ORAAA! kéo dài |
 | ⬜ Chưa có | `muda.mp3` | MUDA: mỗi cú trong Muda Muda Rush | 0,19 giây | MỘT tiếng MUDA thật ngắn, mỗi cú đấm phát một lần |
-| ✅ Đã có | `muda_big.mp3` | MUDAAA!: cú đấm nặng, Donut, cú cuối của Muda Muda Rush | 0,95 giây | một tiếng MUDAAA! kéo dài |
+| ✅ Đã có | `muda_big.mp3` | MUDAAA!: cú đấm nặng, cú cuối của Muda Muda Rush | 0,95 giây | một tiếng MUDAAA! kéo dài |
 | ⬜ Chưa có | `dora.mp3` | DORA: mỗi cú trong Dorarara Rush | 0,19 giây | MỘT tiếng DORA thật ngắn, mỗi cú đấm phát một lần |
 | ✅ Đã có | `dora_big.mp3` | DORAAA!: cú đấm nặng, cú cuối của Dorarara Rush | 0,43 giây | một tiếng DORAAA! kéo dài |
 | ✅ Đã có | `stand_out.mp3` | Stand hiện ra | 0,9 giây | tiếng Stand hiện ra |
@@ -166,7 +166,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `meteor_boom.mp3` | thiên thạch đâm xuống đất | 3,67 giây |
 | ✅ Đã có | `meteor_melt.mp3` | thiên thạch tan sát người gọi | 1,4 giây |
 
-## Jotaro (4/6)
+## Jotaro (7/8)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -174,10 +174,12 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `stop_cast_jotaro.mp3` | hô gọi Stand lúc lấy đà dừng thời gian | 1,36 giây |
 | ✅ Đã có | `finger.mp3` | Star Finger vươn ra | 0,98 giây |
 | ✅ Đã có | `finger_wind.mp3` | Jotaro hô Star Finger! | 1,93 giây |
-| ⬜ Chưa có | `inhale.mp3` | Inhale: gió hút vào | 2 giây, lặp |
-| ✅ Đã có | `inhale_in.mp3` | Inhale lấy hơi | 0,99 giây |
+| ✅ Đã có | `inhale.mp3` | Inhale: tiếng hút gió, từ lúc lấy hơi | 2,38 giây |
+| ✅ Đã có | `judge_rush.mp3` | Judge: một tay giữ cổ, một tay đấm liên hoàn | 2,39 giây |
+| ✅ Đã có | `judge_line.mp3` | Judge: Jotaro nói "sabaku no wa... ore no Stand da" | 3,5 giây |
+| ✅ Đã có | `judge_punch.mp3` | Judge: cú đấm mạnh cuối | 1,36 giây |
 
-## DIO (11/11)
+## DIO (14/14)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -185,11 +187,14 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `stop_call_dio.mp3` | DIO hô câu thứ hai, lúc thời gian vừa dừng | 1,67 giây |
 | ✅ Đã có | `stop_cast_dio.mp3` | DIO hô The World lúc lấy đà dừng thời gian | 1,5 giây |
 | ✅ Đã có | `donut_fly.mp3` | Donut: The World bay ra sau lưng | 0,5 giây |
-| ✅ Đã có | `donut_hit.mp3` | Donut: đấm thủng bụng | 1,1 giây |
-| ✅ Đã có | `donut_pull.mp3` | Donut: rụt tay ra | 0,5 giây |
+| ✅ Đã có | `donut_call.mp3` | Donut: DIO nói "kore ga The World da" | 2,18 giây |
+| ✅ Đã có | `donut_hit.mp3` | Donut: đấm thủng bụng rồi rụt tay ra | 1,31 giây |
+| ✅ Đã có | `donut_burst.mp3` | Donut: hết dừng thời gian, đòn phát huy tác dụng | 1,03 giây |
 | ♻️ Dùng lại stand_hit | `donut_break.mp3` | Donut bị phá, The World tan biến | 0,8 giây |
 | ✅ Đã có | `knife_ready.mp3` | rút dao | 0,8 giây |
 | ✅ Đã có | `knife_throw.mp3` | ném một lượt dao | 0,7 giây |
+| ✅ Đã có | `muda_knife.mp3` | Muda Knife: DIO hô MUDA liền một mạch tới lúc ném | 3,72 giây |
+| ✅ Đã có | `muda_knife_hit.mp3` | Muda Knife trúng | 1,28 giây |
 | ✅ Đã có | `knife_stick.mp3` | dao cắm vào đất, tường | 0,6 giây |
 | ✅ Đã có | `blink.mp3` | Blink: thoắt biến mất | 1,2 giây |
 
@@ -220,11 +225,12 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `bike_join.mp3` | ghép xe lại lúc chạm đất, rồ ga | 0,69 giây |
 | ✅ Đã có | `bike_bail.mp3` | Josuke bỏ xe cho nó tự lao đi | 2 giây |
 
-## Giorno (7/13)
+## Giorno (8/14)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ⬜ Chưa có | `stand_out_giorno.mp3` | Gold Experience hiện ra | 0,8 giây |
+| ✅ Đã có | `gold_call.mp3` | Giorno gọi "Gold Experience!": Root Surge, Life Giver, Self Heal | 1,77 giây |
 | ♻️ Dùng lại punch_swing | `root_wind.mp3` | Root Surge: Gold Experience cúi xuống chạm đất | 0,4 giây |
 | ✅ Đã có | `root_grow.mp3` | Root Surge: rễ cây trồi lên, lao trên mặt đất | 1,72 giây |
 | ⬜ Chưa có | `root_hit.mp3` | Root Surge: rễ quật trúng người | 0,8 giây |
@@ -257,13 +263,19 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `win.mp3` | chữ WINS! hiện ra | 5 giây |
 | ⬜ Chưa có | `banner.mp3` | chữ báo cơ chế của map | 2,6 giây |
 
-## Map (4/34)
+## Map (4/40)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ⬜ Chưa có | `amb_canaveral.mp3` | nền Cape Canaveral: gió, sóng biển xa | 7 giây, lặp |
 | ⬜ Chưa có | `amb_superfly.mp3` | nền Super Fly: gió rít qua khung thép | 6 giây, lặp |
 | ⬜ Chưa có | `amb_colosseum.mp3` | nền Colosseum: gió trầm trong hầm đá | 6 giây, lặp |
+| ⬜ Chưa có | `amb_cairo.mp3` | nền CAIRO BRIDGE: gió đêm, nước sông, thành phố xa | 6 giây, lặp |
+| ⬜ Chưa có | `amb_philadelphia.mp3` | nền PHILADELPHIA SEASIDE: gió biển, sóng xa | 6 giây, lặp |
+| ⬜ Chưa có | `love_rise.mp3` | vách sáng Love Train dựng lên quanh Gyro | 1,2 giây |
+| ⬜ Chưa có | `love_wall.mp3` | khoang sáng đóng kín | 0,8 giây |
+| ⬜ Chưa có | `love_shift.mp3` | đòn chạm vách sáng, chuyển sang người khác | 0,9 giây |
+| ⬜ Chưa có | `love_fade.mp3` | vách sáng tắt | 0,8 giây |
 | ⬜ Chưa có | `amb_bohemian.mp3` | nền Bohemian Rhapsody: phố xá xa xa | 6 giây, lặp |
 | ⬜ Chưa có | `gravity_warn.mp3` | C-MOON giơ tay, sắp đổi trọng lực | 2 giây |
 | ⬜ Chưa có | `gravity_turn.mp3` | trọng lực đổi chiều, cả map xoay | 4,4 giây |

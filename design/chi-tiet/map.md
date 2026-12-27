@@ -64,9 +64,63 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 - Móc nối trong trận: f.mods.wolf (bỏ chiêu), f.wolf (vẽ thành sói), f.mods.lean / low / hand { x, y, arm } / face (cúi, khuỵu gối, giữ một tay, giữ hướng mặt; tay bị giữ thì gunArm và cú đấm tự đổi sang tay kia); Kinetic Punch trúng nhân vật của map thì không đặt bẫy (struck); advise trả về must (máy phải tránh), hit (hướng để máy đánh nhân vật của map).
 - Chiêu mới: đạn tạo bằng spawnProjectile tự giết được nhân vật của map; đòn tay hay đòn Stand kiểu mới phải thêm vào strikes() trong fables.js.
 
+## Cầu trên sông Nile (đã làm, chờ người dùng chơi thử)
+- Cảnh ở src/stages/cairo.js. Rộng 4800, gấp đôi các map khác. Người dùng bỏ hết xe 2026-12-26, "làm giống gốc": cầu phẳng, chỉ có mặt đường, lan can, đèn lồng sáu cạnh, trụ tháp đá ở hai đầu; KHÔNG có chỗ đứng cao.
+- Map dài quá 4096 (cỡ ảnh nhiều điện thoại nhận được) thì khai báo cuts: [x], cảnh gần cắt làm hai ảnh; chọn x ở chỗ trống, không có quầng sáng. Hai người ở hai đầu cầu thì máy quay lùi tới khi thấy cả cầu.
+- Ghi chú đối chiếu: design/ghi-chu/cau-nile.md. Người dùng đã chốt 2026-12-26:
+  - Cảnh theo ANIME tập 48 (đổi 2026-12-26, trước đó theo All-Star Battle R): trời nâu xám, trăng trắng xanh, mây rách tím và ô liu, đèn lồng sáu cạnh, chỉ vài đèn có bướm đêm (người dùng yêu cầu), không có đám cháy.
+  - Mặt cầu phẳng, không có chỗ đứng cao. Không rơi xuống sông được.
+  - Thời gian tự dừng, dao tự hiện ra rơi từ trên trời; không thấy DIO hay ai ném. Không báo trước lúc sắp dừng.
+  - Lúc map dừng thời gian, ai có chiêu dừng thời gian đã hồi thì bấm được để cử động, tốn lượt hồi như thường. Được đủ thời gian của chiêu: map hết dừng thì đối thủ vẫn bị dừng tiếp, dao vẫn treo.
+  - Tên trong game: CAIRO BRIDGE. Map dừng 2 giây, cách nhau ngẫu nhiên 15–35 giây. Hình như chiêu của người chơi: sóng đảo màu, cảnh xanh xám, vệt khí.
+  - Mỗi cụm khoảng 30 dao, mỗi con 3–5 sát thương, ở chỗ bất kỳ trên cầu (không nhắm người chơi), treo ngay trên đầu, hết dừng là rơi trúng gần như lập tức. Dao cắm xuống mặt cầu.
+  - Thả NHIỀU cụm một lần (người dùng chọn 2026-12-26 vì cầu dài gấp đôi): 5 cụm, mỗi cụm 30 dao rộng 200 (số 5 đặt tạm). Độ cao treo tính từ MẶT CẦU. Sóng đảo màu bung ra từ giữa cầu.
+- Tự đặt theo luật sẵn có, đã báo người dùng: dao đang treo không gây sát thương, ai còn cử động thì đấm văng được; người chơi tự dừng thời gian thì đồng hồ map đứng; Ringo tua được cả dao và đồng hồ map; máy có chiêu dừng thời gian biết bấm lúc map dừng, máy nào cũng biết chạy khỏi cụm dao; tắt GIMMICKS thì chỉ còn cảnh; dùng lại tiếng sẵn có, không giọng hô.
+
+- Mã: src/stages/kniferain.js (số ở khối TUNE đầu file). Tới giờ thì đặt s.due, stepStop trong src/timestop.js dừng thời gian (scene.stop.map), sóng xong gọi gimmick.rain thả dao.
+  Dao là vật bay thường có rain: true, nên đấm văng, ghim, tua dùng luật sẵn có; Sale ghim được thì dao thành của Sale. Dao trúng ai cũng được: chủ trên giấy tờ là người đứng xa dao hơn (rainOwner).
+
+## Bờ biển Philadelphia (đã duyệt cảnh và hình 2026-12-26; cơ chế đã làm, chờ chơi thử)
+- Trận Gyro đấu Funny Valentine. Ghi chú đối chiếu: design/ghi-chu/philadelphia.md. Người dùng đã chốt 2026-12-26:
+  - Màu theo manga: trời cam, đất nâu vàng, nước xanh nhạt bọt trắng.
+  - Cơ chế chính: vách sáng Love Train (luật ở dưới).
+  - Nước chỉ là cảnh, không tác dụng lên người chơi. Mặt đất phẳng, không có chỗ đứng cao.
+  - Thêm vào bản 1.0, thành map thứ 6 ngoài CLASSIC.
+  - Tên trong game: PHILADELPHIA SEASIDE. Rộng 4800 như CAIRO BRIDGE.
+  - Gyro cưỡi Valkyrie chở Lucy chạy ngang map. KHÔNG có Valentine.
+    Lúc chạy: chỉ có những vách sáng nhỏ hiện dưới chân, đứng lại khoảng 5 giây rồi mờ dần, thành một dải tia vàng cam liền nhau như manga màu (người dùng yêu cầu 2026-12-27; số `small`, vẽ ở `trail`). Cứ một lúc thì ngựa dừng, vách to dựng lên tại chỗ đang đứng, một lúc sau tắt rồi chạy tiếp.
+  - Vách to dựng thành MỘT khoang kín quanh Gyro (gồm bao nhiêu vách sáng cũng được, người dùng chốt), cao kín màn hình, không nhảy qua được, đứng yên một chỗ. Người ngoài chạm vào thì chỉ bị chặn như tường.
+    Ai đang đứng đúng chỗ vách dựng lên thì ở trong khoang: bước ra được, ra rồi thì không vào lại được.
+    Trong khoang thì an toàn tới khi vách tắt, vì đòn từ ngoài chạm vách đều bị chuyển đi. Nhưng lúc người trong khoang ra đòn thì vách nhấp nháy, lúc đó đòn từ ngoài đánh trúng được họ (như Valentine phải thò ra ngoài khe mới đánh được).
+  - Đòn, đạn từ ngoài đánh vào vách thì chuyển sang trúng ngẫu nhiên một trong: hai người chơi (kể cả người đánh) và những thực thể người chơi sinh ra (ví dụ ếch của Giorno; nhân vật mới có thì thêm vào). Gyro, Lucy, ngựa không tính.
+    Vết thương hiện thẳng trên người, KHÔNG né được: người dùng chọn cho giống truyện, là ngoại lệ của quy tắc "đòn của map phải báo trước và né được".
+    Trong thực thể người chơi sinh ra chỉ tính SINH VẬT SỐNG (hiện có ếch, rễ của Giorno), không tính tường, xe máy của Josuke. Trúng ếch hay rễ thì giữ luật Dội đòn: người đã đánh vào vách phải chịu.
+    Người chơi trúng thì bị đủ như trúng thật (máu, khựng, đánh bay). Đấm liên hoàn, bắn nhiều viên: mỗi cú, mỗi viên bốc riêng.
+  - Người ngoài bị đánh bay đập vào vách thì như đập vào tường (dính lại, mất 5 máu). Túm của Westwood bị vách chặn, túm hụt.
+  - Ở nền có Johnny cưỡi Slow Dancer đuổi theo ở xa, chỉ làm cảnh.
+  - TỰ ĐẶT, đã báo người dùng, người dùng không sửa gì: vách nhấp nháy từ lúc lấy đà tới lúc thu đòn về; đòn của người trong khoang ra ngoài bình thường; bị đánh bay ra khỏi khoang được; tắt GIMMICKS thì Gyro vẫn chạy nhưng không dựng vách; Ringo tua được cả Gyro và vách.
+    Số tạm: chạy 6–10 giây thì dừng, vách đứng 6 giây, khoang rộng 500, dựng lên trong 0,6 giây.
+  - Gyro chạy tới mép map thì quay đầu, có mặt suốt trận. Ngựa lướt qua người chơi, không va; vách nhỏ dưới chân chỉ là hình.
+- Mã: src/stages/lovetrain.js (số ở khối TUNE đầu file). `hold` chặn người sau mỗi bước vật lý, `catchBlows` bắt đòn tay, `catchShots` bắt vật bay, `shift` bốc người chịu thay, `ward` (GameScene.applyHit hỏi) chuyển mọi đòn khác nhắm vào người trong khoang, `LIVING` là sinh vật sống có thể chịu thay, `justRiding` chạy khi tắt GIMMICKS.
+  - Tự đặt lúc làm, chưa hỏi người dùng: trong quãng 6–10 giây, Gyro đi ngang gần người chơi thì dừng luôn ở đó, để khoang hay dựng trong tầm nhìn; đối thủ đứng chắn trước vách thì đòn trúng họ trước; Josuke lái xe tông vách thì cú tông chuyển đi và xe nổ;
+    túm vào vách luôn hụt, kể cả lúc nhấp nháy; người dừng thời gian cũng không vào được khoang, đòn họ đánh vào người trong khoang lúc dừng thì dồn lại, hết dừng mới chuyển đi MỘT lần.
+
 ## Quy tắc làm map
 - Bộ chạy map vẫn giữ ở src/stages/index.js để sau này thêm map; mỗi map một file trong src/stages/. Các quy tắc dưới đây dùng khi làm map mới.
-- Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên. Bục là mặt trên của đồ dày (xe, thùng, nhà) thì khai báo thick (bề dày): dày hơn 60 thì Star Finger không xuyên được.
+- Địa hình ở src/terrain.js: mặt đất là đường gấp khúc (ground), bục một chiều (plats) không có thân vật lý, Fighter tự đứng lên. Bục là mặt trên của đồ dày (xe, thùng, nhà) thì khai báo thick (bề dày): dày hơn 60 là VẬT ĐẶC, chặn mọi vật bay và Star Finger. Không khai báo hay mỏng hơn (đỉnh cột đèn, mái hiên, gờ tường, mái nhà vẽ ở nền) thì vật bay xuyên qua, chỉ là chỗ đứng (người dùng yêu cầu 2026-12-26, mọi map).
+  Mã: terrain.isSolid, terrain.solidHit; vật bay mới tạo bằng spawnProjectile tự theo luật này. Ba mặt sàn trong cột Super Fly vẫn dội đòn như cũ (cơ chế của map).
 - Cơ chế: mọi trạng thái nằm trong s (dữ liệu thuần, đếm bằng dt) để Mandom tua được. s.clock là đồng hồ của StageRunner, cơ chế không được ghi vào; đếm giờ riêng thì dùng tên khác.
   Đòn của map phải báo trước và né được; có advise() để máy biết tránh.
 - Nền vẽ một lần thành texture (src/art.js); phần động vẽ ít hình. src/lightarc.js giảm số đoạn của hình tròn cho nhẹ.
+
+## Soát map trước khi báo xong (người dùng chốt 2026-12-27)
+Làm mới hay sửa hình map nào cũng phải chụp trong trận và nhìn từng chỗ sau, không để chỗ nào trống, hở, cắt ngang hay lặp lộ liễu:
+1. Hai người ở HAI GÓC map: camera lùi xa nhất (zoom = bề rộng màn / bề rộng map). Nhìn cả bốn cạnh khung hình, nhất là phần DƯỚI và phần trên trời.
+2. Hai người cùng ở góc trái, rồi cùng ở góc phải, rồi giữa map: camera gần nhất, xem mép map và chi tiết.
+3. Đứng cách nhau vừa phải, một người nhảy cao hay bị đánh bay lên cao.
+4. Màn 16:9 (1280x720) và màn điện thoại dài (2000x720).
+5. Chỗ nối hai ảnh (cuts), chỗ nối cảnh gần với phần `below`, ảnh nhỏ ở màn chọn map.
+6. Cơ chế map đang chạy ở sát hai mép.
+
+Camera nhìn sâu tới đâu: map rộng tới khoảng 3300 thì không quá y = 860, cảnh gần vẽ tới 900 là đủ. Map rộng hơn thì thấy xuống tới -1000 + 720 x bề rộng map / 1280 (map 4800: y = 1700), phải có gì ở đó:
+- khai `below: { top, bottom, paint(a, w) }` trong def (xem philadelphia.js; ảnh nửa cỡ, chỉ hiện lúc camera lùi xa), hoặc để nền xa lấp như mặt sông của Cairo Bridge.

@@ -10,7 +10,7 @@ Tách từ CLAUDE.md. Đổi chiêu, số liệu hay ngoại hình thì sửa �
   Ô 1 Deadlock (6, hồi 12 giây; đòn khoá trong truyện): không lao, phải đứng sát; khoá 6 giây rồi quật, đối thủ lắc joystick mạnh nhất thì còn 4 giây (struggle). Đang khoá chỉ gọi được thiên thạch, không đá được. Hụt thì hở ngắn.
   Người bị khoá trúng thiên thạch VẪN bị giữ tới hết giờ. Khoá + hai viên = 111 trên 150 máu (người dùng chấp nhận).
   Ô 2 Boot Kick (25, hồi 6 giây; cảnh đá Jolyne vào đường bay): luôn hất chéo lên trời.
-  Ô 3 Meteor Call (45, hồi 5 giây): gặp bục, vách thì nổ, đối thủ núp được. Ô 4 Giant Meteor (60, hồi 8 giây; chương 65): to hơn vừa phải, xuyên vật cản.
+  Ô 3 Meteor Call (45, hồi 5 giây): gặp vật đặc, vách thì nổ, đối thủ núp được; bục mỏng thì xuyên qua (người dùng yêu cầu 2026-12-26). Ô 4 Giant Meteor (60, hồi 8 giây; chương 65): to hơn vừa phải, xuyên vật cản.
   Cách gọi: bấm nút, giữ joystick xoay hướng thiên thạch TỚI TỪ đâu, buông ra là gọi (không thành đánh thường). Không đẩy thì từ thẳng trên đầu. Đứng yên lúc chọn (trên không thì trôi theo đà), giữ bao lâu cũng được. Chỉ CHẾT mới cản được. Hướng luôn chếch xuống ít nhất 15 độ.
   Bay: tới nơi sau 3 giây kể từ lúc buông, bám theo Westwood, khoá đường bay ở 0,5 giây cuối. Tới sát Westwood thì tan; đâm đất thì nổ nhỏ cho đẹp, không sát thương. Hai viên cùng lúc trên trời được. Đang khoá mà gọi từ sau lưng thì viên đá tan trước khi tới đối thủ.
   Dấu hiệu: Planet Waves LUÔN chỉ thẳng lên trời, không mũi tên, không để lộ hướng. Khoảng 1 giây trước khi tới có đốm sáng nhỏ mờ ở xa, rồi vụt tới thành vệt trắng cực nhanh; trúng người mới bùng thành lửa (người dùng muốn như gốc: thường trúng rồi mới nhận ra).

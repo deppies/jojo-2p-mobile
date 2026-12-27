@@ -232,14 +232,14 @@ export function stepMeteor(scene, p) {
   return p.left < 0 && (p.x < -400 || p.x > scene.worldW + 400 || p.y > 1300);
 }
 
-// Chạm đất, bục hay vách. Viên to xuyên hết cho tới khi qua khỏi chỗ đã nhắm
+// Chạm đất, vật đặc hay vách; bục mỏng thì xuyên qua. Viên to xuyên hết cho tới khi qua khỏi chỗ đã nhắm
 function blocked(scene, p, y0) {
   const t = scene.terrain;
   const top = t.h(p.x);
   if (p.big) return p.left < 0 && p.y > top;
   if (p.y < top - 10) p.open = true;
   if (p.open && p.y > top) return true;
-  return t.plats.some((q) => q.active && Math.abs(p.x - q.x) < q.w / 2 && y0 <= q.y && p.y > q.y);
+  return t.plats.some((q) => (q.solid || t.isSolid(q)) && q.active && Math.abs(p.x - q.x) < q.w / 2 && y0 <= q.y && p.y > q.y);
 }
 
 // Khoảng cách từ (x, y) tới người f (đoạn thẳng từ đầu tới chân)

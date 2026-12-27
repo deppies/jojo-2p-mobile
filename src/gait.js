@@ -16,7 +16,7 @@ const UP = 38; // đùi, cẳng chân (Fighter.js UPPER_LEG, LOWER_LEG)
 const DOWN = 36;
 const STOP_MS = 240; // dừng lại: thu hai chân về dưới người trong bấy lâu
 
-export const GAIT_STATE = ['gaitP', 'gaitK', 'gaitRun', 'gaitV'];
+export const GAIT_STATE = ['gaitP', 'gaitK', 'gaitRun', 'gaitV', 'gaitGo'];
 export const GAIT_TIMERS = ['gaitStop'];
 
 export function newGait(f) {
@@ -25,6 +25,7 @@ export function newGait(f) {
   f.gaitRun = 0; // 0 đi, 1 chạy
   f.gaitV = 0; // tốc độ khung trước, để biết đang lấy đà hay đang hãm
   f.gaitStop = 0; // vừa thôi đi lúc nào
+  f.gaitGo = false; // khung trước còn đang đi: chỉ thu chân một lần lúc vừa dừng
 }
 
 function blend(G, k) {
@@ -37,7 +38,8 @@ function blend(G, k) {
 // Gọi mỗi khung. Trả về dáng của khung này, hoặc null nếu đang không đi
 export function stepGait(f, now, { moving, fast, grounded }) {
   const v = f.torso.velocity.x * f.face;
-  if (!moving && f.gaitK > 0.5 && !f.gaitStop && grounded) f.gaitStop = now;
+  if (!moving && f.gaitGo && f.gaitK > 0.5 && grounded) f.gaitStop = now;
+  f.gaitGo = moving || (f.gaitGo && !grounded);
   if (moving || !grounded) f.gaitStop = 0;
   if (f.gaitStop && now - f.gaitStop > STOP_MS) f.gaitStop = 0;
   if (moving && !f.gaitK) f.gaitP = 0.9; // bước đầu tiên: một chân vung ra trước, chân kia đạp

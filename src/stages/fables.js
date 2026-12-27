@@ -6,6 +6,7 @@
 // - ĐÀN DÊ: ai tới gần trước thì hoá thành con sói (chỉ di chuyển và cắn), bị Dê mẹ cầm kéo và bảy dê con đuổi đánh. Mỗi lượt chỉ một người thành sói.
 // Mỗi nhân vật có 50 máu; đánh hết máu thì nó chết và hiệu ứng của nó mất ngay (đàn dê: phải hạ Dê mẹ; dê con chết riêng từng con).
 // Mọi thứ trong s là dữ liệu thuần, đếm giờ bằng dt để Mandom tua được.
+import { judgeHand } from '../moves/jotaro.js';
 import { rootTip, TUNE as GIORNO } from '../moves/giorno.js';
 import { TUNE as JOSUKE, riding } from '../moves/josuke.js';
 import { bleed } from '../blood.js';
@@ -20,41 +21,84 @@ import { clamp01, cower, drawAlert, drawBook, drawScraps, drawSwirls, ease, pupp
 
 const FLOOR = 640;
 const WIDTH = 2400;
-// ---------- Số liệu TẠM, người dùng chơi thử rồi chỉnh ----------
-const GAP = 5000; // nghỉ giữa hai nhóm
-const OPEN = 1100; // sách mở, nhân vật dựng lên
-const CLOSE = 800;
-const STAY = [20000, 18000, 18000]; // Van Gogh, Pinocchio, đàn dê ở lại bao lâu
-const SPEED = [45, 60, 35]; // px mỗi giây lúc đi dạo
-const HP = 50; // máu mỗi nhân vật truyện, kể cả từng dê con
-const PLAIN = 10; // đòn không có sát thương riêng hay chỉ túm (Guard Toss, Deadlock) thì tính bấy nhiêu
-const DAZE = 320; // trúng đòn thì khựng lại
-const TOUCH = 38; // chạm: cách tâm người chưa tới bấy nhiêu (nhỏ hơn tầm mọi đòn đánh)
-const STAB = 16; // mũi Pinocchio
-const STAB_PUSH = 13;
-const NOSE = 190; // mũi dài tối đa (px)
-const NEAR = 210; // tới gần Dê mẹ chừng này thì hoá sói
-const SNIP = 14; // Dê mẹ cắt
-const RAM = 4; // dê con húc
-const BITE = 9; // sói cắn đối thủ
-const BITE_KNOCK = 7;
-const WOLF_SPEED = 1.15;
-const MOM_RUN = 190;
-const KID_RUN = 225;
-
-// Van Gogh: các mốc của người đang bị (ms)
-// drop: súng chạm đất; grab: bay vào tay; aim: giơ tới đầu; hai phát súng
-const V = { drop: 700, grab: 1400, aim: 4000, shot1: 5000, aim2: 7500, shot2: 9500, end: 9900 };
-// Pinocchio: lấy đà, bắn ra, giữ, thu về
-const P = { wind: 280, out: 90, hold: 240, back: 340 };
-// Dê mẹ: chồm lên mở kéo, cắt, giữ, hạ xuống
-const M = { wind: 520, cut: 110, hold: 170, back: 420, rest: 900, reach: 142 };
-// Dê con: khuỵu xuống, nhảy húc
-const K = { wind: 260, leap: 340, gap: 1100 };
-// Sói: há miệng ngả ra sau, chồm tới, ngoạm, thu về
-const B = { wind: 170, snap: 130, back: 300 };
-const TURN = 650; // mọc lông rồi thành sói
-const BACK = 350; // trở lại thành người
+// Số cân bằng của map, chỉnh trên design/chinh-so.html (nút "Thông số map"); mã đọc TUNE lúc chạy nên đổi là trận dùng ngay.
+export const TUNE = {
+  // Cuốn sách: các nhóm nhân vật truyện thay nhau ra
+  book: {
+    gap: 5000, // nghỉ giữa hai nhóm (ms)
+    open: 1100, // sách mở, nhân vật dựng lên (ms)
+    close: 800, // sách đóng (ms)
+  },
+  // Nhân vật truyện: luật chung cho mọi nhóm
+  folk: {
+    hp: 50, // máu mỗi nhân vật truyện, kể cả từng dê con (từ lần ra sau)
+    plain: 10, // đòn không có sát thương riêng hay chỉ túm (Guard Toss, Deadlock) thì tính bấy nhiêu
+    daze: 320, // trúng đòn thì khựng lại (ms)
+    touch: 38, // cách tâm người chưa tới bấy nhiêu px thì tính là chạm (nhỏ hơn tầm mọi đòn đánh)
+  },
+  // Van Gogh: ai chạm vào thì tự bắn mình hai phát
+  vangogh: {
+    stay: 20000, // ở lại bao lâu (ms)
+    speed: 45, // đi dạo, px mỗi giây
+    drop: 700, // súng chạm đất (các mốc dưới đây tính từ lúc chạm, ms)
+    grab: 1400, // súng bay vào tay (ms)
+    aim: 4000, // giơ tới đầu (ms)
+    shot1: 5000, // phát thứ nhất, mất nửa số máu đang có (ms)
+    aim2: 7500, // chĩa lại (ms)
+    shot2: 9500, // phát thứ hai, chết (ms)
+    end: 9900, // hết (ms)
+  },
+  // Pinocchio: mũi dài ra đâm
+  pinocchio: {
+    stay: 18000, // ở lại bao lâu (ms)
+    speed: 60, // đi dạo, px mỗi giây
+    damage: 16, // mũi đâm trúng
+    push: 13, // lực đẩy ngang khi trúng
+    nose: 190, // mũi dài tối đa (px)
+    wind: 280, // lấy đà (ms)
+    out: 90, // mũi bắn ra (ms)
+    hold: 240, // giữ mũi dài (ms)
+    back: 340, // thu mũi về (ms)
+  },
+  // Đàn dê: ai tới gần Dê mẹ thì hoá sói
+  goats: {
+    stay: 18000, // ở lại bao lâu (ms)
+    speed: 35, // đi dạo, px mỗi giây
+    near: 210, // tới gần Dê mẹ chừng này thì hoá sói (px)
+  },
+  // Dê mẹ: cầm kéo đuổi cắt sói
+  mom: {
+    damage: 14, // kéo cắt trúng
+    run: 190, // đuổi, px mỗi giây
+    wind: 520, // chồm lên mở kéo (ms)
+    cut: 110, // cắt (ms)
+    hold: 170, // giữ (ms)
+    back: 420, // hạ xuống (ms)
+    rest: 900, // nghỉ giữa hai lần cắt (ms)
+    reach: 142, // tầm cắt (px)
+  },
+  // Dê con: nhảy húc sói
+  kid: {
+    damage: 4, // húc trúng
+    run: 225, // đuổi, px mỗi giây (con chạy chậm hơn thì bớt 30 hoặc 60)
+    wind: 260, // khuỵu xuống lấy đà (ms)
+    leap: 340, // nhảy húc (ms)
+    gap: 1100, // cách nhau giữa hai lần húc (ms)
+  },
+  // Sói: người chơi bị hoá sói, chỉ di chuyển và cắn
+  wolf: {
+    damage: 9, // cắn đối thủ hay dê
+    knock: 7, // lực hất văng của cú cắn
+    speed: 1.15, // nhân tốc độ chạy
+    turn: 650, // mọc lông rồi thành sói (ms)
+    human: 350, // trở lại thành người (ms)
+    wind: 170, // há miệng ngả ra sau (ms)
+    snap: 130, // chồm tới ngoạm (ms)
+    back: 300, // thu về (ms)
+  },
+};
+const { vangogh: V, pinocchio: P, mom: M, kid: K, wolf: B } = TUNE; // cùng object với TUNE nên đổi số vẫn thấy ngay
+const GROUPS = [V, P, TUNE.goats]; // theo thứ tự s.who
 
 const [VG, PINO, GOATS] = [0, 1, 2];
 const NAMES = ['VAN GOGH IS HERE!', 'PINOCCHIO IS HERE!', 'THE GOATS ARE HERE!'];
@@ -74,6 +118,10 @@ function strikes(f, now) {
   const row = (x0, x1, y0, y1) => [0, 0.34, 0.67, 1].map((t) => ({ x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t }));
   if (a.kick) return row(f.x + f.face * 24, f.x + f.face * 84, y + 40, y);
   if (a.rush) return row(f.x + a.vec.x * 14, f.x + a.vec.x * 56, y + a.vec.y * 14, y + a.vec.y * 56 + 14);
+  if (a.judge) {
+    const h = judgeHand(f, now); // Judge: chỉ lúc Star Platinum đang lao tới
+    return h ? row(f.x, h.x, y, h.y) : [];
+  }
   if (a.melee) {
     const q = f.standFist(now);
     if (a.finger) return q && q.ext > 0.4 ? [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ x: f.x + ((q.x - f.x) * i) / 8, y: q.from.y + ((q.y - q.from.y) * i) / 8 })) : []; // Star Finger dài: xét dày hơn
@@ -104,7 +152,7 @@ function struck(r, s, q, circles) {
     if (a.finger) a.done = true; // Star Finger đâm một mục tiêu thôi
     if (a.kinetic) a.spent = true; // Kinetic Punch trúng nhân vật truyện thì thôi, không đặt bẫy phía sau
     if (fresh(`a${i}:${a.start}:${a.flurry ? a.beat : ''}`)) // đấm liên hoàn: mỗi cú tính một lần
-       return blow(f.face, a.rush ? PLAIN : a.damage || PLAIN);
+       return blow(f.face, a.rush ? TUNE.folk.plain : a.damage || TUNE.folk.plain);
   }
   // Xe máy của Josuke đâm: mỗi giây tính một lần
   for (const [i, f] of r.fighters.entries()) {
@@ -132,7 +180,7 @@ function struck(r, s, q, circles) {
   if (w?.bite && w.bite.t >= B.wind && w.bite.t < B.wind + B.snap) {
     const f = r.fighters[w.i];
     const m = jaws(f);
-    if (circles.some((c) => Math.hypot(m.x - c.x, m.y - c.y) < c.r + 44) && fresh('b' + w.no)) return blow(f.face, BITE);
+    if (circles.some((c) => Math.hypot(m.x - c.x, m.y - c.y) < c.r + 44) && fresh('b' + w.no)) return blow(f.face, B.damage);
   }
   return null;
 }
@@ -142,7 +190,7 @@ function wound(r, q, { dir, damage }, y) {
   const { scene } = r;
   q.hp = Math.max(0, q.hp - damage);
   q.flash = 110;
-  q.daze = DAZE;
+  q.daze = TUNE.folk.daze;
   q.dazeDir = dir;
   scene.burst(q.x, y, 12, 0xffffff);
   sfx(scene, 'hit_mid', q.x);
@@ -174,8 +222,8 @@ function openAt(r, s) {
 function enter(r, s) {
   const x = openAt(r, s);
   s.who = (s.who + 1) % 3;
-  Object.assign(s, { x, y: FLOOR, dir: sign(r.fighters[0].x - x), run: 0, goal: x, rest: 600, moving: false, stab: null, cool: [0, 0], book: x, kids: [], snip: null, snipCd: 0, kidCd: 800, hp: HP, hits: [], flash: 0, daze: 0 });
-  if (s.who === GOATS) for (let i = 0; i < 7; i++) s.kids.push({ x, y: FLOOR, dir: i % 2 ? 1 : -1, run: i, off: (i - 3) * 46 + (i > 2 ? 40 : -40), dead: 0, ram: null, hop: null, hp: HP, hits: [], flash: 0, daze: 0 });
+  Object.assign(s, { x, y: FLOOR, dir: sign(r.fighters[0].x - x), run: 0, goal: x, rest: 600, moving: false, stab: null, cool: [0, 0], book: x, kids: [], snip: null, snipCd: 0, kidCd: 800, hp: TUNE.folk.hp, hits: [], flash: 0, daze: 0 });
+  if (s.who === GOATS) for (let i = 0; i < 7; i++) s.kids.push({ x, y: FLOOR, dir: i % 2 ? 1 : -1, run: i, off: (i - 3) * 46 + (i > 2 ? 40 : -40), dead: 0, ram: null, hop: null, hp: TUNE.folk.hp, hits: [], flash: 0, daze: 0 });
   r.scene.banner(NAMES[s.who], CSS[s.who]);
   sfx(r.scene, 'book_open', x);
   go(s, 'open');
@@ -226,13 +274,13 @@ function wander(r, s, dt) {
   }
   s.moving = true;
   s.dir = sign(s.goal - s.x);
-  s.x += (s.dir * SPEED[s.who] * dt) / 1000;
-  s.run += (dt * SPEED[s.who]) / 1000 / (s.who === PINO ? 18 : 27); // bước chân khớp quãng đường, khỏi quạt chân
+  s.x += (s.dir * GROUPS[s.who].speed * dt) / 1000;
+  s.run += (dt * GROUPS[s.who].speed) / 1000 / (s.who === PINO ? 18 : 27); // bước chân khớp quãng đường, khỏi quạt chân
   if (Math.abs(s.goal - s.x) < 6) s.rest = 1100 + Math.random() * 1500;
 }
 
 const canCatch = (s, f, i, now) => f.hp > 0 && !s.victims[i] && s.cool[i] <= 0 && now >= f.iframeUntil && !f.heldBy && !f.gripTarget && !f.isFrozen(now);
-const touching = (s, f, h) => Math.abs(f.x - s.x) < TOUCH && feetOf(f) > FLOOR - h;
+const touching = (s, f, h) => Math.abs(f.x - s.x) < TUNE.folk.touch && feetOf(f) > FLOOR - h;
 
 // ---------- Van Gogh ----------
 function vanGogh(r, s, dt) {
@@ -321,7 +369,7 @@ function pinocchio(r, s, dt) {
     q.a = Math.max(-1, Math.min(0.6, Math.atan2(f.torso.position.y - 6 - o.y, Math.max(85, Math.abs(f.x - o.x)))));
   } else if (q.t < P.wind + P.out + P.hold) {
     const o = noseRoot(s);
-    const len = NOSE * noseLen(q.t);
+    const len = P.nose * noseLen(q.t);
     r.fighters.forEach((f, i) => {
       if (q.hit[i]) return;
       const on = [f.head, f.torso, f.uLegL, f.uLegR].some(({ position: p }) => {
@@ -329,7 +377,7 @@ function pinocchio(r, s, dt) {
         const d = dx * Math.cos(q.a) + dy * Math.sin(q.a);
         return d > -34 && d < len + 12 && Math.abs(dy * Math.cos(q.a) - dx * Math.sin(q.a)) < 26;
       });
-      if (on) q.hit[i] = scene.hazard(f, { damage: STAB, vx: q.dir * STAB_PUSH, vy: -7, text: 'STABBED!', color: '#ffe14a' });
+      if (on) q.hit[i] = scene.hazard(f, { damage: P.damage, vx: q.dir * P.push, vy: -7, text: 'STABBED!', color: '#ffe14a' });
     });
   }
   if (q.t >= P.wind + P.out + P.hold + P.back) {
@@ -348,8 +396,10 @@ function floorAt(r, x, y) {
   for (const p of r.terrain.plats) if (p.active && Math.abs(x - p.x) < p.w / 2 && p.y >= y - 6 && p.y < best) best = p.y;
   return best;
 }
+const BEAT = 3; // nhịp chân dê nhanh nhất (radian mỗi giây, khoảng hai giây một vòng): đuổi sói cũng không quạt chân
 // Đi trên mặt đất, hết bục thì rơi; sói ở cao hay thấp hơn thì nhảy theo
-function travel(r, q, to, v, dt, hopTo) {
+// top: bước dài bao nhiêu (1 là hết cỡ). loose: đã tới nơi thì chỗ cần tới xê đi bấy nhiêu mới bước tiếp, khỏi đi rồi dừng từng khung làm chân giật liên tục
+function travel(r, q, to, v, dt, hopTo, top = 1, loose = 16) {
   if (q.hop) {
     const h = q.hop;
     h.t += dt;
@@ -360,13 +410,15 @@ function travel(r, q, to, v, dt, hopTo) {
     return;
   }
   const d = to - q.x;
-  if (Math.abs(d) > 5) {
+  q.going = Math.abs(d) > (q.going ? 5 : loose);
+  q.gait = (q.gait || 0) + ((q.going ? top : 0) - (q.gait || 0)) * Math.min(1, dt / 110);
+  if (!q.going && q.gait < 0.03) q.gait = 0;
+  if (q.going) {
     const step = Math.min(Math.abs(d), (v * dt) / 1000);
     q.dir = sign(d);
     q.x += q.dir * step;
-    q.run += step / 42; // chân dê bước thong thả (người dùng chê quạt chân nhanh)
-    q.gait = 1;
-  } else q.gait = 0;
+    q.run += Math.min(step / 42, (BEAT * dt) / 1000); // chân dê bước thong thả (người dùng chê quạt chân nhanh)
+  }
   const floor = floorAt(r, q.x, q.y);
   if (q.y < floor) q.y = Math.min(floor, q.y + dt * 0.75);
   else if (hopTo !== undefined && Math.abs(hopTo - q.y) > 40 && Math.abs(d) < 160 && floorAt(r, to, hopTo) === hopTo) q.hop = { t: 0, x0: q.x, y0: q.y, x1: to, y1: hopTo };
@@ -378,19 +430,17 @@ function goats(r, s, dt) {
   s.kidCd = Math.max(0, s.kidCd - dt);
   if (!s.wolf) {
     // Chưa có Sói: thong thả đi quanh, chờ ai lại gần
-    const v = SPEED[GOATS];
+    const v = TUNE.goats.speed;
     if (s.rest > 0) s.rest -= dt;
     else if (Math.abs(s.goal - s.x) < 8) {
       s.goal = clampX(s.x + (Math.random() - 0.5) * 420);
       s.rest = 900;
     }
-    travel(r, s, s.rest > 0 || s.daze > 0 ? s.x : s.goal, v, dt);
-    s.gait *= 0.45;
+    travel(r, s, s.rest > 0 || s.daze > 0 ? s.x : s.goal, v, dt, undefined, 0.45, 5);
     for (const k of s.kids) if (!k.dead) {
-      travel(r, k, clampX(s.x + k.off), v * 1.6, dt);
-      k.gait *= 0.6;
+      travel(r, k, clampX(s.x + k.off), v * 1.6, dt, undefined, 0.6);
     }
-    const near = r.fighters.map((f, i) => ({ f, i, d: Math.hypot(f.x - s.x, (feetOf(f) - s.y) * 0.8) })).filter(({ f, i, d }) => d < NEAR && canCatch(s, f, i, scene.now) && !f.isStunned(scene.now));
+    const near = r.fighters.map((f, i) => ({ f, i, d: Math.hypot(f.x - s.x, (feetOf(f) - s.y) * 0.8) })).filter(({ f, i, d }) => d < TUNE.goats.near && canCatch(s, f, i, scene.now) && !f.isStunned(scene.now));
     if (!near.length) return;
     const { f, i } = near.sort((a, b) => a.d - b.d)[0];
     f.calm();
@@ -409,7 +459,7 @@ function goats(r, s, dt) {
     if (m.t < M.wind * 0.7) s.dir = sign(w.x - s.x);
     if (m.t >= M.wind && m.t < M.wind + M.cut + M.hold && !m.hit) {
       const d = (w.x - s.x) * s.dir;
-      if (d > -30 && d < M.reach && Math.abs(feetOf(w) - s.y) < 110) m.hit = scene.hazard(w, { damage: SNIP, vx: s.dir * 10, vy: -7, text: 'SNIP!', color: '#f0f2fc' });
+      if (d > -30 && d < M.reach && Math.abs(feetOf(w) - s.y) < 110) m.hit = scene.hazard(w, { damage: M.damage, vx: s.dir * 10, vy: -7, text: 'SNIP!', color: '#f0f2fc' });
     }
     if (m.t >= M.wind + M.cut + M.hold + M.back) {
       s.snip = null;
@@ -417,7 +467,7 @@ function goats(r, s, dt) {
     }
   } else {
     const side = sign(s.x - w.x);
-    travel(r, s, s.daze > 0 ? s.x : clampX(w.x + side * 116), MOM_RUN, dt, base);
+    travel(r, s, s.daze > 0 ? s.x : clampX(w.x + side * 116), M.run, dt, base, 1, 7);
     if (s.daze <= 0 && s.wolf.form === 'wolf' && !s.hop && s.snipCd <= 0 && Math.abs(w.x - s.x) < M.reach - 18 && Math.abs(base - s.y) < 40) {
       s.snip = { t: 0, hit: false };
       sfx(scene, 'snip', s.x, { delay: M.wind });
@@ -435,7 +485,7 @@ function goats(r, s, dt) {
         const u = clamp01((g.t - K.wind) / K.leap);
         k.x = clampX(g.x0 + g.dir * 130 * u);
         k.y = g.y0 - Math.sin(u * Math.PI) * 62;
-        if (!g.hit && Math.abs(k.x - w.x) < 44 && Math.abs(k.y - feetOf(w)) < 100) g.hit = scene.hazard(w, { damage: RAM, vx: g.dir * 5, vy: -4, stun: 240, text: 'BAA!', color: '#f0f2fc' });
+        if (!g.hit && Math.abs(k.x - w.x) < 44 && Math.abs(k.y - feetOf(w)) < 100) g.hit = scene.hazard(w, { damage: K.damage, vx: g.dir * 5, vy: -4, stun: 240, text: 'BAA!', color: '#f0f2fc' });
         if (u >= 1) {
           k.ram = null;
           k.y = g.y0;
@@ -444,7 +494,7 @@ function goats(r, s, dt) {
       if (g.t < K.wind) Object.assign(g, { x0: k.x, y0: k.y, dir: k.dir });
       return;
     }
-    travel(r, k, k.daze > 0 ? k.x : clampX(w.x + k.off * 1.5), KID_RUN - (n % 3) * 30, dt, base);
+    travel(r, k, k.daze > 0 ? k.x : clampX(w.x + k.off * 1.5), K.run - (n % 3) * 30, dt, base);
     if (k.gait === 0) k.dir = sign(w.x - k.x);
     if (k.daze <= 0 && s.wolf.form === 'wolf' && s.kidCd <= 0 && !k.hop && Math.abs(k.x - w.x) < 130 && Math.abs(k.y - base) < 30) {
       k.ram = { t: 0, x0: k.x, y0: k.y, dir: k.dir, hit: false };
@@ -464,7 +514,7 @@ function wolfStep(r, s, dt) {
   w.t += dt;
   if (f.hp <= 0) return void (s.wolf = null);
   if (w.form === 'back') {
-    if (w.t >= BACK) s.wolf = null;
+    if (w.t >= B.human) s.wolf = null;
     return;
   }
   f.mods.wolf = w.form;
@@ -472,9 +522,9 @@ function wolfStep(r, s, dt) {
     f.rootUntil = Math.max(f.rootUntil, now + 60);
     f.busyUntil = Math.max(f.busyUntil, now + 60);
     f.mods.face = f.face;
-    f.mods.lean = 0.85 * ease(w.t / TURN);
-    f.mods.low = 30 * ease(w.t / TURN);
-    if (w.t >= TURN) {
+    f.mods.lean = 0.85 * ease(w.t / B.turn);
+    f.mods.low = 30 * ease(w.t / B.turn);
+    if (w.t >= B.turn) {
       w.form = 'wolf';
       sfx(scene, 'howl', f.x);
       w.t = 0;
@@ -484,7 +534,7 @@ function wolfStep(r, s, dt) {
     }
     return;
   }
-  f.mods.speed *= WOLF_SPEED;
+  f.mods.speed *= B.speed;
   f.mods.lean = 0.2; // thân vật lý vẫn gần thẳng đứng, chỉ hạ thấp cho vừa con sói
   f.mods.low = 32;
   const vx = f.torso.velocity.x;
@@ -513,7 +563,7 @@ function wolfStep(r, s, dt) {
     if (stood || body.some((p) => Math.hypot(p.x - j.x, p.y - j.y) < 52 || Math.hypot(p.x - j.x + f.face * 46, p.y - j.y) < 46)) {
       b.hit = true;
       if (stood) scene.hitStand(o, stood, now);
-      scene.applyHit(f, o, { damage: BITE, knock: BITE_KNOCK, special: false, light: true, melee: true, dir: f.face }, now);
+      scene.applyHit(f, o, { damage: B.damage, knock: B.knock, special: false, light: true, melee: true, dir: f.face }, now);
     }
   }
   if (b.t >= B.wind + B.snap + B.back) w.bite = null;
@@ -551,12 +601,12 @@ function drawGun(g, s, v, f) {
 
 // Độ nằm bẹp: 1 nằm trong sách, 0 đứng hẳn
 function layOf(s) {
-  if (s.phase === 'open') return 1 - ease((s.t - 420) / (OPEN - 420));
+  if (s.phase === 'open') return 1 - ease((s.t - 420) / (TUNE.book.open - 420));
   if (s.phase === 'close') return ease(s.t / 420);
   if (s.phase === 'dead') return ease(s.t / 260);
   return 0;
 }
-const bookOf = (s) => (s.phase === 'open' ? s.t / 380 : s.phase === 'on' ? 1 - (s.on || 0) / 500 : s.phase === 'close' ? Math.min(s.t / 200, (CLOSE - s.t) / 250) : s.phase === 'dead' ? Math.min(s.t / 120, (CLOSE - s.t) / 300) : 0);
+const bookOf = (s) => (s.phase === 'open' ? s.t / 380 : s.phase === 'on' ? 1 - (s.on || 0) / 500 : s.phase === 'close' ? Math.min(s.t / 200, (TUNE.book.close - s.t) / 250) : s.phase === 'dead' ? Math.min(s.t / 120, (TUNE.book.close - s.t) / 300) : 0);
 
 function drawHero(g, r, s, now) {
   const lay = layOf(s);
@@ -580,7 +630,7 @@ function drawHero(g, r, s, now) {
   const back = q.t < P.wind ? ease(q.t / P.wind) : 1; // ngả ra sau lấy đà từ thế đứng
   const p = stab(q.dir, q.t < P.wind ? 0.45 * (1 - back) : k);
   const lean = ((-22 + 40 * (q.t < P.wind ? 0.45 * (1 - back) : k)) * Math.PI) / 180;
-  drawStickNodes(g, { ...puppet(p, s.x, FLOOR, PUPPET), nose: Math.max(14, NOSE * noseLen(q.t)), noseA: q.a - lean }, 'pinocchio');
+  drawStickNodes(g, { ...puppet(p, s.x, FLOOR, PUPPET), nose: Math.max(14, P.nose * noseLen(q.t)), noseA: q.a - lean }, 'pinocchio');
 }
 
 const flashed = (g, q, fn) => (q.flash > 0 ? tinted(g, 0xffffff, fn) : fn());
@@ -590,7 +640,7 @@ function drawHp(g, x, y, hp, w) {
   g.fillStyle(0x241c38, 0.85);
   g.fillRect(x - w / 2 - 2, y - 2, w + 4, 9);
   g.fillStyle(0xff5a5a, 1);
-  g.fillRect(x - w / 2, y, (w * hp) / HP, 5);
+  g.fillRect(x - w / 2, y, (w * hp) / TUNE.folk.hp, 5);
 }
 
 function drawGoats(g, r, s, now) {
@@ -609,7 +659,7 @@ function drawGoats(g, r, s, now) {
     const crouch = k.ram && k.ram.t < K.wind ? ease(k.ram.t / K.wind) : 0;
     const air = k.hop || (k.ram && k.ram.t >= K.wind);
     flashed(g, k, () => drawGoat(g, x, y, { dir: k.dir, kid: true, scale, run: air ? 1.2 : k.run + (k.gait ? 0 : Math.sin(now / 500 + i) * 0.1), gait: air ? 1.2 : k.gait || 0, nod: -0.5 * crouch, rear: air ? 0.3 : 0 }));
-    if (k.hp < HP && !out) drawHp(g, x, y - 78, k.hp, 34);
+    if (k.hp < TUNE.folk.hp && !out) drawHp(g, x, y - 78, k.hp, 34);
   });
   if (lay >= 0.995) return;
   const m = s.snip;
@@ -629,8 +679,9 @@ function aimHit(f, x, y, now) {
 }
 
 export const fables = {
+  tunes: { fables: TUNE },
   init() {
-    return { who: Math.floor(Math.random() * 3), phase: 'gap', t: GAP - 3500, x: 0, y: FLOOR, dir: 1, victims: [null, null], cool: [0, 0], kids: [], wolf: null, stab: null, snip: null, scraps: [], gone: null, gait: 0 };
+    return { who: Math.floor(Math.random() * 3), phase: 'gap', t: TUNE.book.gap - 3500, x: 0, y: FLOOR, dir: 1, victims: [null, null], cool: [0, 0], kids: [], wolf: null, stab: null, snip: null, scraps: [], gone: null, gait: 0 };
   },
 
   update(r, s, dt) {
@@ -642,9 +693,9 @@ export const fables = {
     s.t += dt;
     s.cool = s.cool.map((c) => Math.max(0, c - dt));
     if (s.phase === 'gap') {
-      if (s.t >= GAP) enter(r, s);
+      if (s.t >= TUNE.book.gap) enter(r, s);
     } else if (s.phase === 'open') {
-      if (s.t >= OPEN) {
+      if (s.t >= TUNE.book.open) {
         for (const k of s.kids) k.x = clampX(s.book + k.off);
         s.on = 0;
         go(s, 'on');
@@ -677,14 +728,14 @@ export const fables = {
         else s.moving = false;
         if (scene.over) return;
         const busy = s.victims[0] || s.victims[1] || s.stab || s.snip || s.hop || s.wolf?.form === 'turn' || s.kids.some((k) => k.hop || k.ram);
-        if (s.t >= STAY[s.who] && !busy) {
+        if (s.t >= GROUPS[s.who].stay && !busy) {
           s.book = s.x;
           unwolf(r, s);
           go(s, 'close');
           sfx(scene, 'book_close', s.x);
         }
       }
-    } else if (s.t >= CLOSE) go(s, 'gap');
+    } else if (s.t >= TUNE.book.close) go(s, 'gap');
     if (scene.over) return;
     victimStep(r, s, 0, dt);
     victimStep(r, s, 1, dt);
@@ -700,7 +751,7 @@ export const fables = {
       const wind = b ? (b.t < B.wind ? ease(b.t / B.wind) : 0) : 0;
       const snap = b && b.t >= B.wind ? 1 - ease((b.t - B.wind - B.snap) / B.back) : 0;
       f.wolf = {
-        form: w.form, k: w.form === 'turn' ? clamp01(w.t / TURN) : w.form === 'back' ? 1 - clamp01(w.t / BACK) : 1,
+        form: w.form, k: w.form === 'turn' ? clamp01(w.t / B.turn) : w.form === 'back' ? 1 - clamp01(w.t / B.human) : 1,
         run: w.run, gait: w.gait, jaw: b ? (b.t < B.wind ? wind : b.t < B.wind + B.snap * 0.6 ? 1 : 0.08) : 0, lunge: -12 * wind + 24 * snap, crouch: wind,
       };
     });
@@ -736,7 +787,7 @@ export const fables = {
       if (Math.abs(dx) < 135 && Math.abs(s.y - f.floorY) < 60) return { must: true, move: sign(dx), hit: { x: sign(dx), y: 0 } };
       return { must: true, move: sign(dx), jump: up && Math.abs(dx) < 200, hold: true };
     }
-    if (s.phase !== 'on' && !(s.phase === 'open' && s.t > OPEN * 0.6)) return null;
+    if (s.phase !== 'on' && !(s.phase === 'open' && s.t > TUNE.book.open * 0.6)) return null;
     if (s.victims[me]) {
       // dính bùa: phải hạ Van Gogh trước phát thứ hai
       const dx = s.x - f.x;
@@ -744,12 +795,12 @@ export const fables = {
       if (hit) return { must: true, move: f.char.basic.kind === 'shot' && Math.abs(dx) < 140 ? -sign(dx) : 0, hit, hold: true }; // tay súng thì lùi ra mà bắn
       return { must: true, move: Math.abs(dx) > (f.char.basic.kind === 'shot' ? 260 : 80) ? sign(dx) : 0, hold: true };
     }
-    if (s.victims[1 - me] && Math.abs(s.x - f.x) < TOUCH + 60) return { must: true, move: -sign(s.x - f.x) || 1 }; // đánh đối thủ nhưng đừng chạm ông ta
+    if (s.victims[1 - me] && Math.abs(s.x - f.x) < TUNE.folk.touch + 60) return { must: true, move: -sign(s.x - f.x) || 1 }; // đánh đối thủ nhưng đừng chạm ông ta
     if (s.victims[1 - me] || s.wolf) return null; // đối thủ đang dính: cứ đánh đối thủ
     const dx = s.x - f.x;
     const d = Math.abs(dx);
     const high = feetOf(f) < s.y - 150;
-    const safe = s.who === GOATS ? NEAR + 60 : TOUCH + (s.who === VG ? 110 : 75); // chạm Van Gogh là chết: tránh xa hơn
+    const safe = s.who === GOATS ? TUNE.goats.near + 60 : TUNE.folk.touch + (s.who === VG ? 110 : 75); // chạm Van Gogh là chết: tránh xa hơn
     if (high) return null;
     const aim = s.phase === 'on' && aimHit(f, s.x, s.y - (s.who === PINO ? 62 : 74), now);
     if (aim && (d < safe + 40 || Math.random() < 0.02)) return { move: 0, hit: aim, hold: true };

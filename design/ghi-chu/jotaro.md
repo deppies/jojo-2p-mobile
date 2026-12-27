@@ -124,3 +124,6 @@ https://www.youtube.com/watch?v=iNxx7R3mnYM : MUGEN JUS Jotaro Part 3, hình pix
   Lúc kẻ khác dừng thời gian thì Jotaro vẫn thấy và cử động được một lúc.
 - Đòn kết DIO: DIO đá, Jotaro đấm trả vào chân, vết nứt chạy khắp người DIO.
 - Tính cách khi đánh: lạnh, ít nói, đọc đối thủ, doạ và lừa (cố ý chọc Forever vào tầm, giấu việc cử động được trong thời gian ngừng).
+
+## Judge (đọc 2026-12-26, jojowiki.com/Star_Platinum, Jotaro_Kujo/History, Chapter_119)
+- Trận Kakyoin: Star Platinum bóp cổ Hierophant Green, đấm mặt nó liên tục, kết bằng cú móc rất mạnh; Jotaro nói "The one to judge you will be my Stand!". Trang không ghi tay nào giữ; không thấy ảnh cảnh này.

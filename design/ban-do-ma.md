@@ -25,6 +25,7 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/barrage.js | đấm liên hoàn dùng chung (Kraft Work, cánh tay thép Super Fly; Stand mới cũng dùng), chỉ có hình và nhịp, không có số cân bằng | `barrageArm` (hai tay), `poseBarrage` (dáng Stand), `drawBarrageBack`/`drawBarrageFront` (nắm đấm nhoè, vệt chấn động), `barrageHit` (chớp trúng đòn), `finishAt` (cú cuối), `flash`, `starShape`, `hash`, `stillWild` (cú cuối chưa co tay) |
 | src/deflect.js | đấm liên hoàn và ORA!, MUDA!, DORA! (`ora`) đánh bật vật bay (Sale thì ghim); phần bay đi chỉ để nhìn (giữ hình, vệt, tốc độ gốc), nằm ở `scene.scraps`, `drawProjectiles` vẽ chung | `deflectShots` (checkStandHits gọi), `punchedAt` (vật có lọt vào loạt đấm không, `stepBarrage` của Sale cũng dùng), `stepScraps`, `driftScraps` (lúc dừng thời gian), chạm đất: `GameScene.landScrap`; máy biết đừng bắn vào: `shotsBlocked` (aisense.js) |
 | src/clash.js | CLASH: đấm thường (`attack.meet`, `meetAt`) và đấm liên hoàn (`attack.versus`) | `stepClash` (đầu checkStandHits gọi), `meetPlan` (Fighter.standPunch: nắm đấm vươn tới chỗ gặp), không cho tiến sát lúc hai loạt đấm chạm nhau: `holdOff` (Fighter.update gọi), `brake`; chỗ Stand đứng lúc đấm chạm nhau: `flurryBase` (flurry.js); hình `boom` |
+| src/holdkey.js | một ô hai chiêu: bấm hay giữ nút (Judge, Muda Knife); khai `hold: { ms, can }` ở chiêu, `run` gọi `takeHold(f)`; máy: `ai.hold` | `holdTick` (Fighter.update), `holdWait` (Fighter.bufferInput), `takeHold` |
 | src/flurry.js | đấm liên hoàn dùng chung, phần luật (Kinetic Barrage, Ora Ora Rush); số truyền vào từ TUNE của chiêu (`attack.B`), màu `attack.colors` | `startFlurry`, `steerFlurry` (xoay theo joystick, phần xoay chung `turnAim`), `stepFlurry` (xét trúng, choáng; `onBeat`: việc thêm mỗi cú), `inFlurry`, `flurryWalk`, `flurryLine`, `flurryStance`/`flurryHand`, `flurryBase`, `poseFlurry`, `drawFlurryBack`/`drawFlurryFront`, `standLegs`, `punchImpact`; `stepActing` (chiêu kéo dài `f.acting` bị cắt thì hết bận) |
 | src/timestop.js | dừng thời gian: `scene.stop`, người bị dừng `f.halted`, đòn dồn `f.stash`; màu lạnh, sóng đảo màu, vệt khí | `stepStop` (đầu mỗi khung), `begin`, `halt`/`release`, `haltedInput`, `stashHit` (applyHit gọi), `burstStash`, `clearStop`, `drawStop` (thay phần vẽ thường của `drawAll`), `drawWave`, `paintAir`, `coldPipe`; mốc giờ của người bị dừng: `Fighter.delay` |
 | src/gait.js | bước chân lúc đi, chạy, dừng; dáng từng người ở khối `GAIT` trong moves/<tên>.js | `stepGait` (nhịp bước), `gaitLegs`, `gaitBody`, `gaitArm`; gọi trong `Fighter.update` |
@@ -76,7 +77,7 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 | Kinetic Barrage | `barrage` | luật, xoay hướng, dáng, hình: src/flurry.js và src/barrage.js; riêng của Sale là `stepBarrage` (checkStandHits gọi): ghim vật bay, gõ vật đang ghim |
 | Release | `release` | `startRelease`, `releaseAll`; bấm lúc đang bị đánh: `saleTick` (`anytime` trong khai báo); `can`/`dry`: không có gì để thả; ngón tay búng `drawSnap`; đứng sau lưng `saleBehind` |
 | Tap Shot | `tapShot` | `startTapShot`, `stepShot`; viên đạn là vật bị ghim có `p.shot` |
-| Rubble Lock | `rubble` | `startRubble`, `raiseRubble`, chỗ khựng ngẫu nhiên `rubbleSpot`; hình 4 mảnh `SHARDS` trong figures/stick/sale.js; chặn vật bay `hitRubble`, vỡ `crumble`; đá không có thân rắn, ai cũng đi xuyên qua |
+| Rubble Lock | `rubble` | `startRubble`, `raiseRubble`, chỗ khựng ngẫu nhiên `rubbleSpot`; hình 4 mảnh `SHARDS` trong figures/stick/sale.js; vỡ `crumble`; đá không có thân rắn, người và vật bay đều đi xuyên qua |
 | Chung | – | `newKW` (trạng thái `f.kw`), `stepSale` (GameScene gọi mỗi khung), `interruptSale`, `saveSale`/`loadSale` (tua thời gian), chỗ Stand đứng `tapBase`, khi nào Stand hiện `saleOut`, dáng `poseSale`; bị dừng thời gian `delaySale` |
 | Máy | – | khối `ai`: `tapStance` (lùi xa rồi mới gõ Tap Shot), `salePlan` (chọn chiêu), `saleAdvice` (đấm chặn đạn, đặt bẫy, đứng gõ) |
 
@@ -85,6 +86,7 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 |---|---|---|
 | ORA! (thường, `ora: true`) | `basic` | qua `Fighter.punch`, đường đấm `Fighter.standPunch` + `punchReach` (sale.js), dáng `poseOra`, vệt `drawJotaroBack`, chỗ chạm `oraImpact` (checkStandHits gọi) |
 | Ora Ora Rush | `rush` | src/flurry.js |
+| Judge (giữ nút ở ô 1, `attack.judge`) | `judge` | bấm hay giữ: src/holdkey.js; `startJudge`, `stepJudge` (checkStandHits gọi: chộp), `stepHeld` (đang giữ cổ), `judging` (Fighter.takeHit, hurt: không cắt được), `judgeHand` (tay lúc lao tới, Super Fly và Bohemian hỏi), `judgeBase`, `poseJudge`, `drawJudge` |
 | Star Finger (`attack.finger`) | `finger` | `startFinger`, `stepFinger` (checkStandHits gọi), đầu ngón `fingerTip`, vẽ `drawFinger` |
 | Inhale (`attack.inhale`) | `inhale` | `startInhale`, `steerInhale` (xoay hướng), `stepInhale` (checkStandHits gọi), khoá ra đòn người bị hút: `hushUntil` (Fighter.update), giảm sát thương `inhaleGuard` (applyHit, hazard gọi), vẽ `drawInhale` |
 | Star Platinum: The World | `world` | `startCast` đặt `f.castAt`, phần còn lại ở src/timestop.js; loé sao `castFlash` |
@@ -98,6 +100,7 @@ Chi tiết lối chơi: design/chi-tiet/<tên>.md. Bảng chiêu: design/bo-chie
 | Donut (chiêu 3 lúc đang dừng thời gian, `donut`) | `donut` | chung ô với Blink: `gate`, `run` trong khai báo tự chọn; `startDonut`, `donutBase` (chỗ Stand đứng, Fighter.standBase hỏi), `stepDonut`, `breakDonut` (bị đánh thì mất chiêu, Fighter.takeHit gọi), `poseDonut`, `drawHoles` (lỗ thủng, timestop.drawStop vẽ); lớp `art.behind` để thân đối thủ che cánh tay |
 | Muda Muda Rush | `rush` | src/flurry.js |
 | Checkmate (`attack.knives`, vật bay kind `knife`) | `knives` | `startKnives`, `steerKnives` (xoay lượt sau), `stepKnives` (checkStandHits gọi: ném), `stickKnife` (dao cắm, nằm trong `scene.blood`, vẽ ở src/blood.js), `stepHung` (dao `p.hung` ném lúc dừng thời gian; `drawStop` vẽ, `clearStop` thả), dáng `poseDio`, dao trong tay `drawKnivesInHand` |
+| Muda Knife (giữ nút ở ô 2, `attack.knives` + `attack.one`) | `knife` | chung mã với Checkmate, số lấy qua `specOf`; DIO tự ném: `bareThrow` (Fighter ẩn Stand), `knifeHand`, `dioStance`; dừng thời gian: `canChant`; tiếng trúng riêng `atk.sound` |
 | Blink (`attack.blink`) | `blink` | `startBlink`, `stepBlink` (checkStandHits gọi), chỗ đến `freeSpot`, chớp đảo màu `negFlash` (timestop.js) |
 | The World | `world` | `startCast` (jotaro.js), src/timestop.js |
 | Chung | – | `gate` của chiêu (true: dùng ngay, false: không dùng được, undefined: theo hồi chiêu), đọc ở `Fighter.specialOpen`/`specialReady`; `throwing`, `dioHand` |
@@ -154,6 +157,8 @@ Trạng thái chính là `f.gunMode` (quick, fan, duel, whiff, answer, eye), `f.
 | SUPER FLY | stages/superfly.js | stages/towerman.js (Toyohiro, hoá thép: src/steel.js), stages/towerecho.js (cột dội đòn: `catchShots`, `catchBlows`, `tipOf`, bảng `ARM`) |
 | COLOSSEUM | stages/colosseum.js | stages/requiem.js (Chariot Requiem), stages/timeerase.js (cảnh xoá thời gian, src/timeskip.js) |
 | BOHEMIAN RHAPSODY | stages/bohemian.js | stages/fables.js (`strikes`, `struck`, `aimHit`, sói), stages/fabledraw.js (dáng), stages/parade.js (người đi nền) |
+| CAIRO BRIDGE | stages/cairo.js | stages/kniferain.js: `update` (đồng hồ), `rain` (thả dao), `advise` (máy chạy khỏi dao), `rainOwner`; map dừng thời gian ở `beginMap` (timestop.js) |
+| PHILADELPHIA SEASIDE | stages/philadelphia.js, nước ở stages/seawater.js, phần dưới lúc camera lùi xa là `below` | stages/lovetrain.js: `ride` (Gyro, Johnny chạy), `phases` (dừng, dựng, tắt vách), `hold` (chặn người), `catchBlows`, `catchShots`, `ward` (bắt đòn), `shift` (bốc người chịu thay), `LIVING` (sinh vật chịu thay được), `justRiding` (tắt GIMMICKS) |
 
 ## Hình vẽ
 - src/figures/stick/<tên>.js: phong cách mới (người, Stand, đồ vật); stick/index.js: `GAME`, `ITEMS`, `STICK`. stick/common.js: đồ nghề chung.
@@ -164,16 +169,17 @@ Trạng thái chính là `f.gunMode` (quick, fan, duel, whiff, answer, eye), `f.
 ## Trang chỉnh số
 Ba file: design/chinh-so.html (khung trang và toàn bộ CSS), design/chinh-so.js (mọi thứ chạy trên trang), tools/tune-server.js (đọc và ghi file, chỉ có khi `npm run dev`, nối vào ở vite.config.js).
 
-Luồng số: `CHARACTERS[].tune` là chính object `TUNE` mà trận đang đọc → gõ số thì `setAt` ghi thẳng vào đó, trận dùng ngay → `unsaved` so với `saved` (số trong file) → `saveAll` gửi `/__tune/save` ghi vào file. `id` nhân vật phải trùng tên file trong src/moves; `'rules'` là src/rules.js.
+Luồng số: `CHARACTERS[].tune` là chính object `TUNE` mà trận đang đọc → gõ số thì `setAt` ghi thẳng vào đó, trận dùng ngay → `unsaved` so với `saved` (số trong file) → `saveAll` gửi `/__tune/save` ghi vào file. `id` nhân vật phải trùng tên file trong src/moves; `'rules'` là src/rules.js, `'map-<tên>'` là src/stages/<tên>.js (lấy từ `gimmick.tunes` của map).
 
 | Muốn sửa | Ở đâu (chinh-so.js, trừ khi ghi khác) |
 |---|---|
 | Bố cục, màu, cỡ chữ | chinh-so.html: `#app` (lưới 3 cột), `.side` (bảng hai bên), `.move` / `.moveBody` (ô chiêu và phần mở ra), `.group` (mô tả nhóm), `.row` (một số), `#bar` (thanh nút), `.dialog` (bảng xác nhận) |
-| Cả một bên: thẻ Nhân vật / Luật chung, ô chọn nhân vật | `renderSide` |
+| Cả một bên (chỉ số nhân vật), ô chọn nhân vật | `renderSide` |
+| Hai bảng nổi Luật chung, Thông số map | `POPS` (tên, ghi chú, lấy khối số nào), `renderPop`, `togglePop`, `dragPop`; CSS `.pop` trong chinh-so.html |
 | Có những ô nào, thứ tự, tên, nhãn (Thường, 1 2 3, Khác) | `movesOf`: chiêu đặc biệt khớp với nhóm số nhờ `sp.tune` do `tuned()` (src/specials.js) gắn; nhóm không thuộc chiêu nào là "Khác", tên lấy từ phần đầu chú thích nhóm |
-| Bấm mở, đóng ô; ô nào đang mở | `moveBoxes`, `state.open[bên]` (mỗi bên mở một ô) |
+| Bấm mở, đóng ô; ô nào đang mở | `boxes`, `state.open[0, 1, rules, map]` (mỗi bên, mỗi bảng mở một ô) |
 | Số lượng chưa lưu màu cam trên ô | `markBoxes` (`refreshStatus` gọi) |
-| Dòng số: ô nhập, nút ↺, tô vàng, hai bên cùng nhân vật | `tuneRows` (Luật chung cũng dùng, không truyền `only`), `syncOther` bên trong |
+| Dòng số: ô nhập, nút ↺, tô vàng, hai bên cùng nhân vật | `tuneRows` (hai bảng nổi cũng dùng), `syncOther` bên trong |
 | Chú thích của số | viết trong khối TUNE; không ghi thì lấy `COMMON`; đọc từ file bằng `loadInfo` ← `scanTune` (tune-server.js) |
 | Thêm nút, ô chọn chế độ, map | `bar` (`btn(khoá, chữ, mô tả, hàm)`), nút bật tắt thì thêm dòng trong `refreshButtons` |
 | No cooldown, Đầy máu, Khoá máu | `bar`; No cooldown và khoá máu chạy trong `beforeStep` |

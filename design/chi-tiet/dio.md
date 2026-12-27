@@ -49,6 +49,13 @@ Máy đấu máy trên CLASSIC 2026-12-24 (thắng – thua – hoà, mỗi cặ
 
 Đo lại sau khi có Breaker và ba mức khó, NORMAL đấu NORMAL trên CLASSIC 2026-12-24 (40 trận mỗi cặp): DIO – Sale 33 – 7, DIO – Westwood 25 – 15, DIO – Ringo 20 – 20, DIO – Jotaro 27 – 13. Máy dùng Breaker 6 lần trong 7 lần dừng thời gian. Cặp Sale vẫn lệch quá mức 30 – 70, chờ người dùng quyết.
 
+## Muda Knife, Donut nói trước (người dùng yêu cầu trên Trello 2026-12-26)
+Muda Knife: giữ nút ở ô 2. Người dùng nêu: hô muda muda muda rồi ném một con dao 50 sát thương. Ném một con dao có trong truyện (vào cổ Joseph); vừa ném vừa hô MUDA là ý người dùng.
+Claude tự chọn: tên Muda Knife, hô 2,55 giây (bằng tiếng), hồi 12 giây chung ô 2, đẩy joystick thì ngắm lại được tới sát lúc ném, đòn nhẹ không cắt được. Đang dừng thời gian thì vẫn 50 nhưng mỗi lần dừng một lần (Checkmate lúc dừng thì mỗi con còn 2).
+Người dùng sửa 2026-12-26: DIO phải hô muda liền một mạch tới lúc ném (bỏ quãng nghỉ trong bản thu), và chính DIO ném chứ không phải The World. The World không hiện suốt chiêu.
+Máy: đứng xa (hơn 330), không trong lúc dừng, thì một nửa số lần ném là Muda Knife, hợp tính ung dung, coi thường. Người khác thấy sắp ném thì nhảy qua.
+Donut: DIO nói "kore ga The World da" 1,7 giây, The World mới bay ra sau lưng. Lúc nói The World quay cùng hướng DIO, tới sau lưng đối thủ mới quay về phía lưng họ (người dùng yêu cầu 2026-12-26); cả chiêu 3,75 giây trong 5 giây dừng nên phải tung sớm. Tiếng đấm lúc xuyên bụng, tiếng nổ riêng lúc hết dừng.
+
 ## Máy: tính cách (2026-12-26)
 Ung dung, coi thường đối thủ khi đang hơn: ra đòn thong thả, ít né. Còn dưới 35% máu thì dùng mọi thủ đoạn: dồn chiêu, né nhiều.
 Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src/moves/dio.js.

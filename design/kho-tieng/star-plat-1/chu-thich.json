@@ -147,7 +147,7 @@
     {"file": "spa-143.mp3", "from": 270, "to": 270.9, "note": "một cú va chạm hay tiếng động bật mạnh; to, có nhạc hay tiếng nền trải hai bên; bật ở giây 0,31", "used": ""},
     {"file": "spa-144.mp3", "from": 270.9, "to": 274.26, "note": "GIỌNG hô liên hoàn (đoán là ORA ORAORA), thường kèm loạt đấm phía dưới; to, ít nhạc nền", "used": ""},
     {"file": "spa-145.mp3", "from": 274.26, "to": 274.91, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, có nhạc hay tiếng nền trải hai bên", "used": ""},
-    {"file": "spa-146.mp3", "from": 274.91, "to": 277.26, "note": "tiếng nền, ầm hay gió; vừa, ít nhạc nền", "used": ""},
+    {"file": "spa-146.mp3", "from": 274.91, "to": 277.26, "note": "tiếng nền, ầm hay gió; vừa, ít nhạc nền", "used": "inhale"},
     {"file": "spa-147.mp3", "from": 277.26, "to": 280.8, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền", "used": ""},
     {"file": "spa-148.mp3", "from": 280.8, "to": 281.1, "note": "tiếng nền, ầm hay gió; nhỏ, ít nhạc nền", "used": ""},
     {"file": "spa-149.mp3", "from": 281.1, "to": 283.15, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền", "used": ""},
@@ -157,5 +157,8 @@
     {"file": "spa-153.mp3", "from": 286.74, "to": 287.01, "note": "tiếng nền, ầm hay gió; nhỏ, ít nhạc nền", "used": ""},
     {"file": "spa-154.mp3", "from": 287.01, "to": 289.7, "note": "GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; vừa, ít nhạc nền", "used": ""},
     {"file": "spa-155.mp3", "from": 289.7, "to": 291.46, "note": "tiếng nền, ầm hay gió; vừa, ít nhạc nền", "used": ""}
+  ],
+  "game": [
+    {"name":"inhale","from":274.9,"to":277.28,"level":-7,"in":0.03,"out":0.1}
   ]
 }

@@ -3,10 +3,12 @@
 import Phaser from 'phaser';
 import { tuned } from '../specials.js';
 import { showReach } from '../reach.js';
-import { flash, hash } from '../barrage.js';
+import { barrageHit, drawBarrageBack, drawBarrageFront, flash, hash } from '../barrage.js';
+import { takeHold } from '../holdkey.js';
 import { bleed } from '../blood.js';
 import { inFlurry, mix, out3, punchImpact, seg, standLegs, startFlurry, turnAim, unit } from '../flurry.js';
 import { castRay } from './sale.js';
+import { jailed } from './josuke.js';
 import { openFor } from '../aisense.js';
 import { goodStop, leadShot, sureRush } from '../comsharp.js';
 import { sfx } from '../audio/sfx.js';
@@ -45,6 +47,25 @@ export const TUNE = {
     walk: 0.3, // lúc đấm: tốc độ đi nhân với số này
     turn: 400, // đẩy joystick lúc đang đấm: loạt đấm xoay theo nhanh bấy nhiêu (độ mỗi giây); cú cuối thì chốt hướng
     lag: 260, // thu tay (ms)
+  },
+  // Judge: GIỮ nút ở ô Ora Ora Rush. Star Platinum lao tới tóm cổ; trúng thì một tay giữ, một tay đấm liên hoàn, Jotaro nói một câu, rồi đấm mạnh. Từ lúc lấy đà tới cú đấm cuối không gì cắt được (vẫn mất máu). Chộp hụt thì hở
+  judge: {
+    hold: 260, // giữ nút bấy lâu mới là Judge, thả sớm hơn là Ora Ora Rush (ms)
+    cooldown: 14000, // hồi chiêu của ô 1 sau khi tung Judge, tính từ lúc tung (ms)
+    range: 290, // máy chỉ tung khi đối thủ trong tầm này
+    windup: 550, // lấy đà (ms)
+    reach: 330, // bàn tay Star Platinum với tới bấy nhiêu, tính từ thân Jotaro
+    dash: 260, // lao hết tầm trong bấy lâu (ms)
+    size: 24, // bán kính vùng chộp quanh bàn tay
+    grab: 2, // sát thương lúc tóm được
+    ms: 2300, // đấm liên hoàn bấy lâu (ms); tiếng dài 2,4 giây
+    hits: 14, // số cú tính sát thương
+    damage: 2, // sát thương mỗi cú (14 cú là 28); không giết được, để dành cho cú cuối
+    line: 3350, // Jotaro nói bấy lâu, tay vẫn giữ cổ (ms); câu nói dài 3,5 giây
+    finish: 25, // sát thương cú đấm mạnh cuối (cả chiêu là 55)
+    knock: 24, // lực đánh bay của cú cuối
+    lag: 700, // chộp hụt: đứng yên, hở bấy lâu (ms)
+    recover: 350, // đấm xong thu tay (ms)
   },
   // Star Finger: hai ngón tay vươn dài đâm thẳng, một mục tiêu. Trúng người vẫn vươn hết chiều dài, xuyên qua bục mỏng; đất, vách, bục dày thì chặn. Hụt thì hở
   finger: {
@@ -126,6 +147,225 @@ function startInhale(f, now) {
   };
   f.acting = true;
   f.rootUntil = start + B.ms;
+}
+
+// ---------- Judge ----------
+// f.attack: judge. Chưa tóm được: start là lúc bắt đầu lao, until là lúc hết tầm. Tóm được (caught): start là lúc tóm, mọi nhịp tính từ đó
+const HOME = 44; // chỗ Stand đứng thường, cách người (Fighter.js STAND_GAP)
+const GRIP = 54; // từ cổ Star Platinum tới cổ người bị tóm
+const SNAP = 70; // cú đấm cuối bật ra trong bấy lâu
+const JAB = 92; // một cú đấm liên hoàn (chỉ để vẽ)
+const punchAt = () => TUNE.judge.ms + TUNE.judge.line;
+export const judging = (f, now) => !!f.attack?.judge && now < f.attack.until;
+
+function startJudge(f, now) {
+  const B = TUNE.judge;
+  const raw = aimOf(f);
+  const dir = sideOf(f, raw);
+  const aim = unit(dir * Math.max(0.7, Math.abs(raw.x)), Math.max(-0.7, Math.min(0.25, raw.y))); // lao tới trước, chếch lên được, không cắm xuống đất
+  const wall = castRay(f, aim, -28, B.reach, TUNE.finger.pierce);
+  const T = f.torso.position;
+  const long = wall ? Math.hypot(wall.x - T.x, wall.y - T.y + 28) - 10 : B.reach;
+  const start = now + B.windup;
+  const until = start + B.dash;
+  f.attack = {
+    aim, dir, no: ++f.punchNo, arm: dir > 0 ? 'R' : 'L', start, until, end: until + B.lag, windup: B.windup, fist: null,
+    melee: true, judge: true, caught: false, special: true, damage: B.finish, knock: B.knock, far: Math.max(0, long - HOME - GRIP),
+  };
+  f.acting = true;
+  f.rootUntil = f.busyUntil = f.standUntil = f.attack.end;
+  f.startCooldown(now, f.char.specials.findIndex((s) => s.tune === TUNE.rush), B.cooldown);
+}
+
+// Bàn tay Star Platinum lúc đang lao tới; null: không phải lúc chộp (cột Super Fly, map Bohemian Rhapsody cũng hỏi)
+export function judgeHand(f, now) {
+  const atk = f.attack;
+  if (!atk?.judge || atk.caught || now < atk.start || now >= atk.until) return null;
+  const b = f.standBase(now);
+  return { x: b.x + atk.aim.x * GRIP, y: b.y + 6 + atk.aim.y * GRIP };
+}
+
+// Buông ra giữa chừng: rảnh tay ngay (stepActing lo phần hết bận)
+const letGo = (f) => {
+  f.attack = null;
+  f.standUntil = f.scene.now;
+};
+
+// GameScene.checkStandHits gọi mỗi khung từ lúc lao tới tới cú đấm cuối
+export function stepJudge(scene, f, now) {
+  if (f.attack.caught) return stepHeld(scene, f, now);
+  const B = TUNE.judge;
+  const atk = f.attack;
+  const o = f.opponent;
+  const h = judgeHand(f, now);
+  const T = f.torso.position;
+  const from = { x: T.x, y: T.y - 28 };
+  for (const k of [0, 0.25, 0.5, 0.75, 1]) showReach(scene, { c: [from.x + (h.x - from.x) * k, from.y + (h.y - from.y) * k, B.size], k: 'hit' });
+  // Xét cả đoạn từ Jotaro tới bàn tay: đứng sát quá cũng bị tóm
+  const touched = o.standTouch(h.x, h.y, B.size - 10, now, from.x, from.y);
+  if (o.hp <= 0 || (!touched && !o.bodyTouch(h.x, h.y, B.size, from.x, from.y))) return;
+  if (touched) scene.hitStand(o, touched, now);
+  const stuck = jailed(o) || o.mods.wolf || o.isFrozen(now); // không nhấc lên được: đấm luôn cú mạnh
+  const S = f.standBase(now);
+  const res = scene.applyHit(f, o, stuck ? { damage: B.finish, knock: B.knock, special: true, dir: atk.dir, aim: atk.aim } : { damage: B.grab, knock: 0, light: true, chain: true, special: true, dir: atk.dir, aim: atk.aim }, now);
+  if (f.attack !== atk) return; // bị bắn trả chết giữa chừng
+  if (stuck || res.redirected || res.iframe || res.firm || o.hp <= 0) {
+    f.attack = { ...atk, until: now, end: now + B.recover };
+    f.rootUntil = f.busyUntil = f.standUntil = now + B.recover;
+    return;
+  }
+  if (!o.halted) {
+    o.cancelDraw();
+    o.releaseGrip();
+    Object.assign(o, { attack: null, flyFrom: 0, flyArc: false, climbUntil: 0, slamUntil: 0 });
+  }
+  const P = o.torso.position;
+  const at = { x: P.x, y: P.y - (o.halted || o.torso.isStatic ? 0 : 16) }; // nhấc khỏi mặt đất một chút
+  const until = now + punchAt() + 120;
+  f.attack = { ...atk, caught: true, start: now, until, end: until + B.recover, beat: -1, spot0: { x: S.x, y: S.y }, held: at, boom: false };
+  f.rootUntil = f.busyUntil = f.standUntil = f.cooldownUntil = f.attack.end;
+  punchImpact(scene, { x: P.x, y: P.y - 34, from: { x: P.x - atk.dir * 40, y: P.y - 34 } }, 0.9, VIOLET);
+  sfx(scene, 'grab', P.x);
+  scene.popText(o, 'GOTCHA!', f.char.strike.css);
+  scene.hitstop(90);
+}
+
+// Đang giữ cổ: treo đối thủ tại chỗ, đấm, nói, rồi đấm mạnh
+function stepHeld(scene, f, now) {
+  const B = TUNE.judge;
+  const atk = f.attack;
+  const o = f.opponent;
+  const u = now - atk.start;
+  if (atk.boom) return;
+  const P = o.torso.position;
+  // Tuột mất (rơi vực, map dời đi, hồn bị tách...): thôi
+  if (o.hp <= 0 || Math.hypot(P.x - atk.held.x, P.y - atk.held.y) > 120) return letGo(f);
+  if (u >= punchAt()) {
+    atk.boom = true;
+    const at = { x: P.x, y: P.y - 14, from: { x: P.x - atk.dir * 46, y: P.y - 6 } };
+    const aim = unit(atk.dir, -0.3);
+    punchImpact(scene, at, 2, VIOLET);
+    scene.shock(at, 1.6, VIOLET);
+    scene.popText(f, 'ORA!', f.char.strike.css);
+    sfx(scene, 'judge_punch', P.x);
+    if (!o.halted) o.staggerUntil = 0;
+    scene.applyHit(f, o, { damage: B.finish, knock: B.knock, special: true, dir: atk.dir, aim, blood: true, quiet: true }, now);
+    scene.cameras.main.shake(260, 0.014);
+    scene.hitstop(170);
+    return;
+  }
+  if (!o.halted && !o.torso.isStatic && !o.pins.length) {
+    o.staggerUntil = Math.max(o.staggerUntil, now + 160); // không đi, nhảy, ra đòn được
+    o.face = -atk.dir;
+    o.flyFrom = 0;
+    const v = { x: (atk.held.x - P.x) * 0.35, y: (atk.held.y - P.y) * 0.35 };
+    for (const b of [o.torso, o.head]) M.Body.setVelocity(b, v);
+    o.spring(o.torso, atk.dir * 0.1, 0.25, 0.6);
+  }
+  if (u >= B.ms) {
+    if (atk.said < 1 && u >= B.ms + 1300) {
+      atk.said = 1;
+      scene.popText(f, '...IS MY STAND!', f.char.strike.css);
+      scene.cameras.main.shake(120, 0.006); // tiếng dằn giữa câu nói
+    } else if (atk.said === undefined) {
+      atk.said = 0;
+      scene.popText(f, 'THE ONE TO JUDGE...', f.char.strike.css);
+    }
+    return;
+  }
+  const beat = Math.min(B.hits - 1, Math.floor((u / B.ms) * B.hits));
+  if (beat <= atk.beat) return;
+  atk.beat = beat;
+  const at = { x: P.x - atk.dir * 12 + (hash(beat + atk.no) - 0.5) * 18, y: P.y + [-18, 16, -4, 24, -26][beat % 5] };
+  barrageHit(scene, at, { x: atk.dir, y: 0 }, FISTS);
+  scene.cameras.main.shake(50, 0.003);
+  if (!o.halted && !o.torso.isStatic) {
+    M.Body.setAngularVelocity(o.head, atk.dir * (beat % 2 ? 0.3 : -0.2));
+    for (const s of ['L', 'R']) M.Body.setAngularVelocity(o['lArm' + s], atk.dir * (hash(beat * 3) - 0.3) * 0.5);
+  }
+  // Loạt đấm không kết liễu: để dành cho cú cuối
+  if (o.halted || o.hp > B.damage * scene.settings.dmgMul + 1) {
+    const res = scene.applyHit(f, o, { damage: B.damage, knock: 0, light: true, chain: true, flurry: true, quiet: true, special: true, dir: atk.dir, aim: { x: atk.dir, y: 0 } }, now);
+    if (f.attack === atk && res.redirected) letGo(f);
+  }
+}
+
+// Chỗ Star Platinum đứng lúc Judge; b: chỗ đứng thường
+function judgeBase(f, b, now) {
+  const B = TUNE.judge;
+  const atk = f.attack;
+  const t = now - atk.start;
+  if (atk.caught) {
+    const S = { x: atk.held.x - atk.dir * GRIP, y: atk.held.y - 24 };
+    const out = out3(seg(t, punchAt() - SNAP, punchAt())) * 12;
+    const at = mix(atk.spot0, { x: S.x + atk.dir * out, y: S.y }, out3(seg(t, 0, 160)));
+    return mix(at, b, out3(seg(now, atk.until, atk.end)));
+  }
+  const k = t < 0 ? 0 : out3(seg(t, 0, B.dash)) * (1 - seg(now, atk.end - 260, atk.end));
+  const back = t < 0 ? 16 * out3(1 + t / atk.windup) : 16 * (1 - seg(t, 0, 60));
+  return { x: b.x + atk.aim.x * (atk.far * k - back), y: b.y + atk.aim.y * (atk.far * k - back) };
+}
+
+// Lấy đà: thu người, một tay chìa ra ngắm, tay chộp kéo về sau → lao thẳng, tay chộp vươn hết cỡ → tay sau giữ cổ, tay trước đấm liên hoàn → kéo nắm đấm quá hông, giữ → đấm bật ra → thu về
+function poseJudge(f, pose, x, y, side, now, put) {
+  const atk = f.attack;
+  const t = now - atk.start;
+  const near = side > 0 ? 'R' : 'L';
+  const far = near === 'R' ? 'L' : 'R';
+  const rest = 1 - seg(now, atk.caught ? atk.until : atk.end - 260, atk.end);
+  const lean = (n, hx, w) => {
+    pose.neck = mix({ x, y }, n, rest);
+    pose.head = { x: pose.neck.x + side * hx * rest, y: pose.neck.y - 24 + 3 * rest };
+    pose.hip = { x: x + side * w * rest, y: y + 59 };
+    return { x: pose.neck.x + side * 3, y: pose.neck.y + 8 };
+  };
+  if (!atk.caught) {
+    if (t < 0) {
+      const k = out3(seg(t + atk.windup, 0, atk.windup * 0.75));
+      const shake = k > 0.95 ? Math.sin(now * 1.1) * 1.3 : 0;
+      const sh = lean({ x: x - side * 13 * k + shake, y: y + 8 * k }, 6 * k, 3 * k);
+      standLegs(pose, side, k, [22, 21], [27, 48], [-14, 25], [-38, 49]);
+      put(far, sh, mix(pose['hand' + far], { x: sh.x - side * 32, y: sh.y + 2 }, k)); // tay chộp kéo về sau
+      put(near, sh, mix(pose['hand' + near], { x: sh.x + side * 38, y: sh.y + 4 }, k));
+      return;
+    }
+    const k = out3(seg(t, 0, 70)) * rest;
+    const u = atk.aim;
+    const sh = lean({ x: x + side * 8, y: y + 4 }, 9, -22);
+    standLegs(pose, side, k, [8, 26], [-14, 46], [-24, 18], [-58, 30]); // hai chân kéo dài phía sau
+    put(far, sh, mix(pose['hand' + far], { x: sh.x + u.x * (ARM - 1), y: sh.y - 4 + u.y * (ARM - 1) }, k));
+    put(near, sh, mix(pose['hand' + near], { x: sh.x - side * 20, y: sh.y + 28 }, k));
+    return;
+  }
+  const B = TUNE.judge;
+  const P = punchAt();
+  const cock = out3(seg(t, B.ms, B.ms + 420)) * (1 - seg(t, P - SNAP, P));
+  const out = out3(seg(t, P - SNAP, P));
+  const v = (t % JAB) / JAB;
+  const jab = t < B.ms ? (v < 0.35 ? out3(v / 0.35) : 1 - (v - 0.35) / 0.65) : 0;
+  const strain = cock > 0.95 ? Math.sin(now * 1.1) * 1.4 * seg(t, P - 900, P) : 0;
+  const sh = lean({ x: x + side * (5 + 4 * jab - 11 * cock + 14 * out) + strain, y: y + 4 + 3 * cock }, 6 + 2 * jab, -6 + 5 * cock - 10 * out);
+  standLegs(pose, side, rest, [26, 18], [32, 47], [-20, 22], [-48, 46]);
+  // Tay sau giữ chặt cổ đối thủ tới cú đấm cuối
+  const neck = f.opponent.pose().neck;
+  const grip = Math.hypot(neck.x - sh.x, neck.y - sh.y) < 80 ? { x: neck.x - side * 3, y: neck.y + 2 } : { x: sh.x + side * 50, y: sh.y - 10 };
+  put(far, sh, mix(pose['hand' + far], mix(grip, { x: sh.x - side * 18, y: sh.y + 28 }, out), rest));
+  const rib = { x: sh.x - side * 16, y: sh.y + 24 };
+  const low = [26, 12, 34, 20][Math.floor(t / JAB) % 4];
+  const hit = { x: sh.x + side * 48, y: sh.y + low };
+  const back = { x: sh.x - side * 34, y: sh.y + 20 };
+  const last = { x: sh.x + side * (ARM - 1), y: sh.y + 14 };
+  const fist = out > 0 ? mix(back, last, out) : cock > 0 ? mix(rib, back, cock) : mix(rib, hit, jab);
+  put(near, sh, mix(pose['hand' + near], fist, rest));
+}
+
+// Loạt nắm đấm nhoè quanh tay đang đấm: dùng chung hình với đấm liên hoàn. hits lớn để không bao giờ vẽ cú cuối
+function drawJudge(g, f, now, draw) {
+  const atk = f.attack;
+  const t = now - atk.start;
+  if (!atk.caught || t >= TUNE.judge.ms) return;
+  const b = f.standBase(now);
+  draw(g, { x: b.x, y: b.y + 14, u: { x: atk.dir, y: 0 }, side: atk.dir, t, ms: 1e6, hits: 100, reach: 34, colors: FISTS });
 }
 
 // DIO dùng chung: số lấy từ stopsTime của người dùng chiêu
@@ -222,10 +462,11 @@ export function oraImpact(scene, f, fist, hit) {
 }
 
 // ---------- Star Platinum: hiện lúc nào, đứng đâu ----------
-export const jotaroOut = (f, now) => (f.castFrom > 0 && !!f.char.stopsTime && now < f.castFrom + f.char.stopsTime.windup + CAST_KEEP) || (!!f.attack && (f.attack.finger || f.attack.inhale) && now < f.attack.end);
+export const jotaroOut = (f, now) => (f.castFrom > 0 && !!f.char.stopsTime && now < f.castFrom + f.char.stopsTime.windup + CAST_KEEP) || (!!f.attack && (f.attack.finger || f.attack.inhale || f.attack.judge) && now < f.attack.end);
 
 export function jotaroBase(f, b, now) {
   const atk = f.attack;
+  if (atk?.judge && now < atk.end) return judgeBase(f, b, now);
   if (!atk?.finger || now >= atk.end) return b;
   const t = now - atk.start;
   const k = t < 0 ? -0.6 * out3(1 + t / atk.windup) : out3(seg(t, 0, 50)) * (1 - seg(now, atk.end - DRAW_BACK, atk.end));
@@ -269,6 +510,10 @@ export function poseJotaro(f, pose, x, y, side, now, elbowAt) {
   };
   if (atk?.ora && now < atk.start + 260) {
     poseOra(pose, atk, x, y, side, now, put);
+    return true;
+  }
+  if (atk?.judge && now < atk.end) {
+    poseJudge(f, pose, x, y, side, now, put);
     return true;
   }
   if (atk?.finger && now < atk.end) {
@@ -368,7 +613,7 @@ function poseOra(pose, atk, x, y, f, now, put) {
 // Jotaro: đứng tấn nhẹ lúc Star Platinum ra tay, chỉ tay về đích; dừng thời gian thì đưa tay lên vành mũ
 export function jotaroStance(f, now, moving) {
   const atk = f.attack;
-  const busy = (atk && (atk.finger || atk.inhale || atk.knives) && now < atk.end) || f.castAt > now;
+  const busy = (atk && (atk.finger || atk.inhale || atk.judge || atk.knives) && now < atk.end) || f.castAt > now;
   return busy && !moving ? { lean: -0.05, low: 8, legs: [-0.42, -0.05, 0.36, 0.5], k: 0.24 } : null;
 }
 export function jotaroHand(f, s, now) {
@@ -379,7 +624,7 @@ export function jotaroHand(f, s, now) {
     return mix({ x: f.x + f.face * 16, y: f.torso.position.y + 18 }, { x: h.x + f.face * 17, y: h.y - 5 }, k);
   }
   const atk = f.attack;
-  if (!atk?.finger || now >= atk.end) return null;
+  if (!(atk?.finger || atk?.judge) || now >= atk.end) return null; // Judge: chỉ thẳng ngón tay về phía người bị xử
   const sh = f.shoulder();
   return { x: sh.x + atk.aim.x * 50, y: sh.y + atk.aim.y * 50 };
 }
@@ -388,6 +633,7 @@ export function jotaroHand(f, s, now) {
 // Vẽ TRƯỚC Stand: vệt gió sau nắm đấm ORA!
 export function drawJotaroBack(g, f, now) {
   const atk = f.attack;
+  if (atk?.judge) return drawJudge(g, f, now, drawBarrageBack);
   if (!atk?.ora) return;
   const t = now - atk.start;
   if (t < 0 || t > 150) return;
@@ -413,6 +659,7 @@ export function drawJotaroBack(g, f, now) {
 // Vẽ SAU Stand: ngón tay Star Finger, luồng gió Inhale
 export function drawJotaroFront(g, f, now, pose) {
   const atk = f.attack;
+  if (atk?.judge) drawJudge(g, f, now, drawBarrageFront);
   if (atk?.finger) drawFinger(g, f, atk, now, pose);
   if (atk?.inhale) drawInhale(g, f, atk, now, pose);
 }
@@ -547,6 +794,9 @@ function jotaroPlan(me, foe, gap, now) {
   if (me.sharp && ready(0) && gap < 200) {
     if (sureRush(me, foe, TUNE.rush)) return { slot: 0, odds: 0.5, now: true };
   } else if (ready(0) && gap < 130 && dy < 80) return { slot: 0, odds: pulled ? 0.5 : 0.08, close: true };
+  // Judge không bị cắt nhưng lấy đà lâu: đợi đối thủ hở đủ lâu
+  const judge = ready(0) && canJudge(me, foe);
+  if (judge && openFor(foe, now) > TUNE.judge.windup * 0.7) return { slot: 0, odds: 0.25, now: true };
   // Hít rồi đấm liên hoàn; chưa có đấm liên hoàn thì hít để kịp ORA!
   const drag = ready(2) && gap > 170 && gap < TUNE.inhale.range && dy < 200 && !foe.pins.length;
   if (drag && ready(0)) return { slot: 2, odds: 0.05 };
@@ -556,7 +806,14 @@ function jotaroPlan(me, foe, gap, now) {
     if (ready(1) && gap > 90 && gap < TUNE.finger.range && dy < 160 && (openFor(foe, now) > 300 || foe.isStunned(now))) return { slot: 1, odds: 0.3, now: true };
   } else if (ready(1) && gap > 100 && gap < TUNE.finger.range && dy < 70 && foe.isGrounded()) return { slot: 1, odds: 0.03 };
   if (drag && me.basicReadyAt - now < 900) return { slot: 2, odds: 0.03 };
+  if (judge) return { slot: 0, odds: 0.01, now: true }; // không có gì hơn: liều chộp
   return null;
+}
+
+// Đối thủ đứng trên đất, ngoài tầm Ora Ora Rush mà trong tầm chộp
+function canJudge(me, foe) {
+  const gap = Math.abs(foe.x - me.x);
+  return gap > 140 && gap < TUNE.judge.range && Math.abs(foe.torso.position.y - me.torso.position.y) < 70 && foe.isGrounded() && !me.attack?.inhale;
 }
 
 // Đang dừng thời gian, đối thủ đứng yên: chạy lại sát người mà dồn đòn. Trả về chiêu muốn chọn (hoặc -1)
@@ -585,14 +842,16 @@ const ai = {
   stop: stopSteer,
   aim: (me, foe, now, out) => (out.special && me.slot === 1 ? leadShot(me, foe, 200, 500) : undefined), // Star Finger
   channeling: inhaling,
+  hold: (me, foe) => me.slot === 0 && !me.scene.stop && canJudge(me, foe) && !(me.sharp && sureRush(me, foe, TUNE.rush)), // ô 1: giữ nút là Judge
   // Người khác dè chừng Jotaro
   danger(f, now) {
     const atk = f.attack;
+    if (atk?.judge && !atk.caught && now < atk.start) return { key: `j${atk.no}`, far: TUNE.judge.reach + 50 }; // sắp chộp: chạy khỏi tầm
     if (atk?.inhale && now < atk.until) return { key: `i${atk.no}`, far: 430 };
     // Star Finger: đâm một đường thẳng đã chốt, lùi không kịp, phải nhảy qua
     return atk?.finger && now < atk.start ? { key: `s${atk.no}`, leap: atk.start - 190 } : null;
   },
-  attack: (atk) => (atk.finger ? { slip: false, dodge: 0, known: 0 } : atk.inhale ? { slip: false, touch: false, dodge: 0 } : null),
+  attack: (atk) => (atk.judge ? { slip: false, touch: false } : atk.finger ? { slip: false, dodge: 0, known: 0 } : atk.inhale ? { slip: false, touch: false, dodge: 0 } : null),
 };
 
 // ===================== KHAI BÁO NHÂN VẬT =====================
@@ -625,11 +884,12 @@ const jotaro = {
   specials: [
     tuned(TUNE.rush, {
       name: 'Ora Ora Rush',
+      hold: { ms: () => TUNE.judge.hold }, // giữ nút: Judge
       get duration() {
         const B = TUNE.rush;
         return B.windup + B.ms + B.lag;
       },
-      run: (f, opp, now) => startFlurry(f, now, TUNE.rush, FISTS),
+      run: (f, opp, now) => (takeHold(f) ? startJudge(f, now) : startFlurry(f, now, TUNE.rush, FISTS)),
     }),
     tuned(TUNE.finger, {
       name: 'Star Finger',

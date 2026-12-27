@@ -18,6 +18,7 @@
 //   aim(me, foe, now, out)               máy EXPERT: ngắm đón đầu cho chiêu đang ra, hay undefined
 //   mayBasic(me, now)                    máy EXPERT: false là khoan đánh thường
 //   channeling(me, now)                  đang giữ một chiêu kéo dài phải xoay theo đối thủ (đấm liên hoàn thì khỏi khai)
+//   hold(me, foe, now)                   ô đang chọn có bản giữ nút (src/holdkey.js): true là lần bấm này tung bản giữ
 //   shaky(me)                            out.aim do steer đưa ra có lệch theo mức khó không
 //   pushing(me)                          đang đấm liên hoàn mà muốn bước ép tới
 //   dodge                                tỉ lệ lùi né đòn thường (mặc định 0.42); noDuck: true là không cúi né đạn

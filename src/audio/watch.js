@@ -6,6 +6,8 @@ import { isReal } from './engine.js';
 import { BANK } from './bank.js';
 import { LOAD, TUNE as RINGO, loaded } from '../moves/ringo.js';
 import { riding } from '../moves/josuke.js';
+import { TUNE as DIO } from '../moves/dio.js';
+import { TUNE as JOTARO } from '../moves/jotaro.js';
 import { tapCharge } from '../moves/sale.js';
 
 const BEAT = 560; // tim đập một nhịp (ms)
@@ -106,24 +108,40 @@ function hear(scene, f, i, was, is, now) {
     if (isReal(name)) say(name);
   }
   if (is.stand && !was.stand) say(own('stand_out', f));
+  // Muda Knife: dao rời tay rồi thì hô cho hết câu, kể cả khi đòn đã xong
+  const chants = (scene.chants ||= []);
+  if (a?.one) chants[i] = a.start;
+  const said = now - chants[i];
+  if ((a?.one && said < 0) || (said >= 0 && said < 1200)) tape(scene, 'chant' + i, 'muda_knife', x, { at: said / 1000 + BANK.muda_knife.lead });
   if (a) {
     if (fresh && a.finger) say('finger_wind');
-    if (fresh && a.inhale) say('inhale_in');
-    if (fresh && a.knives) say('knife_ready');
+    // Bản thu dài chạy theo chiêu: bị cắt ngang thì tắt theo
+    if (a.inhale && now < a.until) tape(scene, 'inhale' + i, 'inhale', x, { at: (now - a.start + a.windup) / 1000 });
+    if (a.donut && now < a.end) {
+      tape(scene, 'donut' + i, 'donut_call', x, { at: (now - a.start + a.windup) / 1000 });
+      tape(scene, 'donut_fly' + i, 'donut_fly', x, { at: (now - a.start + a.windup - DIO.donut.call) / 1000 });
+    }
+    if (a.judge && a.caught) {
+      const u = now - a.start;
+      const { ms } = JOTARO.judge;
+      if (u < ms) tape(scene, 'judge' + i, 'judge_rush', x, { at: u / 1000 });
+      else tape(scene, 'judge_line' + i, 'judge_line', x, { at: (u - ms) / 1000 });
+    }
+    if (fresh && a.knives && !a.one) say('knife_ready');
     if (fresh && (a.jo === 'wall' || a.jo === 'bike')) say(a.jo === 'wall' ? 'wall_wind' : 'bike_build');
     if (fresh && a.jo === 'bike') say('restore');
+    if (fresh && a.gio) say('gold_call'); // ba chiêu không có tiếng MUDA: Giorno gọi tên Stand
     if (fresh && a.gio === 'root') say('root_wind');
     if (a.gio === 'heal' && now >= a.start) tape(scene, 'heal' + i, 'self_heal', x, { at: (now - a.start) / 1000 }); // bị đánh ngắt thì tắt theo
     if (is.live && (fresh || !was.live) && !a.flurry && !a.inhale && !a.knives && !a.blink && !a.donut && !a.jo && !a.gio) {
       say(a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'grab_swing' : 'punch_swing');
       if (voice && a.ora) say(voice + '_big');
     }
-    if (is.thrown > (fresh ? 0 : was.thrown)) say('knife_throw');
+    if (!a.one && is.thrown > (fresh ? 0 : was.thrown)) say('knife_throw');
     if (is.beat >= 0 && (fresh || is.beat !== was.beat)) {
       if (!(a.caught && rushHit(f))) say('flurry_swing');
       if (voice) say(is.beat === a.hits - 1 ? voice + '_big' : voice);
     }
-    if (a.inhale && is.live && now < a.until) drone(scene, 'inhale' + i, 'inhale', x);
   }
 
   // Westwood

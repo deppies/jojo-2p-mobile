@@ -1,0 +1,41 @@
+{
+  "source": "tai-ve/dio knife hold.mp3",
+  "about": "Người dùng đưa, 2026-12-26. Khúc GIỌNG do người soi phổ đánh dấu, khúc còn lại máy tự chia và tả theo số đo; chưa nghe bằng tai, lời thoại chưa chép được.",
+  "clips": [
+    {"file":"dk-001.mp3","from":0,"to":0.81,"note":"một cú va chạm hay tiếng động bật mạnh; rất nhỏ, có nhạc hay tiếng nền trải hai bên; bật ở giây 0,48","used":""},
+    {"file":"dk-002.mp3","from":0.81,"to":1.96,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-003.mp3","from":1.96,"to":2.3,"note":"tiếng nền, ầm hay gió; rất nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-004.mp3","from":2.3,"to":3.11,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-005.mp3","from":3.11,"to":4.21,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-006.mp3","from":4.21,"to":6.67,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-007.mp3","from":6.67,"to":7.34,"note":"gần im; rất nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-008.mp3","from":7.34,"to":8.4,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-009.mp3","from":8.4,"to":9.05,"note":"gần im; rất nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-010.mp3","from":9.05,"to":12.43,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-011.mp3","from":12.43,"to":13.35,"note":"nhạc nền hay tiếng ngân; nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-012.mp3","from":13.35,"to":15.06,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-013.mp3","from":15.06,"to":17.64,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-014.mp3","from":17.64,"to":18.2,"note":"nhạc nền hay tiếng ngân; rất nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-015.mp3","from":18.2,"to":20.95,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-016.mp3","from":20.95,"to":21.42,"note":"nhạc nền hay tiếng ngân; rất nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-017.mp3","from":21.42,"to":24.45,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-018.mp3","from":24.45,"to":28.26,"note":"nhạc nền hay tiếng ngân; nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-019.mp3","from":28.26,"to":31.94,"note":"DIO hô MUDA MUDA MUDA; GIỌNG hô liên hoàn (đoán là MUDA), thường kèm loạt đấm phía dưới; nhỏ, ít nhạc nền","used":"muda_knife"},
+    {"file":"dk-020.mp3","from":31.94,"to":33.51,"note":"DIO hô MUDAAA kéo dài lúc ném dao; GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":"muda_knife"},
+    {"file":"dk-021.mp3","from":33.51,"to":36.8,"note":"nhạc nền hay tiếng ngân; nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-022.mp3","from":36.8,"to":38.61,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-023.mp3","from":38.61,"to":39.14,"note":"nhạc nền hay tiếng ngân; nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-024.mp3","from":39.14,"to":40.65,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-025.mp3","from":40.65,"to":46.41,"note":"một cú va chạm hay tiếng động bật mạnh; nhỏ, có nhạc hay tiếng nền trải hai bên; bật ở giây 3,27","used":""},
+    {"file":"dk-026.mp3","from":46.41,"to":47.3,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-027.mp3","from":47.3,"to":51.1,"note":"nhạc nền hay tiếng ngân; nhỏ, có nhạc hay tiếng nền trải hai bên","used":""},
+    {"file":"dk-028.mp3","from":51.1,"to":51.94,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-029.mp3","from":51.94,"to":53.2,"note":"dao trúng, vang dài; một cú va chạm hay tiếng động bật mạnh; nhỏ, ít nhạc nền; bật ở giây 0,02","used":"muda_knife_hit"},
+    {"file":"dk-030.mp3","from":53.2,"to":54.71,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; nhỏ, ít nhạc nền","used":""},
+    {"file":"dk-031.mp3","from":54.71,"to":58.7,"note":"nhạc nền hay tiếng ngân; nhỏ, có nhạc hay tiếng nền trải hai bên","used":""}
+  ],
+  "game": [
+    {"name":"muda_knife","level":-7,"out":0.15,"layers":[{"from":29.6,"to":31.94,"in":0.02,"out":0.02},{"from":32.15,"to":33.55,"at":2.32,"in":0.01,"out":0.12}]},
+    {"name":"muda_knife_hit","from":51.94,"to":53.22,"level":-5,"in":0.002,"out":0.6}
+  ]
+}

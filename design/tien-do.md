@@ -49,10 +49,21 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
   - [ ] Jotaro Kujo
   - [ ] DIO
   - [ ] Josuke Higashikata
-- **Map cầu trên sông Nile** [Bản 1.0, Map]: Trận cuối của Jotaro và DIO. Có lúc thời gian dừng, cả hai đứng yên; dao ném ngẫu nhiên bay một chút rồi khựng, hết dừng thì bay tiếp.
 - **Bản cài Android** [Bản 1.0, Hệ thống]: Đóng gói bằng Capacitor, chạy mượt trên máy tầm trung.
 
 ## Đang làm
+- **PHILADELPHIA SEASIDE** [Bản 1.0, Map]: Bờ biển nơi Gyro đấu Funny Valentine. Gyro cưỡi ngựa chở Lucy chạy trên map, thỉnh thoảng dừng thì khoang sáng Love Train dựng lên; đòn đánh vào vách sáng trúng ngẫu nhiên một người chơi hoặc sinh vật.
+  - [x] Cảnh
+  - [x] Hình tạm của Gyro, Lucy, Johnny và hai con ngựa
+  - [ ] Hình chính thức của Gyro, Lucy, Johnny và hai con ngựa (làm sau)
+  - [ ] Cơ chế Love Train (đã làm, chờ duyệt)
+- **Map cầu trên sông Nile** [Bản 1.0, Map]: Trận cuối của Jotaro và DIO. Có lúc thời gian tự dừng, cả hai đứng yên; dao hiện ra treo trên đầu ở nhiều chỗ, hết dừng thì rơi xuống.
+  - [x] Cảnh
+  - [ ] Cơ chế dừng thời gian và dao (đã làm, chờ duyệt)
+- **Judge** [Nhân vật]: Chiêu giữ nút ở ô 1 của Jotaro: Star Platinum tóm cổ, đấm liên hoàn, rồi đấm mạnh. Đã làm, chờ duyệt.
+- **Muda Knife** [Nhân vật]: Chiêu giữ nút ở ô 2 của DIO: hô MUDA liên tục rồi tự tay ném một con dao 50 sát thương. Đã làm, chờ duyệt.
+- **Tiếng mới cho Donut và Inhale** [Tiếng]: DIO nói trước khi The World ra sau lưng đấm; Inhale có tiếng hút mới. Đã làm, chờ duyệt.
+- **Tiếng gọi Gold Experience** [Tiếng]: Giorno gọi tên Stand ở Root Surge, Life Giver, Self Heal. Đã làm, chờ duyệt.
 
 ## Xong chờ test
 - **Giorno Giovanna** [Nhân vật]: Stand Gold Experience. Đã làm xong bộ chiêu (USELESS!, Useless Rush, Root Surge, Life Giver, Sensory Overload, Self Heal), đã lên web, chờ test xong.

@@ -96,7 +96,7 @@ export const TUNE = {
     knock: 17, // lực hất văng
     speed: 48, // tốc độ đạn
   },
-  // Rubble Lock: đấm xuống đất, đá bật lên rồi bị ghim trên đầu và quanh Sale. Ai cũng đi xuyên qua đá, đá chỉ cản đạn của đối thủ; không gõ được; thả ra hay hết giờ thì rơi xuống
+  // Rubble Lock: đấm xuống đất, đá bật lên rồi bị ghim trên đầu và quanh Sale. Người và vật bay đều đi xuyên qua đá; không gõ được; thả ra hay hết giờ thì rơi xuống
   rubble: {
     cooldown: 8000, // hồi chiêu, tính từ lúc tung (ms)
     duration: 520, // bận bấy lâu (ms)
@@ -945,7 +945,7 @@ export function drawLaunched(g, p) {
   }
 }
 
-// Viên đá vỡ (rơi xuống đất, trúng người, hay bị thiên thạch khổng lồ xuyên qua): mảnh vụn và bụi
+// Viên đá vỡ (rơi xuống đất, trúng người): mảnh vụn và bụi
 export function crumble(scene, x, y, r) {
   sfx(scene, 'rubble_break', x);
   scene.puff(x, y);
@@ -956,23 +956,6 @@ export function crumble(scene, x, y, r) {
     const d = r * (1.2 + Math.random() * 1.6);
     scene.tweens.add({ targets: c, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.8, angle: 200 * (Math.random() - 0.5), alpha: 0, duration: 320 + Math.random() * 140, ease: 'Quad.easeOut', onComplete: () => c.destroy() });
   }
-}
-
-// Đá đang bị ghim chặn vật bay của đối thủ. Thiên thạch khổng lồ thì đập vỡ đá mà đi tiếp. Trả về true nếu vật bị chặn
-export function hitRubble(scene, p) {
-  if (isRubble(p) || p.harmless || p.pinned) return false;
-  const a = { x: p.fromX ?? p.x, y: p.fromY ?? p.y };
-  for (const q of scene.projectiles) {
-    if (!isRubble(q) || q.dead || !q.pinned || q.owner === p.owner || gapTo(q, a, p) > q.r + p.r * 0.6) continue;
-    if (p.big && p.call) {
-      q.dead = true;
-      crumble(scene, q.x, q.y, q.r);
-      continue;
-    }
-    scene.burst(q.x, q.y, q.r, 0xffffff);
-    return true;
-  }
-  return false;
 }
 
 // Vẽ người có bàn tay, bàn chân hay đầu bị ghim: đúng phần đó phủ xanh và có viền xanh, phần còn lại (cả cẳng tay, cẳng chân) màu thường.
@@ -1075,7 +1058,6 @@ function salePlan(me, foe, gap, now, scene) {
     if (sureRush(me, foe, TUNE.barrage)) return { slot: 0, odds: 0.5, now: true };
   } else if (ready(0) && ((gap < 135 && Math.abs(dy) < 80) || (storm && gap < 420))) return { slot: 0, odds: storm ? 0.5 : stuck ? 0.2 : 0.06, now: storm };
   if (ready(3) && !rocks && gap < TUNE.rubble.range) return { slot: 3, odds: 0.035 };
-  if (ready(3) && !rocks && foe.char.gun && gap > 260) return { slot: 3, odds: 0.02, now: true }; // đá treo chặn đạn
   return null;
 }
 

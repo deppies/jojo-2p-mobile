@@ -55,6 +55,7 @@ Chiêu tối thượng: người dùng đưa ý tưởng, đừng đề xuất.
 - Rễ hết giờ hay bị Giorno đấm: héo úa dần 4,2 giây (nâu → vàng úa → xám khô, teo lại, bong vỏ, lún xuống đất). Hết giờ thì héo từ ngọn về gốc, bị đấm thì héo lan từ chỗ đấm. Lúc đang héo chỉ để nhìn (`gio.husk`): không dội đòn, hồi chiêu đã tính từ lúc bắt đầu héo.
 - KHÔNG có sợi nối linh hồn với xác.
 - Sensory Overload dùng tiếng MUDA khác với USELESS! (`useless_sense`).
+- Ba chiêu không có tiếng MUDA (Root Surge, Life Giver, Self Heal): Giorno gọi tên Stand lúc bắt đầu lấy đà (`gold_call`, người dùng yêu cầu trên Trello 2026-12-26).
 
 ## Máy (khối ai cuối src/moves/giorno.js)
 Tính cách: bình tĩnh, quan sát rồi mới đánh, bày kế, dùng đòn của địch chống lại địch, thấy cơ hội thì không do dự.

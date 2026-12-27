@@ -35,7 +35,7 @@ _Tránh dùng_: đẩy lùi, hất văng
 _Tránh dùng_: quay lại, hồi máu
 
 **Dừng thời gian**:
-Cả **Trận** đứng yên, trừ người đã tung chiêu này. Người đang bị dừng mà có cùng chiêu thì tung được để cử động lại.
+Cả **Trận** đứng yên, trừ người đã tung chiêu này. Màn đấu cũng có thể tự gây ra, khi đó cả hai người chơi đều đứng yên. Người đang bị dừng mà có cùng chiêu thì tung được để cử động lại.
 _Tránh dùng_: đóng băng, ngưng đọng
 
 **Dịch chuyển**:
@@ -55,6 +55,10 @@ Con vật hay cây do Gold Experience tạo ra từ đồ vật. Là vật riên
 **Dội đòn**:
 Người đánh vào **Sinh vật** tự chịu chính đòn đó, còn **Sinh vật** không sao. Khác với cột Super Fly: cột phóng đòn ngược lại theo đường cũ, ai đứng trên đường đó cũng trúng.
 _Tránh dùng_: phản đòn, phản damage
+
+**Chuyển đòn**:
+Đòn đánh vào vách sáng Love Train không trúng ai ở đó mà trúng ngẫu nhiên một người chơi, kể cả người đánh, hoặc một **Sinh vật**. Khác với **Dội đòn**: nạn nhân là ngẫu nhiên, không nhất thiết là người đánh.
+_Tránh dùng_: phản đòn, dội đòn
 
 **Tách hồn**:
 Trúng cú đấm truyền sự sống của Gold Experience: xác đứng im tại chỗ, linh hồn rời ra và vẫn do người chơi đó điều khiển, tới khi hết giờ thì về xác. Khác với tráo xác ở Colosseum: không ai đổi cơ thể với ai.

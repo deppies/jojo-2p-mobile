@@ -1,8 +1,11 @@
 // Dừng thời gian (Star Platinum: The World của Jotaro, The World của DIO). Mẫu hình: design/ghi-chu/dung-thoi-gian.md. Luật: design/chi-tiet/jotaro.md.
 //
 // Nhân vật dừng được thời gian khai báo stopsTime: { ms, wave, windup } (số trong TUNE của họ) và chiêu có stopsTime: true; bấm chiêu thì đặt f.castAt.
+// Map cũng tự dừng được (gimmick.stopsTime, đặt s.due = true; hiện chỉ CAIRO BRIDGE, src/stages/kniferain.js): không ai là người dừng, cả hai đứng yên.
 // scene.stop = null | { until: [t1, t2], wave, dirty, cold }
 //   until[i]: người i còn cử động được tới lúc này (0: không phải người dừng); wave: sóng đảo màu đang chạy { t, ms, x, y };
+//   map: map dừng tới lúc này (0: không phải map dừng); rain: sóng chạy xong thì gọi gimmick.rain;
+//   shots: phải vẽ lại vật bay đứng yên (vừa có vật bị đánh bật đi);
 //   dirty: phải vẽ lại phần đứng yên; cold: các vật đang đổi sang màu lạnh.
 // Đồng hồ trận (scene.now) vẫn chạy trong lúc dừng; ai hay thứ gì bị dừng thì mọi mốc giờ của họ lùi lại theo (Fighter.delay), nên với họ không có gì trôi qua.
 // Người bị dừng: f.halted giữ vận tốc từng khúc, f.stash giữ các đòn đã trúng, tới lúc cử động lại thì nổ cùng lúc.
@@ -39,6 +42,15 @@ export function stepStop(scene, now, dt) {
     for (const p of scene.projectiles) for (const k of ['pinUntil', 'boomAt']) if (p[k]) p[k] += dt;
     for (const w of scene.warnings) w.until += dt;
   }
+  const { s, gimmick } = scene.stage;
+  if (scene.stop?.rain) {
+    scene.stop.rain = false;
+    gimmick.rain(scene);
+  }
+  if (s.due) {
+    s.due = false;
+    beginMap(scene, gimmick.stopsTime, now);
+  }
   fs.forEach((f, i) => {
     if (!f.castAt || now < f.castAt || f.mods.sleep) return; // đang trong cảnh Chariot Requiem (ngủ gục, xoá thời gian): tỉnh lại mới dừng
     f.castAt = 0;
@@ -47,7 +59,7 @@ export function stepStop(scene, now, dt) {
   const st = scene.stop;
   if (!st) return false;
   const free = fs.map((f, i) => now < st.until[i]);
-  if (!free[0] && !free[1]) {
+  if (!free[0] && !free[1] && now >= st.map) {
     clearStop(scene);
     for (const f of fs) burstStash(scene, f, now);
     return false;
@@ -72,17 +84,30 @@ export function stepStop(scene, now, dt) {
 
 function begin(scene, f, i, now) {
   const { ms, wave } = f.char.stopsTime;
-  const st = (scene.stop ??= { until: [0, 0], wave: null, dirty: true, cold: null, k: 0 });
-  st.until[i] = now + ms;
   if (f.heldBy) f.heldBy.releaseGrip();
   const { x, y } = f.standBase(now);
+  freeze(scene, wave, x, y).until[i] = now + ms;
+  sfx(scene, 'stop_call_' + f.char.id, f.x, { delay: 1130 }); // câu hô thứ hai, nối sau tiếng hô lúc lấy đà (chỉ ai có file mới kêu)
+}
+
+// Map tự dừng: sóng bung ra từ giữa sân. Ai có chiêu dừng thời gian đã hồi vẫn bấm được (haltedInput), được trọn thời gian của chiêu
+function beginMap(scene, { ms, wave }, now) {
+  const x = scene.worldW / 2;
+  const st = freeze(scene, wave, x, scene.terrain.h(x) - 150);
+  st.map = now + ms;
+  st.rain = true;
+}
+
+// Phần chung: sóng đảo màu, tiếng, rung màn hình
+function freeze(scene, wave, x, y) {
+  const st = (scene.stop ??= { until: [0, 0], map: 0, rain: false, wave: null, dirty: true, cold: null, k: 0 });
   st.wave = { t: 0, ms: Math.max(1, wave), x, y };
   scene.hold = Math.max(scene.hold, wave); // sóng đảo màu: cả hai đứng yên, đồng hồ trận đứng lại nên chưa tính vào 5 giây
   castFlash(scene, x, y);
   sfx(scene, 'time_stop');
-  sfx(scene, 'stop_call_' + f.char.id, f.x, { delay: 1130 }); // câu hô thứ hai, nối sau tiếng hô lúc lấy đà (chỉ ai có file mới kêu)
   scene.cameras.main.shake(260, 0.006);
   if (!st.cold) paintAir(scene);
+  return st;
 }
 
 function halt(f) {
@@ -102,8 +127,8 @@ function release(f) {
 
 // Đòn trúng người đang bị dừng: chưa mất máu, dồn lại (GameScene.applyHit gọi)
 export function stashHit(scene, attacker, target, atk) {
-  const { damage, knock = 0, light, dir, aim, blood } = atk;
-  target.stash.push({ by: attacker, damage, knock, light: !!light, dir: dir ?? attacker.face, aim, blood: !!blood });
+  const { damage, knock = 0, light, dir, aim, blood, sound } = atk;
+  target.stash.push({ by: attacker, damage, knock, light: !!light, dir: dir ?? attacker.face, aim, blood: !!blood, sound });
   if (!light) {
     scene.cameras.main.shake(90, 0.006);
     scene.hitstop(70);
@@ -134,9 +159,10 @@ function burstStash(scene, f, now) {
     barrageHit(scene, at, u, COLORS, h.light ? 0.8 : 1.6);
     if (h.blood) bleed(scene, at.x, at.y, u.x, u.y, h.damage);
   });
-  sfx(scene, 'stash_burst', T.x);
+  const sound = list.find((h) => h.sound)?.sound; // Donut, Muda Knife có tiếng nổ riêng
+  if (!sound) sfx(scene, 'stash_burst', T.x);
   scene.applyHit(main.by, f, {
-    damage: list.reduce((n, h) => n + h.damage, 0), knock: Math.min(RULES.hit.stashMax, list.reduce((n, h) => n + h.knock, 0)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood), noEcho: true,
+    damage: list.reduce((n, h) => n + h.damage, 0), knock: Math.min(RULES.hit.stashMax, list.reduce((n, h) => n + h.knock, 0)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood), noEcho: true, sound,
   }, now);
   scene.hitstop(150);
 }
@@ -159,6 +185,7 @@ export function clearStop(scene) {
   scene.stop = null;
   if (!scene.over) sfx(scene, 'time_resume');
   for (const p of scene.projectiles) p.hung = false; // dao ném trong lúc dừng bay tiếp
+  for (const p of scene.scraps) p.hung = p.live = false; // vật bị đánh bật cũng văng tiếp
   for (const f of scene.fighters) if (f.halted) release(f);
   warm(st);
   const { art } = scene;
@@ -209,9 +236,9 @@ function warm(st) {
 }
 
 // ===================== Hình =====================
-// Các lớp vẽ riêng, chỉ tạo khi trong trận có người dừng được thời gian
+// Các lớp vẽ riêng, chỉ tạo khi trong trận có người hay map dừng được thời gian
 export function newStopArt(scene) {
-  if (!scene.fighters.some((f) => f.char.stopsTime)) return;
+  if (!scene.fighters.some((f) => f.char.stopsTime) && !scene.stage.gimmick?.stopsTime) return;
   const layer = (depth) => scene.add.graphics().setDepth(depth);
   scene.art = {
     behind: useMesh(layer(-0.2)), // The World ở sau lưng người bị dừng (Donut): thân họ che cánh tay đang xuyên qua
@@ -235,6 +262,10 @@ export function drawStop(scene, now, real) {
   if (!st.cold) {
     // Map giữ nguyên hình của khung cuối; vật bay, máu vẽ lại một lần cho mất mũi tên ngắm
     chill(scene, st);
+    st.shots = true;
+  }
+  if (st.shots) {
+    st.shots = false;
     scene.drawProjectiles(now);
   }
   if (st.dirty) {
@@ -249,7 +280,9 @@ export function drawStop(scene, now, real) {
   drawHoles(art.live, scene, now);
   scene.drawMenace(art.live, now, fighters.filter((f) => !f.halted));
   scene.drawAim(art.live);
-  for (const p of scene.projectiles) if (p.hung) scene.drawProjectile(art.live, p, now, 0); // dao ném trong lúc dừng: giữ màu thật
+  const v = scene.cameras.main.worldView;
+  for (const p of scene.projectiles) if (p.hung && p.x > v.x - 60 && p.x < v.right + 60) scene.drawProjectile(art.live, p, now, 0); // dao ném trong lúc dừng: giữ màu thật
+  for (const p of scene.scraps) if (p.live && p.x > v.x - 60 && p.x < v.right + 60) scene.drawProjectile(art.live, p, now, 0); // vật vừa bị đánh bật: văng một đoạn rồi treo lại
   drawWave(scene, st, real);
   const pipe = coldPipe(scene);
   if (pipe) pipe.cold = st.k;
