@@ -41,7 +41,7 @@ export const spikes = {
   tunes: { spikes: TUNE },
 
   // on: đang chạm chông; next: bao lâu nữa toé máu; wet: cây chông nào dính máu, còn bao lâu
-  init: () => ({ on: [false, false], next: [0, 0], wet: {} }),
+  init: () => ({ on: [], next: [], wet: {} }),
 
   update(r, s, dt) {
     const { scene } = r;
@@ -56,7 +56,7 @@ export const spikes = {
       s.on[i] = !!at;
       if (!at) return;
       drone(scene, 'spike' + i, 'spike_bleed', f.x);
-      s.next[i] -= dt;
+      s.next[i] = (s.next[i] || 0) - dt;
       if (s.next[i] <= 0) {
         s.next[i] = S.spurt;
         spurt(scene, at[Math.floor(Math.random() * at.length)], P.tip - 2, S.drops);
@@ -69,7 +69,7 @@ export const spikes = {
       f.hp = Math.max(0, f.hp - (S.hurt * scene.settings.dmgMul * dt) / 1000);
       if (f.hp > 0) return;
       f.stunUntil = Infinity;
-      scene.endMatch(r.fighters[1 - i]);
+      scene.fell(f);
     });
   },
 
@@ -94,13 +94,15 @@ export const spikes = {
 
   // Trong hố: vừa nhảy vừa chạy ra (qua phía đối thủ nếu họ ở trên bờ, không thì lên bờ gần nhất), gần thì vẫn đấm; chỉ ở lại dồn đòn lúc đối thủ đang choáng.
   // Trên bờ: đối thủ còn trong hố thì đợi ở mép, để chông làm việc. Hai máy đứng hai bờ thì người khoẻ hơn qua trước, người kia đợi; đối thủ là người chơi thì tự qua.
+  flingRisk: (r, s, f, dir) => Math.max(f.x, f.x + dir * 700) > r.def.pit.x0 && Math.min(f.x, f.x + dir * 700) < r.def.pit.x1,
   advise(r, s, f) {
     const { scene } = r;
     if (scene.stop || scene.over) return null;
     const P = r.def.pit;
     const A = TUNE.ai;
     const i = r.fighters.indexOf(f);
-    const foe = r.fighters[1 - i];
+    const foe = f.opponent;
+    const k = r.fighters.indexOf(foe);
     const gap = Math.abs(foe.x - f.x);
     const toward = Math.sign(foe.x - f.x) || 1;
     const foeIn = inside(P, foe.x);
@@ -114,8 +116,9 @@ export const spikes = {
     const side = f.x <= P.x0 ? 1 : -1; // hố nằm bên nào
     const edge = side > 0 ? P.x0 - f.x : f.x - P.x1;
     if (side !== toward || edge > A.edge) return null;
-    const theirs = !!scene.ais[1 - i] && (foe.hp > f.hp || (foe.hp === f.hp && i === 1)); // tới lượt đối thủ qua
+    const waits = !foe.lay; // họ đang bị C-MOON kéo dính tường, trần thì không tự qua được, đừng đợi
+    const theirs = waits && !!scene.ais[k] && (foe.hp > f.hp || (foe.hp === f.hp && i > k)); // tới lượt đối thủ qua
     const over = side > 0 ? foe.x >= P.x1 : foe.x <= P.x0; // đối thủ ở bờ bên kia
-    return foeIn || (over && (theirs || weak)) ? { move: edge < 50 ? -side : 0 } : null;
+    return foeIn || (over && (theirs || (weak && waits))) ? { move: edge < 50 ? -side : 0 } : null;
   },
 };

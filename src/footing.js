@@ -1,8 +1,9 @@
 // Chỗ đặt chân ngoài mặt đất và bục: đứng trên đầu người khác, đứng ở mép (người dùng chốt 2026-12-27: đáp lên đầu thì đứng vững trên đó, không được nhão ra).
 // Ragdoll chỉ giữ được dáng khi bàn chân có chỗ tựa (Fighter.isGrounded), nên mọi chỗ tựa phải khai ở đây rồi Fighter.groundAt hỏi tới:
-//   f.perch: đang đứng trên đầu đối thủ (được lưu để Mandom tua). f.perchOff: tới lúc này chưa bám lại vào đầu họ
+//   f.perch: đang đứng trên đầu người khác, f.perchOn: seat của họ (được lưu để Mandom tua). f.perchOff: tới lúc này chưa bám lại vào đầu họ
 //   f.edge: đang đứng ở mép, chân hụt ra ngoài coi như vẫn chạm độ cao này (null: không)
 //   f.propped: người mắc kẹt trên mép hay trên người khác mà chân không chạm gì: giữ dáng thẳng trong lúc trượt ra
+import { nearest, others, who } from './sides.js';
 import Phaser from 'phaser';
 import { TUNE as R } from './rules.js';
 import { FALL_Y } from './terrain.js';
@@ -13,18 +14,20 @@ import { riding } from './moves/josuke.js';
 const M = Phaser.Physics.Matter.Matter;
 const HEAD = 17; // bán kính đầu
 const LOW = 70; // đầu họ cách mặt đất chưa tới mức này (đang nằm, đang bò): không đứng lên được, bước xuyên qua
-export const FOOT_STATE = ['perch'];
+export const FOOT_STATE = ['perch', 'perchOn'];
 export const FOOT_TIMERS = ['perchOff'];
 
 export function newFooting(f) {
-  Object.assign(f, { perch: false, perchOff: 0, perchAt: null, edge: null, propped: false, snagFrom: 0 });
+  Object.assign(f, { perch: false, perchOn: -1, perchOff: 0, perchAt: null, edge: null, propped: false, snagFrom: 0 });
 }
 
+// Người f đang đứng trên đầu; chưa đứng thì người ở gần nhất theo chiều ngang (cùng phe hay khác phe đều đỡ được chân)
+export const below = (f) => (f.perch && who(f.scene, f.perchOn)) || nearest(others(f), f.x);
 const headTop = (o) => o.head.position.y - HEAD;
 
 // Độ cao bàn chân foot tựa được, raw: mặt đất hay bục ở đó
 export function footTop(f, foot, raw) {
-  if (f.perch) return Math.min(raw, headTop(f.opponent));
+  if (f.perch) return Math.min(raw, headTop(below(f)));
   return f.edge !== null && raw > f.edge + 30 && foot.y < f.edge + 26 ? f.edge : raw;
 }
 
@@ -53,7 +56,7 @@ export function stepFooting(f, input, now, limp) {
 
 // Vừa tụt khỏi đầu họ: còn lồng vào nhau thì dạt sang bên cho tách hẳn rồi mới va chạm lại
 function parting(f, now) {
-  const o = f.opponent;
+  const o = below(f);
   if (!o || !f.perchOff || now > f.perchOff + 500) return false;
   const dx = f.x - o.x;
   if (Math.abs(dx) > 46 || Math.abs(f.torso.position.y - o.torso.position.y) > 190) return false;
@@ -63,9 +66,10 @@ function parting(f, now) {
 }
 
 function stepPerch(f, now, busy, input) {
-  const o = f.opponent;
+  const o = below(f);
   const was = f.perch;
   f.perch = false;
+  f.perchOn = o ? o.seat : -1;
   if (!o || o.lay !== f.lay || busy || now < f.perchOff || o.heldBy || o.perch || riding(o) || isFlying(o)) return void leave(f, was, now);
   const T = f.torso;
   const top = headTop(o);
@@ -137,7 +141,7 @@ function stepSnag(f, now) {
   if (now - f.snagFrom < R.footing.snag) return;
   f.propped = true;
   const t = f.scene.terrain;
-  const o = f.opponent;
+  const o = below(f);
   const [x, y] = [f.x, f.torso.position.y];
   const [l, r] = [t.h(x - 34), t.h(x + 34)];
   if (o && Math.abs(o.x - x) < 70 && Math.abs(o.torso.position.y - y) < 170) {

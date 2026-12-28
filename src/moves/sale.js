@@ -4,6 +4,7 @@
 // - f.pins (ai cũng có): các bộ phận đang bị bẫy ghim chặt;
 // - trên vật bay đang ghim: p.tapMs đã gõ được bao lâu, p.ox / p.oy hướng sẽ bay, p.turned hướng do cú đấm chỉnh, p.shot viên đạn Tap Shot, p.full sát thương gốc.
 
+import { isFoe, others } from '../sides.js';
 import { TUNE as RULES } from '../rules.js';
 import Phaser from 'phaser';
 import { S, begin, drawBody } from '../figures/core.js';
@@ -561,8 +562,9 @@ function stepTraps(f, scene, now) {
       showReach(scene, { poly: [at(-h, -18), at(h, -18), at(h, 10), at(-h, 10)], k: 'trap' });
     }
   }
-  const o = f.opponent;
-  if (!o || o.hp <= 0 || scene.over || o.pins.length) return; // đang dính một chỗ rồi thì thôi
+  for (const o of others(f)) if (o.hp > 0 && !scene.over && !o.pins.length) trapStep(scene, kw, o, now); // đang dính một chỗ rồi thì thôi
+}
+function trapStep(scene, kw, o, now) {
   kw.traps = kw.traps.filter((t) => {
     // Mỗi bẫy chỉ bắt đúng một phần chạm vào (gần tâm bẫy nhất), bắt xong thì hết
     let hit = null;
@@ -1101,7 +1103,7 @@ function saleAdvice(me, foe, now, scene) {
   for (const p of scene.projectiles) {
     if (p.dead || isRubble(p)) continue;
     const d = Math.hypot(p.x - o.x, p.y - o.y) - p.r;
-    if (p.owner === me.opponent && !p.pinned) {
+    if (isFoe(p.owner, me) && !p.pinned) {
       if ((!threat || d < threat.d) && (p.x - o.x) * p.vx + (p.y - o.y) * p.vy < 0) threat = { p, d };
     } else if (p.owner === me && p.pinned && tapCharge(p) < 1 && d < near && Math.abs(p.y - o.y) - p.r < 190) {
       near = d;
@@ -1238,6 +1240,7 @@ const sale = {
     }),
     tuned(TUNE.release, {
       name: 'Release',
+      aimless: true,
       anytime: true, // đang khựng, bị đánh bay, bị khoá vẫn dùng được (saleTick)
       can: hasPinned,
       dry(f) {

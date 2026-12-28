@@ -4,6 +4,7 @@
 // - Đòn tay không trúng đối thủ mà đánh vào cột: cánh tay bằng thép (cẳng chân đi bốt nếu là Boot Kick) thò ra từ chỗ đó, đánh lại đúng đòn đó.
 // - Stand đấm liên hoàn (Kinetic Barrage của Sale): 2 giây sau hiện loạt cánh tay thép đấm liên hoàn theo hướng ngược lại, đủ số cú, cú cuối hất văng.
 // Mọi thứ trong s là dữ liệu thuần để Mandom tua được. Số liệu TẠM, người dùng chơi thử rồi chỉnh.
+import { foes } from '../sides.js';
 import { CX, DECKS, FLOOR, half } from './towerman.js';
 import { begin } from '../figures/core.js';
 import { px } from '../figures/props.js';
@@ -79,8 +80,8 @@ function catchShots(r, s, dt) {
     if (p.echoed && !p.pinned) {
       p.r = Math.min(p.rFull, p.r + (p.rFull * dt) / TUNE.echo.grow);
       // Trúng bất cứ ai trên đường: người gần hơn là mục tiêu
-      const d = r.fighters.map((f) => Math.hypot(f.x - p.x, f.torso.position.y - p.y));
-      p.owner = r.fighters[d[0] < d[1] ? 1 : 0];
+      const d = (f) => (f.hp > 0 ? 0 : 1e6) + Math.hypot(f.x - p.x, f.torso.position.y - p.y);
+      p.owner = foes(r.fighters.reduce((a, b) => (d(a) < d(b) ? a : b)))[0];
       if (p.y < -2500) p.dead = true;
     }
     const [ax, ay] = [p.lastX ?? p.x - p.vx, p.lastY ?? p.y - p.vy];
@@ -142,11 +143,11 @@ function catchBlows(r, s, dt) {
   const { scene } = r;
   r.fighters.forEach((f, i) => {
     const a = f.attack;
-    const foe = r.fighters[1 - i];
+    const foeHp = foes(f).reduce((n, o) => n + o.hp, 0);
     // Josuke lái xe tông qua chân cột: cột phóng ngược một chiếc xe thép về phía xe đã tới
     const fast = riding(f) && Math.abs(f.jo.bike.v) >= JOSUKE.bike.ram;
     const y = f.torso.position.y + 20;
-    const bump = fast && s.bikeX[i] !== null && crossLeg(s.bikeX[i], y, f.x, y);
+    const bump = fast && (s.bikeX[i] ?? null) !== null && crossLeg(s.bikeX[i], y, f.x, y);
     s.bikeX[i] = fast ? f.x : null;
     if (bump) {
       sfx(scene, 'steel_hit', bump.x);
@@ -164,9 +165,11 @@ function catchBlows(r, s, dt) {
       s.echo.push({ x: root.x, y: root.y - 66, ux: -tip0.dir, uy: 0, ms: TUNE.echo.ms, damage: GIORNO.root.damage, move: 'punch', hits: 1 });
     }
     const w = s.swing[i];
+    if (w && a?.no === w.no && a.landed) w.landed = true;
     if (w && !(a && a.no === w.no && scene.now < a.until)) {
       // Hết cú đánh: không trúng đối thủ thì là trúng cột
-      if (foe.hp >= w.foeHp) s.echo.push({ x: w.x, y: w.y, ux: w.ux, uy: w.uy, ms: TUNE.echo.ms, damage: w.damage, move: w.move, hits: w.hits, erase: w.erase });
+      const missed = r.fighters.length > 2 ? !w.landed : foeHp >= w.foeHp; // đông người thì máu đối thủ giảm có thể vì người khác đánh
+      if (missed) s.echo.push({ x: w.x, y: w.y, ux: w.ux, uy: w.uy, ms: TUNE.echo.ms, damage: w.damage, move: w.move, hits: w.hits, erase: w.erase });
       s.swing[i] = null;
     }
     const tip = !s.swing[i] && tipOf(f, scene.now);
@@ -176,7 +179,7 @@ function catchBlows(r, s, dt) {
     sfx(scene, 'steel_hit', at.x);
     const [dx, dy] = [f.x - tip.x, f.torso.position.y - 20 - tip.y]; // ngược hướng đánh
     const n = Math.hypot(dx, dy) || 1;
-    s.swing[i] = { no: a.no, ...at, move: a.erase ? 'erase' : a.flurry || a.oku === 'scrub' ? 'barrage' : a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'rush' : 'punch', ux: dx / n, uy: dy / n, damage: a.flurry || a.oku === 'scrub' ? a.damage : Math.max(TUNE.arm.min, a.damage), hits: a.hits || 1, foeHp: foe.hp, erase: a.erase ? 1 : a.limb || 0 }; // erase: Erase, Erase Rush của Okuyasu dội lại tới cú thứ mấy thì mất tay chân (0: không)
+    s.swing[i] = { no: a.no, ...at, move: a.erase ? 'erase' : a.flurry || a.oku === 'scrub' ? 'barrage' : a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'rush' : 'punch', ux: dx / n, uy: dy / n, damage: a.flurry || a.oku === 'scrub' ? a.damage : Math.max(TUNE.arm.min, a.damage), hits: a.hits || 1, foeHp, erase: a.erase ? 1 : a.limb || 0 }; // erase: Erase, Erase Rush của Okuyasu dội lại tới cú thứ mấy thì mất tay chân (0: không)
     scene.burst(at.x, at.y, 12, 0xffffff);
   });
   for (const v of s.arms) {
@@ -187,7 +190,7 @@ function catchBlows(r, s, dt) {
       const [dx, dy] = [f.x - v.x, f.torso.position.y - v.y];
       const d = dx * v.ux + dy * v.uy;
       const off = Math.abs(dy * v.ux - dx * v.uy); // lệch khỏi đường đánh
-      if (v.hit[i] > beat || d < -20 || d > TUNE.reach[v.move] + 18 + 50 * Math.abs(v.uy) || off > (v.move === 'finger' ? 60 : 85 - 45 * Math.abs(v.uy))) return;
+      if ((v.hit[i] || 0) > beat || d < -20 || d > TUNE.reach[v.move] + 18 + 50 * Math.abs(v.uy) || off > (v.move === 'finger' ? 60 : 85 - 45 * Math.abs(v.uy))) return;
       const dir = Math.sign(v.ux) || 1;
       const last = beat === v.hits - 1;
       const k = last ? 9 : 0.8; // đấm liên hoàn: các cú đầu chỉ giữ chân, cú cuối mới hất văng
@@ -203,7 +206,7 @@ function release(r, s, dt) {
     if ((e.ms -= dt) > 0) continue;
     if (e.move) {
       sfx(r.scene, 'steel_echo', e.x);
-      s.arms.push({ move: e.move, x: e.x, y: e.y, ux: e.ux, uy: e.uy, damage: e.damage, hits: e.hits || 1, erase: e.erase, t: 0, hit: [0, 0] });
+      s.arms.push({ move: e.move, x: e.x, y: e.y, ux: e.ux, uy: e.uy, damage: e.damage, hits: e.hits || 1, erase: e.erase, t: 0, hit: [] });
       continue;
     }
     const { scene } = r;
@@ -218,7 +221,7 @@ function release(r, s, dt) {
   s.echo = s.echo.filter((e) => e.ms > 0);
 }
 
-export const echoInit = () => ({ echo: [], arms: [], swing: [null, null], lastNo: [-1, -1], bikeX: [null, null] });
+export const echoInit = () => ({ echo: [], arms: [], swing: [], lastNo: [], bikeX: [] });
 export function echoUpdate(r, s, dt) {
   catchShots(r, s, dt);
   catchBlows(r, s, dt);

@@ -110,7 +110,7 @@ Khẩu Colt có 6 viên, mọi chiêu súng dùng chung (ổ đạn hiện cạn
 |---|---|---|---|---|
 | – | **Quick Draw** (thường) | 20 | 2 giây | Rút súng, duỗi một tay bắn một phát (nổ sau 0,35 giây), rồi kéo búa. Lúc bắn đi chậm lại. Làm khựng và đẩy lùi đối thủ. Súng giật mạnh, đẩy Ringo lùi khoảng nửa bước. |
 | 1 | **Fan the Hammer** | 7 mỗi viên | 8 giây | Bắn hết đạn còn trong ổ, cách nhau 0,11 giây, viên nào cũng hất văng. Đang đẩy joystick về hướng nào thì mọi viên bay đúng hướng đó, vẫn xoay được giữa chừng. Không đẩy thì mỗi viên nòng nảy nhẹ lên 4 độ (tối đa 16). Mỗi viên đẩy Ringo lùi một chút. |
-| 2 | **True Man's World** | 30 | 8 giây | Đứng chờ 1,5 giây. Bị đối thủ gây sát thương (kể cả đạn, thiên thạch, bị túm) thì mất đủ máu nhưng đứng vững, bắn trả ngay một phát tự nhắm. Bẫy map và đòn cột Super Fly dội về không tính. Hết máu thì thua, không bắn trả. Không ai đánh thì đứng hở 0,45 giây. |
+| 2 | **True Man's World** | 40 | 8 giây | Đứng chờ 1,5 giây. Bị đối thủ gây sát thương (kể cả đạn, thiên thạch, bị túm) thì mất đủ máu nhưng đứng vững, bắn trả ngay một phát tự nhắm. Bẫy map và đòn cột Super Fly dội về không tính. Hết máu thì thua, không bắn trả. Không ai đánh thì đứng hở 0,45 giây. |
 | 3 | **Deadeye** | 16 tới 45 | 10 giây | Đứng yên ngắm bằng joystick, thả joystick là bắn (kéo về giữa rồi thả thì ngắm tiếp). Ngắm đủ 1,5 giây thì đau hết mức, quá 4 giây thì tự bắn. Trượt thì đứng hở 1 giây. Không có dấu hiệu báo trước. |
 | 4 | **Six Second Rewind** | – | 6 giây, tính từ lúc tua xong | Vặn đồng hồ 0,4 giây rồi cả trận (máu, vị trí, đạn, hồi chiêu, đạn trong ổ) quay về đúng 6 giây trước. Tua bao nhiêu lần cũng được nhưng không bao giờ lùi quá mốc vừa tua về; MENACING không rút hồi chiêu này. Bị đánh giữa chừng vẫn tua, chỉ chết mới cản được. Tua xong đối thủ không làm được gì trong 0,2 giây, Ringo thì làm được ngay. |
 
@@ -139,7 +139,7 @@ Stand cận chiến: Crazy Diamond hiện ra đánh thay Josuke rồi biến m�
 
 | Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
 |---|---|---|---|---|
-| – | **DORA!** (thường) | 15 | 2,5 giây | Giống ORA! của Jotaro, cũng đánh bật vật bay. Đấm vào tường của mình: tường vỡ tung thành 8 mảnh văng theo hướng đấm, mỗi mảnh 8. |
+| – | **DORA!** (thường) | 15 | 2,5 giây | Giống ORA! của Jotaro, cũng đánh bật vật bay. TEAM BATTLE: DORA! và Dorarara Rush trúng đồng đội thì chữa đúng bằng sát thương mỗi cú, mọc lại tay chân, không nhốt. Đấm vào tường của mình: tường vỡ tung thành 8 mảnh văng theo hướng đấm, mỗi mảnh 8. |
 | 1 | **Dorarara Rush** | 45 | 8 giây | Đấm liên hoàn 2 giây, đánh bật vật bay như Ora Ora Rush. Trúng tường: tường vỡ ở cú cuối, 8 mảnh văng theo hướng đấm, mỗi mảnh 2. Trúng cả đối thủ lẫn tường: cú cuối nhốt đối thủ vào tường thay vì đánh bay. |
 | 2 | **Concrete Wall** | 0 | 12 giây | Đấm liên hoàn xuống đất, các mảnh văng xa ra bốn phía rồi bay về ghép thành tường ngay trước mặt (khoảng 1,2 giây). Đứng 12 giây, 40 máu, chặn mọi thứ kể cả Josuke, nhảy qua hay đứng lên được. Ghép trúng đối thủ thì nhốt 3 giây. |
 | 3 | **Blood Cutter** (bấm 1) | 15 | – | Josuke mất 8 máu (luôn còn ít nhất 1), lưỡi liềm máu bay thẳng. Trúng thì đối thủ dính Vết máu. Ít nhất 2 giây sau lần bấm 1 mới bấm 2 được; 3 giây mà chưa trúng thì bấm 2 chuyển hẳn sang Pebble Shot. |
@@ -159,7 +159,7 @@ Stand cận chiến: Gold Experience hiện ra đánh thay Giorno rồi biến m
 | 2 | **Root Surge** | 20 | 6 giây, tính từ lúc rễ mất | Lấy đà 0,4 giây, chạm đất, rễ lao trên mặt đất sang trái hoặc phải, dài 450, trúng thì đánh bay. Nhảy là né được, gặp vực thì dừng. Rễ nằm lại tới hết 10 giây, chạm vào không sao, đánh vào thì bị dội. |
 | 3 | **Life Giver** | dội đủ đòn | 5 giây, tính từ lúc ếch chết | Ếch bám trước ngực 2 giây, che mọi đòn từ phía trước, rồi nhảy xuống đất nhảy lung tung 20 giây. Mỗi lúc một con. |
 | 4 | **Sensory Overload** (bấm rồi thả) | 8 | 12 giây | Đấm tách hồn 2 giây: xác đứng im cho đánh, đối thủ chỉ lái được linh hồn (nhanh hơn người, không ra đòn được). Hết giờ hồn về xác. |
-| 4 | **Self Heal** (giữ nút 0,26 giây) | hồi 30 máu | 15 giây, chung ô 4 | Đứng yên 2 giây. Thả tay vẫn chữa tiếp, bị đánh thì dừng, giữ phần đã hồi (hiện số máu đã hồi). |
+| 4 | **Self Heal** (giữ nút 0,26 giây) | hồi 50 máu | 15 giây, chung ô 4 | Đứng yên 2 giây. TEAM BATTLE: có đồng đội cần chữa đứng yên trong 130 px thì chữa họ thay vì mình; họ cử động thì dừng. Thả tay vẫn chữa tiếp, bị đánh thì dừng, giữ phần đã hồi (hiện số máu đã hồi). |
 
 Dội đòn: ai đánh vào ếch hay rễ thì tự chịu đủ sát thương và bị đánh bay; vật bay trúng thì vỡ, người bắn chịu; xe máy của Josuke tông vào thì nổ, Josuke chịu. Giorno đánh trúng ếch của mình thì ếch nát bét, trúng rễ thì rễ héo úa dần (đang héo thì không còn dội đòn, hồi chiêu đã bắt đầu tính). Không cản được: túm của Westwood, vụ nổ, bẫy map.
 
@@ -204,7 +204,7 @@ Stand cận chiến. Vào trận với Whitesnake; đọc đủ 14 từ thì th�
 
 | Whitesnake | Chiêu | Sát thương | Hồi | Làm gì |
 |---|---|---|---|---|
-| – | **Disc Punch** (thường) | 12 | 2,5 giây | Một chiếc đĩa lòi khỏi đầu đối thủ 4 giây rồi trượt vào lại; luân phiên đĩa ký ức, đĩa Stand. |
+| – | **Disc Punch** (thường) | 12 | 2,5 giây | Một chiếc đĩa lòi khỏi đầu đối thủ 8 giây rồi trượt vào lại; luân phiên đĩa ký ức, đĩa Stand. |
 | 1 | **Uoshaa Rush** | 37,5 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 2,5). |
 | 2 (bấm) | **Disc Steal** | 10; chưa có đĩa lòi: 30 | 10 giây | Lấy đà 0,7 giây, tầm 165: một tay giữ đối thủ, tay kia giật đĩa, Pucci cầm. Chưa có đĩa nào lòi ra thì tay kia giơ thẳng lên trời 0,46 giây (thân đứng yên, tay nằm trước đầu) rồi chặt một phát, tóe máu. |
 | 2 (giữ nút 0,2 giây) | **Disc Throw** | 0 | 2 giây, chung ô 2 | Ném hết đĩa đang cầm theo joystick. Không cầm đĩa nào thì giữ hay bấm đều là Disc Steal. |
@@ -216,7 +216,7 @@ Stand cận chiến. Vào trận với Whitesnake; đọc đủ 14 từ thì th�
 | C-MOON | Chiêu | Sát thương | Hồi | Làm gì |
 |---|---|---|---|---|
 | – | **Trọng lực** (tự chạy) | 0 | – | Suốt lúc có C-MOON, ở mọi map: đối thủ rơi ngang ra xa Pucci, đụng mặt bên đồ vật hay mép map thì đứng ngang trên đó. Ở trên đầu Pucci thì rơi thẳng lên trời, đứng ngược đầu; ở dưới thì bị đẩy xuống đất. Pucci và C-MOON lái từ xa đi được trên mọi bề mặt: tường, trần, mặt bên, mặt dưới đồ vật. Đạn không bị ảnh hưởng. |
-| – | **Inversion Punch** (thường) | 8, rồi 2 mỗi giây | 2,5 giây | Mất máu tới chết, chỉ khỏi khi bị chính đòn này đấm lại. Đấm xuống đất, bục (chéo từ khoảng 35 độ trở xuống là C-MOON lao tới chạm đất, xa nhất 240): 3 giây sau hai mảng đất uốn cong lên, kẹp chân ai đứng đó 5 giây (cả Pucci): không đi, không nhảy, bị đánh văng cũng không bật ra, nhưng vẫn đánh và tung chiêu được. Bị túm đi hay tự lướt, dịch chuyển xa bằng chiêu thì thoát. Trong lúc chờ không có dấu hiệu gì. |
+| – | **Inversion Punch** (thường) | 5, rồi 2 mỗi giây | 2,5 giây | Mất máu tới chết, chỉ khỏi khi bị chính đòn này đấm lại. Đấm xuống đất, bục (chéo từ khoảng 35 độ trở xuống là C-MOON lao tới chạm đất, xa nhất 240): 3 giây sau hai mảng đất uốn cong lên, kẹp chân ai đứng đó 5 giây (cả Pucci): không đi, không nhảy, bị đánh văng cũng không bật ra, nhưng vẫn đánh và tung chiêu được. Bị túm đi hay tự lướt, dịch chuyển xa bằng chiêu thì thoát. Trong lúc chờ không có dấu hiệu gì. |
 | 1 | **Ushaa Rush** | 15, lát sau thêm 30 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 1). Cú trúng cuối cùng xong 2 giây thì người đối thủ lộn ngược lỗ chỗ, mất thêm 30 máu trong 2 giây (trúng ít cú thì ít đi theo phần). |
 | 2 | **Zero Gravity** | 0 | 14 giây | Đứng chờ 1,5 giây. Ai đánh trúng thì nắm đấm bị lớp chắn tím chặn lại, rồi bay lên trời (cao 230), lơ lửng 5 giây: 2 giây đầu không làm được gì, 3 giây sau đánh và tung chiêu được mà không đi lại được. |
 | 3 | **Self Inversion** | 0 | 25 giây | Bấm được cả lúc đang bị đánh, giữ, nhốt, ghim: thoát ra, 1 giây không gì đánh trúng, vẫn đi lại được, không ra đòn được. |

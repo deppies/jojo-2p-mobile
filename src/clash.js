@@ -27,9 +27,12 @@ function faceOff(scene, a, b, far) {
   return d < far && toward(a, 1) && toward(b, -1) && !wallBetween(scene, a, b) ? { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 } : null;
 }
 
-// GameScene.checkStandHits gọi mỗi khung, trước khi xét trúng
-export function stepClash(scene, now) {
-  const [a, b] = scene.fighters;
+// Ai đang CLASH với người khác thì để yên cho xong: attack.mate là seat của người đang đấm chạm với mình
+const taken = (f, o) => !!(f.attack?.meet || f.attack?.versus) && f.attack.mate !== o.seat;
+
+// GameScene.checkStandHits gọi mỗi khung cho từng cặp khác phe, trước khi xét trúng
+export function stepClash(scene, a, b, now) {
+  if (taken(a, b) || taken(b, a)) return;
   punches(scene, a, b, now);
   rushes(scene, a, b, now);
 }
@@ -57,7 +60,7 @@ function punches(scene, a, b, now) {
   const meetAt = Math.max(now, p.start, q.start) + REACH_MS;
   for (const f of [a, b]) {
     const c = chest(f);
-    Object.assign(f.attack, { meet: at, meetAt, met: false, spot: null, aim: unit(at.x - c.x, at.y - c.y), until: Math.max(f.attack.until, meetAt + 100) });
+    Object.assign(f.attack, { mate: f === a ? b.seat : a.seat, meet: at, meetAt, met: false, spot: null, aim: unit(at.x - c.x, at.y - c.y), until: Math.max(f.attack.until, meetAt + 100) });
   }
 }
 
@@ -127,6 +130,8 @@ function rushes(scene, a, b, now) {
     scene.popText(a, 'CLASH!', '#ffffff');
   }
   const since = fresh ? now : p.versus.at;
+  p.mate = b.seat;
+  q.mate = a.seat;
   p.versus = { ...at, at: since };
   q.versus = { ...at, at: since };
   const side = Math.sign(b.x - a.x) || 1;

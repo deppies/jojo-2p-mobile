@@ -63,17 +63,23 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
   - [ ] Jotaro Kujo
   - [ ] DIO
   - [ ] Josuke Higashikata
-- **TEAM BATTLE** [Bản 1.0, Hệ thống]: Đấu theo phe, 2 đấu 2 hoặc 1 đấu 2, người và máy ghép tuỳ ý, chơi trên mọi map. Đánh trúng đồng đội không mất máu; Giorno và Josuke hồi máu được cho đồng đội.
+- **TEAM BATTLE** [Bản 1.0, Hệ thống]: Đấu theo phe, 3 hoặc 4 người, mỗi người chọn TEAM 1 tới TEAM 4, người và máy ghép tuỳ ý, chơi trên mọi map. Đánh trúng đồng đội không mất máu; Giorno và Josuke hồi máu được cho đồng đội.
   - [x] Chốt luật (2026-12-28)
   - [x] Trang đo 4 nhân vật (2026-12-28)
+  - [x] Phần nền: một trận chứa 2 tới 4 người, chia phe (2026-12-28)
+  - [x] Luật phe: đồng đội không mất máu, Josuke và Giorno chữa đồng đội (2026-12-28)
+  - [x] Màn chuẩn bị trận, thanh máu và ô chiêu nhỏ lại, dấu P1, P2, COM (2026-12-28)
   - [x] Đo độ mượt trên điện thoại: 4 người được 58–60 fps (2026-12-28)
-  - [ ] Làm chế độ
-  - [ ] Thu nhỏ thanh máu và ô chiêu của người chơi, cả ở Versus
+  - [x] Máy tránh đánh đồng đội, đi chữa đồng đội (2026-12-28)
+  - [x] Luật map cho 3, 4 người (2026-12-28)
+  - [x] Đo lại độ mượt với luật thật, trên máy tính (2026-12-28)
+  - [ ] Kiểm độ mượt bản này trên điện thoại
+  - [x] Thu nhỏ thanh máu và ô chiêu của người chơi, cả ở Versus (2026-12-28)
   - [ ] Về sau: chỉnh camera cho dễ nhìn khi 4 người đứng xa nhau
 - **Bản cài Android** [Bản 1.0, Hệ thống]: Đóng gói bằng Capacitor, chạy mượt trên máy tầm trung.
 
 ## Đang làm
-- **Enrico Pucci** [Bản 1.0, Phần 6, Nhân vật]: Đã viết xong mã Whitesnake và C-MOON 2026-12-27, chờ test, chưa lên web. Made in Heaven bàn sau; tiếng Whitesnake, C-MOON, 14 từ đã ghép. Người dùng duyệt, đã commit 2026-12-28.
+- **Enrico Pucci** [Bản 1.0, Phần 6, Nhân vật]: Đã viết xong mã Whitesnake và C-MOON 2026-12-27, đã test 2026-12-28, đã lên web 2026-12-29. Made in Heaven bàn sau; tiếng Whitesnake, C-MOON, 14 từ đã ghép. Người dùng duyệt, đã commit 2026-12-28.
   - [x] Chọn Stand: cả ba, đổi ngay trong trận
   - [x] Bộ chiêu Whitesnake, C-MOON
   - [ ] Bộ chiêu Made in Heaven, cách lên (bàn sau)
@@ -104,7 +110,8 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Đập vào mép màn hình** [Hệ thống]: Bị đánh văng đủ nhanh thì mép trái, mép phải màn hình cũng đập vào được như tường: dính lại, nứt, mất 5 máu. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
 
 ## Xong chờ test
-- **Máy tự đổi cách đánh theo thông số** [Máy]: Chỉnh sát thương, tầm, lấy đà của chiêu thì máy tự dùng chiêu nhiều hay ít hơn, đứng xa hay gần hơn. Đủ 9 nhân vật, viết xong 2026-12-28. Okuyasu đã test, 8 người còn lại chưa test, chưa lên web.
+- **Ô RANDOM ở màn chọn nhân vật** [Hệ thống]: Dấu hỏi chấm, có ở VERSUS và TEAM BATTLE; mỗi trận, kể cả chơi lại, bốc một nhân vật mới. Làm xong 2026-12-29, đã lên web cùng ngày.
+- **Máy tự đổi cách đánh theo thông số** [Máy]: Chỉnh sát thương, tầm, lấy đà của chiêu thì máy tự dùng chiêu nhiều hay ít hơn, đứng xa hay gần hơn. Đủ 9 nhân vật, viết xong 2026-12-28. Okuyasu đã test, 8 người còn lại test 2026-12-28, đã lên web 2026-12-29.
   - [x] Okuyasu
   - [ ] Người dùng chơi thử, duyệt
   - [x] Viết cho 8 nhân vật còn lại
@@ -118,6 +125,8 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
   - Đo 576 trận mỗi bản (NORMAL và EXPERT), tỉ lệ thắng trước → sau: Jotaro 66 → 64, DIO 56 → 70, Giorno 45 → 38, Josuke 45 → 50, Sale 45 → 43, Westwood 48 → 41, Ringo 87 → 86, Okuyasu 47 → 41, Pucci 11 → 19. Lệch dưới khoảng 12 điểm có thể chỉ là may rủi.
 - **Tạo dáng lúc đứng yên** [Hệ thống]: Đứng yên 3 giây không làm gì, hoặc thắng trận, thì nhân vật tạo dáng theo ảnh gốc, Stand hiện ra tạo dáng cùng. Làm xong 2026-12-27, chờ người dùng duyệt hình, đã test, đã lên web 2026-12-27. Tiếng: xem việc "Câu nói lúc tạo dáng".
 - **Tia sáng lúc Ringo chết** [Ringo]: Bị hạ gục thì mấy tia sáng từ trên trời chiếu xuống Ringo, quanh người có hào quang dịu. Xong 2026-12-28, chờ người dùng duyệt.
+- **Sửa lỗi sau đợt test 2026-12-28** [Máy, Tiếng]: Zero Gravity chặn đủ cả loạt dao Checkmate; người dính Van Gogh lúc đang đứng ngang không còn bị văng lên trời; máy cầm C-MOON trèo qua đồ vật để đuổi, bớt đứng nhìn; Judge chỉ còn một tiếng Stand hiện ra. Người dùng duyệt, đã lên web 2026-12-29.
+  - Đo 81 trận có C-MOON từ đầu: không lỗi mã; số trận 3 phút chưa xong ở COLOSSEUM 8 → 2 trong 9, CAPE CANAVERAL 3 → 0, AIR SUPPLENA ISLAND 4 → 2, PHILADELPHIA SEASIDE 1 → 3. 27 trận không có Pucci giống hệt trước khi sửa từng khung hình.
 - **Câu nói lúc ra chiêu, tiếng kêu lúc bị hạ gục** [Tiếng]: Jotaro, DIO, Josuke, Giorno, Ringo, Okuyasu, Pucci nói thêm câu riêng ở nhiều chiêu; nhân vật nào thua cũng có một tiếng kêu. DIO, Jotaro nói "Toki wa ugokidasu" lúc hết dừng thời gian. Làm xong 2026-12-28, máy đã test, chờ người dùng nghe, chưa lên web.
 - **Câu nói lúc tạo dáng** [Tiếng]: Cả 8 nhân vật nói một câu lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận), bấm phím thì câu nói tắt theo. Làm xong 2026-12-27, chưa test, chờ người dùng nghe, đã lên web 2026-12-27.
 - **Okuyasu Nijimura** [Phần 4, Nhân vật]: Stand The Hand. Đã duyệt hình và bộ chiêu (Heavy Knuckle, Hand Rush, Erase Rush, Erase, Space Pull, Teleport, Stomp Rush), viết mã xong 2026-12-27, đã test (máy cầm thắng khoảng 35%: xem can-sua.md), đã lên web 2026-12-27. Còn thiếu tiếng hô: xem design/tieng-can-them.md.

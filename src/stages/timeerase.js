@@ -44,6 +44,7 @@ export function eraseUpdate(r, s, dt) {
   const { scene } = r;
   const at = (ms) => s.t >= ms && s.t - dt < ms;
   for (const f of r.fighters) {
+    if (f.hp <= 0) continue; // đã gục: nằm yên
     f.mods.sleep = 'still'; // đứng yên tại chỗ, không ai bị đánh
     f.iframeUntil = Math.max(f.iframeUntil, scene.now + 300);
   }

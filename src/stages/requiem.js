@@ -1,10 +1,11 @@
 // Cơ chế của COLOSSEUM. Cảnh: colosseum.js. Số liệu ngay dưới đây là TẠM, người dùng chơi thử rồi chỉnh.
 // - Vào trận 10 giây thì Chariot Requiem trồi lên từ một vũng bóng tối giữa sân, trồi lên là lững thững đi luôn. Đánh nó không có tác dụng, không đuổi sớm được.
-// - Nó hiện ra thì cả hai ngủ gục 4 giây, không ai bị đánh. Linh hồn bay sang nhau, tỉnh dậy là đã đổi xác:
+// - Nó hiện ra thì mọi người ngủ gục 4 giây, không ai bị đánh. Linh hồn bay sang nhau, tỉnh dậy là đã đổi xác (3, 4 người: ngẫu nhiên, không ai giữ xác mình):
 //   máu ở lại với cơ thể; người chơi, Stand và bộ chiêu đi theo linh hồn (Fighter.swapBody).
 // - Hết giờ thì màn hình xoẹt giật như bị xoá thời gian, Diavolo hiện ra cho King Crimson đập vỡ quả cầu ánh sáng sau lưng chính hắn (timeerase.js);
-//   Requiem tan, linh hồn bay về, ai lại về xác nấy. Mỗi trận nó chỉ hiện MỘT lần.
+//   Requiem tan, linh hồn bay về, ai lại về xác nấy (xác đã chết trong lúc người khác mặc thì chủ của nó vẫn sống, giữ số máu đang có). Mỗi trận nó chỉ hiện MỘT lần.
 // Mọi trạng thái nằm trong s nên Mandom tua được; xác và máu nằm trong bản lưu của Fighter.
+import { midX } from '../sides.js';
 import { drawStickNodes } from '../sticknodes.js';
 import { move } from './towerman.js';
 import { sfx } from '../audio/sfx.js';
@@ -28,7 +29,7 @@ export const TUNE = {
   },
 };
 const stayMs = () => TUNE.requiem.total - TUNE.requiem.rise - TUNE.requiem.sleep - END; // ở lại trong xác kia bao lâu
-const COLORS = [0x5aa8ff, 0xff5a5a]; // hồn người chơi XANH, ĐỎ
+const COLORS = [0x5aa8ff, 0xff5a5a, 0x4fd66a, 0xffc93a]; // hồn theo màu phe: xanh dương, đỏ, xanh lá, vàng
 const VEIL = 0x120a2a;
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -149,9 +150,44 @@ function soulK(s) {
   return -1;
 }
 
+// ---------- Ai sang xác ai ----------
+// s.body[seat]: người này đang ở trong xác vốn của ai. s.plan[seat]: người này sắp sang chỗ xác mà người nào đang mặc (null: không đi đâu)
+const live = (r) => r.fighters.filter((f) => f.hp > 0 && !f.downAt);
+// Lúc đi: tráo ngẫu nhiên, không ai giữ xác mình (người dùng chốt 2026-12-28). Người đã gục thì thôi
+function shuffle(r) {
+  const seats = live(r).map((f) => f.seat);
+  const plan = r.fighters.map(() => null);
+  if (seats.length < 2) return plan;
+  let to = [...seats].reverse(); // hai người: chỉ có một cách
+  while (seats.length > 2 && (to = seats.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((q) => q[1])).some((v, i) => v === seats[i]));
+  seats.forEach((seat, i) => (plan[seat] = to[i]));
+  return plan;
+}
+// Lúc về: xác mình còn sống thì về đó. Xác mình đã chết trong lúc người khác mặc thì sang chỗ cái xác vô chủ còn lại
+function homeward(r, s) {
+  const alive = live(r).map((f) => f.seat);
+  const plan = r.fighters.map(() => null);
+  const free = [...alive];
+  const lost = [];
+  for (const seat of alive) {
+    const at = alive.find((q) => s.body[q] === seat);
+    if (at === undefined) lost.push(seat);
+    else {
+      plan[seat] = at;
+      free.splice(free.indexOf(at), 1);
+    }
+  }
+  lost.forEach((seat, i) => (plan[seat] = free[i]));
+  return plan;
+}
 const swapNow = (r, s, text) => {
-  s.swapped = !s.swapped;
-  r.scene.soulSwap(text);
+  const out = !s.swapped;
+  const plan = out ? s.plan && live(r).every((f) => s.plan[f.seat] !== null) && s.plan.every((v, i) => v === null || r.fighters[i].hp > 0) ? s.plan : shuffle(r) : homeward(r, s); // có người gục trong lúc ngủ: tráo lại từ đầu
+  s.plan = null;
+  s.swapped = out;
+  const was = s.body || r.fighters.map((_, i) => i);
+  s.body = out ? was.map((b, i) => (plan[i] === null ? b : was[plan[i]])) : was.map((_, i) => i);
+  r.scene.soulSwap(plan, text, out ? null : was);
 };
 // Trồi lên tới đâu là bước đi tới đó, đi suốt cả lúc hai người ngủ và tráo hồn; tới cảnh Diavolo thì đứng lại
 const upK = (s) => (s.phase === 'wait' || s.phase === 'gone' ? 0 : s.phase === 'rise' ? ease(s.t / TUNE.requiem.rise) : 1);
@@ -168,7 +204,7 @@ const go = (s, phase) => Object.assign(s, { phase, t: 0 });
 export const requiem = {
   tunes: { requiem: TUNE },
   init() {
-    return { phase: 'wait', t: 0, x: 2400, dir: 1, step: 0, swapped: false };
+    return { phase: 'wait', t: 0, x: 2400, dir: 1, step: 0, swapped: false, body: null, plan: null };
   },
 
   update(r, s, dt) {
@@ -178,7 +214,7 @@ export const requiem = {
     wander(s, dt);
     if (s.phase === 'wait') {
       if (s.t < TUNE.requiem.wait) return;
-      const mid = (r.fighters[0].x + r.fighters[1].x) / 2; // map rộng: hiện gần hai người cho dễ thấy
+      const mid = midX(scene); // map rộng: hiện gần hai người cho dễ thấy
       s.x = Math.max(TUNE.requiem.areaMin, Math.min(TUNE.requiem.areaMax, mid + r.rand(-TUNE.requiem.near, TUNE.requiem.near)));
       s.dir = Math.random() < 0.5 ? 1 : -1;
       go(s, 'rise');
@@ -188,12 +224,13 @@ export const requiem = {
       if (s.t < TUNE.requiem.rise) return;
       go(s, 'sleep');
       sfx(scene, 'sleep');
-      for (const f of r.fighters) f.calm();
+      s.plan = shuffle(r);
+      for (const f of live(r)) f.calm();
     } else if (s.phase === 'sleep') {
       const down = s.t < TUNE.requiem.swapAt;
       if (!down && !s.swapped) swapNow(r, s, 'SWAPPED!');
       if (s.t >= TUNE.requiem.sleep) return go(s, 'stay');
-      for (const f of r.fighters) {
+      for (const f of live(r)) { // người đã gục thì nằm yên
         f.mods.sleep = down ? 'limp' : 'wake'; // gục hẳn, rồi gượng dậy
         f.mods.wake = clamp01((s.t - TUNE.requiem.swapAt) / (TUNE.requiem.sleep - TUNE.requiem.swapAt));
         f.iframeUntil = Math.max(f.iframeUntil, scene.now + 300);
@@ -201,7 +238,7 @@ export const requiem = {
     } else if (s.phase === 'stay') {
       if (s.t < stayMs()) return;
       go(s, 'erase');
-      for (const f of r.fighters) f.calm();
+      for (const f of live(r)) f.calm();
       eraseInit(r, s);
     } else if (s.phase === 'erase') {
       if (s.t >= SOUL_BACK[1] && s.swapped) swapNow(r, s, 'SOUL RETURNED!');
@@ -232,8 +269,7 @@ export const requiem = {
   front(g, r, s, now) {
     const k = soulK(s);
     if (k < 0) return;
-    const [a, b] = r.fighters.map(chest);
-    drawSoul(g, a, b, k, COLORS[0], 120, now);
-    drawSoul(g, b, a, k, COLORS[1], 40, now);
+    const plan = s.phase === 'erase' ? homeward(r, s) : s.plan;
+    plan?.forEach((to, i) => to !== null && to !== i && drawSoul(g, chest(r.fighters[i]), chest(r.fighters[to]), k, COLORS[r.fighters[i].side], [120, 40, 200, 80][i], now));
   },
 };

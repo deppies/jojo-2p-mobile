@@ -25,12 +25,14 @@
 //   pushing(me)                          đang đấm liên hoàn mà muốn bước ép tới
 //   dodge                                tỉ lệ lùi né đòn thường (mặc định 0.42); noDuck: true là không cúi né đạn
 //   basicBox: [cao, thấp], basicClose    máy EXPERT: đánh thường với tới đối thủ cao hơn, thấp hơn mình bao nhiêu; dính sát người vẫn trúng
+//   help(me, foe, now, scene)            TEAM BATTLE: đi chữa đồng đội: { to, near: vào gần bấy nhiêu, slot (không có: đánh thường), odds, ready } hay null (src/aimate.js)
+//   nursing(me, mate, now)               đang chữa cho mate: máy cầm mate đứng yên; healing(me): lần bấm này là để chữa, khỏi ngại đồng đội chắn đường
 // B. Máy cầm NGƯỜI KHÁC phải dè chừng nhân vật này ra sao:
 //   decoy(f)                             đang thả một thân khác ra đánh từ xa: { x, y tâm thân, vx, vy, face, lay, floor, land }, hay null. Máy đối thủ gần thân nào hơn thì đánh thân đó
 //   danger(f, now)                       chiêu nguy hiểm đang ra: xem dangerOf, hay null
 //   attack(atk)                          đòn đang ra thuộc loại nào: { slip: false: nhảy lùi không né được, touch: false: không phải đòn chạm người, dodge: tỉ lệ lùi né, known: tỉ lệ lùi né khi đã biết trước }
 //   shut(f)                              đang đứng yên nhưng KHÔNG hở; lagUntil(f): còn đứng thu chiêu tới lúc nào
-//   holdLeft(f)                          đang nhốt, giữ đối thủ của f thêm bấy lâu (ms)
+//   holdLeft(f, o)                       f đang nhốt, giữ o thêm bấy lâu (ms)
 //   casting(f, now, gap)                 đang tung chiêu tầm xa; farReady(f, now): 1 chiêu tầm xa đáng sợ đã sẵn, 0 chưa (không khai thì xem range của các chiêu)
 //   blocksShots(f, me, now)              lúc này chặn hết đạn từ phía me (đấm liên hoàn thì khỏi khai); catchesShots: true: thân tự bắt đạn
 //   storm(f)                             đang xả đạn liên tục
@@ -42,6 +44,7 @@
 //   overhead(scene, me)                  có đồ của đối thủ treo trên đầu me
 //   obstacle(scene, me, dir, far)        có vật chắn đường phải nhảy qua
 
+import { isFoe, others } from './sides.js';
 const NONE = {};
 export const aiOf = (f) => f?.char.ai || NONE;
 // Hỏi khối ai của cả hai người, lấy câu trả lời đầu tiên có nghĩa
@@ -57,7 +60,7 @@ const inBarrage = (f, now) => !!f.attack?.flurry && now < f.attack.until;
 
 // Đối thủ còn đứng hở bao lâu nữa (ms): thu tay sau đòn hụt, chờ hụt, bắn trượt, đang ngắm, đang choáng. 0: không hở
 // Đối thủ thả một thân khác ra đánh từ xa (ai.decoy), máy chọn đánh thân đó: trả về đối thủ nhưng đứng ở chỗ thân đó, mọi thứ khác như thật.
-// Bản này chỉ để đọc. So xem vật bay của ai thì dùng me.opponent, đừng so với foe
+// Bản này chỉ để đọc. So xem vật bay của ai thì dùng isFoe(p.owner, me), đừng so với foe
 export const atDecoy = (foe, d) => Object.create(foe, {
   torso: { value: { position: { x: d.x, y: d.y }, velocity: { x: d.vx, y: d.vy } } },
   face: { value: d.face },
@@ -69,7 +72,7 @@ export const atDecoy = (foe, d) => Object.create(foe, {
 export function openFor(foe, now) {
   if (foe.hp <= 0) return 0;
   const ai = aiOf(foe);
-  const held = aiOf(foe.opponent).holdLeft?.(foe.opponent);
+  const held = Math.max(0, ...others(foe).map((g) => aiOf(g).holdLeft?.(g, foe) || 0));
   if (held) return held; // đang bị nhốt
   if (ai.shut?.(foe) || foe.gripTarget || foe.castAt) return 0;
   if (foe.attack && now < foe.attack.until) return 0;
@@ -78,9 +81,9 @@ export function openFor(foe, now) {
 }
 
 // Đối thủ đang làm gì phải dè chừng: { key: mỗi lần một số riêng, far: đứng xa ít nhất bấy nhiêu, still: đừng đánh vào, leap: nhảy lúc này, wide: ở xa cũng phải nhảy }
-export function dangerOf(foe, now) {
+export function dangerOf(foe, now, me = foe.opponent) {
   if (foe.castAt) return { key: `c${foe.castAt}`, far: 9999 }; // sắp dừng thời gian
-  const own = aiOf(foe).danger?.(foe, now);
+  const own = aiOf(foe).danger?.(foe, now, me);
   if (own) return own;
   const atk = foe.attack;
   return inBarrage(foe, now) ? { key: `f${atk.no}`, far: atk.B.reach + 60 } : null;
@@ -99,7 +102,7 @@ export function farThreat(foe, me, now) {
   if (foe.castAt > now || ai.casting?.(foe, now, gap)) return 2;
   if (foe.drawAt && !foe.drawFired) return 2;
   if (atk?.special && !atk.flurry && now < atk.until && gap < 700) return 2;
-  if (foe.scene.projectiles.some((p) => p.owner === me.opponent && !p.dead && !p.pinned && !p.harmless && (me.x - p.x) * p.vx > 0 && Math.abs(me.x - p.x) < 600)) return 2;
+  if (foe.scene.projectiles.some((p) => isFoe(p.owner, me) && !p.dead && !p.pinned && !p.harmless && (me.x - p.x) * p.vx > 0 && Math.abs(me.x - p.x) < 600)) return 2;
   if (foe.char.gun) return foe.ammo > 0 && !foe.reloadAt ? 1 : 0;
   if (ai.farReady) return ai.farReady(foe, now);
   return foe.char.specials.some((sp, i) => (sp.range || 0) > FAR && gap < sp.range && foe.specialReady(now, i) >= 1) ? 1 : 0;

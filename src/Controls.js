@@ -42,6 +42,7 @@ export default class Controls {
   constructor(scene, opts = {}) {
     this.scene = scene;
     this.touchPlayers = opts.touchPlayers || [0, 1];
+    this.colors = opts.colors || COLORS; // TEAM BATTLE: theo màu phe của từng người
     const { keys, layout } = loadSettings();
     this.places = this.touchPlayers.length > 1 ? layout.duo : [layout.solo[0], layout.solo[0]]; // một người chơi với máy: bố cục riêng
     this.keys = keys.map((map) => {
@@ -77,7 +78,7 @@ export default class Controls {
   createTouch() {
     const add = this.scene.add;
     for (const p of this.touchPlayers) {
-      const color = COLORS[p];
+      const color = this.colors[p];
       const base = add.circle(0, 0, STICK_R, color, 0.15).setStrokeStyle(3, color, 0.6).setDepth(10);
       const ring = this.scene.add.graphics().setDepth(11);
       const knob = add.circle(0, 0, KNOB_R, color, 0.5).setDepth(11);

@@ -307,6 +307,13 @@ export class StageRunner {
     this.far.setScale(s).setPosition(-(FAR_W * s - width) * k, -(FAR_H * s - height) * ky);
   }
 
+  // Đánh văng f về phía dir lúc này có hại f không (vực, chông, ban công): máy hỏi trước khi đấm chữa đồng đội
+  flingRisk(f, dir) {
+    const t = this.scene.terrain;
+    for (let d = 60; d <= 700; d += 40) if (t.isPit(f.x + dir * d)) return true;
+    return !!this.gimmick?.flingRisk?.(this, this.s, f, dir);
+  }
+
   advise(f) {
     if (this.scene.lay) return null; // đang đứng ngang: lời khuyên của map không còn đúng chiều
     return this.gimmick?.advise ? this.gimmick.advise(this, this.s, f) : null;

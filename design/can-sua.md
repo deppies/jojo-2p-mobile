@@ -11,6 +11,8 @@ Người dùng nêu, CHƯA làm. Làm xong mục nào thì xoá mục đó khỏ
 Đã sửa Pucci, DIO, Jotaro, Okuyasu, Josuke, Giorno; soát Sale, Ringo, Westwood. Số đo trước và sau: design/tien-do.md. Khi sửa tiếp: liệt kê hết tác dụng của từng chiêu (đọc mã và bo-chieu.md) rồi mới dạy lúc nào dùng (người dùng dặn).
 Còn lại:
 - [ ] **Máy Pucci vẫn yếu nhất**: thắng khoảng 22% (43 trong 192 trận, đối thủ đã biết đánh Stand) và ít khi thành C-MOON: trận dài chừng 45 giây mà phải đọc 14 giây. Có sẵn C-MOON thì thắng 36% (23 trong 64). Muốn hơn nữa thì phải chỉnh số.
+- [ ] **Máy cầm C-MOON đôi khi còn đứng lâu** (đo 2026-12-28 sau khi sửa, 81 trận): 10 trận hết 3 phút chưa xong, đoạn không ai mất máu dài nhất 87 giây ở COLOSSEUM, 82 giây ở PHILADELPHIA SEASIDE (đối thủ dính trên trần, Pucci gọi Stand về). Trước khi sửa có đoạn 179 giây.
+- [ ] **Vài chiêu máy không dùng nhiều hơn khi tăng sát thương** (đo 2026-12-28): Disc Steal, Heart Pierce gần như không đổi; giảm còn một phần năm thì Muda Knife của DIO, Judge của Jotaro không dùng nữa; Ringo để 2 viên thì không bắn Fan the Hammer, 10 viên thì không dùng True Man's World.
 - [ ] **Máy Okuyasu EXPERT hầu như không dùng Stomp Rush**: phải sát người 95 trong lúc họ còn hở, ép dùng thì trượt hết.
 - [ ] **Sensory Overload của Giorno chỉ dính khoảng 1 trong 6 lần**: lấy đà nửa giây nên họ kịp ra khỏi tầm. Bỏ bớt hay siết chặt đều không thắng nhiều hơn.
 - [ ] **Concrete Wall của Josuke hiếm khi nhốt được** (khoảng 1 trong 15 lần): máy đã dựng thêm để chắn người bắn xa. Dựng mỗi lần đánh văng họ thì Josuke yếu đi, vì tường chắn luôn đồ của mình.
@@ -22,6 +24,7 @@ Còn lại:
 - [ ] **Máy cầm Sale gần như không né Erase**: từ NORMAL trở lên dính 14 trong 14 lần (EASY 10 trong 14). Josuke dính 64 – 86%, Jotaro EXPERT 14 trong 14; Westwood, DIO, Giorno né tốt.
 
 ## Cân bằng: chỗ nên chỉnh (đo 2026-12-27)
+- [ ] **Tỉ lệ thắng mới, hai máy EXPERT, 1.944 trận, 9 map** (đo 2026-12-28, trước khi sửa máy C-MOON): Ringo thắng 69 – 96% với mọi người. Pucci thua cả 8 người: Ringo 4%, Westwood 13%, Jotaro 13%, DIO 20%, Josuke 25%, Okuyasu 31%, Sale 39%, Giorno 43%. Cặp lệch khác: Jotaro – Sale 91, Jotaro – Giorno 83, Jotaro – Okuyasu 81, DIO – Giorno 80, Westwood – Okuyasu 72, DIO – Okuyasu 70.
 Máy đấu máy, NORMAL, cả 9 map, 72 trận mỗi cặp, đo sau khi sửa máy 2026-12-27 (bảng trước lần sửa này đã bỏ). CHƯA đổi số nào của chiêu, chờ người dùng quyết. Người chơi thật có thể khác, nhất là với Sale (khó dùng).
 Số trong ô: người ở đầu dòng thắng bao nhiêu phần trăm. In đậm: ngoài khoảng 30 – 70. Mỗi ô sai số khoảng 11 điểm.
 
@@ -36,6 +39,7 @@ Số trong ô: người ở đầu dòng thắng bao nhiêu phần trăm. In đ�
 | Giorno | 61 | **72** | **19** | **21** | **18** | 47 |  | 38 | 39 |
 | Okuyasu | 33 | 49 | **15** | 36 | 53 | 53 | 62 |  | 43 |
 
+- [ ] **Pucci đấu Giorno ở AIR SUPPLENA ISLAND còn dài** (đo 2026-12-28, hai máy EXPERT, 9 trận): từ 1,3 tới 7,7 phút, một trận 15 phút chưa xong. C-MOON đẩy Giorno lên trần, Giorno tự chữa, hai bên ít chạm nhau. Các trận khác đã hết kẹt.
 - [ ] **Deadeye của Ringo gần như không né được** (đo 2026-12-27): trúng 86 – 100% với mọi người trừ Giorno. Máy bắn sớm (ngắm 0,1 – 0,6 giây) lúc đối thủ đang bận ra đòn, đạn 46 mỗi khung hình nên có nhảy cũng không kịp; đã thử dạy máy nhảy né, không ăn thua. Muốn Ringo bớt mạnh thì phải chỉnh số, ví dụ `TUNE.deadeye.minDamage` 20 → 12 để bắn vội thì ít đau.
 - [ ] **Jotaro cũng thành quá mạnh sau khi sửa máy**: tổng 69 – 71%, gần bằng Ringo; Star Finger không còn bị đâm hụt vô ích. Chưa đổi số nào.
 - [ ] **Okuyasu mức EXPERT rất yếu** (thắng 25%): đối thủ EXPERT né hết đòn lấy đà lâu của The Hand.

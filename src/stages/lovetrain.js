@@ -4,6 +4,7 @@
 // - Người ở trong an toàn, trừ lúc đang ra đòn: vách nhấp nháy (s.open) và đòn từ ngoài lọt qua.
 // - Đòn, đạn từ ngoài chạm vách thì chuyển sang ngẫu nhiên một trong: hai người chơi, sinh vật sống họ sinh ra (LIVING). Vết thương hiện thẳng, không né được.
 // Mọi thứ trong s là dữ liệu thuần, đếm giờ bằng dt, để Mandom tua được. Số TẠM, người dùng chơi thử rồi chỉnh.
+import { hitBy, midX, others } from '../sides.js';
 import Phaser from 'phaser';
 import { drawGyro } from '../figures/stick/gyro.js';
 import { drawJohnny } from '../figures/stick/johnny.js';
@@ -115,8 +116,7 @@ function wallUp(r, s) {
   s.wall = 'stay';
   s.t = 0;
   s.side = r.fighters.map((f) => (Math.abs(f.x - s.x) < LOVE.half ? 0 : Math.sign(f.x - s.x)));
-  s.hot = [0, 0];
-  s.beat = ['', ''];
+  s.hot = r.fighters.map(() => 0);
   sfx(scene, 'love_wall', s.x);
   scene.cameras.main.shake(140, 0.005);
 }
@@ -128,7 +128,7 @@ function phases(r, s, dt) {
     s.wait -= dt;
     s.late -= dt;
     if (!s.stop && s.wait <= 0 && !s.gyro.turn) {
-      const mid = (r.fighters[0].x + r.fighters[1].x) / 2;
+      const mid = midX(r.scene);
       s.stop = s.late <= 0 || Math.abs(s.gyro.x - mid) < LOVE.near;
     }
     if (!s.stop || s.gyro.gait > 0 || s.gyro.turn) return;
@@ -213,7 +213,7 @@ function shift(scene, s, by, blow, at, now) {
   scene.burst(T.x, T.y - 10, small ? 14 : 32, PALE);
   if (!small) scene.popText(o, pick.q ? 'REFLECTED!' : 'MISFORTUNE!', pick.q ? '#b8ff9a' : '#ffe58a');
   // Đang dừng thời gian: dồn lại, hết dừng mới trúng, như đòn dội của Giorno
-  const res = scene.stop ? stashHit(scene, o.opponent, o, hit) : scene.applyHit(o.opponent, o, hit, now); // người thắng luôn là đối thủ của người trúng, kể cả khi tự mình chịu đòn của mình
+  const res = scene.stop ? stashHit(scene, hitBy(o, by), o, hit) : scene.applyHit(hitBy(o, by), o, hit, now); // người thắng luôn là đối thủ của người trúng, kể cả khi tự mình chịu đòn của mình
   if (!res.iframe && !res.stored && !small) bleed(scene, T.x, T.y - 8, hit.aim?.x ?? hit.dir, hit.aim?.y ?? 0, blow.damage);
 }
 
@@ -226,10 +226,10 @@ function cross(s, a, b) {
   return null;
 }
 
-// Đối thủ ở cùng phía ngoài và đứng chắn trước vách: đòn trúng họ trước
+// Người khác (cả đồng đội) ở cùng phía ngoài và đứng chắn trước vách: đòn trúng họ trước
 const shielded = (r, s, i, at) => {
-  const o = r.fighters[1 - i];
-  return s.side[1 - i] === s.side[i] && o.hp > 0 && (o.x - r.fighters[i].x) * (at.x - o.x) > 0 && Math.abs(o.torso.position.y - at.y) < 80;
+  const f = r.fighters[i];
+  return others(f).some((o) => s.side[r.fighters.indexOf(o)] === s.side[i] && o.hp > 0 && (o.x - f.x) * (at.x - o.x) > 0 && Math.abs(o.torso.position.y - at.y) < 80);
 };
 
 const blowOf = (a, f) => ({ damage: a.damage, knock: a.knock || 0, special: a.special, light: a.light, chain: a.chain, dir: a.dir ?? f.face, aim: a.aim, blood: a.blood, erase: a.erase });
@@ -460,7 +460,7 @@ function guard(r, s, dt) {
   });
   r.fighters.forEach((f, i) => {
     f.mods.shield = inside(s, i) && !s.open;
-    if (f.gripTarget && inside(s, 0) !== inside(s, 1)) f.releaseGrip();
+    if (f.gripTarget && inside(s, i) !== inside(s, r.fighters.indexOf(f.gripTarget))) f.releaseGrip();
   });
   const [x0, x1] = edges(s);
   for (const x of [x0, x1]) showReach(scene, { box: [x - 4, 0, x + 4, FLOOR], k: 'trap' });
@@ -492,8 +492,9 @@ export const lovetrain = {
   // GameScene.applyHit hỏi trước khi trừ máu: đòn nhắm vào người đang an toàn trong khoang (kể cả Donut lúc dừng thời gian) thì chuyển đi. Trả về true nếu đã chuyển
   ward(r, s, by, o, atk, now) {
     const i = r.fighters.indexOf(o);
-    if (atk.fated || !up(s) || s.open || !inside(s, i) || inside(s, 1 - i)) return false;
-    shift(r.scene, s, by, { ...atk, onHit: undefined, dir: atk.dir ?? by.face }, { x: edges(s)[s.side[1 - i] < 0 ? 0 : 1], y: o.torso.position.y - 20 }, now);
+    const k = r.fighters.indexOf(by === o ? o.foe : by); // người đánh đứng ở đâu
+    if (atk.fated || !up(s) || s.open || !inside(s, i) || inside(s, k)) return false;
+    shift(r.scene, s, by, { ...atk, onHit: undefined, dir: atk.dir ?? by.face }, { x: edges(s)[s.side[k] < 0 ? 0 : 1], y: o.torso.position.y - 20 }, now);
     return true;
   },
 
@@ -503,7 +504,7 @@ export const lovetrain = {
   // Máy: đối thủ ở bên kia vách thì đừng đánh vào vách, lùi ra chờ; vách nhấp nháy là lúc đánh được
   advise(r, s, f) {
     const i = r.fighters.indexOf(f);
-    if (!up(s) || s.open || inside(s, i) || s.side[0] === s.side[1]) return null;
+    if (!up(s) || s.open || inside(s, i) || s.side[i] === s.side[r.fighters.indexOf(f.opponent)]) return null;
     const gap = Math.abs(f.x - s.x) - LOVE.half;
     if (gap > 260) return null;
     const room = s.side[i] < 0 ? f.x : r.w - f.x;

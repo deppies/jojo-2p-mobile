@@ -1,3 +1,4 @@
+import { isMate, others } from './sides.js';
 import Phaser from 'phaser';
 import { drawFigure, drawStandFigure } from './render.js';
 import { drawSteel } from './steel.js';
@@ -22,9 +23,9 @@ import { bodyShape, flames, halo, skyRays } from './aura.js';
 import { calmGiorno, driveSoul, giornoHand, giornoOut, giornoStance, giornoTick, holdFirst, loadGiorno, newGiorno, poseGiorno, saveGiorno, soulOut } from './moves/giorno.js';
 import { clearJosuke, drawPound, jailHurt, jailed, josukeHand, josukeStance, josukeTick, loadJosuke, newJosuke, poseJosuke, ride, riding, saveJosuke } from './moves/josuke.js';
 import { erasing, okuBase, okuFirm, okuFist, okuHand, okuOut, okuStance, okuWalk, drawScrape, poseOku, steerOku } from './moves/okuyasu.js';
-import { bareFist, discInput, loadPuc, newPuc, onlyHold, savePuc, sinkOver, sinkUnder, slump, standless, swapPuc } from './discs.js';
+import { bareFist, discInput, loadPuc, newPuc, onlyHold, savePuc, sinkOver, sinkUnder, slump, standless, swapPuc, wounds } from './discs.js';
 import { TUNE as PUCCI, basicHit, digDash, digTo, drawHeld, drawInverted, drawPucciHand, outOf, sideOn, piercing, posePucci, pucciArm, pucciAura, pucciBase, pucciFist, pucciGlow, pucciInput, pucciOut, pucciStance, pucciSwitch, steerPucci } from './moves/pucci.js';
-import { FOOT_STATE, FOOT_TIMERS, dropOff, footTop, newFooting, stepFooting } from './footing.js';
+import { FOOT_STATE, FOOT_TIMERS, below, dropOff, footTop, newFooting, stepFooting } from './footing.js';
 import { LIMB_STATE, LIMB_TIMERS, armLeft, armPower, canBasic, canSpecial, crawling, legSpeed, lieDown, limbHand, limbStance, lostPose, newLimbs, prone, proneGrounded } from './limbs.js';
 import { RINGO_STATE, RINGO_TIMERS, answerHit, canShoot, cockTilt, drawTimes, dropGun, dryFire, gunWalk, loaded, newGun, quickDraw, reloadDir, ringoPose, ringoTick, standsFirm } from './moves/ringo.js';
 
@@ -127,7 +128,13 @@ export default class Fighter {
     this.kw = char.pinShots ? newKW() : null; // trạng thái riêng của Sale (moves/sale.js)
     this.pins = []; // bộ phận đang bị bẫy của Sale ghim tại chỗ
     this.standAlpha = 0;
-    this.opponent = null;
+    this.opponent = null; // đối thủ đang nhằm tới (src/sides.js)
+    this.seat = -1 - group; // người thứ mấy trong trận
+    this.side = this.seat; // phe, GameScene đặt lại; mặc định mỗi người một phe
+    this.foe = null; // người phe kia đang để ý, luôn là đối thủ
+    this.prey = null; // người mà đòn đang ra nhằm vào, có thể là đồng đội
+    this.softSlam = false; // đang văng vì đòn của đồng đội: đập tường không mất máu
+    this.downAt = 0; // gục từ lúc nào mà phe vẫn còn người
     this.color = color;
     this.face = face; // 1 = quay sang phải, -1 = quay sang trái
     this.look = char.look; // Chariot Requiem tráo xác thì đổi dáng vẽ, Stand giữ nguyên
@@ -204,7 +211,7 @@ export default class Fighter {
     this.parts = [];
 
     // Mỗi người một nhóm va chạm riêng, để đá Rubble Lock của Sale chặn được đối thủ mà không chặn Sale
-    this.category = group === -1 ? 0x0002 : 0x0004;
+    this.category = 1 << -group;
     const opts = (extra = {}) => ({
       collisionFilter: { group, category: this.category },
       friction: 0.8,
@@ -849,7 +856,8 @@ export default class Fighter {
 
   // Đang bị giữ (và một thoáng sau khi được thả) thì xuyên qua người giữ, không thì hai thân đẩy nhau trôi đi
   passThrough(now) {
-    const mask = this.heldBy || this.perch || now < this.looseUntil ? ~this.opponent.category : -1;
+    const past = now < this.looseUntil ? others(this) : [this.heldBy, this.perch && below(this)].filter(Boolean);
+    const mask = past.length ? ~past.reduce((m, o) => m | o.category, 0) : -1;
     if (this.torso.collisionFilter.mask !== mask) for (const p of this.parts) p.collisionFilter.mask = mask;
   }
 
@@ -1116,6 +1124,20 @@ export default class Fighter {
     this.gaitK = this.gaitRun = 0;
   }
 
+  // Gục mà phe vẫn còn người: buông mọi việc đang làm, nằm lại đó. Tường, ếch, bẫy, vật đang ghim vẫn ở lại theo hạn giờ riêng
+  drop() {
+    this.releaseGrip();
+    if (this.heldBy) this.heldBy.releaseGrip();
+    this.dropTapShot();
+    this.cancelDraw();
+    this.attack = null;
+    this.pending = [];
+    this.castAt = this.castFrom = this.callAt = this.windUntil = this.throwUntil = this.standUntil = 0;
+    this.puc.out = null;
+    this.acting = false;
+    this.stunUntil = Infinity;
+  }
+
   // Bỏ hết việc đang làm dở (Chariot Requiem: ngủ gục, tráo xác). keep: giữ tường và xe của Josuke
   calm(keep = false) {
     const { now } = this.scene;
@@ -1136,7 +1158,7 @@ export default class Fighter {
   // Đổi xác với o: hai cơ thể nằm yên tại chỗ, chỉ đổi người ở trong.
   // Đi theo cơ thể: hình dáng, máu, dáng đang có, đà bay, choáng và miễn đòn. Stand, bộ chiêu, hồi chiêu đi theo linh hồn.
   swapBody(o) {
-    for (const k of ['look', 'hp', 'maxHp', 'face', 'stunUntil', 'flashUntil', 'iframeUntil', 'staggerUntil', 'slamFrom', 'slamUntil', 'lightHits', 'lightUntil', 'lost', 'downUntil']) [this[k], o[k]] = [o[k], this[k]];
+    for (const k of ['look', 'hp', 'maxHp', 'face', 'stunUntil', 'flashUntil', 'iframeUntil', 'staggerUntil', 'slamFrom', 'slamUntil', 'softSlam', 'lightHits', 'lightUntil', 'lost', 'downUntil']) [this[k], o[k]] = [o[k], this[k]];
     swapPuc(this, o);
     const get = (b) => [{ ...b.position }, b.angle, { ...b.velocity }, b.angularVelocity];
     const set = (b, [p, a, v, w]) => {
@@ -1150,6 +1172,16 @@ export default class Fighter {
       set(b, his);
       set(o.parts[i], mine);
     });
+  }
+
+  // Máu, tay chân, vết thương đang có trên cái xác này (GameScene.soulSwap: chủ của xác đã chết giữ lại để mang theo)
+  bodyState() {
+    return { hp: this.hp, lost: [...this.lost], puc: wounds(this) };
+  }
+
+  wearState({ hp, lost, puc }) {
+    Object.assign(this, { hp, lost });
+    Object.assign(this.puc, puc);
   }
 
   // ---------- Lưu và trả lại trạng thái (Six Second Rewind) ----------
@@ -1218,6 +1250,10 @@ export default class Fighter {
     if (atk.jailed) return { damage }; // đang bị nhốt trong tường: chỉ mất máu
     if (this.hp > 0 && (judging(this, now) || erasing(this, now))) return { damage, firm: true }; // Judge của Jotaro, Erase của Okuyasu: mất máu nhưng không gì cắt được, không bị túm
     if (firm && this.hp > 0) {
+      if (this.gunMode === 'duel') { // bắn trả đúng người vừa đánh, kể cả đồng đội
+        this.opponent = this.prey = attacker;
+        if (!isMate(attacker, this)) this.foe = attacker;
+      }
       answerHit(this, now); // True Man's World: mất đủ máu nhưng đứng vững, bắn trả
       return { damage, firm };
     }
@@ -1249,6 +1285,7 @@ export default class Fighter {
       M.Body.setAngularVelocity(this.head, dir * 0.12);
     } else {
       this.armSlam(now);
+      this.softSlam = !!atk.soft;
       const strong = atk.knock >= R.hit.strong;
       const side = atk.aim ? Math.abs(atk.aim.x) : 1;
       if (strong) {
@@ -1312,6 +1349,7 @@ export default class Fighter {
     this.rootUntil = 0;
     if (!this.isFrozen(now)) {
       this.armSlam(now);
+      this.softSlam = false;
       this.slamUntil = 0;
       if (this.hp > 0) blowAway(this, vx, vy, now, { stun: o.stun });
       else {
@@ -1727,7 +1765,9 @@ export default class Fighter {
   }
 
   // Dấu màu người chơi trên đầu (XANH / ĐỎ), mũi nhọn ở (x, y)
-  drawMark(g, x, y) {
+  // own: dấu trên đầu mình (chữ P1, P2, COM bám theo, GameScene.placeTags), không phải dấu trên đĩa của mình
+  drawMark(g, x, y, own = true) {
+    if (own) this.markAt = { x, y: y - 12 };
     g.fillStyle(this.color, 1);
     g.fillTriangle(x - 9, y - 12, x + 9, y - 12, x, y);
   }

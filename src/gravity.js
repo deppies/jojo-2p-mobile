@@ -5,6 +5,7 @@
 // Toạ độ thật của trận (vật lý, camera, đạn, map) luôn là khung 0. Mã của một người (chiêu, dáng, đi đứng, máy) thì chạy trong khung của người đó:
 // inFrame(scene, f.lay, fn) xoay mọi thứ 90 độ cho mặt họ đang đứng nằm ngang ở dưới, thay luôn scene.terrain và scene.worldW, chạy fn, rồi xoay trả lại.
 // Nhờ vậy mã chiêu không cần biết gì về chuyện đứng ngang: x là dọc theo mặt đang đứng, y xuống là về phía chân.
+import { nearest, others } from './sides.js';
 import Phaser from 'phaser';
 import Terrain, { FALL_Y } from './terrain.js';
 import { TUNE as PUCCI, isMoon } from './moves/pucci.js';
@@ -156,6 +157,7 @@ function turnMan(f, T, from, to) {
     }
     spin(f.kw, T.p, 'cx', 'cy');
   }
+  if (f.mods.hand) f.mods.hand = { ...f.mods.hand, ...T.p(f.mods.hand.x, f.mods.hand.y) }; // tay đang bị map giữ (súng của Van Gogh)
   const spot = f.attack?.spot;
   if (spot) {
     const n = T.v(spot.nx, spot.ny);
@@ -325,10 +327,10 @@ export function newGravity(scene) {
   });
 }
 
-// Tâm đang đẩy f ra: Pucci của đối thủ, hay Pucci của map
+// Tâm đang đẩy f ra: C-MOON gần nhất của người khác, hay Pucci của map
 const source = (scene, f) => {
-  const o = f.opponent || scene.fighters.find((q) => q !== f);
-  if (o && isMoon(o) && o.hp > 0 && !standless(o)) return { x: o.torso.position.x, y: o.torso.position.y };
+  const o = nearest(others(f).filter((q) => isMoon(q) && q.hp > 0 && !standless(q)), f.x);
+  if (o) return { x: o.torso.position.x, y: o.torso.position.y };
   return scene.stage.moonAt || null;
 };
 const immune = (f) => isMoon(f) && !standless(f); // C-MOON không bị trọng lực của mình lẫn của người khác kéo

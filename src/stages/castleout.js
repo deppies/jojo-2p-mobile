@@ -80,13 +80,13 @@ function tryEscape(r, s, i, now) {
     f.stunUntil = f.staggerUntil = f.iframeUntil = f.busyUntil = now;
     f.launch(0, 0);
   }
-  f.useSpecial(r.fighters[1 - i], now);
+  f.useSpecial(f.opponent, now);
 }
 
 export const castleout = {
   tunes: { castleout: TUNE },
 
-  init: () => ({ out: [null, null] }),
+  init: () => ({ out: [] }),
 
   update(r, s, dt) {
     const { scene } = r;
@@ -113,7 +113,7 @@ export const castleout = {
       scene.popText(f, 'OUT!', '#ff7a5a');
       sfx(scene, 'fall_out', f.x);
       scene.cameras.main.shake(160, 0.01);
-      scene.endMatch(r.fighters[1 - i]);
+      scene.fell(f);
     });
   },
 
@@ -153,11 +153,15 @@ export const castleout = {
   },
 
   // Đứng trong vùng mà đối thủ ở gần: lùi về phía an toàn gần nhất không phải đi ngang qua đối thủ
+  flingRisk: (r, s, f, dir) => f.hp < O.hp + TUNE.ai.care && (dir > 0 ? f.x < RIGHT && f.x > RIGHT - O.wide - 700 : f.x > LEFT && f.x < LEFT + O.wide + 700),
   advise(r, s, f) {
     const side = sideOf(f.x);
     if (side < 0 || f.hp >= O.hp + TUNE.ai.care) return null;
-    const foe = r.fighters[1 - r.fighters.indexOf(f)];
+    const foe = f.opponent;
     if (Math.abs(foe.x - f.x) > TUNE.ai.fear) return null;
+    // Đối thủ cũng yếu máu, cũng đang trong vùng này: chỉ người yếu hơn tránh, không thì hai bên sợ nhau đứng mãi
+    const by = side ? foe.x > RIGHT - O.wide - 150 : foe.x < LEFT + O.wide + 150; // tính rộng hơn vùng một chút, để họ lùi ra mép rồi quay lại thì không đổi ý liên tục
+    if (by && foe.hp < O.hp + TUNE.ai.care && (foe.hp < f.hp || (foe.hp === f.hp && foe.seat < f.seat))) return null;
     const [lo, hi] = side ? [RIGHT - O.wide, RIGHT] : [LEFT, LEFT + O.wide];
     const away = Math.sign(f.x - foe.x) || 1;
     const near = f.x - lo < hi - f.x ? -1 : 1;

@@ -79,7 +79,7 @@ export function placeCameras(scene, dt, one, lim) {
   const [a, b] = scene.fighters;
   const gap = spread(scene);
   // Chỉ tách khi có người đang rơi ngang; đã tách rồi thì lại gần nhau mới nhập
-  sp.on = !scene.rewind && !scene.stage.camera && (sp.on ? gap > NEAR : gap > FAR && scene.fighters.some((f) => f.lay));
+  sp.on = scene.fighters.length === 2 && !scene.rewind && !scene.stage.camera && (sp.on ? gap > NEAR : gap > FAR && scene.fighters.some((f) => f.lay));
   sp.veil = Math.max(0, sp.veil - dt / VEIL_MS);
   if (dt && sp.k === (sp.on ? 0 : 1)) {
     const crossed = onScreen(a, one)[0] > -20 || onScreen(b, one)[0] < 20;

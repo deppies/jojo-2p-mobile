@@ -84,6 +84,13 @@ export const TUNE = {
     push: 9, // tốc độ đẩy ra tối đa của mỗi người
     part: 9, // cú cuối: cả hai bật lùi với tốc độ này (CLASH đấm thường cũng là 9)
   },
+  // TEAM BATTLE: đánh trúng đồng đội
+  team: {
+    aside: 70, // đồng đội phải gần đường đánh hơn đối thủ bấy nhiêu px thì đòn tay mới trúng đồng đội; càng to càng khó đánh nhầm
+    careHp: 0.6, // máy Josuke, Giorno đi chữa đồng đội khi họ còn dưới bấy nhiêu phần máu, hay thiếu tay chân (0 tới 1)
+    careSafe: 300, // đối thủ phải cách máy hơn bấy nhiêu thì nó mới đi chữa (px)
+    careFar: 900, // đồng đội ở xa hơn bấy nhiêu thì thôi (px)
+  },
   // Máy mức EASY: phản ứng chậm, hay bỏ lỡ, ngắm lệch
   comEasy: {
     react: 380, // thấy đòn, chiêu nguy hiểm rồi bấy lâu mới phản ứng (ms)

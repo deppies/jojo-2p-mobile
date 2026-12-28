@@ -6,6 +6,7 @@
 //   Có người vào cột (người kia vào thay, hoặc chính người đó lùi lại kịp như trong truyện) thì thép tan.
 // - Đánh vào chân cột hay mặt sàn trong cột thì đòn dội lại sau 2 giây: towerecho.js.
 // - Một lúc sau hắn quay về cột, mọi thứ lặp lại từ đầu.
+import { isFoe } from '../sides.js';
 import { drawStickNodes } from '../sticknodes.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { begin } from '../figures/core.js';
@@ -187,20 +188,24 @@ const isIn = (f, was) => f.torso.position.y > NECK && depth(f) > (was ? -TUNE.st
 
 function steelStep(r, s, dt) {
   const { scene } = r;
-  const now = r.fighters.map((f, i) => isIn(f, s.in[i]));
-  const any = now[0] || now[1];
+  const now = r.fighters.map((f, i) => f.hp > 0 && isIn(f, s.in[i]));
+  const any = now.some(Boolean);
   if (any) s.victim = -1;
   else if (s.armed && s.victim < 0) {
     // Vừa trống: người ra sau cùng (ra cùng lúc thì người còn gần cột hơn)
-    const left = [0, 1].filter((i) => s.in[i]);
-    s.victim = left.length === 1 ? left[0] : depth(r.fighters[0]) > depth(r.fighters[1]) ? 0 : 1;
+    const live = r.fighters.map((_, i) => i).filter((i) => r.fighters[i].hp > 0);
+    const left = live.filter((i) => s.in[i]);
+    s.victim = (left.length ? left : live).reduce((a, b) => (depth(r.fighters[a]) > depth(r.fighters[b]) ? a : b));
     scene.popText(r.fighters[s.victim], 'TURNING TO STEEL!', '#dfe6f5');
     sfx(scene, 'steel_warn', r.fighters[s.victim].x);
   }
   s.in = now;
+  // TEAM BATTLE: người đang hoá thép đã chết mà trận chưa xong: cột nhả ra, hắn quay lại từ đầu, không bắt tiếp người khác ngay
+  if (s.victim >= 0 && r.fighters[s.victim].hp <= 0) Object.assign(s, { victim: -1, armed: false });
   r.fighters.forEach((f, i) => {
+    if (f.downAt) return; // tượng thép thì giữ nguyên là thép
     const on = i === s.victim;
-    s.steel[i] = clamp01(s.steel[i] + (on ? dt / TUNE.steel.ms : -dt / TUNE.steel.melt));
+    s.steel[i] = clamp01((s.steel[i] || 0) + (on ? dt / TUNE.steel.ms : -dt / TUNE.steel.melt));
     f.mods.speed *= 1 - TUNE.steel.slow * s.steel[i];
     if (on && s.steel[i] >= 1) turnToSteel(scene, f);
   });
@@ -215,7 +220,7 @@ function turnToSteel(scene, f) {
   f.stunUntil = Infinity;
   f.freeze(scene.now, 1e9, 0xaab4ca);
   scene.burst(f.x, f.torso.position.y, 34, 0xdfe6f5);
-  scene.endMatch(scene.fighters.find((q) => q !== f));
+  scene.fell(f);
 }
 
 // ---------- Hình ----------
@@ -304,7 +309,7 @@ function drawTimer(g, f, k) {
 export const towerman = {
   tunes: { towerman: TUNE, towerecho: ECHO },
   init() {
-    return { phase: 'in', side: Math.random() < 0.5 ? 1 : -1, u: 0, t: 0, wait: 0, idle: true, x: 0, in: [false, false], armed: false, victim: -1, steel: [0, 0], ...echoInit() };
+    return { phase: 'in', side: Math.random() < 0.5 ? 1 : -1, u: 0, t: 0, wait: 0, idle: true, x: 0, in: [], armed: false, victim: -1, steel: [], ...echoInit() };
   },
 
   update(r, s, dt) {
@@ -313,7 +318,7 @@ export const towerman = {
     if (r.scene.over) return;
     steelStep(r, s, dt);
     if (r.scene.over || r.scene.rewind) return;
-    const any = s.in[0] || s.in[1];
+    const any = s.in.some(Boolean);
     const { ms } = route(s.side);
     s.t += dt;
     if (s.phase === 'in') {
@@ -344,7 +349,7 @@ export const towerman = {
   },
 
   back(g, r, s, now) {
-    r.fighters.forEach((f, i) => (f.steel = s.steel[i]));
+    r.fighters.forEach((f, i) => (f.steel = s.steel[i] || 0));
     if (s.armed) drawGrip(g, s, now);
     drawToyohiro(g, s, now);
   },
@@ -365,12 +370,13 @@ export const towerman = {
     const dodge = echoAdvise(r, s, f);
     if (dodge) return dodge;
     const me = r.fighters.indexOf(f);
-    const foe = r.fighters[1 - me];
+    const foe = f.opponent;
+    const them = r.fighters.indexOf(foe);
     const home = Math.sign(CX - f.x) || 1;
     if (s.victim === me) return { move: home, hold: true };
-    if (s.victim === 1 - me) return depth(f) > -110 ? { move: -home } : null;
+    if (s.victim >= 0 && isFoe(r.fighters[s.victim], f)) return depth(f) > -110 ? { move: -home } : null;
     if (s.armed && s.in[me]) {
-      if (s.in[1 - me]) return depth(f) < depth(foe) ? { move: -home } : null; // cả hai ở trong: ai gần mép thì tranh ra trước
+      if (s.in[them]) return depth(f) < depth(foe) ? { move: -home } : null; // cả hai ở trong: ai gần mép thì tranh ra trước
       return depth(f) < 70 ? { move: home } : null;
     }
     if (s.phase === 'shoot' && s.in[me]) return { move: -home };

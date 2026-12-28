@@ -20,27 +20,27 @@ Người chơi lái Stand rời khỏi người dùng, còn người dùng đứ
 ## Trận đấu
 
 **Trận**:
-Một lần đấu giữa hai **Phe**, không chia hiệp.
+Một lần đấu giữa 2 tới 4 **Phe**, không chia hiệp. Phe cuối cùng còn người thì thắng.
 
 **Phe**:
-Một hoặc hai nhân vật cùng thắng, cùng thua trong một **Trận**. Mỗi nhân vật do người hoặc máy điều khiển.
+Một tới ba nhân vật cùng thắng, cùng thua trong một **Trận**. Mỗi nhân vật do người hoặc máy điều khiển.
 _Tránh dùng_: đội, team
 
 **Versus**:
 **Trận** một đấu một.
 
 **Team Battle**:
-**Trận** có ít nhất một **Phe** hai nhân vật (2 đấu 2 hoặc 1 đấu 2).
+**Trận** 3 hoặc 4 nhân vật, mỗi người tự chọn **Phe**: 2 đấu 2, 1 đấu 3, hay mỗi người một phe.
 _Tránh dùng_: co-op
 
 **Đồng đội**:
-Nhân vật còn lại trong cùng **Phe**. Trúng đòn của nhau thì chịu đủ mọi tác dụng của đòn, chỉ không mất máu. Đòn do map dội lại hay **Chuyển đòn** thì vẫn mất máu.
+Nhân vật còn lại trong cùng **Phe**. Trúng đòn của nhau thì chịu đủ mọi tác dụng của đòn, chỉ không mất máu. Đòn do map dội lại hay **Chuyển đòn**, và đòn bị ếch, rễ của Giorno dội lại, thì vẫn mất máu.
 
 **Gục**:
 Hết máu và nằm lại trên map tới hết **Trận**, đòn đi xuyên qua. Chỉ sống lại khi được **Tua** về lúc còn máu. Cả **Phe** gục thì thua.
 
 **Đối thủ**:
-Bất kỳ nhân vật nào ở **Phe** bên kia.
+Bất kỳ nhân vật nào khác **Phe**.
 
 ## Chiêu
 

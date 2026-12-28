@@ -7,9 +7,11 @@ import Phaser from 'phaser';
 const pending = { mesh: null };
 const MP = Phaser.Renderer.WebGL && Phaser.Renderer.WebGL.Pipelines.MultiPipeline.prototype;
 
-export function useMesh(g) {
+// people: trận mấy người. 4 người vẽ khoảng 52.000 đỉnh mỗi khung, chỗ chứa cho 2 người chỉ có 65.536
+export function useMesh(g, people = 2) {
+  const big = people > 2 ? 1 : 0;
   if (!MP || !g.scene.sys.renderer.pipelines) return g; // máy không có WebGL: vẽ bằng lệnh thường
-  g.mesh = { xy: new Float32Array(1 << 17), tint: new Uint32Array(1 << 16), n: 0, at: -1 };
+  g.mesh = { xy: new Float32Array(1 << (17 + big)), tint: new Uint32Array(1 << (16 + big)), n: 0, at: -1 };
   const clear = g.clear;
   g.clear = function () {
     this.mesh.n = 0;

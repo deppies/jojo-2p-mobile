@@ -14,7 +14,7 @@ const BTN_W = 460;
 const BTN_H = 76;
 const GAP = 98;
 
-// Màn Start: VERSUS (PvP / Player vs COM / COM vs COM, mức khó của máy) và SETTINGS (hệ số máu, sát thương, cơ chế map, âm lượng, CONTROLS: LayoutScene và KeysScene).
+// Màn Start: VERSUS (PvP / Player vs COM / COM vs COM, mức khó của máy), TEAM BATTLE (TeamScene) và SETTINGS (hệ số máu, sát thương, cơ chế map, âm lượng, CONTROLS: LayoutScene và KeysScene).
 // Chạm vào nút; hoặc bàn phím: W/S hay mũi tên lên/xuống để chọn, Enter/F/L để bấm,
 // A/D hay mũi tên trái/phải để đổi giá trị, Esc để quay lại.
 export default class MenuScene extends Phaser.Scene {
@@ -67,6 +67,7 @@ export default class MenuScene extends Phaser.Scene {
         sub: '',
         items: [
           { label: 'VERSUS', go: () => this.showPage('versus') },
+          { label: 'TEAM BATTLE', go: () => this.open('TeamScene') },
           { label: 'SETTINGS', go: () => this.showPage('settings') },
         ],
       },

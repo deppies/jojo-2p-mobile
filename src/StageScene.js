@@ -3,6 +3,7 @@ import { STAGES, stageThumb } from './stages/index.js';
 import { loadSettings, saveSettings } from './settings.js';
 import { BASE_W, addFullscreenButton, menuBackground, menuLayout } from './screen.js';
 import { play } from './audio/engine.js';
+import { pickScene } from './teamsetup.js';
 
 const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
 const GOLD = 0xffd84a;
@@ -23,8 +24,7 @@ export default class StageScene extends Phaser.Scene {
   }
 
   init(data) {
-    this.chars = data.chars;
-    this.mode = data.mode;
+    this.match = data; // { chars, mode }, TEAM BATTLE thêm team, levels (teamsetup.js toMatch)
   }
 
   create() {
@@ -114,12 +114,12 @@ export default class StageScene extends Phaser.Scene {
     this.settings.stage = id;
     saveSettings(this.settings);
     this.cameras.main.flash(140, 255, 216, 74);
-    this.time.delayedCall(150, () => this.scene.start('GameScene', { chars: this.chars, mode: this.mode, stage: id }));
+    this.time.delayedCall(150, () => this.scene.start('GameScene', { ...this.match, stage: id }));
   }
 
   back() {
     play('ui_back');
-    this.scene.start('SelectScene', { mode: this.mode });
+    this.scene.start(pickScene(this.match.mode), { mode: this.match.mode });
   }
 
   update() {

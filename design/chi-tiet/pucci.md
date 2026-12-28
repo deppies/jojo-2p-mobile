@@ -83,7 +83,7 @@ Hồi tính bằng giây. Hai chiêu chung ô thì hồi chung cả ô.
 
 | Stand | Nút | Tên | Sát thương | Hồi | Làm gì |
 |---|---|---|---|---|---|
-| Whitesnake | thường | Disc Punch | 12 | 2,5 | đĩa lòi ra 4 giây |
+| Whitesnake | thường | Disc Punch | 12 | 2,5 | đĩa lòi ra 8 giây |
 | Whitesnake | 1 | Uoshaa Rush | 37,5 trong 2 giây | 8 | đấm liên hoàn dùng chung |
 | Whitesnake | 2 bấm | Disc Steal | 10, chưa có đĩa lòi: 30 | 6 | rút đĩa, Pucci cầm |
 | Whitesnake | 2 giữ | Disc Throw | 0 | 2 | ném hết đĩa đang cầm theo joystick |

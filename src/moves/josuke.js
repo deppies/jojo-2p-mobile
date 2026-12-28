@@ -1,10 +1,13 @@
 // Cơ chế riêng của Josuke (Crazy Diamond): tường bê tông và Nhốt, lưỡi máu rồi tim kính hay sỏi, xe máy. Luật: design/chi-tiet/josuke.md.
 // Dùng chung với Jotaro: DORA! là ORA! (moves/jotaro.js), Dorarara Rush là đấm liên hoàn (src/flurry.js).
 // Trạng thái là dữ liệu thuần nằm trong f.jo (mọi khoảng thời gian là số ms còn lại, không phải mốc giờ) nên Mandom tua lại được:
-//   wall { form > 0: các mảnh còn đang bay lên ghép lại (chưa chắn gì), x, y chân tường, plat đứng trên bục nào, hp, left còn đứng bao lâu, age, jail > 0: đang nhốt đối thủ, hit, key đòn vừa tính }
-//   cut 1: đã vẩy máu, đang chờ lần bấm 2; cutT: từ lúc bấm lần 1 được bấy lâu (ms); cutNo: số thứ tự lần vẩy; marked: đối thủ dính Vết máu
+//   wall { form > 0: các mảnh còn đang bay lên ghép lại (chưa chắn gì), x, y chân tường, plat đứng trên bục nào, hp, left còn đứng bao lâu, age, jail > 0: đang nhốt đối thủ, who: seat của họ, hit, key đòn vừa tính }
+//   cut 1: đã vẩy máu, đang chờ lần bấm 2; cutT: từ lúc bấm lần 1 được bấy lâu (ms); cutNo: số thứ tự lần vẩy; marked: đối thủ dính Vết máu, mark: seat của họ
 //   bike { phase 'ride' | 'air' (xe đang vỡ, Josuke trên không), v, y mặt đất dưới bánh, spin, tilt, t, rest, join }; loose: xe không người lái còn chạy (vật bay kind 'bike')
 // Đòn đang ra nằm trong f.attack.jo: 'wall' | 'cut' | 'heart' | 'pebble' | 'bike'.
+import { neediest } from '../aimate.js';
+import { hitBy, isMate, others, targets, who } from '../sides.js';
+import { growLimb } from '../limbs.js';
 import Phaser from 'phaser';
 import { tuned } from '../specials.js';
 import { bleed } from '../blood.js';
@@ -157,7 +160,7 @@ const sideOf = (f, aim) => (Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : f.face);
 export function newJosuke(f) {
   f.jo = null;
   if (f.char.id !== 'josuke') return;
-  f.jo = { wall: null, cut: 0, cutT: 0, marked: false, bike: null, loose: false };
+  f.jo = { wall: null, cut: 0, cutT: 0, marked: false, mark: -1, bike: null, loose: false };
   f.joBody = null; // thân vật lý của tường
   f.joPlat = { active: false, x: 0, y: 0, w: WALL_W, dx: 0, dy: 0, x0: 0, y0: 0, solid: true, draw() {} }; // chỗ đứng trên đầu tường
   f.scene.terrain.plats.push(f.joPlat);
@@ -169,7 +172,13 @@ export function loadJosuke(f, s) {
 
 export const riding = (f) => f.jo?.bike?.phase === 'ride';
 // Người này đang bị nhốt trong tường của đối thủ
-export const jailed = (f) => !!(f.opponent?.jo?.wall || f.opponent?.jo?.wallOff)?.jail; // wallOff: tường đang nằm ở khung của chủ nó (src/gravity.js)
+const jailerOf = (f) => others(f).find((g) => {
+  const w = g.jo?.wall || g.jo?.wallOff; // wallOff: tường đang nằm ở khung của chủ nó (src/gravity.js)
+  return !!w?.jail && w.who === f.seat;
+});
+export const jailed = (f) => !!jailerOf(f);
+export const isInmate = (g, o) => jailerOf(o) === g; // o đang bị nhốt trong tường của g
+const inmate = (f, w) => who(f.scene, w.who); // người đang bị nhốt trong tường w của f
 
 // ---------- Tường ----------
 const box = (w, pad = 0) => [w.x - WALL_W / 2 - pad, w.y - WALL_H - pad, w.x + WALL_W / 2 + pad, w.y];
@@ -226,7 +235,7 @@ export function syncWalls(scene) {
     } else if (f.joBody.position.x !== at.x || f.joBody.position.y !== at.y) M.Body.setPosition(f.joBody, at);
     p.active = true;
     p.want = { x: w.x, y: w.y - WALL_H };
-    if (w.jail) for (const b of f.opponent.parts) if (!b.isStatic) M.Body.setStatic(b, true);
+    if (w.jail) for (const b of inmate(f, w).parts) if (!b.isStatic) M.Body.setStatic(b, true);
   }
 }
 
@@ -245,7 +254,7 @@ function breakWall(f, aim = null, B = null) {
   const w = jo.wall;
   if (!w) return;
   jo.wall = null;
-  if (w.jail) letGo(f.opponent);
+  if (w.jail) letGo(inmate(f, w));
   syncWalls(scene);
   if (w.form) return crumble(scene, w.x, w.y, 24); // chưa ghép xong
   sfx(scene, 'wall_break', w.x);
@@ -296,14 +305,14 @@ function hurtWall(f, damage, floor = 0) {
 const canJail = (o) => o.hp > 0 && !o.halted && !o.wolf && !o.mods.sleep && !o.mods.shield && o.scene.now >= o.iframeUntil && !jailed(o) && !erasing(o, o.scene.now); // erasing: Erase của Okuyasu không gì cắt được, tường cũng không
 
 // Nhốt đối thủ vào tường: bỏ dở mọi việc, đứng cứng giữa tường, chỉ còn đổi được chiêu
-function jail(f, now) {
+function jail(f, now, o) {
   const { scene } = f;
-  const o = f.opponent;
   const w = f.jo.wall;
-  bikeHit(o, now); // Josuke bên kia đang lái: xe nổ trước đã
+  bikeHit(o, now, isMate(f, o)); // Josuke bên kia đang lái: xe nổ trước đã
   if (scene.over || o.hp <= 0 || f.jo.wall !== w) return;
   o.calm(true);
   Object.assign(o, { castAt: 0, castFrom: 0, pending: [], flyFrom: 0, flyArc: false, stunUntil: 0, staggerUntil: 0, slamUntil: 0, basicBuf: 0, specialBuf: 0, jumpBuf: 0, duckK: 0 });
+  w.who = o.seat;
   w.jail = w.left = TUNE.wall.jail;
   w.hp = TUNE.wall.hp;
   // Đứng thẳng giữa tường, hai tay giơ lên vùng vẫy
@@ -355,11 +364,10 @@ function settleWall(f, now) {
   at.form = 0;
   sfx(scene, 'wall_join', at.x);
   scene.cameras.main.shake(90, 0.006);
-  const o = f.opponent;
-  const T = o.torso.position;
-  const inside = Math.abs(T.x - at.x) < WALL_W / 2 + 18 && T.y > at.y - WALL_H - 6 && T.y < at.y + 10;
+  const inside = ({ torso: { position: T } }) => Math.abs(T.x - at.x) < WALL_W / 2 + 18 && T.y > at.y - WALL_H - 6 && T.y < at.y + 10;
+  const o = targets(f).find((q) => inside(q) && canJail(q));
   showReach(scene, { box: [at.x - WALL_W / 2, at.y - WALL_H, at.x + WALL_W / 2, at.y], k: 'hit' });
-  if (inside && canJail(o)) jail(f, now);
+  if (o) jail(f, now, o);
   else syncWalls(scene);
 }
 
@@ -373,14 +381,14 @@ export function eraseWall(f) {
   const { scene, jo } = f;
   const w = jo.wall;
   jo.wall = null;
-  if (w.jail) letGo(f.opponent);
+  if (w.jail) letGo(inmate(f, w));
   syncWalls(scene);
   scene.burst(w.x, w.y - WALL_H / 2, 46, 0xbfe6ff);
 }
 
 export function jailBlow(attacker, target, atk) {
   if (!jailed(target)) return atk;
-  const owner = target.opponent;
+  const owner = jailerOf(target);
   const w = owner.jo.wall;
   const rush = attacker === owner && !!attacker.attack?.flurry;
   // Cú đấm mạnh của Josuke (cú cuối của Dorarara Rush, hay DORA!): tường chỉ vỡ, không bắn mảnh, người bên trong bị đánh bay (người dùng chốt 2026-12-26)
@@ -396,7 +404,7 @@ export function jailBlow(attacker, target, atk) {
 export function jailHurt(f, damage) {
   if (!jailed(f)) return false;
   if (damage < f.hp) return true;
-  breakWall(f.opponent);
+  breakWall(jailerOf(f));
   return false;
 }
 
@@ -448,6 +456,22 @@ export function strikeWalls(scene, f, now) {
   return blocked;
 }
 
+// TEAM BATTLE: DORA! và Dorarara Rush trúng đồng đội thì chữa cho họ, mỗi cú đúng bằng sát thương của nó và mọc lại một tay hay chân.
+// Vẫn choáng, vẫn đánh bay. Không cứu được người đã gục
+export const mends = (f, o, atk) => !!f.jo && isMate(f, o) && !atk.shot && !atk.noEcho && !atk.jo && !!(atk.ora || f.attack?.flurry);
+export function mendMate(f, o, n, last) {
+  const { scene } = f;
+  if (scene.over || o.hp <= 0) return;
+  const a = f.attack || {};
+  a.mended = (a.mended || 0) + n;
+  o.hp = Math.min(o.maxHp, o.hp + n);
+  growLimb(o);
+  scene.burst(o.x, o.torso.position.y - 10, last ? 26 : 8, 0x8aff9a);
+  if (!last) return;
+  scene.popText(o, `+${Math.round(a.mended)} HP`, '#8aff9a');
+  sfx(scene, 'heal', o.x);
+}
+
 // Dorarara Rush trúng tường của mình. onBeat của stepFlurry; hit: loạt đấm đang trúng cả đối thủ
 export function rushWall(f) {
   const { scene, attack: atk, jo } = f;
@@ -456,7 +480,7 @@ export function rushWall(f) {
     if (!w || w.form || w.jail || segBox(a.x, a.y, b.x, b.y, box(w, 10)) < 0) return;
     hurtWall(f, atk.damage, 1);
     punchImpact(scene, { x: w.x - atk.aim.x * (WALL_W / 2), y: clamp(a.y + ((atk.beat % 4) - 1.5) * 20, w.y - WALL_H + 12, w.y - 12), from: a }, 0.6, PINK);
-    if (atk.beat < atk.hits - 1 || (hit && canJail(f.opponent) && f.opponent.hp > atk.damage)) return;
+    if (atk.beat < atk.hits - 1 || (hit && !isMate(f, f.opponent) && canJail(f.opponent) && f.opponent.hp > atk.damage)) return;
     // Cú đấm mạnh cuối: tường vỡ, mảnh văng theo hướng đấm
     sfx(scene, 'launch', w.x);
     scene.hitstop(110);
@@ -468,9 +492,10 @@ export function rushSeal(f, now) {
   const { scene, attack: atk, jo } = f;
   const o = f.opponent;
   const [a, b] = flurryPath(f);
+  if (isMate(f, o)) return false; // đấm đồng đội là để chữa, không nhốt
   if (!jo.wall || jo.wall.form || jo.wall.jail || !canJail(o) || o.hp <= atk.damage || segBox(a.x, a.y, b.x, b.y, box(jo.wall, 10)) < 0) return false;
   scene.applyHit(f, o, { damage: atk.damage, knock: 0, light: true, chain: true, flurry: true, dir: atk.dir }, now);
-  if (o.hp > 0 && jo.wall) jail(f, now);
+  if (o.hp > 0 && jo.wall) jail(f, now, o);
   return true;
 }
 
@@ -558,6 +583,7 @@ export function stepJosukeMove(scene, f, now) {
       onHit: (o) => {
         if (o === f || !f.jo || f.jo.cutNo !== no || !f.jo.cut || f.jo.cutT >= TUNE.cutter.turn) return; // đã chuyển sang Pebble Shot
         f.jo.marked = true;
+        f.jo.mark = o.seat;
         scene.popText(o, 'MARKED!', '#ff5a6e');
       },
     });
@@ -573,8 +599,9 @@ export function stepJosukeMove(scene, f, now) {
 }
 
 // Mảnh tim kính bay về phía Vết máu. Bị Sale ghim rồi trả lại, hay cột Super Fly dội lại thì chỉ bay thẳng
-export function steerHeart(p, o) {
+export function steerHeart(p) {
   if (!p.seek || p.falling || p.owner !== p.maker) return;
+  const o = who(p.owner.scene, p.owner.jo?.mark) || p.owner.opponent;
   const B = TUNE.heart;
   const T = o.torso.position;
   p.seek += 1;
@@ -614,8 +641,8 @@ function scrap(scene, x, y) {
   }
 }
 
-// Xe nổ ở (x, y): mọi người đứng gần đều đau, kể cả Josuke. rider: người đang lái
-function blast(f, x, y, now, rider = null) {
+// Xe nổ ở (x, y): mọi người đứng gần đều đau, kể cả Josuke. rider: người đang lái; soft: nổ vì đồng đội lỡ tay, người lái không mất máu
+function blast(f, x, y, now, rider = null, soft = false) {
   const { scene } = f;
   const B = TUNE.bike;
   sfx(scene, 'bike_boom', x);
@@ -636,18 +663,18 @@ function blast(f, x, y, now, rider = null) {
     const T = o.torso.position;
     if (o !== rider && Math.hypot(T.x - x, T.y - y) > B.radius) continue;
     const dir = o === rider ? -o.face : Math.sign(T.x - x) || o.face;
-    scene.applyHit(o.opponent, o, { damage: o === rider ? B.self : B.boom, knock: B.boomKnock, special: true, dir, aim: unit(dir, -0.8), noEcho: true }, now);
+    scene.applyHit(o === f ? hitBy(o, f) : f, o, { soft: soft && o === rider, damage: o === rider ? B.self : B.boom, knock: B.boomKnock, special: true, dir, aim: unit(dir, -0.8), noEcho: true }, now);
   }
 }
-function boom(f, now) {
+function boom(f, now, soft) {
   const { y } = f.jo.bike;
   endBike(f, now);
-  blast(f, bikeX(f), y - BIKE_MID, now, f);
+  blast(f, bikeX(f), y - BIKE_MID, now, f, soft);
 }
 // Vừa bị đánh trúng (GameScene gọi sau mỗi đòn): đang lái thì xe nổ; xe đang vỡ thì thôi không ghép lại nữa
-export function bikeHit(f, now) {
+export function bikeHit(f, now, soft = false) {
   if (!f.jo?.bike) return;
-  if (riding(f)) boom(f, now);
+  if (riding(f)) boom(f, now, soft);
   else dropBike(f);
 }
 // Mất xe mà không nổ: rơi vực, bị đánh lúc xe đang vỡ, map cắt ngang
@@ -658,7 +685,7 @@ export function dropBike(f) {
 }
 // Map cắt ngang mọi việc (Chariot Requiem ngủ gục, tráo xác), hay trọng lực xoay: tường của mình vỡ; all: mất cả xe
 export function clearJosuke(f, all = true) {
-  if (jailed(f)) breakWall(f.opponent);
+  if (jailed(f)) breakWall(jailerOf(f));
   if (!f.jo) return;
   if (f.jo.wall) breakWall(f);
   if (all) dropBike(f);
@@ -760,8 +787,8 @@ export function ride(f, input, now) {
   }
   f.gaitK = f.gaitRun = 0;
 
-  const o = f.opponent;
-  if (b.rest <= 0 && Math.abs(b.v) >= B.ram && !scene.over && o.hp > 0 && !o.halted) {
+  for (const o of others(f)) {
+    if (!(b.rest <= 0 && Math.abs(b.v) >= B.ram && !scene.over && o.hp > 0 && !o.halted)) continue;
     const at = ramTouch(scene, bikeX(f), b.y, s, o, now);
     if (at) {
       b.rest = B.again;
@@ -858,8 +885,8 @@ export function stepLoose(scene, p, now) {
     p.dead = p.boomed = true;
     return true;
   }
-  const o = p.owner.opponent;
-  if (p.rest <= 0 && !scene.over && o.hp > 0) {
+  for (const o of others(p.owner)) {
+    if (!(p.rest <= 0 && !scene.over && o.hp > 0)) continue;
     const at = ramTouch(scene, p.x, p.y + BIKE_MID, p.dir, o, now);
     if (at) {
       p.rest = B.again;
@@ -895,7 +922,7 @@ export function stepJosuke(scene, now, dt, list = scene.fighters) {
         // Tường dựng trên bục thì đi theo bục
         w.x += base.dx;
         w.y += base.dy;
-        if (w.jail && (base.dx || base.dy)) for (const b of f.opponent.parts) M.Body.setPosition(b, { x: b.position.x + base.dx, y: b.position.y + base.dy });
+        if (w.jail && (base.dx || base.dy)) for (const b of inmate(f, w).parts) M.Body.setPosition(b, { x: b.position.x + base.dx, y: b.position.y + base.dy });
       }
       if (w.form) {
         w.form = Math.max(0, w.form - dt);
@@ -1125,10 +1152,8 @@ function drawBike(g, x, y, face, tilt, k, spin, alpha, now = 0, glow = 0) {
 
 // Vẽ SAU người: Vết máu dính trên người f, phần tường đè trước nếu f đang bị nhốt
 export function drawJosukeFront(g, f) {
-  const jo = f.opponent?.jo;
-  if (!jo) return;
-  const w = jo.wall;
-  if (jo.marked && f.hp > 0 && !f.wolf) {
+  const w = jailerOf(f)?.jo.wall;
+  if (others(f).some((g) => g.jo?.marked && g.jo.mark === f.seat) && f.hp > 0 && !f.wolf) {
     const T = f.torso;
     const at = (x, y) => ({ x: T.position.x + x * Math.cos(T.angle) - y * Math.sin(T.angle), y: T.position.y + x * Math.sin(T.angle) + y * Math.cos(T.angle) });
     for (const [x, y, r] of [[1, -14, 7], [-6, -8, 4.5], [6, -5, 4], [-2, 2, 3.4], [3, 9, 2.4]]) {
@@ -1336,10 +1361,21 @@ function josukeSteer(me, foe, now, out, scene) {
 // Lưỡi máu đang bay tới đối thủ: nhảy qua lúc nó sắp tới
 const FRAME = 1000 / 60;
 const CLEAR = 270; // nhấc chân trước bấy lâu thì lưỡi máu lọt dưới chân (ms)
-function cutterDanger(f, now) {
-  const o = f.opponent;
+function cutterDanger(f, now, o) {
   const p = o && f.scene.projectiles.find((q) => q.kind === 'cutter' && q.owner === f && !q.pinned && !q.dead && (o.x - q.x) * q.vx > 0 && Math.abs(q.vx) > Math.abs(q.vy));
   return p ? { key: `c${p.id}`, leap: now + (Math.abs(o.x - p.x) / Math.max(5, (p.vx - o.torso.velocity.x) * Math.sign(p.vx))) * FRAME - CLEAR, wide: true } : null; // tính cả lúc họ đang chạy ngược về phía nó
+}
+
+// TEAM BATTLE: đấm đồng đội yếu máu để chữa. Đấm là họ văng đi, nên phía sau họ là vực, chông, ban công thì thôi
+function josukeHelp(me, foe, now, scene) {
+  if (me.jo.bike || me.jo.wall) return null;
+  const rush = me.specialReady(now, SLOT.rush) >= 1;
+  if (!rush && me.basicReadyAt > now + 500) return null;
+  const to = neediest(me, foe, now, (q) => !scene.stage.flingRisk(q, Math.sign(q.x - me.x) || 1));
+  if (!to) return null;
+  const big = rush && to.maxHp - to.hp >= TUNE.rush.damage * TUNE.rush.hits * 0.8;
+  if (!big && me.basicReady(now) < 1) return null;
+  return { to, near: 100, slot: big ? SLOT.rush : undefined };
 }
 
 // Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
@@ -1349,6 +1385,7 @@ const ai = {
   temper: () => ({ think: 1.1, space: 1.3, cast: 1.2 }), // vào trận thì bình tĩnh, quan sát, nhiều mưu: nhử đối thủ vào chỗ mọc tường
   steer: josukeSteer, // đang lái xe
   trap: josukeTrap,
+  help: josukeHelp,
   pushing: (me) => !!me.jo.wall, // ép đối thủ vào tường
   // Blood Cutter: bấm lần 1 là lưỡi máu, lần 2 là sỏi (tim kính tự đuổi theo, khỏi ngắm)
   aim(me, foe, now, out) {
@@ -1357,14 +1394,14 @@ const ai = {
     return leadShot(me, foe, B.speed, B.windup);
   },
   // Người khác dè chừng Josuke
-  holdLeft: (f) => f.jo?.wall?.jail || 0,
+  holdLeft: (f, o) => (f.jo?.wall?.who === o.seat && f.jo.wall.jail) || 0,
   casting: (f, now, gap) => riding(f) && gap < 500,
-  danger(f, now) {
-    const cut = cutterDanger(f, now);
+  danger(f, now, me) {
+    const cut = cutterDanger(f, now, me);
     if (cut) return cut;
     if (!riding(f) || Math.abs(f.jo.bike.v) < TUNE.bike.ram) return null;
     // Xe máy đang lao tới: nhảy qua đầu
-    const gap = ((f.opponent?.x ?? f.x) - f.x) * Math.sign(f.jo.bike.v);
+    const gap = ((me?.x ?? f.x) - f.x) * Math.sign(f.jo.bike.v);
     return gap > 80 && gap < 285 ? { key: `m${f.jo.bike.no}`, leap: now } : null;
   },
   obstacle: wallAhead,
@@ -1408,6 +1445,7 @@ const josuke = {
     }),
     tuned(TUNE.wall, {
       name: 'Concrete Wall',
+      aimless: true,
       get duration() {
         return TUNE.wall.windup + TUNE.wall.pound + TUNE.wall.lag;
       },

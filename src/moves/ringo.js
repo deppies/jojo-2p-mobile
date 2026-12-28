@@ -490,30 +490,32 @@ function dropCasing(f) {
 }
 
 // Ổ đạn cạnh ô chiêu: viên còn thì có đáy đồng, bắn rồi thì lỗ đen; đang nạp thì từng lỗ đầy dần. Ổ xoay một nấc mỗi phát
-export function drawCylinder(g, f, x, y, now) {
+// size: cỡ, 1 là bán kính 23
+export function drawCylinder(g, f, x, y, now, size = 1) {
   const n = TUNE.gun.rounds;
   const k = loaded(f, now);
   const have = f.reloadAt ? Math.floor(clamp((k - LOAD[0]) / (LOAD[1] - LOAD[0]), 0, 1) * n + 0.02) : f.ammo;
   const since = f.recoilAt ? clamp((now - f.recoilAt) / 110, 0, 1) : 1;
   const turn = ((n - have - 1 + since) * Math.PI * 2) / n;
+  const disc = (dx, dy, r) => g.fillCircle(x + dx * size, y + dy * size, r * size);
   g.fillStyle(0x14081f, 0.9);
-  g.fillCircle(x, y, 23);
+  disc(0, 0, 23);
   g.fillStyle(f.reloadAt ? 0x565b68 : 0x8a91a1, 1);
-  g.fillCircle(x, y, 20);
+  disc(0, 0, 20);
   g.fillStyle(0xc3c9d6, f.reloadAt ? 0.35 : 1);
-  g.fillCircle(x - 1.5, y - 1.5, 17);
+  disc(-1.5, -1.5, 17);
   g.fillStyle(0x3a3e49, 1);
-  g.fillCircle(x, y, 2.6);
+  disc(0, 0, 2.6);
   for (let i = 0; i < n; i++) {
     const a = -Math.PI / 2 + turn - (i * Math.PI * 2) / n;
-    const [hx, hy] = [x + Math.cos(a) * 11.5, y + Math.sin(a) * 11.5];
+    const hole = (r) => disc(Math.cos(a) * 11.5, Math.sin(a) * 11.5, r);
     g.fillStyle(0x1b1d24, 1);
-    g.fillCircle(hx, hy, 5);
+    hole(5);
     if (i < n - have) continue;
     g.fillStyle(0xffd84a, 1);
-    g.fillCircle(hx, hy, 4.2);
+    hole(4.2);
     g.fillStyle(0xa8741c, 1);
-    g.fillCircle(hx, hy, 1.7);
+    hole(1.7);
   }
 }
 
@@ -696,10 +698,11 @@ const ringo = {
   habits: { think: 200, wait: 0.2 }, // nết của máy base: điềm tĩnh, ít đổi ý, súng sẵn là bắn
   specials: [
     tuned(TUNE.fan, { name: 'Fan the Hammer', can, run: (f, opp, now) => startFan(f, now) }),
-    tuned(TUNE.duel, { name: "True Man's World", can, run: (f, opp, now) => startDuel(f, now) }),
+    tuned(TUNE.duel, { name: "True Man's World", aimless: true, can, run: (f, opp, now) => startDuel(f, now) }),
     tuned(TUNE.deadeye, { name: 'Deadeye', can, run: (f, opp, now) => startEye(f, now) }),
     tuned(TUNE.rewind, {
       name: 'Six Second Rewind',
+      aimless: true,
       escapes: true, // văng khỏi DIO'S CASTLE vẫn dùng để tự cứu được (stages/castleout.js)
       rewindsTime: true, // máy đếm số lần tua liền nhau (ComAI.mayRewind)
       steadyCooldown: true, // MENACING không rút hồi: luôn đủ 6 giây giữa hai lần tua

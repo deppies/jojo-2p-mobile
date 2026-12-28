@@ -81,30 +81,34 @@ const lost = (scene, f) => scene.over && !f.wonAt; // vừa thua: thôi hô, th�
 function speak(scene, f, i, lines, now, dt) {
   const q = lines[i];
   if (!q) return;
-  if (f.halted) return;
+  if (f.halted && !q.name.startsWith(RESUME)) return; // câu báo hết giờ thì nói cho trọn
   if (f.isStunned(now) || lost(scene, f) || q.at > BANK[q.name].d) return void (lines[i] = null);
   tape(scene, 'line' + i, q.name, f.x, { at: q.at });
   q.at += dt / 1000;
 }
 
-// Người dừng thời gian nói resume_call_<id> cho xong đúng lúc thời gian chạy lại. Đang hô dở Muda Knife, Donut thì đợi; vừa hô xong đúng lúc chạy lại thì nói ngay, còn đang hô thì thôi
+// Hết giờ của ai thì người đó nói resume_call_<id>, nói xong đúng lúc mình thôi cử động được, kể cả khi người kia còn đang dừng thời gian (người dùng chốt 2026-12-28).
+// Đang hô dở Muda Knife, Donut thì đợi; vừa hô xong đúng lúc thời gian chạy lại thì nói ngay, còn đang hô thì thôi. Map tự dừng thì không ai nói.
+// m.told[i]: đã nói cho lần dừng hết lúc nào; dừng thêm lần nữa thì mốc đổi nên lại nói
 const RESUME = 'resume_call_';
 const resuming = (m, i) => !!m.lines[i]?.name.startsWith(RESUME);
 function resumeCall(scene, m, now) {
   const st = scene.stop;
-  if (st && m.stop !== st) m.told = false; // lần dừng mới
-  const end = st ? Math.max(...st.until, st.map) : 0;
-  if (st) m.stopper = st.until.findIndex((t) => t > 0 && t === end); // ai cử động tới sau cùng; map tự dừng thì không ai nói
-  const f = scene.fighters[m.stopper];
-  const name = f && RESUME + f.char.id;
-  if (f && (st || m.stop) && !m.told && !scene.over && !scene.rewind && isReal(name)) {
-    const busy = !!f.attack?.donut || !!f.attack?.one;
-    if (!busy && (!st || (!st.wave && end - now <= BANK[name].d * 1000))) {
-      m.told = true;
-      m.lines[m.stopper] = { name, at: 0 };
-    }
-  }
+  if (st && m.stop !== st) m.told = []; // lần dừng mới
+  const q = st || m.stop;
   m.stop = st;
+  if (!q || scene.over || scene.rewind) return;
+  const last = Math.max(...q.until, q.map);
+  scene.fighters.forEach((f, i) => {
+    const end = q.until[i];
+    const name = RESUME + f.char.id;
+    const a = f.attack;
+    const busy = (a?.donut || a?.one) && now < a.end; // đòn đã xong vẫn còn nằm ở f.attack tới lần ra đòn sau
+    if (!end || m.told[i] === end || f.hp <= 0 || busy || !isReal(name)) return;
+    if (st ? st.wave || now >= end || end - now > BANK[name].d * 1000 : end !== last) return;
+    m.told[i] = end;
+    m.lines[i] = { name, at: 0 };
+  });
 }
 
 // Tiếng loạt đấm trúng có nhiều bản (<voice>_rush_hit, _hit2, _hit3): chọn theo số thứ tự của đòn
@@ -172,6 +176,9 @@ function hear(scene, f, i, was, is, now) {
   }
   const judge = fresh && a?.judge; // hô Star Platinum!: trong tiếng hô đã có tiếng Stand hiện ra
   if (judge) say('judge_call');
+  // Jotaro đang giữ nút ô 1: chưa biết là Judge (tiếng hô đã có tiếng Stand hiện ra) hay Ora Ora Rush, đợi rõ rồi mới kêu, không thì nghe hai lần
+  is.wait = f.pressMs >= 0 && f.char.id === 'jotaro' && isReal('stop_cast_jotaro') && (was.wait || !was.stand);
+  if (is.wait) is.stand = false;
   if (is.stand && !was.stand && !((judge || (is.castAt && !was.castAt)) && f.char.id === 'jotaro' && isReal('stop_cast_jotaro'))) say(own('stand_out', f));
   // Tạo dáng: câu nói riêng của nhân vật, bấm gì hay bị đánh thì tắt theo dáng
   const words = own('pose', f);
@@ -325,7 +332,7 @@ function hearShots(scene, was) {
 
 // ---------- Mỗi khung ----------
 export function stepSounds(scene, now) {
-  const m = (scene.heard ??= { who: null, shots: null, tick: 0, lines: [], chants: [], wordsAt: 0, mated: [], stop: null, stopper: -1, told: false });
+  const m = (scene.heard ??= { who: null, shots: null, tick: 0, lines: [], chants: [], wordsAt: 0, mated: [], stop: null, told: [] });
   if (scene.rewind) {
     m.who = m.shots = m.cry = null;
     m.lines = [];

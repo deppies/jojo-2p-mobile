@@ -20,7 +20,7 @@ import { gain, lean, need, pick } from '../aitune.js';
 import { sfx } from '../audio/sfx.js';
 import { isReal } from '../audio/engine.js';
 import { claim } from './sale.js';
-import { dropBike, eraseWall, jailed, wallHitBy, strikeWalls } from './josuke.js';
+import { dropBike, eraseWall, isInmate, jailed, wallHitBy, strikeWalls } from './josuke.js';
 import { strikeLife } from './giorno.js';
 import { standsFirm } from './ringo.js';
 import { blockedAt } from '../deflect.js';
@@ -298,7 +298,7 @@ function eraseHere(scene, f, now) {
   let caged = false;
   for (const g of scene.fighters) {
     if (!wallHitBy(g, a, b, B.half)) continue;
-    if (g.opponent === o && jailed(o)) caged = true;
+    if (isInmate(g, o)) caged = true;
     eraseWall(g);
   }
   // Vật bay, kể cả đang bị ghim
@@ -881,7 +881,7 @@ const ai = {
     return atk.oku === 'pull' && now < atk.start ? { key: `p${atk.no}`, leap: atk.start - 150 } : null; // nhảy khỏi đường quẹt
   },
   attack: (atk) => (atk.oku === 'pull' || atk.oku === 'warp' ? { slip: false, touch: false, dodge: 0 } : atk.oku === 'stomp' && atk.phase !== 'punch' ? { touch: false, dodge: 0 } : null),
-  holdLeft: (f) => (stomping(f) && !['punch', 'back'].includes(f.attack.phase) ? 400 : 0),
+  holdLeft: (f, o) => (stomping(f) && f.opponent.seat === o.seat && !['punch', 'back'].includes(f.attack.phase) ? 400 : 0),
 };
 
 // ===================== KHAI BÁO NHÂN VẬT =====================

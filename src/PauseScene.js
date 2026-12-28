@@ -3,6 +3,7 @@ import { BASE_W, BASE_H, MAX_W, menuLayout } from './screen.js';
 import { fmtVolume, keyName, loadSettings, saveSettings } from './settings.js';
 import { play } from './audio/engine.js';
 import { LEVELS, askVolume } from './volumebox.js';
+import { pickScene } from './teamsetup.js';
 
 const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
 const GOLD = 0xffd84a;
@@ -25,7 +26,7 @@ export default class PauseScene extends Phaser.Scene {
     const width = BASE_W;
     const height = BASE_H;
     menuLayout(this);
-    const { chars, mode, stage, stageName, tip } = this.info;
+    const { chars, mode, team, levels, stage, stageName, tip } = this.info;
     // Nền mờ, đồng thời chặn mọi cú chạm lọt xuống trận đấu
     this.add.rectangle(width / 2, height / 2, MAX_W, height, 0x14081f, 0.72).setInteractive();
     this.add.text(width / 2, 96, 'PAUSED', bold(78, '#ffd84a', 13)).setOrigin(0.5).setRotation(-0.04).setShadow(6, 6, '#d0347f', 0, true, true);
@@ -39,10 +40,10 @@ export default class PauseScene extends Phaser.Scene {
     };
     const defs = [
       ['RESUME', () => this.resume()],
-      ['RESTART', () => leave('GameScene', { chars, mode, stage })],
+      ['RESTART', () => leave('GameScene', { chars, mode, stage, team, levels })],
       ...Object.keys(LEVELS).map((k) => [`${LEVELS[k].label}: ${fmtVolume(loadSettings()[k])}`, () => this.turn(k)]),
-      ['CHANGE STAGE', () => leave('StageScene', { chars, mode })],
-      ['CHANGE CHARACTERS', () => leave('SelectScene', { mode })],
+      ['CHANGE STAGE', () => leave('StageScene', { chars, mode, team, levels })],
+      ['CHANGE CHARACTERS', () => leave(pickScene(mode), { mode })],
       ['MAIN MENU', () => leave('MenuScene')],
     ];
     this.items = defs.map(([label, go], i) => {
@@ -61,7 +62,8 @@ export default class PauseScene extends Phaser.Scene {
 
     const [k1, k2] = loadSettings().keys.map((m) => Object.fromEntries(Object.entries(m).map(([a, c]) => [a, keyName(c)])));
     const line = (k) => `${k.up} ${k.left} ${k.down} ${k.right} · ${k.action} skill · ${k.cycle} switch`;
-    const help = mode === 'cvc' ? '' : mode === 'com'
+    const people = team ? team.coms.filter((c) => !c).length : { cvc: 0, com: 1 }[mode] ?? 2;
+    const help = !people ? '' : people === 1
       ? `P1: ${k1.left} / ${k1.right} move · ${k1.up} jump · tap ${k1.down}: drop · release keys: attack · ${k1.action} skill · ${k1.cycle} switch skill`
       : `P1: ${line(k1)}      P2: ${line(k2)}\nRelease the stick / keys: attack that way   ·   Tap down: drop through   ·   ⇄: next skill`;
     this.add.text(width / 2, height - 62, help, { ...bold(17, '#d9c8ff', 4), align: 'center', lineSpacing: 5 }).setOrigin(0.5);

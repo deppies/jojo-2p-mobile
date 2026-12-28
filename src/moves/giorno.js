@@ -5,8 +5,10 @@
 //   root { no, dir, pts [{ x, y }] các điểm trên mặt đất, plat đứng trên bục nào, grow còn đang lao, t, left còn nằm bấy lâu, sent đã đánh trúng, hit, key }
 //   husk: xác rễ đang héo, như root và dry đã héo bấy lâu, x héo lan từ chỗ nào
 //   soul { t, left, x, y, vx, vy, push hướng đối thủ đang lái, face }: linh hồn của ĐỐI THỦ, đang ở ngoài xác
-//   press đang giữ nút ở ô 4 bấy lâu (ms), -1: không giữ; want 'sense' | 'heal': bấm hay giữ; healed: Self Heal đã hồi được bao nhiêu, healing: đang hồi dở; limbs: lúc bắt đầu hồi thiếu mấy tay chân
+//   press đang giữ nút ở ô 4 bấy lâu (ms), -1: không giữ; want 'sense' | 'heal': bấm hay giữ; healed: Self Heal đã hồi được bao nhiêu, healing: đang hồi dở, patient: seat của người được hồi (mình hay đồng đội); limbs: lúc bắt đầu hồi thiếu mấy tay chân
 // Đòn đang ra nằm trong f.attack.gio: 'root' | 'frog' | 'heal'; cú đấm tách hồn là f.attack.sense.
+import { neediest } from '../aimate.js';
+import { isFoe, isMate, others, targets, who } from '../sides.js';
 import Phaser from 'phaser';
 import { tuned } from '../specials.js';
 import { showReach } from '../reach.js';
@@ -106,6 +108,7 @@ export const TUNE = {
     hold: 260, // giữ nút bấy lâu thì thành Self Heal, thả sớm hơn là Sensory Overload (ms)
     cooldown: 15000, // hồi chiêu của ô 4 sau khi tung Self Heal, tính từ lúc tung (ms)
     hp: 50, // hồi tổng cộng bấy nhiêu máu
+    near: 130, // TEAM BATTLE: đồng đội đứng yên trong khoảng này thì chữa cho họ thay vì cho mình (px)
     windup: 200, // lấy đà (ms)
     ms: 2000, // đứng yên chữa bấy lâu (ms)
     lag: 160, // thu tay (ms)
@@ -125,14 +128,15 @@ const FRAME = 1000 / 60;
 
 // ---------- Trạng thái ----------
 export function newGiorno(f) {
-  f.gio = f.char.id === 'giorno' ? { frog: null, root: null, husk: null, soul: null, press: -1, want: '', healed: 0, healing: false, limbs: 0, no: 0 } : null;
+  f.gio = f.char.id === 'giorno' ? { frog: null, root: null, husk: null, soul: null, press: -1, want: '', healed: 0, healing: false, patient: -1, limbs: 0, no: 0 } : null;
 }
 export const saveGiorno = (f) => (f.gio ? structuredClone(f.gio) : null);
 export function loadGiorno(f, s) {
   if (f.gio) f.gio = structuredClone(s);
 }
 // Hồn của f đang ở ngoài xác
-export const soulOut = (f) => !!f.opponent?.gio?.soul;
+const keeper = (f) => others(f).find((g) => g.gio?.soul?.who === f.seat); // Giorno nào đang giữ hồn của f
+export const soulOut = (f) => !!keeper(f);
 
 const aimOf = (f) => (f.aimInput ? unit(f.aimInput.x, f.aimInput.y) : { x: f.face, y: 0 });
 const sideOf = (f, aim) => (Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : f.face);
@@ -177,10 +181,11 @@ export function holdFirst(f, input) {
 
 // Xác không còn hồn: đứng im, mọi phím bấm lái linh hồn
 export function driveSoul(f, input) {
-  const s = f.opponent.gio.soul;
+  const g = keeper(f);
+  const s = g.gio.soul;
   if (!input) return input;
   if (f.scene.stop) {
-    soulHome(f.opponent); // chính họ vừa dừng thời gian: hồn về xác
+    soulHome(g); // chính họ vừa dừng thời gian: hồn về xác
     return input;
   }
   s.push = input.aim ? { x: input.aim.x, y: input.aim.y } : { x: input.move || 0, y: 0 };
@@ -227,14 +232,14 @@ function pullSoul(f, o, now) {
   o.basicBuf = o.specialBuf = o.jumpBuf = 0;
   const T = o.torso.position;
   const dir = Math.sign(o.x - f.x) || f.face;
-  f.gio.soul = { t: 0, left: TUNE.sense.ms, x: T.x, y: T.y, vx: dir * 13, vy: -3, push: { x: 0, y: 0 }, face: o.face };
+  f.gio.soul = { who: o.seat, t: 0, left: TUNE.sense.ms, x: T.x, y: T.y, vx: dir * 13, vy: -3, push: { x: 0, y: 0 }, face: o.face };
   scene.popText(o, 'SOUL OUT!', '#ffe57a');
   sfx(scene, 'soul_out', o.x);
   scene.burst(T.x, T.y - 10, 34, GOLD);
 }
 // Hồn về xác. f: chủ của linh hồn (đối thủ của Giorno)
 function soulHome(g) {
-  const o = g.opponent;
+  const o = who(g.scene, g.gio.soul.who);
   g.gio.soul = null;
   if (!o || o.hp <= 0) return;
   sfx(g.scene, 'soul_back', o.x);
@@ -242,7 +247,7 @@ function soulHome(g) {
 }
 function stepSoul(f, dt) {
   const s = f.gio.soul;
-  const o = f.opponent;
+  const o = who(f.scene, s.who);
   s.t += dt;
   s.left -= dt;
   if (s.left <= 0 || o.hp <= 0) return soulHome(f);
@@ -395,7 +400,6 @@ function stepRoot(f, now, dt) {
   const { scene } = f;
   const B = TUNE.root;
   const r = f.gio.root;
-  const o = f.opponent;
   r.t += dt;
   r.hit = Math.max(0, r.hit - dt);
   r.left -= dt;
@@ -428,14 +432,14 @@ function rootTop(r, d) {
 // Chỉ khúc ngọn đang trồi lên mới đánh trúng; rễ đã nằm yên thì không
 function rootHit(scene, f, r, now) {
   const B = TUNE.root;
-  const o = f.opponent;
-  if (r.sent || scene.over || o.hp <= 0) return undefined;
+  const list = targets(f).filter((o) => o.hp > 0);
+  if (r.sent || scene.over || !list.length) return undefined;
   for (const [i, p] of r.pts.entries()) {
     const top = rootTop(r, i * STEP);
     if (top < 14 || r.t - ((i * STEP) / B.speed) * FRAME > RISE + 60) continue;
     showReach(scene, { seg: [p.x, p.y - top + 8, p.x, p.y, 8], k: 'hit' });
-    const bike = riding(o) && Math.abs(o.x - p.x) < 60 && Math.abs(o.jo.bike.y - p.y) < 30;
-    if (!bike && !o.bodyTouch(p.x, p.y, 8, p.x, p.y - top + 8)) continue;
+    const o = list.find((q) => (riding(q) && Math.abs(q.x - p.x) < 60 && Math.abs(q.jo.bike.y - p.y) < 30) || q.bodyTouch(p.x, p.y, 8, p.x, p.y - top + 8));
+    if (!o) continue;
     r.sent = true;
     sfx(scene, 'root_hit', p.x);
     scene.burst(p.x, p.y - 30, 24, 0xb98a5c);
@@ -456,7 +460,7 @@ export const stopRoot = (f) => {
 function payBack(scene, by, g, atk, at, now) {
   if (scene.over || by.hp <= 0) return;
   const u = atk.aim || { x: atk.dir ?? by.face, y: 0 };
-  const back = { damage: atk.damage, knock: atk.knock || 0, special: atk.special ?? true, light: atk.light, chain: atk.chain, flurry: atk.flurry, dir: -(atk.dir ?? (Math.sign(u.x) || by.face)), aim: { x: -u.x, y: -u.y }, noEcho: true, erase: atk.erase };
+  const back = { damage: atk.damage, knock: atk.knock || 0, special: atk.special ?? true, light: atk.light, chain: atk.chain, flurry: atk.flurry, dir: -(atk.dir ?? (Math.sign(u.x) || by.face)), aim: { x: -u.x, y: -u.y }, noEcho: true, erase: atk.erase, counter: by.seat };
   sfx(scene, 'reflect', at.x);
   scene.burst(at.x, at.y, atk.light ? 16 : 34, 0x9dff8a);
   scene.burst(by.x, by.torso.position.y - 14, atk.light ? 14 : 30, GOLD);
@@ -500,7 +504,7 @@ export function strikeLife(scene, f, now) {
   if (!w) return false;
   const atk = f.attack;
   for (const g of scene.fighters) {
-    if (!g.gio) continue;
+    if (!g.gio) continue; // đồng đội đánh trúng ếch, rễ cũng bị dội (người dùng chốt 2026-12-28)
     const key = `${scene.fighters.indexOf(f)}:${atk.no}:${w.beat}`;
     for (const q of [g.gio.frog, g.gio.root]) {
       if (!q || q.key === key) continue;
@@ -550,8 +554,7 @@ export function lifeCatch(scene, p, now) {
 }
 
 // Xe máy của Josuke tông trúng ếch đang ở dưới đất, hay rễ: Josuke chịu cú tông, xe nổ
-function bikeLife(f, now) {
-  const o = f.opponent;
+function bikeLife(f, now, o) {
   if (!riding(o) || Math.abs(o.jo.bike.v) < JOSUKE.bike.ram) return;
   const { frog, root } = f.gio;
   const { y, v } = o.jo.bike;
@@ -581,38 +584,53 @@ export function stepGiorno(scene, now, dt, list = scene.fighters) {
     if (gio.healing && !(atk?.gio === 'heal' && now < atk.until)) {
       // Bị ngắt giữa chừng: phần máu đã hồi vẫn giữ, hiện ra cho thấy
       gio.healing = false;
-      if (f.hp > 0 && gio.healed >= 1) scene.popText(f, `+${Math.floor(gio.healed)} HP`, '#8aff9a');
+      if (f.hp > 0 && gio.healed >= 1) scene.popText(who(scene, gio.patient) || f, `+${Math.floor(gio.healed)} HP`, '#8aff9a');
     }
     if (gio.frog) stepFrog(f, now, dt);
     if (gio.husk) stepHusk(f, dt);
     if (gio.root) stepRoot(f, now, dt);
     if (gio.soul) stepSoul(f, dt);
-    if ((gio.frog || gio.root) && !scene.over) bikeLife(f, now);
+    if ((gio.frog || gio.root) && !scene.over) for (const o of others(f)) bikeLife(f, now, o);
   }
+}
+// Đồng đội q đứng gần f và đứng yên: không đi, không nhảy, không ra đòn, không bị đánh
+function calmNear(f, q, now) {
+  const go = q.scene.inputs?.[q.scene.fighters.indexOf(q)]; // xét nút đang bấm chứ không xét tốc độ: chân vừa mọc lại thì người tự nhổm lên
+  return q.hp > 0 && q.lay === f.lay && Math.abs(q.x - f.x) < TUNE.heal.near && Math.abs(q.torso.position.y - f.torso.position.y) < 90 && !q.halted && !q.heldBy
+    && q.isGrounded() && !q.isStunned(now) && !(q.attack && now < q.attack.end) && !(go && (go.move || go.jump || go.drop || go.duck || go.basic || go.special));
 }
 function stepHeal(f, now, dt) {
   const B = TUNE.heal;
   const { gio, scene } = f;
   const n = Math.min(B.hp - gio.healed, (B.hp * dt) / B.ms);
   if (n <= 0 || scene.over || now >= f.attack.until) return;
-  if (!gio.healing) gio.limbs = f.lost.length;
+  if (!gio.healing) {
+    gio.patient = (others(f).find((q) => isMate(f, q) && calmNear(f, q, now) && (q.hp < q.maxHp || q.lost.length)) || f).seat;
+  }
+  const o = who(scene, gio.patient) || f;
+  if (o !== f && !calmNear(f, o, now)) {
+    f.attack.until = f.attack.end = now; // đồng đội cử động, bị đánh hay đi mất: thôi chữa, phần còn lại mất
+    f.busyUntil = f.standUntil = now + B.lag;
+    return;
+  }
+  if (!gio.healing) gio.limbs = o.lost.length;
   gio.healing = true;
   gio.healed += n;
-  f.hp = Math.min(f.maxHp, f.hp + n);
+  o.hp = Math.min(o.maxHp, o.hp + n);
   if (gio.healed >= B.hp - 0.01) {
     gio.healed = B.hp;
     gio.healing = false;
-    scene.popText(f, `+${Math.round(B.hp)} HP`, '#8aff9a');
+    scene.popText(o, `+${Math.round(B.hp)} HP`, '#8aff9a');
   }
   // Tay chân bị Erase của Okuyasu quẹt mất mọc lại lần lượt, chia đều cả lượt chữa; bị ngắt thì cái đã mọc vẫn giữ
   const due = Math.floor((gio.healed / B.hp) * gio.limbs + 1e-6);
-  while (f.lost.length > gio.limbs - due && growLimb(f));
+  while (o.lost.length > gio.limbs - due && growLimb(o));
 }
 
 // Map cắt ngang mọi việc (Fighter.calm: Chariot Requiem ngủ gục, tráo xác...): hồn về xác ngay, thôi giữ nút. Ếch và rễ vẫn còn
 export function calmGiorno(f) {
   if (f.gio) f.gio.press = -1;
-  for (const g of [f, f.opponent]) if (g?.gio?.soul) soulHome(g);
+  for (const g of [f, keeper(f)]) if (g?.gio?.soul) soulHome(g);
 }
 // ---------- Dáng ----------
 export const giornoOut = (f, now) => !!f.attack?.gio && now < f.attack.end;
@@ -920,8 +938,9 @@ export function drawGiornoFront(g, f, now) {
   if (atk?.gio === 'heal' && now >= atk.start && now < atk.until) {
     for (let i = 0; i < 12; i++) {
       const v = (now / (900 + 300 * hash(i)) + hash(i * 7)) % 1;
-      const x = f.x + (hash(i * 3) - 0.5) * 76 + Math.sin(now / 260 + i) * 5;
-      const y = f.floorY - 10 - v * 170;
+      const q = (gio.healing && who(f.scene, gio.patient)) || f; // đốm sáng bay quanh người đang được chữa
+      const x = q.x + (hash(i * 3) - 0.5) * 76 + Math.sin(now / 260 + i) * 5;
+      const y = q.floorY - 10 - v * 170;
       const s = (3 + 3 * hash(i + 5)) * Math.sin(Math.PI * v);
       g.fillStyle(i % 3 ? GOLD : 0x9dff8a, 0.9);
       g.fillPoints([{ x, y: y - s * 1.6 }, { x: x + s, y }, { x, y: y + s * 1.6 }, { x: x - s, y }], true);
@@ -929,7 +948,7 @@ export function drawGiornoFront(g, f, now) {
   }
   const s = gio.soul;
   if (!s) return;
-  const o = f.opponent;
+  const o = who(f.scene, s.who);
   const show = Math.min(1, s.t / 160) * (s.left < 90 ? s.left / 90 : 1);
   // Lơ lửng: người ngả theo hướng bay, chân kéo lại phía sau
   const p = standingPose(s.x, s.y + 28 + Math.sin(now / 210) * 4, s.face, false, clamp(s.vx * s.face * 0.03, -0.35, 0.45));
@@ -992,7 +1011,7 @@ function shotComing(me, foe, scene) {
   const wait = (TUNE.frog.windup + 80) / FRAME;
   if (foe.gunMode && foe.gunMode !== 'duel') return true;
   return scene.projectiles.some((p) => {
-    if (p.owner !== me.opponent || p.pinned || p.falling || p.harmless || p.dead) return false;
+    if (!isFoe(p.owner, me) || p.pinned || p.falling || p.harmless || p.dead) return false;
     const [dx, dy] = [T.x - p.x, T.y - p.y];
     const v = Math.hypot(p.vx, p.vy);
     if (v < 2 || Math.sign(p.vx) !== Math.sign(foe.x < me.x ? 1 : -1) || Math.abs(p.vx) < v * 0.3) return false;
@@ -1059,16 +1078,26 @@ function giornoAdvice(me, foe, now) {
   return { move: gap > 100 ? Math.sign(foe.x - me.x) || 1 : 0, stay: gap < 260 };
 }
 
+// TEAM BATTLE: chạy tới đồng đội yếu máu mà chữa (Self Heal), lúc đối thủ ở xa cả hai. Mình yếu hơn thì để tự chữa mình
+function giornoHelp(me, foe, now) {
+  if (me.gio.soul || me.specialReady(now, SLOT.hand) < 1) return null;
+  const to = neediest(me, foe, now, (q) => Math.abs(foe.x - q.x) > 330 && (q.lost.length > 0 || q.maxHp - q.hp >= TUNE.heal.hp) && q.hp / q.maxHp <= me.hp / me.maxHp);
+  return to && { to, near: TUNE.heal.near - 40, slot: SLOT.hand, odds: 0.3, ready: () => (me.gio.want = 'heal') };
+}
+
 // Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
 const ai = {
   plan: giornoPlan,
   basicAt,
   temper: () => ({ think: 1.1, space: 1.2, punish: 1.2, dodge: 1.1 }), // bình tĩnh, quan sát rồi mới đánh, dụ đối thủ ra đòn trước
   advice: giornoAdvice,
+  help: giornoHelp,
+  nursing: (f, q, now) => f.attack?.gio === 'heal' && now < f.attack.until && Math.abs(q.x - f.x) < TUNE.heal.near && (f.gio.healing ? f.gio.patient === q.seat : q.hp < q.maxHp || q.lost.length > 0),
+  healing: (me) => me.slot === SLOT.hand && me.gio.want === 'heal',
   mayBasic: (me) => !me.gio.soul || me.specialReady(me.scene.now, SLOT.rush) < 1,
   // Người khác dè chừng Giorno
-  danger(f, now) {
-    const { gio, opponent: o } = f;
+  danger(f, now, o) {
+    const { gio } = f;
     if (!gio || !o) return null;
     const r = gio.root;
     if (r?.grow && !r.sent) {
@@ -1137,6 +1166,7 @@ const giorno = {
     }),
     tuned(TUNE.frog, {
       name: 'Life Giver',
+      aimless: true, // không nhắm theo đường thẳng: máy khỏi ngại đồng đội đứng chắn
       get duration() {
         const B = TUNE.frog;
         return B.windup + 60 + B.lag;

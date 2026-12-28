@@ -6,10 +6,12 @@
 // - ĐÀN DÊ: ai tới gần trước thì hoá thành con sói (chỉ di chuyển và cắn), bị Dê mẹ cầm kéo và bảy dê con đuổi đánh. Mỗi lượt chỉ một người thành sói.
 // Mỗi nhân vật có 50 máu; đánh hết máu thì nó chết và hiệu ứng của nó mất ngay (đàn dê: phải hạ Dê mẹ; dê con chết riêng từng con).
 // Mọi thứ trong s là dữ liệu thuần, đếm giờ bằng dt để Mandom tua được.
+import { midX, targets } from '../sides.js';
 import { judgeHand } from '../moves/jotaro.js';
 import { rootTip, TUNE as GIORNO } from '../moves/giorno.js';
 import { TUNE as JOSUKE, riding } from '../moves/josuke.js';
 import { bleed } from '../blood.js';
+import { inFrame } from '../gravity.js';
 import { tinted } from '../draw.js';
 import { drawStickNodes } from '../sticknodes.js';
 import { begin } from '../figures/core.js';
@@ -210,11 +212,12 @@ function go(s, phase) {
   s.t = 0;
 }
 
+const alive = (r) => { const l = r.fighters.filter((f) => f.hp > 0); return l.length ? l : r.fighters; };
 // Chỗ mở sách: trên mặt đất, không sát người chơi nào
 function openAt(r, s) {
-  const far = (x) => Math.min(...r.fighters.map((f) => Math.abs(f.x - x)));
+  const far = (x) => Math.min(...alive(r).map((f) => Math.abs(f.x - x)));
   const list = Array.from({ length: Math.floor((WIDTH - 320) / 260) }, (_, i) => 260 * (i + 1)).filter((x) => far(x) > (s.who === PINO ? 300 : 230)); // sắp tới lượt đàn dê thì xa hơn, khỏi hoá sói ngay
-  const mid = (r.fighters[0].x + r.fighters[1].x) / 2;
+  const mid = midX(r.scene);
   list.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid)); // ưu tiên chỗ còn nhìn thấy được
   return list.length ? list[Math.floor(Math.random() * Math.min(3, list.length))] : WIDTH / 2;
 }
@@ -222,7 +225,7 @@ function openAt(r, s) {
 function enter(r, s) {
   const x = openAt(r, s);
   s.who = (s.who + 1) % 3;
-  Object.assign(s, { x, y: FLOOR, dir: sign(r.fighters[0].x - x), run: 0, goal: x, rest: 600, moving: false, stab: null, cool: [0, 0], book: x, kids: [], snip: null, snipCd: 0, kidCd: 800, hp: TUNE.folk.hp, hits: [], flash: 0, daze: 0 });
+  Object.assign(s, { x, y: FLOOR, dir: sign(alive(r)[0].x - x), run: 0, goal: x, rest: 600, moving: false, stab: null, cool: [], book: x, kids: [], snip: null, snipCd: 0, kidCd: 800, hp: TUNE.folk.hp, hits: [], flash: 0, daze: 0 });
   if (s.who === GOATS) for (let i = 0; i < 7; i++) s.kids.push({ x, y: FLOOR, dir: i % 2 ? 1 : -1, run: i, off: (i - 3) * 46 + (i > 2 ? 40 : -40), dead: 0, ram: null, hop: null, hp: TUNE.folk.hp, hits: [], flash: 0, daze: 0 });
   r.scene.banner(NAMES[s.who], CSS[s.who]);
   sfx(r.scene, 'book_open', x);
@@ -243,7 +246,7 @@ function kill(r, s, dir) {
   scene.hitstop(60);
   s.scraps.push({ x: s.x, y, t: 0 });
   s.victims.forEach((v, i) => v && scene.popText(r.fighters[i], 'FREED!', '#8aff9a'));
-  s.victims = [null, null];
+  s.victims = [];
   unwolf(r, s);
   go(s, 'dead');
 }
@@ -265,7 +268,7 @@ function wander(r, s, dt) {
     s.rest -= dt;
     s.moving = false;
     if (s.rest <= 0) {
-      const xs = r.fighters.map((f) => f.x);
+      const xs = alive(r).map((f) => f.x);
       const [a, b] = [clampX(Math.min(...xs) - 380), clampX(Math.max(...xs) + 380)];
       s.goal = a + Math.random() * (b - a);
       if (Math.abs(s.goal - s.x) < 200) s.goal = clampX(s.x + (Math.random() < 0.5 ? -1 : 1) * 420);
@@ -279,17 +282,17 @@ function wander(r, s, dt) {
   if (Math.abs(s.goal - s.x) < 6) s.rest = 1100 + Math.random() * 1500;
 }
 
-const canCatch = (s, f, i, now) => f.hp > 0 && !s.victims[i] && s.cool[i] <= 0 && now >= f.iframeUntil && !f.heldBy && !f.gripTarget && !f.isFrozen(now);
+const canCatch = (s, f, i, now) => f.hp > 0 && !s.victims[i] && !(s.cool[i] > 0) && now >= f.iframeUntil && !f.heldBy && !f.gripTarget && !f.isFrozen(now);
 const touching = (s, f, h) => Math.abs(f.x - s.x) < TUNE.folk.touch && feetOf(f) > FLOOR - h;
 
 // ---------- Van Gogh ----------
 function vanGogh(r, s, dt) {
   const { scene } = r;
-  if (!s.victims[0] && !s.victims[1]) wander(r, s, dt);
+  if (!s.victims.some(Boolean)) wander(r, s, dt);
   else {
     // co rúm sợ khẩu súng, đứng yên tại chỗ
     s.moving = false;
-    const f = r.fighters[s.victims[0] ? 0 : 1];
+    const f = r.fighters[s.victims.findIndex(Boolean)];
     s.dir = sign(f.x - s.x);
   }
   r.fighters.forEach((f, i) => {
@@ -353,7 +356,7 @@ function pinocchio(r, s, dt) {
     wander(r, s, dt);
     const i = r.fighters.findIndex((f, n) => canCatch(s, f, n, scene.now) && touching(s, f, 95));
     if (i >= 0) {
-      s.stab = { t: 0, dir: sign(r.fighters[i].x - s.x), a: 0, at: i, hit: [false, false] };
+      s.stab = { t: 0, dir: sign(r.fighters[i].x - s.x), a: 0, at: i, hit: [] };
       sfx(scene, 'nose_wind', s.x);
       sfx(scene, 'nose', s.x, { delay: P.wind });
       s.moving = false;
@@ -382,7 +385,7 @@ function pinocchio(r, s, dt) {
   }
   if (q.t >= P.wind + P.out + P.hold + P.back) {
     s.stab = null;
-    s.cool = [1200, 1200];
+    s.cool = r.fighters.map(() => 1200);
     s.rest = 500;
   }
 }
@@ -556,14 +559,16 @@ function wolfStep(r, s, dt) {
     f.push(f.face * 7);
   }
   if (b.t >= B.wind && b.t < B.wind + B.snap && !b.hit) {
-    const o = f.opponent;
     const j = jaws(f);
-    const body = o ? [o.head, o.torso, o.uLegL, o.uLegR].map((q) => q.position) : [];
-    const stood = o && [0, 40].map((d) => o.standTouch(j.x - f.face * d, j.y, 34, now)).find(Boolean);
-    if (stood || body.some((p) => Math.hypot(p.x - j.x, p.y - j.y) < 52 || Math.hypot(p.x - j.x + f.face * 46, p.y - j.y) < 46)) {
+    // Ai ở ngay hàm thì trúng, kể cả đồng đội; gần nhất trước
+    for (const o of targets(f).sort((p, q) => Math.abs(p.x - f.x) - Math.abs(q.x - f.x))) {
+      const body = [o.head, o.torso, o.uLegL, o.uLegR].map((q) => q.position);
+      const stood = [0, 40].map((d) => o.standTouch(j.x - f.face * d, j.y, 34, now)).find(Boolean);
+      if (!stood && !body.some((p) => Math.hypot(p.x - j.x, p.y - j.y) < 52 || Math.hypot(p.x - j.x + f.face * 46, p.y - j.y) < 46)) continue;
       b.hit = true;
       if (stood) scene.hitStand(o, stood, now);
       scene.applyHit(f, o, { damage: B.damage, knock: B.knock, special: false, light: true, melee: true, dir: f.face }, now);
+      break;
     }
   }
   if (b.t >= B.wind + B.snap + B.back) w.bite = null;
@@ -611,7 +616,7 @@ const bookOf = (s) => (s.phase === 'open' ? s.t / 380 : s.phase === 'on' ? 1 - (
 function drawHero(g, r, s, now) {
   const lay = layOf(s);
   if (lay >= 0.995) return;
-  const scared = s.victims[0] || s.victims[1];
+  const scared = s.victims.some(Boolean);
   const pose = scared ? cower(s.dir, now) : s.moving ? walk(s.dir, s.run) : stand(s.dir, now);
   if (s.who === VG) {
     if (!lay) drawSwirls(g, s.x, FLOOR - 146, now);
@@ -681,7 +686,7 @@ function aimHit(f, x, y, now) {
 export const fables = {
   tunes: { fables: TUNE },
   init() {
-    return { who: Math.floor(Math.random() * 3), phase: 'gap', t: TUNE.book.gap - 3500, x: 0, y: FLOOR, dir: 1, victims: [null, null], cool: [0, 0], kids: [], wolf: null, stab: null, snip: null, scraps: [], gone: null, gait: 0 };
+    return { who: Math.floor(Math.random() * 3), phase: 'gap', t: TUNE.book.gap - 3500, x: 0, y: FLOOR, dir: 1, victims: [], cool: [], kids: [], wolf: null, stab: null, snip: null, scraps: [], gone: null, gait: 0 };
   },
 
   update(r, s, dt) {
@@ -724,10 +729,10 @@ export const fables = {
           s.scraps.push({ x: k.x, y: k.y - 30, t: 0 });
           scene.burst(k.x, k.y - 30, 16, 0xffffff);
         }
-        if (s.who === GOATS || s.stab || s.daze <= 0 || s.victims[0] || s.victims[1]) [vanGogh, pinocchio, goats][s.who](r, s, dt);
+        if (s.who === GOATS || s.stab || s.daze <= 0 || s.victims.some(Boolean)) [vanGogh, pinocchio, goats][s.who](r, s, dt);
         else s.moving = false;
         if (scene.over) return;
-        const busy = s.victims[0] || s.victims[1] || s.stab || s.snip || s.hop || s.wolf?.form === 'turn' || s.kids.some((k) => k.hop || k.ram);
+        const busy = s.victims.some(Boolean) || s.stab || s.snip || s.hop || s.wolf?.form === 'turn' || s.kids.some((k) => k.hop || k.ram);
         if (s.t >= GROUPS[s.who].stay && !busy) {
           s.book = s.x;
           unwolf(r, s);
@@ -737,8 +742,7 @@ export const fables = {
       }
     } else if (s.t >= TUNE.book.close) go(s, 'gap');
     if (scene.over) return;
-    victimStep(r, s, 0, dt);
-    victimStep(r, s, 1, dt);
+    r.fighters.forEach((f, i) => inFrame(r.scene, f.lay, () => victimStep(r, s, i, dt))); // người đang đứng ngang thì tay giơ, đạn hất theo chiều của họ
     if (!scene.over) wolfStep(r, s, dt);
   },
 
@@ -780,6 +784,7 @@ export const fables = {
   advise(r, s, f) {
     const { now } = r.scene;
     const me = r.fighters.indexOf(f);
+    const foe = r.fighters.indexOf(f.opponent);
     if (s.wolf?.i === me && s.wolf.form !== 'back') {
       if (s.phase !== 'on') return null;
       const dx = s.x - f.x;
@@ -795,8 +800,8 @@ export const fables = {
       if (hit) return { must: true, move: f.char.basic.kind === 'shot' && Math.abs(dx) < 140 ? -sign(dx) : 0, hit, hold: true }; // tay súng thì lùi ra mà bắn
       return { must: true, move: Math.abs(dx) > (f.char.basic.kind === 'shot' ? 260 : 80) ? sign(dx) : 0, hold: true };
     }
-    if (s.victims[1 - me] && Math.abs(s.x - f.x) < TUNE.folk.touch + 60) return { must: true, move: -sign(s.x - f.x) || 1 }; // đánh đối thủ nhưng đừng chạm ông ta
-    if (s.victims[1 - me] || s.wolf) return null; // đối thủ đang dính: cứ đánh đối thủ
+    if (s.victims[foe] && Math.abs(s.x - f.x) < TUNE.folk.touch + 60) return { must: true, move: -sign(s.x - f.x) || 1 }; // đánh đối thủ nhưng đừng chạm ông ta
+    if (s.victims[foe] || s.wolf) return null; // đối thủ đang dính: cứ đánh đối thủ
     const dx = s.x - f.x;
     const d = Math.abs(dx);
     const high = feetOf(f) < s.y - 150;

@@ -4,6 +4,7 @@
 // Chiêu đang ra nằm trong f.attack, puc: 'steal' | 'throw' | 'lure' | 'appear' | 'words' | 'pierce' | 'gun' | 'zero' | 'rocks'; đòn thường và đấm liên hoàn dùng chung với mọi người.
 //   steal: phase 'reach' (vươn tới) → 'hold' (một tay giữ) → 'rip' (giật đĩa), hay 'chop' (chưa có đĩa: chặt một phát). pierce: 'reach' → 'hold' (tay còn xuyên qua người) → 'pull' (rút từ từ) → 'out'. hx, hy: cổ Stand đứng chỗ nào lúc giữ
 //   words: phase 'read' → 'merge' (Green Baby nhập vào tay)
+import { others } from '../sides.js';
 import { cornerAhead, inFrame, roofOf } from '../gravity.js';
 import { TUNE as R } from '../rules.js';
 import Phaser from 'phaser';
@@ -489,7 +490,7 @@ const stopWords = (f, now) => {
 };
 
 export function evolve(scene, f, now) {
-  const body = [f, f.opponent].find((q) => q.look === whitesnake.look) || f; // đang bị tráo xác thì đổi áo cái xác của Pucci
+  const body = [f, ...others(f)].find((q) => q.look === whitesnake.look) || f; // đang bị tráo xác thì đổi áo cái xác của Pucci
   f.char = cMoon;
   body.look = cMoon.look;
   f.puc.words = f.puc.read = 0;
@@ -541,6 +542,7 @@ export const warding = (f, now) => puc(f) === 'zero' && now >= f.attack.start &&
 // GameScene.applyHit hỏi trước khi trừ máu. true: đòn không trúng
 export function pucciGuard(scene, by, g, atk, now) {
   const a = g.attack;
+  if (a?.puc === 'zero' && a.done && a.foiled === by.seat && now === a.until) return true; // nhiều vật chạm cùng một khung hình (Checkmate năm con dao): vật đầu đã bị phản thì cả chùm cũng hụt
   if (!a?.puc || by === g || g.halted || now < a.start || now >= a.until || g.hp <= 0) return false;
   if (a.puc === 'lure') {
     melt(scene, by, g, now);
@@ -571,7 +573,7 @@ export function pucciGuard(scene, by, g, atk, now) {
     scene.burst(c.x + g.puc.ward.dx * WARD_R, c.y + g.puc.ward.dy * WARD_R, 18, 0xa77bff);
     sfxTurn(scene, 'zero_hit', 2, by.x);
     scene.hitstop(220);
-    keep(g, { ...a, puc: 'zero', done: true, until: now, end: now + TUNE.zero.recover });
+    keep(g, { ...a, puc: 'zero', done: true, foiled: by.seat, until: now, end: now + TUNE.zero.recover });
     return true;
   }
   return false;
@@ -592,6 +594,7 @@ function melt(scene, by, g, now) {
   g.attack = null;
   carry(g, O.x + go.dx - T.x, O.y - 4 + go.dy - T.y);
   by.puc.acid = TUNE.lure.acidMs;
+  by.puc.acidBy = g.seat;
   g.puc.glow = 900;
   if (!by.halted && by.hp > 0 && !jailed(by)) {
     if (riding(by)) dropBike(by);
@@ -622,6 +625,7 @@ const onInvert = (f) => (o) => {
   sfxTurn(scene, 'usha_punch_hit', 4, o.x);
   if (o.hp <= 0) return;
   o.puc.inv = !o.puc.inv;
+  o.puc.invBy = f.seat;
   o.puc.ooze = 0;
   scene.popText(o, o.puc.inv ? 'INVERTED!' : 'TURNED BACK!', o.puc.inv ? '#ff8a9a' : '#b8ffcf');
   if (o.puc.inv) bleed(scene, o.x, o.torso.position.y - 10, f.attack?.dir || f.face, -0.4, 40);
@@ -939,7 +943,7 @@ export function pucciHurt(scene, f, atk, by) {
   const rush = by && by !== f && isMoon(by) && by.attack?.flurry && (atk.flurry || atk.knock === by.attack.knock) ? by.attack : null;
   if (rush && f.hp > 0) {
     const old = f.puc.pox;
-    f.puc.pox = { no: rush.no, n: Math.min(rush.hits, old?.no === rush.no ? old.n + 1 : 1), of: rush.hits, wait: TUNE.usha.wait, left: 0, ooze: 0 };
+    f.puc.pox = { by: by.seat, no: rush.no, n: Math.min(rush.hits, old?.no === rush.no ? old.n + 1 : 1), of: rush.hits, wait: TUNE.usha.wait, left: 0, ooze: 0 };
   }
   if (!isPucci(f)) return;
   if (held(f).length) dropDiscs(scene, f);
@@ -993,17 +997,19 @@ export function pucciInput(f, input, now) {
 // Self Inversion: thoát túm, khoá, nhốt, ghim, choáng, loạt đấm
 function invertSelf(f, now) {
   const { scene } = f;
-  const o = f.opponent;
   f.startCooldown(now, 2);
   if (f.heldBy) f.heldBy.releaseGrip();
   if (jailed(f)) clearJosuke(f, false);
   if (f.isFrozen(now)) f.unfreeze(now);
   releasePins(f);
-  const a = o.attack;
-  if (a && (a.judge || a.donut || a.oku === 'stomp' || gripping(a))) {
-    o.attack = null; // họ đang giữ mình bằng chiêu: hụt tay
-    o.busyUntil = o.rootUntil = now + 300;
-  } else if (a?.flurry) a.caught = false;
+  for (const o of others(f)) {
+    const a = o.attack;
+    if (o.opponent !== f) continue; // đang đánh người khác
+    if (a && (a.judge || a.donut || a.oku === 'stomp' || gripping(a))) {
+      o.attack = null; // họ đang giữ mình bằng chiêu: hụt tay
+      o.busyUntil = o.rootUntil = now + 300;
+    } else if (a?.flurry) a.caught = false;
+  }
   Object.assign(f, { attack: null, acting: false, stunUntil: 0, staggerUntil: 0, dazeUntil: 0, hushUntil: 0, stuckUntil: 0, downUntil: 0, busyUntil: now, rootUntil: now, cooldownUntil: now, flyFrom: 0, flyGo: false, flyArc: false, stickFrom: 0, slamUntil: 0, iframeUntil: now + TUNE.self.ms, standUntil: now + TUNE.self.ms });
   Object.assign(f.puc, { self: TUNE.self.ms, selfOut: TUNE.self.ms + 220, float: 0, trap: 0 });
   scene.popText(f, 'SELF INVERSION!', '#9df2a2');
@@ -1302,8 +1308,7 @@ export function drawPucciBack(g, f, now) {
     soilHole(g, s.x, s.y, k);
     slabs(g, s.x, s.y, k);
   }
-  const o = f.opponent;
-  if (o?.puc.trap > 0) soilHole(g, o.puc.trapX, o.floorY ?? o.torso.position.y + 105, Math.min(1, (TUNE.invert.jail - o.puc.trap) / 110, o.puc.trap / 160));
+  if (p.trap > 0) soilHole(g, p.trapX, f.floorY ?? f.torso.position.y + 105, Math.min(1, (TUNE.invert.jail - p.trap) / 110, p.trap / 160)); // f đang bị đất kẹp chân
   if (p.grav) drawRubble(g, p.grav);
   if (p.goo) drawGoo(g, p.goo);
   if (p.out && !p.out.home) {
@@ -1415,7 +1420,7 @@ export function drawInverted(g, f, p, look) {
 export function drawHeld(g, f, p, now, i) {
   if (!isPucci(f)) return;
   const a = f.attack;
-  const k = held(f)[i];
+  const k = held(f)[i]?.k;
   if (!k || f.puc.self > 0 || (a?.puc === 'words' && now < a.end)) return;
   if (a?.puc === 'steal' && a.phase === 'rip' && now < a.start + 190 && k === a.kind) return; // còn trong tay Whitesnake
   const s = (f.face > 0) === !i ? 'R' : 'L';
@@ -1640,8 +1645,19 @@ function snakeSlot(me, foe, now, q, d) {
   if (ready(0) && d < closeIn('rush') + 20 && after(TUNE.rush.windup) < closeIn('rush')) return 0;
   return after(TUNE.basic.windup) < 130 ? -1 : -2;
 }
+// Lái C-MOON mà đối thủ ở phía sau chính đồ vật nó đang bám (u: hướng tới họ, nhìn từ chân Stand): vòng qua góc, đi một chiều cho tới khi sang mặt khác
+function seekRound(q, u, out) {
+  if (q.fly || out.up || q.air > 150 || q.lay !== q.wayLay) q.way = 0; // vừa hụt chân ở mép thì vẫn đi tiếp, để bước qua góc
+  if (out.up && !q.fly) out.move = 0; // đứng yên thì mới bay lên được, vừa đi vừa giữ lên là bước qua góc trước
+  else if (!q.way && !q.fly && q.land && u.y > 170 && Math.abs(u.x) <= 60) {
+    const rise = rotate({ x: 1, y: 0 }, TILT[q.lay]).y;
+    Object.assign(q, { way: Math.abs(rise) > 0.5 ? -Math.sign(rise) : q.face || 1, wayLay: q.lay }); // đang ở mặt bên thì đi lên, đi xuống là lại về chỗ cũ
+  }
+  if (q.way) out.move = q.way;
+}
 // Đang giữ nút đọc từ, đang lái Stand, đang bị khoá: tự lái
 function pucciSteer(me, foe, now, out, scene) {
+  const luring = puc(me) === 'lure' && now < me.attack.end; // đòn cũ còn nằm trong me.attack sau khi xong, nên phải xét giờ
   const p = me.puc;
   const gap = Math.abs(foe.x - me.x);
   if (isMoon(me) && (me.heldBy || jailed(me) || (foe.attack?.flurry && foe.attack.caught)) && me.specialReady(now, 2) >= 1) {
@@ -1656,11 +1672,11 @@ function pucciSteer(me, foe, now, out, scene) {
   }
   // Chờ phản đòn thì chọn sẵn ô, hiện ra sau lưng rồi thì bấm ngay: họ chỉ choáng một lát
   const struck = foe.puc.acid > 0 && foe.stunUntil > now && gap < TUNE.pierce.reach;
-  if (!isMoon(me) && !p.out && (puc(me) === 'lure' || ((puc(me) === 'appear' || !me.attack || now >= me.attack.end) && struck))) {
+  if (!isMoon(me) && !p.out && (luring || ((puc(me) === 'appear' || !me.attack || now >= me.attack.end) && struck))) {
     const slot = followUp(me, foe, now);
-    if (slot < 0) return puc(me) === 'lure';
+    if (slot < 0) return luring;
     if (me.slot !== slot) out.cycle = Math.random() < (me.sharp ? 0.2 : 0.12);
-    else if (puc(me) !== 'lure') out.special = Math.random() < (me.sharp ? 0.6 : 0.2);
+    else if (!luring) out.special = Math.random() < (me.sharp ? 0.6 : 0.2);
     return true;
   }
   if (p.out) {
@@ -1671,7 +1687,8 @@ function pucciSteer(me, foe, now, out, scene) {
     const u = rotate({ x: dx, y: dy }, -TILT[q.at]); // nhìn từ chân Stand
     out.aim = { x: u.x / (d || 1), y: u.y / (d || 1) };
     out.move = Math.abs(u.x) > 60 ? Math.sign(u.x) : 0;
-    out.up = u.y < -170 && !q.lock; // đối thủ ở cao: bay lên
+    out.up = (u.y < -170 && (!q.lock || q.fly)) || (q.at === 2 && q.thin && u.y > 170); // đối thủ ở cao: bay lên; đang bám mặt dưới bục mỏng mà họ ở phía trên bục: giữ lên để chui qua
+    if (isMoon(me)) seekRound(q, u, out);
     if (!isMoon(me)) {
       if (gap < PILOT.home || shotAt(me, foe) || foe.hp <= 0 || gap > TUNE.remote.radius) {
         const counter = me.specialReady(now, 2) >= 1 && foe.hp > 0;
@@ -1721,8 +1738,16 @@ function pucciSteer(me, foe, now, out, scene) {
     return true;
   }
   // Đối thủ bị trọng lực đẩy ra xa: thả C-MOON đi theo đánh
-  if (isMoon(me) && !me.isStunned(now) && me.isGrounded() && foe.lay && (foe.puc.inv ? me.specialReady(now, 0) >= 1 : me.basicReadyAt < now + 300) && Math.hypot(foe.x - me.x, foe.torso.position.y - me.torso.position.y) > 500 && Math.random() < 0.02) {
+  // Xa hơn vòng lái thì đi bộ lại gần đã, thả ra cũng không với tới
+  const away = Math.hypot(foe.x - me.x, foe.torso.position.y - me.torso.position.y);
+  if (isMoon(me) && !me.isStunned(now) && me.isGrounded() && foe.lay && (foe.puc.inv ? me.specialReady(now, 0) >= 1 : me.basicReadyAt < now + 300) && away > 500 && away < TUNE.remote.radius - 100 && Math.random() < 0.02) {
     out.remote = true;
+    return true;
+  }
+  if (isMoon(me) && me.lay % 2 && away >= TUNE.remote.radius - 100 && !me.isStunned(now) && !(me.attack && now < me.attack.end)) {
+    // đang ở trên tường: họ ở phía sau bức tường (đồ vật) này thì trèo qua, không thì xuống đất rồi mới sang được bên kia
+    const down = Math.sign(rotate({ x: 1, y: 0 }, TILT[me.lay]).y);
+    out.move = foe.torso.position.y - me.torso.position.y > 300 ? -down : down;
     return true;
   }
   // Chưa đủ rảnh để đọc thì thả Whitesnake ra đánh, Pucci đứng xa
@@ -1754,18 +1779,18 @@ const ai = {
     return me.slot === 3 && gap > 230 + longer('pierce');
   },
   channeling: (me, now) => puc(me) === 'gun' && now < me.attack.until,
-  danger(f, now) {
+  danger(f, now, me) {
     const a = f.attack;
     if (!a?.puc || now >= a.until) return null;
     // Đang chờ phản đòn: đừng đánh vào. Túm thì không bị phản
-    if (a.puc === 'lure' || a.puc === 'zero') return f.opponent?.char.basic.kind === 'toss' ? null : { key: `w${a.no}`, still: true };
+    if (a.puc === 'lure' || a.puc === 'zero') return me?.char.basic.kind === 'toss' ? null : { key: `w${a.no}`, still: true };
     if (a.puc === 'pierce' && a.phase === 'reach') return { key: `p${a.no}`, far: TUNE.pierce.reach + 60 };
     if (a.puc === 'rocks') return { key: `r${a.no}`, leap: a.start, wide: true };
     return null;
   },
   attack: (a) => (['lure', 'zero', 'words', 'throw', 'appear', 'gun', 'rocks'].includes(a.puc) ? { slip: false, touch: false, dodge: 0 } : null),
   shut: (f) => ['lure', 'zero'].includes(puc(f)) && f.scene.now < f.attack.until,
-  holdLeft: (f) => (gripping(f.attack) ? 300 : f.opponent.puc.acid > 0 && f.opponent.stunUntil > f.scene.now ? f.opponent.stunUntil - f.scene.now : f.opponent.downUntil > f.scene.now ? f.opponent.downUntil - f.scene.now : f.opponent.puc.trap > 0 ? f.opponent.puc.trap : locked(f.opponent) ? TUNE.zero.lock - (TUNE.zero.ms - f.opponent.puc.float) : 0),
+  holdLeft: (f, o) => (gripping(f.attack) && f.opponent.seat === o.seat ? 300 : o.puc.acid > 0 && o.stunUntil > f.scene.now ? o.stunUntil - f.scene.now : o.downUntil > f.scene.now ? o.downUntil - f.scene.now : o.puc.trap > 0 ? o.puc.trap : locked(o) ? TUNE.zero.lock - (TUNE.zero.ms - o.puc.float) : 0),
 };
 
 // ===================== KHAI BÁO NHÂN VẬT =====================
@@ -1817,7 +1842,8 @@ const whitesnake = {
       },
     }),
     tuned(TUNE.lure, {
-      name: 'Melting Illusion / Fourteen Words', // bấm / giữ
+      name: 'Melting Illusion / Fourteen Words',
+      aimless: true, // bấm / giữ
       hold: { ms: () => TUNE.words.hold, can: (f) => f.isGrounded(), bare: true },
       get duration() { return TUNE.lure.windup + TUNE.lure.wait + TUNE.lure.lag; },
       run: (f, opp, now) => {
@@ -1860,11 +1886,13 @@ export const cMoon = {
     }),
     tuned(TUNE.zero, {
       name: 'Zero Gravity',
+      aimless: true,
       get duration() { return TUNE.zero.windup + TUNE.zero.wait + TUNE.zero.lag; },
       run: (f, opp, now) => startWait(f, now, 'zero', TUNE.zero),
     }),
     tuned(TUNE.self, {
       name: 'Self Inversion',
+      aimless: true,
       anytime: true, // bấm được cả lúc đang bị đánh, bị giữ (pucciInput lo)
       get duration() { return 0; },
       run: (f, opp, now) => invertSelf(f, now),

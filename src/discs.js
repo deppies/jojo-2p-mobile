@@ -4,6 +4,7 @@
 //   pop: đĩa đang lòi ra { kind, left, t }; stand, memory: đĩa đã bị lấy (null: còn trong đầu): { at: 'held' } Pucci cầm, { at: 'loose', x, y, vx, vy, t, rest } nằm trên đất
 //   gone: hai ô chiêu bị quên; doom: đã mất cả hai đĩa bao lâu; acid: còn dính bao lâu; inv: đang bị lộn ngược; pox: trúng Ushaa Rush { n trên of cú, wait còn chờ, left còn chảy máu }; hole: lỗ thủng Heart Pierce { left, dir }; slump: đang trượt xuống được bao lâu; float: còn lơ lửng bao lâu; trap: còn bị kẹp bao lâu
 //   (chỉ Pucci dùng) next: cú đấm tới bật đĩa nào; words, read: đã đọc mấy từ; self: còn lộn ngược thân bao lâu; selfOut: C-MOON còn tạo dáng sau lưng bao lâu; glow: aura sau khi phản đòn; out: Stand đang bị lái đi xa; soil: chỗ đất sắp lật; goo: hình đang tan
+import { isMate, others, who } from './sides.js';
 import Phaser from 'phaser';
 import { band, begin, dot, free } from './figures/core.js';
 import { ITEMS, STICK } from './figures/stick/index.js';
@@ -21,7 +22,7 @@ const KINDS = ['stand', 'memory'];
 const DISC_R = 12; // nửa bề rộng đĩa vẽ trên đất
 
 export function newPuc(f) {
-  f.puc = { pop: null, cut: 0, stand: null, memory: null, gone: [], doom: 0, acid: 0, inv: false, ooze: 0, pox: null, hole: null, slump: 0, float: 0, floatY: 0, trap: 0, trapX: 0, next: 'memory', words: 0, read: 0, self: 0, selfOut: 0, glow: 0, out: null, soil: [], goo: null, ward: null, grav: null, lift: false, sw: -1 };
+  f.puc = { pop: null, cut: 0, stand: null, memory: null, gone: [], doom: 0, acid: 0, acidBy: -1, inv: false, invBy: -1, ooze: 0, pox: null, hole: null, slump: 0, float: 0, floatY: 0, trap: 0, trapX: 0, next: 'memory', words: 0, read: 0, self: 0, selfOut: 0, glow: 0, out: null, soil: [], goo: null, ward: null, grav: null, lift: false, sw: -1 };
 }
 // Stand đang lái đứng trên bục: bục là đồ của map (có hàm vẽ, không chép được), chỉ nhớ là bục nào
 const copyPuc = (p) => {
@@ -34,12 +35,14 @@ const copyPuc = (p) => {
 export const savePuc = (f) => copyPuc(f.puc);
 export const loadPuc = (f, s) => { f.puc = copyPuc(s); };
 // Tráo xác (Chariot Requiem): acid, vết lộn ngược nằm trên cơ thể; đĩa thì theo linh hồn
+const WOUNDS = ['acid', 'inv', 'ooze', 'pox', 'hole', 'slump', 'float', 'floatY', 'trap', 'trapX'];
+export const wounds = (f) => Object.fromEntries(WOUNDS.map((k) => [k, f.puc[k]]));
 export function swapPuc(a, b) {
-  for (const k of ['acid', 'inv', 'ooze', 'pox', 'hole', 'slump', 'float', 'floatY', 'trap', 'trapX']) [a.puc[k], b.puc[k]] = [b.puc[k], a.puc[k]];
+  for (const k of WOUNDS) [a.puc[k], b.puc[k]] = [b.puc[k], a.puc[k]];
 }
 
 export const standless = (f) => !!f.puc?.stand;
-export const held = (f) => KINDS.filter((k) => f.opponent?.puc?.[k]?.at === 'held'); // đĩa của đối thủ mà f đang cầm
+export const held = (f) => others(f).flatMap((o) => KINDS.filter((k) => o.puc?.[k]?.at === 'held' && o.puc[k].by === f.seat).map((k) => ({ o, k }))); // các đĩa f đang cầm: k của o
 const looseOf = (f) => KINDS.map((k) => f.puc[k]).filter((d) => d?.at === 'loose');
 
 // ---------- Không có Stand thì còn làm được gì ----------
@@ -71,7 +74,7 @@ export function takeDisc(scene, by, o) {
   const { kind } = o.puc.pop;
   o.puc.pop = null;
   o.puc.cut = 1100;
-  o.puc[kind] = { at: 'held' };
+  o.puc[kind] = { at: 'held', by: by.seat };
   if (kind === 'memory') {
     const all = o.char.specials.map((_, i) => i);
     while (all.length > 2) all.splice(Math.floor(Math.random() * all.length), 1);
@@ -84,14 +87,14 @@ export function takeDisc(scene, by, o) {
   scene.popText(o, kind === 'stand' ? 'STAND LOST!' : 'TWO MOVES FORGOTTEN!', '#ff9ad0');
 }
 
-const loose = (o, kind, x, y, vx, vy) => { o.puc[kind] = { at: 'loose', x, y, vx, vy, t: 0, rest: false }; };
+const loose = (o, kind, x, y, vx, vy) => { o.puc[kind] = { at: 'loose', by: o.puc[kind]?.by, x, y, vx, vy, t: 0, rest: false }; };
 // Pucci bị đánh trúng: mọi đĩa đang cầm rơi xuống
 export function dropDiscs(scene, f) {
   const T = f.torso.position;
-  held(f).forEach((k, i) => loose(f.opponent, k, T.x, T.y - 20, (i ? -1 : 1) * 3.2, -8));
+  held(f).forEach(({ o, k }, i) => loose(o, k, T.x, T.y - 20, (i ? -1 : 1) * 3.2, -8));
 }
 export function throwDiscs(scene, f, u, from) {
-  held(f).forEach((k, i) => loose(f.opponent, k, from.x, from.y - i * 12, u.x * TUNE.steal.throw * (1 - i * 0.15), u.y * TUNE.steal.throw - 2));
+  held(f).forEach(({ o, k }, i) => loose(o, k, from.x, from.y - i * 12, u.x * TUNE.steal.throw * (1 - i * 0.15), u.y * TUNE.steal.throw - 2));
 }
 
 function stepLoose(scene, o, kind, dt) {
@@ -135,13 +138,16 @@ function stepLoose(scene, o, kind, dt) {
 }
 
 // Mất máu từ từ mà chết được (acid, lộn ngược, mất cả hai đĩa)
-function wither(scene, o, n) {
+// by: seat của người gây ra; đồng đội thì không mất máu
+const fromMate = (scene, o, by) => { const q = who(scene, by); return !!q && isMate(q, o); };
+function wither(scene, o, n, by) {
+  if (fromMate(scene, o, by)) return;
   if (scene.over || o.hp <= 0 || scene.now < o.iframeUntil) return;
-  o.hp = Math.max(0, o.hp - n * scene.settings.dmgMul);
+  o.hp = Math.max(0, o.hp - n * scene.powerOf(who(scene, by)));
   if (o.hp > 0) return;
   o.calm();
   o.stunUntil = Infinity;
-  scene.endMatch(o.opponent);
+  scene.fell(o);
 }
 
 // ---------- Mỗi khung (GameScene.update, không chạy lúc dừng thời gian) ----------
@@ -160,7 +166,7 @@ export function stepDiscs(scene, dt, list = scene.fighters) {
       if (p.pop.left <= 0 || o.hp <= 0) p.pop = null;
     }
     for (const k of KINDS) if (p[k]?.at === 'loose') stepLoose(scene, o, k, dt);
-    if (p.stand && p.memory && o.hp > 0 && !scene.over) {
+    if (p.stand && p.memory && !KINDS.every((k) => fromMate(scene, o, p[k].by)) && o.hp > 0 && !scene.over) {
       const was = Math.ceil((TUNE.steal.doom - p.doom) / 1000);
       p.doom += dt;
       const left = Math.ceil((TUNE.steal.doom - p.doom) / 1000);
@@ -172,7 +178,7 @@ export function stepDiscs(scene, dt, list = scene.fighters) {
     } else p.doom = 0;
     if (p.acid > 0) {
       p.acid -= dt;
-      wither(scene, o, (TUNE.lure.acid * dt) / TUNE.lure.acidMs);
+      wither(scene, o, (TUNE.lure.acid * dt) / TUNE.lure.acidMs, p.acidBy);
     }
     if (p.inv) {
       p.ooze += dt;
@@ -181,7 +187,7 @@ export function stepDiscs(scene, dt, list = scene.fighters) {
         const q = woundAt(o, o.pose());
         spurt(scene, q.x + o.face * 6, q.y, Math.random() < 0.12 ? 7 : 1);
       }
-      wither(scene, o, (TUNE.invert.bleed * dt) / 1000);
+      wither(scene, o, (TUNE.invert.bleed * dt) / 1000, p.invBy);
     }
     if (p.pox) stepPox(scene, o, dt);
     if (p.hole && (p.hole.left -= dt) <= 0) p.hole = null;
@@ -219,7 +225,7 @@ function stepPox(scene, o, dt) {
     spurt(scene, x, y, 2);
   }
   if (q.left <= 0) o.puc.pox = null;
-  wither(scene, o, (TUNE.usha.holes * (q.n / q.of) * use) / TUNE.usha.holesMs);
+  wither(scene, o, (TUNE.usha.holes * (q.n / q.of) * use) / TUNE.usha.holesMs, q.by);
 }
 
 // Whitesnake rút tay khỏi người: khuỵu gối, quỳ xuống rồi đổ sấp từ từ, nằm tới hết downUntil (Fighter.update gọi thay cho lieDown)
@@ -413,7 +419,7 @@ export function drawVictim(g, f, now) {
     }
     const spinA = d.rest ? 0.2 : d.t / 90;
     drawDisc(g, k, d.x, d.y - (d.rest ? 4 : 0), { a: spinA, tilt: d.rest ? 1 : 0.4 + 0.6 * Math.abs(Math.cos(d.t / 70)) });
-    f.drawMark(g, d.x, d.y - 26 + Math.sin(now / 180) * 3); // dấu màu của chủ chiếc đĩa: nhặt cái này
+    f.drawMark(g, d.x, d.y - 26 + Math.sin(now / 180) * 3, false); // dấu màu của chủ chiếc đĩa: nhặt cái này
   }
 }
 // Chỗ bị lộn ngược, theo anime (Jolyne bị đấm vào ngực): KHÔNG xoáy. Áo quanh đó bị hút về một điểm lõm, nếp gấp tối thẳng và nhọn chụm vào điểm ấy.

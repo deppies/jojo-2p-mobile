@@ -18,6 +18,8 @@ import { inFlurry } from './flurry.js';
 
 import { aiOf, askBoth, atDecoy, dangerOf, kindOf, openFor, shotsBlocked } from './aisense.js';
 
+import { holdFire, matesOf, teamwork } from './aimate.js';
+
 import { slip, sureHit } from './comsharp.js';
 
 import { chance, setFrames } from './chance.js';
@@ -59,6 +61,9 @@ export default class ComAI {
     this.heedAt = 0;
     this.rewinds = 0; // chiêu tua thời gian: đã tua liền mấy lần, lần cuối lúc nào
     this.rewoundAt = -1e9;
+    this.job = null; // TEAM BATTLE: đang đi chữa đồng đội nào (src/aimate.js), nghỉ tới lúc nào, đang đánh vào ai để chữa
+    this.jobOff = 0;
+    this.nursed = null;
     this.knowUntil = 0; // vừa tua xong: đã biết trước chuyện sắp xảy ra
   }
 
@@ -115,7 +120,16 @@ export default class ComAI {
     foe = this.target(me, foe, now);
     if (me) me.sharp = !!this.skill.sharp; // hàm chọn chiêu trong moves/*.js đọc: máy base dùng chiêu khôn hơn
     const next = this.nextAttack;
+    const mates = me && foe && me.hp > 0 ? matesOf(me) : [];
+    const help = mates.length ? teamwork(this, me, foe, mates, now, scene) : null;
+    if (help) return help;
     const out = this.think(me, foe, now, scene);
+    if (mates.length) holdFire(this, out, me, foe, mates, now, next);
+    if (this.nursed && !(me?.attack && now < (me.attack.end || me.attack.until))) this.nursed = null;
+    if (this.nursed && inFlurry(me, now)) {
+      foe = this.nursed; // loạt đấm chữa đồng đội: đấm trọn vào họ
+      out.aim = me.aimAt(foe);
+    }
     if (me && foe && inFlurry(me, now) && (me.attack.caught || me.attack.versus)) this.stick(out, me, foe, scene);
     if (me && now < me.hushUntil && !me.gunMode) {
       // Đang bị Inhale hút: bấm cũng không ra đòn, đợi hút xong
@@ -123,7 +137,7 @@ export default class ComAI {
       this.nextAttack = next;
       this.chargeStart = -1;
     }
-    const care = me && foe && me.hp > 0 && !scene.stop ? this.wary(foe, now) : null;
+    const care = me && foe && me.hp > 0 && !scene.stop ? this.wary(foe, now, me) : null;
     // Tua liền hai lần thì phải để trận trôi thêm vài giây, không thì cứ quay về đúng một chỗ mãi
     if (out.special && me.special?.rewindsTime && me.specialReady(now) >= 1 && now - this.rewoundAt > 1000) {
       this.rewinds = now - this.rewoundAt < 10000 ? this.rewinds + 1 : 1;
@@ -154,8 +168,8 @@ export default class ComAI {
   }
 
   // Đối thủ đang ra chiêu phải dè chừng và máy đã kịp nhận ra (mỗi chiêu chỉ nghĩ một lần)
-  wary(foe, now) {
-    const d = dangerOf(foe, now);
+  wary(foe, now, me) {
+    const d = dangerOf(foe, now, me);
     if (!d) return null;
     if (d.key !== this.seenDanger) {
       this.seenDanger = d.key;
@@ -320,7 +334,7 @@ export default class ComAI {
       return out;
     }
     // Chiêu nguy hiểm của đối thủ: chạy khỏi tầm, hay nhảy qua
-    const care = this.wary(foe, now);
+    const care = this.wary(foe, now, me);
     if (care && !me.isStunned(now) && !me.gripTarget && !me.gunMode && !inFlurry(me, now) && !ai.channeling?.(me, now)) {
       if (care.leap && (dist < 480 || care.wide) && now >= care.leap) this.tryJump(out, me, now);
       if (care.far && dist < care.far) {
@@ -488,8 +502,9 @@ export default class ComAI {
     };
     if (!me.halted) {
       const run = scene.stage.advise(me); // sắp hết giờ mà đang đứng dưới dao treo
-      if (run) {
-        out.move = run.move;
+      const flee = run && (run.hop ?? run.move); // lời khuyên không bảo đi đâu (có nhân vật của map ở gần) thì cứ dồn đòn
+      if (flee) {
+        out.move = flee;
         this.travel(out, me, now, scene);
         return out;
       }

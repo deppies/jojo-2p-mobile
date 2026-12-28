@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import './lightarc.js';
 import MenuScene from './MenuScene.js';
 import SelectScene from './SelectScene.js';
+import TeamScene from './TeamScene.js';
+import TeamPickScene from './TeamPickScene.js';
 import StageScene from './StageScene.js';
 import GameScene from './GameScene.js';
 import PauseScene from './PauseScene.js';
@@ -39,7 +41,7 @@ const config = {
       debug: false,
     },
   },
-  scene: [MenuScene, SelectScene, StageScene, GameScene, PauseScene, LayoutScene, KeysScene],
+  scene: [MenuScene, SelectScene, TeamScene, TeamPickScene, StageScene, GameScene, PauseScene, LayoutScene, KeysScene],
 };
 
 const game = new Phaser.Game(config);

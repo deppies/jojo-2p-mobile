@@ -286,7 +286,7 @@ function stepHeld(scene, f, now) {
     for (const s of ['L', 'R']) M.Body.setAngularVelocity(o['lArm' + s], atk.dir * (hash(beat * 3) - 0.3) * 0.5);
   }
   // Loạt đấm không kết liễu: để dành cho cú cuối
-  if (o.halted || o.hp > B.damage * scene.settings.dmgMul + 1) {
+  if (o.halted || o.hp > B.damage * scene.powerOf(f) + 1) {
     const res = scene.applyHit(f, o, { damage: B.damage, knock: 0, light: true, chain: true, flurry: true, quiet: true, special: true, dir: atk.dir, aim: { x: atk.dir, y: 0 } }, now);
     if (f.attack === atk && res.redirected) letGo(f);
   }
@@ -953,6 +953,7 @@ const jotaro = {
     }),
     tuned(TUNE.world, {
       name: 'Star Platinum: The World',
+      aimless: true,
       stopsTime: true, // đang bị người khác dừng thời gian vẫn bấm được (src/timestop.js)
       get duration() {
         return TUNE.world.windup;

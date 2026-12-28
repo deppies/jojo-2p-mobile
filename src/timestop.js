@@ -10,6 +10,8 @@
 //   dirty: phải vẽ lại phần đứng yên; cold: các vật đang đổi sang màu lạnh.
 // Đồng hồ trận (scene.now) vẫn chạy trong lúc dừng; ai hay thứ gì bị dừng thì mọi mốc giờ của họ lùi lại theo (Fighter.delay), nên với họ không có gì trôi qua.
 // Người bị dừng: f.halted giữ vận tốc từng khúc, f.stash giữ các đòn đã trúng, tới lúc cử động lại thì nổ cùng lúc.
+import { softHit } from './sides.js';
+import { mends } from './moves/josuke.js';
 import { viewBox } from './splitview.js';
 import Phaser from 'phaser';
 import { barrageHit, hash } from './barrage.js';
@@ -68,7 +70,7 @@ export function stepStop(scene, now, dt) {
   const st = scene.stop;
   if (!st) return false;
   const free = fs.map((f, i) => now < st.until[i]);
-  if (!free[0] && !free[1] && now >= st.map) {
+  if (!free.some(Boolean) && now >= st.map) {
     clearStop(scene);
     for (const f of fs) burstStash(scene, f, now);
     return false;
@@ -111,7 +113,7 @@ function beginMap(scene, { ms, wave }, now) {
 
 // Phần chung: sóng đảo màu, tiếng, rung màn hình
 function freeze(scene, wave, x, y) {
-  const st = (scene.stop ??= { until: [0, 0], said: [0, 0], map: 0, rain: false, wave: null, dirty: true, cold: null, k: 0 });
+  const st = (scene.stop ??= { until: scene.fighters.map(() => 0), said: scene.fighters.map(() => 0), map: 0, rain: false, wave: null, dirty: true, cold: null, k: 0 });
   st.wave = { t: 0, ms: Math.max(1, wave), x, y };
   scene.hold = Math.max(scene.hold, wave); // sóng đảo màu: cả hai đứng yên, đồng hồ trận đứng lại nên chưa tính vào 5 giây
   castFlash(scene, x, y);
@@ -139,7 +141,7 @@ function release(f) {
 // Đòn trúng người đang bị dừng: chưa mất máu, dồn lại (GameScene.applyHit gọi)
 export function stashHit(scene, attacker, target, atk) {
   const { damage, knock = 0, light, dir, aim, blood, sound, erase } = atk;
-  target.stash.push({ by: attacker, damage, knock, light: !!light, dir: dir ?? attacker.face, aim, blood: !!blood, sound, erase: !!erase }); // erase: Erase của Okuyasu, mất tay chân
+  target.stash.push({ by: attacker, damage, knock, light: !!light, dir: dir ?? attacker.face, aim, blood: !!blood, sound, erase: !!erase, soft: softHit(attacker, target, atk), mend: mends(attacker, target, atk) ? damage * scene.powerOf(attacker) : 0 }); // erase: Erase của Okuyasu, mất tay chân
   if (!light) {
     scene.cameras.main.shake(90, 0.006);
     scene.hitstop(70);
@@ -172,8 +174,12 @@ function burstStash(scene, f, now) {
   });
   const sound = list.find((h) => h.sound)?.sound; // Donut, Muda Knife có tiếng nổ riêng
   if (!sound) sfx(scene, 'stash_burst', T.x);
-  scene.applyHit(main.by, f, {
-    damage: list.reduce((n, h) => n + h.damage, 0), knock: Math.min(RULES.hit.stashMax, list.reduce((n, h) => n + h.knock, 0)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood), noEcho: true, sound, erase: list.some((h) => h.erase),
+  // Đòn của đồng đội không cộng vào sát thương; dồn lẫn cả hai phe thì tính là đòn của đối thủ
+  const real = list.filter((h) => !h.soft);
+  const by = main.soft && real.length ? real[real.length - 1].by : main.by;
+  scene.applyHit(by, f, {
+    soft: !real.length, map: real.length > 0, mend: list.reduce((n, h) => n + h.mend, 0),
+    damage: (real.length ? real : list).reduce((n, h) => n + h.damage, 0), knock: Math.min(RULES.hit.stashMax, list.reduce((n, h) => n + h.knock, 0)), special: true, dir: Math.sign(aim.x) || main.dir, aim, blood: list.some((h) => h.blood), noEcho: true, sound, erase: list.some((h) => h.erase),
   }, now);
   scene.hitstop(150);
 }
@@ -253,7 +259,7 @@ export function newStopArt(scene) {
   const layer = (depth) => scene.add.graphics().setDepth(depth);
   scene.art = {
     behind: useMesh(layer(-0.2)), // The World ở sau lưng người bị dừng (Donut): thân họ che cánh tay đang xuyên qua
-    still: useMesh(layer(-0.1)), // người bị dừng: vẽ một lần rồi để yên
+    still: useMesh(layer(-0.1), scene.fighters.length), // người bị dừng: vẽ một lần rồi để yên
     live: layer(4.1), // mũi tên ngắm, dấu MENACING của người còn cử động
     airBack: layer(-4), airFront: layer(3.6), // vệt khí đông cứng, sau và trước nhân vật
     wave: layer(30), edge: layer(31),

@@ -22,6 +22,7 @@ export const TUNE = {
     size: 9, // cỡ dao để tính trúng (bán kính)
   },
 };
+import { foes, nearest } from '../sides.js';
 const RAIN = TUNE.rain;
 const FLEE = 1300; // máy: còn cử động được dưới bấy lâu (ms) thì bỏ hết mà chạy khỏi cụm dao
 const rand = ([a, b]) => a + Math.random() * (b - a);
@@ -36,10 +37,10 @@ function spots(w) {
   return out;
 }
 
-// Gần ai hơn thì nhằm người đó; chủ của dao trên giấy tờ là người kia
+// Gần ai hơn thì nhằm người đó; chủ của dao trên giấy tờ là một người phe kia
 export function rainOwner(scene, p) {
-  const [a, b] = scene.fighters;
-  return Math.abs(a.x - p.x) <= Math.abs(b.x - p.x) ? b : a;
+  const o = nearest(scene.fighters.filter((f) => f.hp > 0), p.x) || scene.fighters[0];
+  return foes(o)[0];
 }
 
 export const kniferain = {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { BASE_W, BASE_H, addFullscreenButton, menuLayout, paintPurple, wideBackground } from './screen.js';
-import { CHARACTERS } from './characters.js';
+import { RANDOM, ROSTER } from './characters.js';
 import { standingPose } from './render.js';
 import { drawStickNodes } from './sticknodes.js';
 import { play } from './audio/engine.js';
@@ -13,7 +13,7 @@ const GOLD = 0xffd84a;
 const INK = 0x14081f; // màu mực viền
 const SIL = 0x0b0612; // bóng đen nhân vật chưa chọn tới
 const SIL_STAND = 0x22163a;
-const bold = (size, color = '#ffd84a', stroke = 8) => ({
+export const bold = (size, color = '#ffd84a', stroke = 8) => ({
   fontFamily: FONT,
   fontSize: size + 'px',
   color,
@@ -37,8 +37,9 @@ const PREV_OY = 170;
 // Điện thoại: vuốt trái/phải hoặc chạm thẻ bên cạnh (hay mũi tên) để cuộn, chạm thẻ giữa để chọn.
 // Bàn phím: người 1 A/D cuộn, F chọn; người 2 (hay máy) mũi tên trái/phải cuộn, L chọn.
 export default class SelectScene extends Phaser.Scene {
-  constructor() {
-    super('SelectScene');
+  // Màn chọn của TEAM BATTLE (TeamPickScene) dựa trên màn này
+  constructor(key = 'SelectScene') {
+    super(key);
   }
 
   init(data) {
@@ -49,31 +50,29 @@ export default class SelectScene extends Phaser.Scene {
   create() {
     const width = BASE_W;
     const height = BASE_H;
-    const n = CHARACTERS.length;
+    const n = ROSTER.length;
     this.cursor = [0, 1 % n];
     this.ready = [false, false];
     this.starting = false;
-    this.centers = [width / 4, (width * 3) / 4];
+    this.centers = this.reels();
 
     this.drawBackground();
     this.addDecor();
-    const title = this.add.text(width / 2, 58, 'CHOOSE YOUR FIGHTER', bold(60, '#ffd84a', 12)).setOrigin(0.5).setRotation(-0.035);
+    const title = this.add.text(width / 2, 58, 'CHOOSE YOUR FIGHTER', bold(60, '#ffd84a', 12)).setOrigin(0.5).setRotation(-0.035).setDepth(5);
     title.setShadow(7, 7, '#d0347f', 0, true, true);
 
+    this.bands = [];
+    this.bandArt = [];
     this.cards = [[], []];
     this.dots = [[], []];
     this.arrows = [[], []];
-    for (const p of [0, 1]) {
+    for (const p of this.centers.keys()) {
       const cx = this.centers[p];
-      // Băng tên người chơi: khung nghiêng màu người chơi, viền mực
       const band = this.add.graphics();
-      const bw = 250;
-      band.fillStyle(INK, 1);
-      band.fillPoints([{ x: cx - bw / 2 - 6, y: 152 }, { x: cx + bw / 2 + 20, y: 152 }, { x: cx + bw / 2 + 6, y: 106 }, { x: cx - bw / 2 - 20, y: 106 }], true);
-      band.fillStyle(P_COLORS[p], 1);
-      band.fillPoints([{ x: cx - bw / 2, y: 146 }, { x: cx + bw / 2 + 12, y: 146 }, { x: cx + bw / 2, y: 112 }, { x: cx - bw / 2 - 12, y: 112 }], true);
-      this.add.text(cx, 129, this.mode === 'cvc' ? 'COM ' + (p + 1) : p === 0 ? 'PLAYER 1' : this.com ? 'COM' : 'PLAYER 2', bold(28, '#ffffff', 7)).setOrigin(0.5);
-      CHARACTERS.forEach((ch) => this.cards[p].push(this.makeCard(cx, ch, p)));
+      this.paintBand(band, cx, this.colorOf(p));
+      this.bandArt.push(band);
+      this.bands.push(this.add.text(cx, 129, this.bandText(p), bold(28, '#ffffff', 7)).setOrigin(0.5));
+      ROSTER.forEach((ch) => this.cards[p].push(this.makeCard(cx, ch, p)));
 
       // Mũi tên hai bên
       for (const d of [-1, 1]) {
@@ -89,7 +88,7 @@ export default class SelectScene extends Phaser.Scene {
       }
 
       this.add
-        .text(cx, height - 52, p === 0 ? 'A / D roll · F select · swipe or tap' : this.com ? 'Pick the COM · A / D, F after you · swipe or tap' : '← / → roll · L select · swipe or tap', {
+        .text(cx, height - 52, this.helpText(p), {
           fontFamily: FONT,
           fontSize: '18px',
           color: '#d9c8ff',
@@ -98,14 +97,14 @@ export default class SelectScene extends Phaser.Scene {
         })
         .setOrigin(0.5);
     }
-    this.readyText = [0, 1].map((p) =>
-      this.add.text(this.centers[p], 612, '', bold(54, '#ffd84a', 11)).setOrigin(0.5).setRotation(-0.06).setShadow(5, 5, '#d0347f', 0, true, true),
+    this.readyText = this.centers.map((cx) =>
+      this.add.text(cx, 612, '', bold(54, '#ffd84a', 11)).setOrigin(0.5).setRotation(-0.06).setShadow(5, 5, '#d0347f', 0, true, true),
     );
 
     // Chạm/vuốt: mỗi ngón tay xét riêng, nên hai người thao tác cùng lúc được
     this.touches = new Map();
     this.input.on('pointerdown', (ptr) => {
-      const p = ptr.x < this.scale.width / 2 ? 0 : 1;
+      const p = this.centers.length < 2 || ptr.x < this.scale.width / 2 ? 0 : 1;
       this.touches.set(ptr.id, { p, x: ptr.x, y: ptr.y });
     });
     this.input.on('pointerup', (ptr) => {
@@ -121,18 +120,54 @@ export default class SelectScene extends Phaser.Scene {
     const kb = this.input.keyboard;
     const on = (k, fn) => kb.on('keydown-' + k, (e) => !e.repeat && fn());
     // Một người chơi với máy: chọn xong cho mình thì A / D, F chuyển sang chọn cho máy (mũi tên, L vẫn dùng được)
-    const me = () => (this.com && this.ready[0] ? 1 : 0);
-    on('A', () => this.move(me(), -1));
-    on('D', () => this.move(me(), 1));
-    on('F', () => this.confirm(me()));
-    on('LEFT', () => this.move(1, -1));
-    on('RIGHT', () => this.move(1, 1));
-    on('L', () => this.confirm(1));
+    on('A', () => this.move(this.keySide(0), -1));
+    on('D', () => this.move(this.keySide(0), 1));
+    on('F', () => this.confirm(this.keySide(0)));
+    on('LEFT', () => this.move(this.keySide(1), -1));
+    on('RIGHT', () => this.move(this.keySide(1), 1));
+    on('L', () => this.confirm(this.keySide(1)));
     on('ESC', () => this.goBack());
     this.addBackButton();
     menuLayout(this, { left: [[this.backBtn, 28]], right: addFullscreenButton(this, width - 48, 44).map((o) => [o, 48]) });
     this.layout(false);
     this.refresh();
+  }
+
+  // Tâm các vòng cuộn
+  reels() {
+    return [BASE_W / 4, (BASE_W * 3) / 4];
+  }
+
+  colorOf(p) {
+    return P_COLORS[p];
+  }
+
+  // Màu dấu trên đầu hình xem trước và tia sáng nền (lưu thành ảnh nên không đổi giữa chừng)
+  markColor(p) {
+    return P_COLORS[p];
+  }
+
+  // Băng tên người chơi: khung nghiêng màu người chơi, viền mực
+  paintBand(g, cx, color) {
+    const w = 125;
+    g.clear();
+    g.fillStyle(INK, 1);
+    g.fillPoints([{ x: cx - w - 6, y: 152 }, { x: cx + w + 20, y: 152 }, { x: cx + w + 6, y: 106 }, { x: cx - w - 20, y: 106 }], true);
+    g.fillStyle(color, 1);
+    g.fillPoints([{ x: cx - w, y: 146 }, { x: cx + w + 12, y: 146 }, { x: cx + w, y: 112 }, { x: cx - w - 12, y: 112 }], true);
+  }
+
+  bandText(p) {
+    return this.mode === 'cvc' ? 'COM ' + (p + 1) : p === 0 ? 'PLAYER 1' : this.com ? 'COM' : 'PLAYER 2';
+  }
+
+  helpText(p) {
+    return p === 0 ? 'A / D roll · F select · swipe or tap' : this.com ? 'Pick the COM · A / D, F after you · swipe or tap' : '← / → roll · L select · swipe or tap';
+  }
+
+  // Bộ phím của người k đang điều khiển bên nào
+  keySide(k) {
+    return k === 0 && this.com && this.ready[0] ? 1 : k;
   }
 
   // Vẽ một lần bằng Graphics rồi lưu thành ảnh (texture) để dùng lại.
@@ -160,12 +195,18 @@ export default class SelectScene extends Phaser.Scene {
     const c = this.add.container(cx, ROW_Y);
     const box = this.add.rectangle(0, 0, CARD_W, CARD_H, 0x1f1233).setStrokeStyle(5, INK);
     const inner = this.add.rectangle(0, 0, CARD_W - 14, CARD_H - 14).setStrokeStyle(2, GOLD, 0.6);
-    const full = this.previewImage(ch, P_COLORS[p]);
     // Băng tên nghiêng dưới chân nhân vật
     const banner = this.add.graphics();
     banner.fillStyle(INK, 1);
     banner.fillPoints([{ x: -CARD_W / 2 + 4, y: 98 }, { x: CARD_W / 2 + 6, y: 92 }, { x: CARD_W / 2 - 2, y: 60 }, { x: -CARD_W / 2 - 4, y: 66 }], true);
     const name = this.add.text(0, 79, ch.name, bold(ch.name.length > 14 ? 19 : 22, '#ffd84a', 0)).setOrigin(0.5).setRotation(-0.03);
+    if (ch === RANDOM) {
+      // Không có hình ai cả: chỉ một dấu hỏi to, ở giữa hay ở bên đều thấy
+      const mark = this.add.text(0, -28, '?', bold(150, '#ffd84a', 14)).setOrigin(0.5);
+      c.add([box, inner, mark, banner, name]);
+      return Object.assign(c, { box, inner, slot: 0, fullParts: [banner, name, inner], silParts: [] });
+    }
+    const full = this.previewImage(ch, this.markColor(p));
     const stand = this.add
       .text(0, 112, 'Stand: ' + ch.stand, {
         fontFamily: FONT,
@@ -185,9 +226,9 @@ export default class SelectScene extends Phaser.Scene {
     c.add([box, inner, full, sil, q, banner, name, stand]);
     c.box = box;
     c.inner = inner;
+    c.slot = 0;
     c.fullParts = [full, banner, name, stand, inner];
     c.silParts = [sil, q];
-    c.slot = 0;
     return c;
   }
 
@@ -221,6 +262,7 @@ export default class SelectScene extends Phaser.Scene {
       }
     });
 
+    if (this.centers.length < 2) return;
     // VS giữa hai người chơi
     const vs = this.add.text(width / 2, 585, 'VS', bold(76, '#ffd84a', 13)).setOrigin(0.5).setRotation(-0.08).setDepth(3);
     vs.setShadow(7, 7, '#d0347f', 0, true, true);
@@ -229,7 +271,7 @@ export default class SelectScene extends Phaser.Scene {
 
   // Nền tím chuyển màu, chấm lưới kiểu trang truyện, tia tốc độ sau thẻ giữa, vạch sét chia đôi màn hình
   drawBackground() {
-    wideBackground(this, 'sel-bg', (g, x0, x1) => this.paintBackground(g, x0, x1));
+    wideBackground(this, 'sel-bg' + this.centers.length, (g, x0, x1) => this.paintBackground(g, x0, x1));
   }
 
   paintBackground(g, x0, x1) {
@@ -237,9 +279,9 @@ export default class SelectScene extends Phaser.Scene {
     const height = BASE_H;
     paintPurple(g, x0, x1);
     // Tia tốc độ tỏa ra từ chỗ thẻ giữa
-    for (const p of [0, 1]) {
+    for (const p of this.centers.keys()) {
       const cx = this.centers[p];
-      g.fillStyle(P_COLORS[p], 0.1);
+      g.fillStyle(this.markColor(p), 0.1);
       for (let i = 0; i < 30; i++) {
         const a = (i / 30) * Math.PI * 2;
         const w = 0.035;
@@ -247,6 +289,7 @@ export default class SelectScene extends Phaser.Scene {
         g.fillTriangle(cx, ROW_Y, cx + Math.cos(a - w) * r, ROW_Y + Math.sin(a - w) * r, cx + Math.cos(a + w) * r, ROW_Y + Math.sin(a + w) * r);
       }
     }
+    if (this.centers.length < 2) return;
     // Vạch sét chia đôi hai người chơi
     const zig = [];
     for (let y = 100, i = 0; y <= height; y += 48, i++) zig.push({ x: width / 2 + (i % 2 ? 12 : -12), y });
@@ -259,7 +302,7 @@ export default class SelectScene extends Phaser.Scene {
 
   // Vị trí của thẻ i so với thẻ đang chọn: 0 ở giữa, -1 bên trái, 1 bên phải; xa hơn thì ẩn
   slotOf(p, i) {
-    const n = CHARACTERS.length;
+    const n = ROSTER.length;
     let d = (((i - this.cursor[p]) % n) + n) % n;
     if (d > n / 2) d -= n;
     return d;
@@ -267,7 +310,7 @@ export default class SelectScene extends Phaser.Scene {
 
   // Đặt các thẻ vào chỗ; animate: trượt mượt (thẻ ẩn thì nhảy thẳng tới chỗ chờ ngoài rìa)
   layout(animate, dir = 0) {
-    for (const p of [0, 1]) {
+    for (const p of this.centers.keys()) {
       const cx = this.centers[p];
       this.cards[p].forEach((c, i) => {
         const s = this.slotOf(p, i);
@@ -345,7 +388,7 @@ export default class SelectScene extends Phaser.Scene {
 
   move(p, d) {
     if (this.ready[p]) return;
-    const n = CHARACTERS.length;
+    const n = ROSTER.length;
     this.cursor[p] = (this.cursor[p] + d + n) % n;
     play('ui_move', { pan: p ? 0.4 : -0.4 });
     this.layout(true, d);
@@ -363,16 +406,16 @@ export default class SelectScene extends Phaser.Scene {
     this.cameras.main.shake(160, 0.006, true);
     if (this.ready[0] && this.ready[1] && !this.starting) {
       this.starting = true;
-      const chars = this.cursor.map((i) => CHARACTERS[i].id);
+      const chars = this.cursor.map((i) => ROSTER[i].id);
       this.time.delayedCall(600, () => this.scene.start('StageScene', { chars, mode: this.mode }));
     }
   }
 
   refresh() {
-    for (const p of [0, 1]) {
+    for (const p of this.centers.keys()) {
       this.cards[p].forEach((c, i) => {
         const on = this.cursor[p] === i;
-        c.box.setStrokeStyle(on ? 7 : 5, on ? P_COLORS[p] : INK);
+        c.box.setStrokeStyle(on ? 7 : 5, on ? this.colorOf(p) : INK);
         c.box.setFillStyle(on && this.ready[p] ? 0x3a1f55 : on ? 0x1f1233 : 0x4a2c6e);
         c.inner.setStrokeStyle(on && this.ready[p] ? 4 : 2, GOLD, on && this.ready[p] ? 1 : 0.6);
       });

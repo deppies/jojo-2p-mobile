@@ -2,6 +2,7 @@
 // Dùng chung với Jotaro: MUDA! là ORA! (moves/jotaro.js), Muda Muda Rush là đấm liên hoàn (src/flurry.js), The World là dừng thời gian (src/timestop.js).
 // Ô 2 giữ nút: Muda Knife (cùng mã với Checkmate, f.attack.one).
 // Trạng thái là dữ liệu thuần: đòn đang ra nằm trong f.attack (knives, blink, donut), dao là vật bay kind 'knife' nên Mandom tua lại được.
+import { targets } from '../sides.js';
 import { tuned } from '../specials.js';
 import { hash } from '../barrage.js';
 import { inFlurry, mix, out3, punchImpact, seg, standLegs, startFlurry, turnAim, unit } from '../flurry.js';
@@ -376,8 +377,7 @@ export function stepHung(scene) {
     const v = Math.hypot(p.vx, p.vy) || 1;
     const k = Math.min(1, p.fly / v);
     const [x, y] = [p.x + p.vx * k, p.y + p.vy * k];
-    const foe = p.owner.opponent;
-    if ((!p.rain && surfaceOn(scene, p.x, p.y, x, y)) || foe.bodyTouch(x, y, p.r + 6, p.x, p.y) || foe.standTouch(x, y, p.r + 6, scene.now, p.x, p.y)) {
+    if ((!p.rain && surfaceOn(scene, p.x, p.y, x, y)) || targets(p.owner).some((foe) => foe.bodyTouch(x, y, p.r + 6, p.x, p.y) || foe.standTouch(x, y, p.r + 6, scene.now, p.x, p.y))) {
       p.fly = 0;
       continue;
     }
@@ -720,6 +720,7 @@ const dio = {
     }),
     tuned(TUNE.blink, {
       name: 'Blink',
+      aimless: true,
       escapes: true, // văng khỏi DIO'S CASTLE vẫn dùng để tự cứu được (stages/castleout.js)
       // Không dùng được lúc đang dừng thời gian; chính DIO đang dừng thì ô này là Donut, sáng lên khi đối thủ trong tầm
       gate: (f) => (stoppedByMe(f) ? canDonut(f, f.scene.now) : f.scene.stop ? false : undefined),
@@ -730,6 +731,7 @@ const dio = {
     }),
     tuned(TUNE.world, {
       name: 'The World',
+      aimless: true,
       stopsTime: true, // đang bị người khác dừng thời gian vẫn bấm được (src/timestop.js)
       get duration() {
         return TUNE.world.windup;
