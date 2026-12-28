@@ -1,6 +1,6 @@
 # Jojo 2P
 
-Game đối kháng người que 2 người chơi, trong đó mỗi nhân vật JoJo chiến đấu bằng Stand hoặc **Sức mạnh** của mình. File này chốt nghĩa các từ dùng khi bàn về game.
+Game đối kháng người que cho tối đa 2 người chơi, trong đó mỗi nhân vật JoJo chiến đấu bằng Stand hoặc **Sức mạnh** của mình. File này chốt nghĩa các từ dùng khi bàn về game.
 
 ## Stand và sức mạnh
 
@@ -20,7 +20,27 @@ Người chơi lái Stand rời khỏi người dùng, còn người dùng đứ
 ## Trận đấu
 
 **Trận**:
-Một lần đấu giữa hai người, không chia hiệp.
+Một lần đấu giữa hai **Phe**, không chia hiệp.
+
+**Phe**:
+Một hoặc hai nhân vật cùng thắng, cùng thua trong một **Trận**. Mỗi nhân vật do người hoặc máy điều khiển.
+_Tránh dùng_: đội, team
+
+**Versus**:
+**Trận** một đấu một.
+
+**Team Battle**:
+**Trận** có ít nhất một **Phe** hai nhân vật (2 đấu 2 hoặc 1 đấu 2).
+_Tránh dùng_: co-op
+
+**Đồng đội**:
+Nhân vật còn lại trong cùng **Phe**. Trúng đòn của nhau thì chịu đủ mọi tác dụng của đòn, chỉ không mất máu. Đòn do map dội lại hay **Chuyển đòn** thì vẫn mất máu.
+
+**Gục**:
+Hết máu và nằm lại trên map tới hết **Trận**, đòn đi xuyên qua. Chỉ sống lại khi được **Tua** về lúc còn máu. Cả **Phe** gục thì thua.
+
+**Đối thủ**:
+Bất kỳ nhân vật nào ở **Phe** bên kia.
 
 ## Chiêu
 
@@ -57,11 +77,11 @@ Trúng đòn mạnh hoặc bị ném: cả người rời đất và bay theo h�
 _Tránh dùng_: đẩy lùi, hất văng
 
 **Tua**:
-Đưa cả **Trận** (hai người, đạn, cơ chế màn đấu) về đúng 6 giây trước. Người chơi vẫn nhớ chuyện vừa bị tua.
+Đưa cả **Trận** (mọi nhân vật, đạn, cơ chế màn đấu) về đúng 6 giây trước. Người chơi vẫn nhớ chuyện vừa bị tua.
 _Tránh dùng_: quay lại, hồi máu
 
 **Dừng thời gian**:
-Cả **Trận** đứng yên, trừ người đã tung chiêu này. Màn đấu cũng có thể tự gây ra, khi đó cả hai người chơi đều đứng yên. Người đang bị dừng mà có cùng chiêu thì tung được để cử động lại.
+Cả **Trận** đứng yên, trừ người đã tung chiêu này. Màn đấu cũng có thể tự gây ra, khi đó mọi nhân vật đều đứng yên. Người đang bị dừng mà có cùng chiêu thì tung được để cử động lại.
 _Tránh dùng_: đóng băng, ngưng đọng
 
 **Dịch chuyển**:

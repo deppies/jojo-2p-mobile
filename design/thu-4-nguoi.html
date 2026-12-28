@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Đo độ mượt: 4 nhân vật</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; touch-action: none; font: 16px/1.45 system-ui, sans-serif; color: #fff; }
+  #game { position: fixed; inset: 0; }
+  #safe { position: fixed; visibility: hidden; padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+  #bang { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; background: #14081fee; text-align: center; overflow: auto; }
+  #bang h1 { margin: 0; font-size: 22px; color: #ffd84a; }
+  #bang p { margin: 0; max-width: 640px; }
+  #bang table { border-collapse: collapse; }
+  #bang td, #bang th { padding: 3px 12px; border-bottom: 1px solid #ffffff33; }
+  button { font: 700 18px system-ui, sans-serif; padding: 10px 28px; border: 0; border-radius: 6px; background: #ffd84a; color: #14081f; }
+  #dong { position: fixed; z-index: 4; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 14px; text-shadow: 0 0 4px #000, 0 0 4px #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="safe"></div>
+<div id="game"></div>
+<div id="dong"></div>
+<div id="bang"></div>
+<script type="module" src="./thu-4-nguoi.js"></script>
+</body>
+</html>

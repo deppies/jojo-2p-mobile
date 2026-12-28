@@ -8,6 +8,7 @@ Tách từ CLAUDE.md 2026-12-27. Có luật mới thuộc loại việc này th�
   Người chơi tự chọn map, có ô RANDOM; Settings có nút tắt cơ chế. Số liệu map đặt tạm, người dùng chơi thử rồi chỉnh.
   - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), Bohemian Rhapsody (đã làm), Cairo Bridge, cầu trên sông Nile (đã làm, chờ chơi thử), Philadelphia Seaside (đã làm, chờ chơi thử), Dio's Castle (đã làm, chờ chơi thử), Air Supplena Island (đã làm, chờ chơi thử): ý tưởng từng map ở design/chi-tiet/map.md.
 - Chiêu tối thượng cho cả 6 người, làm sau cùng: điều kiện và số lần dùng riêng từng nhân vật, NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất. Ringo tua thời gian không trả lại lượt đã dùng.
+- Chế độ TEAM BATTLE (2 đấu 2, 1 đấu 2; người dùng thêm 2026-12-28): design/chi-tiet/team-battle.md.
 - Một trận một hiệp. Chiêu đặc biệt chọn bằng nút đổi chiêu (không còn bốc ngẫu nhiên).
 - Âm thanh: mọi tiếng cắt từ file người dùng đưa (đổi 2026-12-25, không tự tạo bằng mã nữa), dùng cả web lẫn Android.
 - Có bản cài Android, chạy mượt trên máy tầm trung. Chơi offline trên web: để sau 1.0.
