@@ -17,7 +17,7 @@ import { slug } from './trello.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'design/trello');
 const URL = (process.env.GAME_URL || 'http://localhost:5173').replace(/\/$/, '');
-const NAMES = { westwood: 'Viviano Westwood', sale: 'Sale', ringo: 'Ringo Roadagain', jotaro: 'Jotaro Kujo', dio: 'DIO', josuke: 'Josuke Higashikata', giorno: 'Giorno Giovanna', okuyasu: 'Okuyasu Nijimura' };
+const NAMES = { westwood: 'Viviano Westwood', sale: 'Sale', ringo: 'Ringo Roadagain', jotaro: 'Jotaro Kujo', dio: 'DIO', josuke: 'Josuke Higashikata', giorno: 'Giorno Giovanna', okuyasu: 'Okuyasu Nijimura', pucci: 'Enrico Pucci' };
 const MAPS = { classic: 'CLASSIC', canaveral: 'CAPE CANAVERAL', superfly: 'SUPER FLY', colosseum: 'COLOSSEUM', bohemian: 'BOHEMIAN RHAPSODY', cairo: 'CAIRO BRIDGE', philadelphia: 'PHILADELPHIA SEASIDE', castle: "DIO'S CASTLE", supplena: 'AIR SUPPLENA ISLAND' };
 
 // Kịch bản: [nhân vật, tên chiêu, đối thủ, khoảng cách, số giây quay, việc người dùng làm, việc đối thủ làm, bắt đầu quay từ giây, số khung đứng yên trước đó]

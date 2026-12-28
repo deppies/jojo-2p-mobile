@@ -66,7 +66,7 @@ function stepPerch(f, now, busy, input) {
   const o = f.opponent;
   const was = f.perch;
   f.perch = false;
-  if (!o || busy || now < f.perchOff || o.heldBy || o.perch || riding(o) || isFlying(o)) return void leave(f, was, now);
+  if (!o || o.lay !== f.lay || busy || now < f.perchOff || o.heldBy || o.perch || riding(o) || isFlying(o)) return void leave(f, was, now);
   const T = f.torso;
   const top = headTop(o);
   const feet = Math.max(f.foot(f.lLegL).y, f.foot(f.lLegR).y);

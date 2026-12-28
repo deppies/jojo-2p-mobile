@@ -2,7 +2,7 @@
 
 <!-- File này do tools/sound-list.js tự viết, đừng sửa tay: chạy lại là mất. -->
 
-**Đã có tiếng: 170/252** (nhóm nên thêm trước: 7/13)
+**Đã có tiếng: 253/340** (nhóm nên thêm trước: 7/13)
 
 - ✅ **Đã có**: có file thật trong `src/audio/files/`, game đang dùng file đó.
 - ♻️ **Dùng lại**: chưa có file riêng, đang mượn file của tiếng khác; bỏ file riêng vào là tự thay.
@@ -90,7 +90,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ♻️ Dùng lại punch_swing | `flurry_swing.mp3` | mỗi cú đấm liên hoàn đấm gió | 0,2 giây |
 | ♻️ Dùng lại hit_heavy | `punch_ground.mp3` | nắm đấm Stand chạm đất, tường | 1,4 giây |
 
-## Tiếng hô (13/21)
+## Tiếng hô (27/37)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -115,6 +115,22 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `oku_rush_hit.mp3` | Hand Rush: loạt đấm trúng | 2,2 giây |
 | ⬜ Chưa có | `oku.mp3` | Okuyasu hét: mỗi cú trong Hand Rush | 0,19 giây |
 | ⬜ Chưa có | `oku_big.mp3` | Okuyasu hét to: cú đấm nặng, cú cuối của Hand Rush | 0,9 giây |
+| ✅ Đã có | `uosha_punch.mp3` | Disc Punch: Pucci hô lúc lấy đà | 0,82 giây |
+| ✅ Đã có | `uosha_punch_hit.mp3` | Disc Punch trúng, cú cuối của Uoshaa Rush trúng | 1,22 giây |
+| ✅ Đã có | `uosha_rush.mp3` | Uoshaa Rush: hô kèm loạt đấm | 1,73 giây |
+| ✅ Đã có | `uosha_rush_hit.mp3` | Uoshaa Rush: loạt đấm trúng | 2 giây |
+| ⬜ Chưa có | `usha.mp3` | USHA: mỗi cú trong Ushaa Rush | 0,19 giây |
+| ⬜ Chưa có | `usha_big.mp3` | USHAAA!: cú cuối của Ushaa Rush | 0,9 giây |
+| ✅ Đã có | `usha_punch.mp3` | Inversion Punch: C-MOON hô lúc lấy đà | 0,43 giây |
+| ✅ Đã có | `usha_punch2.mp3` | Inversion Punch: C-MOON hô lúc lấy đà | 0,75 giây |
+| ✅ Đã có | `usha_punch_hit.mp3` | Inversion Punch trúng, cú cuối của Ushaa Rush trúng | 0,37 giây |
+| ✅ Đã có | `usha_punch_hit2.mp3` | Inversion Punch trúng | 0,76 giây |
+| ✅ Đã có | `usha_punch_hit3.mp3` | Inversion Punch trúng | 0,72 giây |
+| ✅ Đã có | `usha_punch_hit4.mp3` | Inversion Punch trúng | 0,42 giây |
+| ✅ Đã có | `usha_rush.mp3` | Ushaa Rush: hô kèm loạt đấm | 1,12 giây |
+| ✅ Đã có | `usha_rush_hit.mp3` | Ushaa Rush: loạt đấm trúng | 1,93 giây |
+| ✅ Đã có | `usha_rush_hit2.mp3` | Ushaa Rush: loạt đấm trúng | 1,8 giây |
+| ✅ Đã có | `usha_rush_hit3.mp3` | Ushaa Rush: loạt đấm trúng | 1,98 giây |
 
 ## Sale (14/15)
 
@@ -287,6 +303,83 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `hand_kick.mp3` | Stomp Rush: The Hand vung chân đá | 0,5 giây |
 | ♻️ Dùng lại donut_hit | `limb_lost.mp3` | bị xoá mất một tay hay một chân | 0,9 giây |
 | ♻️ Dùng lại restore_quick | `limb_back.mp3` | tay, chân mọc lại (Self Heal) | 0,9 giây |
+
+## Pucci (69/72)
+
+| Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
+|---|---|---|---|
+| ✅ Đã có | `pose_pucci.mp3` | Whitesnake hiện ra, Pucci nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 3,86 giây |
+| ✅ Đã có | `stand_out_pucci.mp3` | Whitesnake hiện ra (C-MOON: stand_out_cmoon) | 0,66 giây |
+| ✅ Đã có | `ws_call.mp3` | gọi Whitesnake: lúc bật lái Stand từ xa | 0,97 giây |
+| ✅ Đã có | `disc_pop.mp3` | đĩa lòi ra khỏi đầu | 2,15 giây |
+| ✅ Đã có | `disc_pop2.mp3` | đĩa lòi ra khỏi đầu | 0,87 giây |
+| ✅ Đã có | `disc_pop3.mp3` | đĩa lòi ra khỏi đầu | 1,35 giây |
+| ✅ Đã có | `disc_back.mp3` | đĩa trở lại đầu, tiếng rè: tự trượt vào hay nhặt lại | 2,08 giây |
+| ✅ Đã có | `disc_back2.mp3` | đĩa trở lại đầu, tiếng rè: tự trượt vào hay nhặt lại | 3,15 giây |
+| ✅ Đã có | `disc_back3.mp3` | đĩa trở lại đầu, tiếng rè: tự trượt vào hay nhặt lại | 1,55 giây |
+| ✅ Đã có | `steal_line.mp3` | Disc Steal: nói lúc lấy đà | 1,24 giây |
+| ✅ Đã có | `disc_grab.mp3` | Disc Steal: tay vừa tóm được đối thủ | 0,42 giây |
+| ✅ Đã có | `disc_take.mp3` | Disc Steal: giật đĩa ra | 1,4 giây |
+| ✅ Đã có | `ws_chop.mp3` | Disc Steal lúc chưa có đĩa: Whitesnake chặt xuống | 0,8 giây |
+| ✅ Đã có | `ws_chop2.mp3` | Disc Steal lúc chưa có đĩa: Whitesnake chặt xuống | 0,58 giây |
+| ✅ Đã có | `ws_chop3.mp3` | Disc Steal lúc chưa có đĩa: Whitesnake chặt xuống | 1,15 giây |
+| ✅ Đã có | `ws_chop4.mp3` | Disc Steal lúc chưa có đĩa: Whitesnake chặt xuống | 0,62 giây |
+| ✅ Đã có | `throw_line.mp3` | Disc Throw: nói lúc ném | 1,46 giây |
+| ✅ Đã có | `disc_throw.mp3` | Disc Throw: đĩa bay | 1,37 giây |
+| ✅ Đã có | `disc_drop.mp3` | đĩa rơi xuống đất | 0,82 giây |
+| ⬜ Chưa có | `disc_doom.mp3` | mất cả hai đĩa: mỗi giây đếm ngược | 0,5 giây |
+| ✅ Đã có | `illusion.mp3` | Melting Illusion: dang tay chờ, chạy theo chiêu | 2,87 giây |
+| ✅ Đã có | `melt.mp3` | Melting Illusion bị đánh trúng, ảo ảnh tan | 1,25 giây |
+| ✅ Đã có | `illusion_line.mp3` | Whitesnake nói lúc ảo ảnh tan, hiện ra sau lưng | 2,37 giây |
+| ✅ Đã có | `pierce_line.mp3` | Heart Pierce: nói lúc lấy đà | 0,9 giây |
+| ✅ Đã có | `pierce_hit.mp3` | Heart Pierce: tay xuyên qua người | 1,1 giây |
+| ✅ Đã có | `pierce_hit2.mp3` | Heart Pierce: tay xuyên qua người | 1,4 giây |
+| ⬜ Chưa có | `pierce_out.mp3` | Heart Pierce: từ từ rút tay ra | 0,75 giây |
+| ✅ Đã có | `pistol_line.mp3` | Pistol: nói lúc giơ súng | 2,2 giây |
+| ♻️ Dùng lại gun_fan | `pistol_shot.mp3` | Pistol: mỗi phát súng | 0,8 giây |
+| ⬜ Chưa có | `baby.mp3` | Fourteen Words: ôm Green Baby lên | 1 giây |
+| ✅ Đã có | `word_1.mp3` | Fourteen Words: Pucci đọc từ thứ 1, thôi đọc thì tắt theo | 1,13 giây |
+| ✅ Đã có | `word_2.mp3` | Fourteen Words: Pucci đọc từ thứ 2, thôi đọc thì tắt theo | 0,89 giây |
+| ✅ Đã có | `word_3.mp3` | Fourteen Words: Pucci đọc từ thứ 3, thôi đọc thì tắt theo | 1,15 giây |
+| ✅ Đã có | `word_4.mp3` | Fourteen Words: Pucci đọc từ thứ 4, thôi đọc thì tắt theo | 1,29 giây |
+| ✅ Đã có | `word_5.mp3` | Fourteen Words: Pucci đọc từ thứ 5, thôi đọc thì tắt theo | 0,84 giây |
+| ✅ Đã có | `word_6.mp3` | Fourteen Words: Pucci đọc từ thứ 6, thôi đọc thì tắt theo | 1,4 giây |
+| ✅ Đã có | `word_7.mp3` | Fourteen Words: Pucci đọc từ thứ 7, thôi đọc thì tắt theo | 0,89 giây |
+| ✅ Đã có | `word_8.mp3` | Fourteen Words: Pucci đọc từ thứ 8, thôi đọc thì tắt theo | 0,77 giây |
+| ✅ Đã có | `word_9.mp3` | Fourteen Words: Pucci đọc từ thứ 9, thôi đọc thì tắt theo | 0,68 giây |
+| ✅ Đã có | `word_10.mp3` | Fourteen Words: Pucci đọc từ thứ 10, thôi đọc thì tắt theo | 0,62 giây |
+| ✅ Đã có | `word_11.mp3` | Fourteen Words: Pucci đọc từ thứ 11, thôi đọc thì tắt theo | 0,76 giây |
+| ✅ Đã có | `word_12.mp3` | Fourteen Words: Pucci đọc từ thứ 12, thôi đọc thì tắt theo | 0,89 giây |
+| ✅ Đã có | `word_13.mp3` | Fourteen Words: Pucci đọc từ thứ 13, thôi đọc thì tắt theo | 0,76 giây |
+| ✅ Đã có | `word_14.mp3` | Fourteen Words: Pucci đọc từ thứ 14, thôi đọc thì tắt theo | 1,53 giây |
+| ✅ Đã có | `merge.mp3` | Green Baby nhập vào tay Pucci | 1,76 giây |
+| ✅ Đã có | `evolve.mp3` | tiến hoá xong, C-MOON hiện ra | 4,37 giây |
+| ✅ Đã có | `remote_on.mp3` | C-MOON: bật lái Stand từ xa | 0,61 giây |
+| ✅ Đã có | `moon_call.mp3` | gọi C-MOON!: lúc tiến hoá xong, lúc bật lái từ xa | 0,9 giây |
+| ✅ Đã có | `moon_out.mp3` | C-MOON hiện ra lần đầu, sau tiếng gọi | 2,8 giây |
+| ✅ Đã có | `stand_out_cmoon.mp3` | C-MOON hiện ra mỗi khi ra đòn | 0,67 giây |
+| ✅ Đã có | `pose_cmoon.mp3` | C-MOON nói lúc tạo dáng; thôi tạo dáng thì tắt theo | 4,11 giây |
+| ✅ Đã có | `cmoon_walk.mp3` | C-MOON đi, chạy lúc đang bị lái (lặp) | 2,24 giây |
+| ✅ Đã có | `usha_swing.mp3` | Inversion Punch: vung tay | 1,06 giây |
+| ✅ Đã có | `zero_line.mp3` | Zero Gravity: C-MOON kêu lúc vào dáng chờ | 0,49 giây |
+| ✅ Đã có | `rock_line.mp3` | Rock Launch: C-MOON kêu lúc giơ hai tay | 1,26 giây |
+| ✅ Đã có | `invert.mp3` | C-MOON: chỗ trúng lộn từ trong ra ngoài | 2,15 giây |
+| ✅ Đã có | `invert2.mp3` | C-MOON: chỗ trúng lộn từ trong ra ngoài | 2,59 giây |
+| ✅ Đã có | `invert3.mp3` | Ushaa Rush: lát sau các chỗ trúng lộn từ trong ra ngoài | 0,65 giây |
+| ✅ Đã có | `invert_back.mp3` | C-MOON: chỗ lộn ngược trở lại như cũ | 0,83 giây |
+| ✅ Đã có | `invert_back2.mp3` | C-MOON: chỗ lộn ngược trở lại như cũ | 0,38 giây |
+| ♻️ Dùng lại usha_punch_hit3 | `soil_punch.mp3` | C-MOON đấm xuống đất, đặt bẫy | 0,72 giây |
+| ✅ Đã có | `soil_warp.mp3` | mặt đất đang bị lộn ngược, tới lúc lật thì hết | 2,81 giây |
+| ✅ Đã có | `soil_flip.mp3` | mặt đất lật lên | 0,72 giây |
+| ✅ Đã có | `trap_close.mp3` | đất kẹp chặt chân đối thủ | 0,9 giây |
+| ✅ Đã có | `zero_hit.mp3` | Zero Gravity: đòn bị chặn | 0,76 giây |
+| ✅ Đã có | `zero_hit2.mp3` | Zero Gravity: đòn bị chặn | 0,9 giây |
+| ✅ Đã có | `float_air.mp3` | người bị lơ lửng (lặp) | 6,25 giây |
+| ✅ Đã có | `self_invert.mp3` | Self Inversion: thân lõm vào trong | 1,05 giây |
+| ✅ Đã có | `self_back.mp3` | Self Inversion: thân trở lại như cũ | 0,9 giây |
+| ✅ Đã có | `rock_slam.mp3` | Rock Launch: hai nắm đấm giáng xuống đất | 1,58 giây |
+| ✅ Đã có | `rock_fly.mp3` | Rock Launch: các mảnh đất bay đi | 1,15 giây |
+| ✅ Đã có | `rock_fly2.mp3` | Rock Launch: các mảnh đất bay đi | 0,62 giây |
 
 ## Thời gian (2/3)
 

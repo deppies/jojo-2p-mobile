@@ -35,7 +35,8 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/footing.js | chỗ đặt chân ngoài đất và bục: đứng trên đầu người khác (`f.perch`), ở mép (`f.edge`), gỡ người mắc kẹt (`f.propped`) | `stepFooting`, `footTop` (Fighter.groundAt hỏi), `dropOff` |
 | src/erased.js | tính hình hố và các mẩu bục còn lại từ `marks` | `digGround`, `pitDepth`, `piecesOf`, `heightOn` |
 | src/timestop.js | dừng thời gian: `scene.stop`, người bị dừng `f.halted`, đòn dồn `f.stash`; màu lạnh, sóng đảo màu, vệt khí | `stepStop` (đầu mỗi khung), `begin`, `halt`/`release`, `haltedInput`, `stashHit` (applyHit gọi), `burstStash`, `clearStop`, `drawStop` (thay phần vẽ thường của `drawAll`), `drawWave`, `paintAir`, `coldPipe`; mốc giờ của người bị dừng: `Fighter.delay` |
-| src/splitview.js | chia đôi màn hình ở Cape Canaveral lúc map dựng đứng (`placeCameras`, GameScene.updateCamera gọi), `viewBox`, `eyeOn` |
+| src/gravity.js | trọng lực lấy Pucci làm tâm, mọi map: `f.lay`, `inFrame`/`inOwn`/`eachFrame`/`drawIn` (chạy, vẽ trong khung của người đứng ngang), `stepGravity` (ai rơi về đâu), `cornerAhead`, `stepRound` (Pucci bước qua góc), `sideTerrain` (mặt bên, mặt dưới đồ vật), `flipInput` (joystick lúc ngược đầu); Stand lái từ xa dùng chung `cornerAhead`; số: `gravity` trong TUNE của pucci.js |
+| src/splitview.js | chia đôi màn hình lúc C-MOON làm hai người rơi xa nhau, mọi map (`placeCameras`, GameScene.updateCamera gọi), `viewBox`, `eyeOn`; đang lái Stand thì nửa của Pucci nhìn theo Stand (`spot`) |
 | src/gait.js | bước chân lúc đi, chạy, dừng; dáng từng người ở khối `GAIT` trong moves/<tên>.js | `stepGait` (nhịp bước), `gaitLegs`, `gaitBody`, `gaitArm`; gọi trong `Fighter.update` |
 | src/reach.js | `showReach`: vẽ hình đo tầm cho nút Tầm đánh; `strike`: báo hình rồi xét một ống tròn (tay, chân, vệt) chạm thân hay Stand đối thủ, mọi đòn cận chiến dùng | thân bị đánh trúng: `Fighter.bodyShape`, `bodyTouch`, `standTouch` |
 | src/characters.js | danh sách nhân vật ở màn chọn | – |
@@ -48,7 +49,7 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/audio/bank.js | danh sách mọi tiếng (`BANK`: `v` độ to, `d` nên dài bao lâu, `duck` đè tiếng khác xuống, `loop` kéo dài, `vi` tả tiếng); tiếng thật là file cùng tên trong src/audio/files/, chưa có thì im. Nghe thử: design/nghe-tieng.html | – |
 | src/audio/engine.js | nạp file trong src/audio/files/ lúc mở game rồi phát; mở tiếng sau cú chạm đầu; nâng trầm, nén, gọt đỉnh | `play`, `hold` (tiếng kéo dài, gọi mỗi khung), `track` (bản thu dài chạy theo chiêu), `isReal` (có file chưa), `setVolume`, `setQuiet`, `initAudio` |
 | src/audio/music.js | nhạc nền: bốc bài trong music/menu/ hay music/battle/, nhỏ dần lúc đổi bài, ngưng lúc tạm dừng và dừng thời gian; main.js gọi mỗi khung | `initMusic`, `stepMusic`, `nextSong`, `setMusicVolume` |
-| src/audio/sfx.js | gọi tiếng trong trận, tự nghiêng trái phải theo chỗ xảy ra | `sfx(scene, tên, x)`, `drone` |
+| src/audio/sfx.js | gọi tiếng trong trận, tự nghiêng trái phải theo chỗ xảy ra | `sfx(scene, tên, x)`, `sfxTurn` (nhiều bản thay phiên: tên, tên2, tên3...), `drone` |
 | src/audio/watch.js | tiếng theo trạng thái: so với khung trước (bước chân, nhảy, vung đòn, rút súng, nạp đạn, gõ, ghim, Stand hiện, tiếng nền map...) | `look` (ghi gì), `hear` (đổi thì kêu), `hearShots` (vật bay), `stepSounds` |
 | design/chinh-so.html + .js, tools/tune-server.js | trang chỉnh số | xem mục Trang chỉnh số bên dưới |
 | design/xem-ket-qua.js | COM VS COM: tính thẳng tới kết quả, bỏ vẽ và tiếng (chỉ có ở trang chỉnh số, game chính không có) | `startSkip`, gọi từ nút Instant result, Skip to result trong chinh-so.js |
@@ -152,7 +153,25 @@ Trạng thái nằm trong `f.gio` (frog, root, soul, press, want, healed), thờ
 | Stomp Rush (`attack.phase`: punch, chase, go, stomp, kick, back) | `stomp` | `startStomp`, `stepStomp`, `finishStomp`; đòn nhẹ không cắt được `okuFirm` |
 | Chung | – | `okuOut`, `okuBase` (chỗ The Hand đứng), `okuWalk`, `poseOku`, `okuStance`, `okuHand`, vệt quẹt `drawScrape` |
 | Máy | – | khối `ai`: `okuPlan`, `okuRescue` (rơi vực), `hold` (lúc nào dùng Teleport) |
-| Map | – | `okuFist`: Super Fly, Love Train coi Erase như cú đấm dài, Erase Rush như đấm liên hoàn; Cape Canaveral xoay thì ngắt Stomp Rush; hố, bục bị cắt `showHoles` (stages/index.js) |
+| Map | – | `okuFist`: Super Fly, Love Train coi Erase như cú đấm dài, Erase Rush như đấm liên hoàn; trọng lực C-MOON đổi chiều thì ngắt Stomp Rush; hố, bục bị cắt `showHoles` (stages/index.js) |
+
+### Pucci — src/moves/pucci.js, src/discs.js
+Hai khai báo cùng id `pucci`: `whitesnake` (mặc định) và `cMoon`; đủ 14 từ thì `evolve` đổi `f.char` (nằm trong STATE của Fighter nên tua được). Đòn đang ra: `attack.puc`. GameScene.checkStandHits gọi `stepPucciMove`.
+src/discs.js lo phần xảy ra lên BẤT KỲ ai (`f.puc`, dữ liệu thuần, `stepDiscs` mỗi khung): đĩa lòi, đĩa rơi và nhặt lại, chiêu nào còn dùng được khi mất đĩa (`slotOpen`, bảng `BARE`), chết vì mất hai đĩa, acid, lộn ngược, lơ lửng, đất kẹp, phím bị khoá, máy đi nhặt đĩa (`discInput`), hình (`drawVictim`).
+| Chiêu | TUNE | Mã |
+|---|---|---|
+| Disc Punch, Inversion Punch (thường) | `basic`, `invert` | cú đấm chung, hiệu ứng ở `basicHit` (`onDisc`, `onInvert`); đấm đất `punchSoil`, đất lật trong `stepPucci`, hình `slabs`, `soilHole` (src/discs.js) |
+| Uoshaa Rush, Ushaa Rush | `rush`, `usha` | src/flurry.js |
+| Disc Steal, Heart Pierce | `steal`, `pierce` | `startReach`, `stepReach` (vươn tới, giữ, giật, chặt hay rút), `rip`, `chop`, `pullOut`; chỗ Stand `pucciBase`, tay `pucciFist`; xuyên người `piercing` (vẽ Stand sau đối thủ) |
+| Disc Throw | `steal` | `startThrow`, `throwDiscs` |
+| Melting Illusion, Zero Gravity | `lure`, `zero` | `startWait`, phản đòn `pucciGuard` (GameScene.applyHit), `melt` (đang lái mà trúng Stand thì tan hình Stand, `puc.out = null`), `floatUp`; Zero Gravity: `warding` (checkStandHits), nắm đấm dừng ở `atk.ward` (Fighter.standPunch), lớp chắn `drawWard`, gạch đá `drawRubble` |
+| Fourteen Words | `words` | `startWords`, `stepWords`, `stopWords`, `evolve` |
+| Pistol, Rock Launch | `pistol`, `rocks` | `stepGun`, `slamRocks` (vật bay kind `rock`, `wait`: còn bật lên bao lâu) |
+| Self Inversion | `self` | `invertSelf` (gọi từ `pucciInput`, trước mọi thứ khoá phím); C-MOON đứng sau: `posing`; aura nửa dưới: `pucciAura` |
+| Bare Fist của mọi người | `bare` | Fighter.useBasic |
+| Lái Stand từ xa | `remote` | `pucciSwitch` (nút đổi chiêu), `stepOut` (`walkOut` đi nhảy, `flyOut` bay, `roundOut` qua góc, `faceNear` bám mặt nào), `stickOn` (đổi hướng joystick), đi bộ `walkPose`; Fighter.standBase lấy chỗ từ `f.puc.out`; hướng Stand ở `puc.out.face`: lúc đang lái, gán `f.face` là quay Stand (setter trong Fighter), muốn quay Pucci thì gán `f._face` |
+Ushaa Rush: trúng cú nào `pucciHurt` ghi vào `f.puc.pox`, `stepPox` (discs.js) chờ rồi trừ máu. Điểm lõm lộn ngược: `sinkUnder`, `sinkOver` kéo chính hình người đang vẽ vào điểm (`pinch` ở src/gfxmesh.js); vết trên thân chèn ngay trước cánh tay trước nhờ `p.onArm` (src/sticknodes.js) nên không che tay; `drawSink` vẽ nếp gấp và thịt trôi vào lỗ (màu khuất của áo ở `FOLDS`, nhân vật mới thì thêm một dòng). Heart Pierce: lỗ thủng `drawHoles`, ngã từ từ `slump`. Rock Launch giáng xuống đất: `slamBase`.
+Tư thế: bảng góc `S` (Stand), `userPose` (Pucci), `standKeys`, `posePucci`. Trọng lực lúc có C-MOON: src/gravity.js.
 
 ### Ringo — src/moves/ringo.js
 Trạng thái chính là `f.gunMode` (quick, fan, duel, whiff, answer, eye), `f.ammo`, `f.reloadAt`.
@@ -174,7 +193,7 @@ Trạng thái chính là `f.gunMode` (quick, fan, duel, whiff, answer, eye), `f.
 |---|---|---|
 | danh sách, bộ chạy | src/stages/index.js (`STAGES`, `StageRunner`) | src/terrain.js (sàn, bục, vực) |
 | CLASSIC | stages/classic.js | – |
-| CAPE CANAVERAL | stages/canaveral.js | stages/cmoon.js (map hộp xoay: `turnFighter`, `turnProjectile`, `turnWorld`) |
+| CAPE CANAVERAL | stages/canaveral.js | stages/cmoon.js (Pucci của map bật tắt C-MOON: `moonAt`), luật rơi: src/gravity.js |
 | SUPER FLY | stages/superfly.js | stages/towerman.js (Toyohiro, hoá thép: src/steel.js), stages/towerecho.js (cột dội đòn: `catchShots`, `catchBlows`, `tipOf`, bảng `ARM`) |
 | COLOSSEUM | stages/colosseum.js | stages/requiem.js (Chariot Requiem), stages/timeerase.js (cảnh xoá thời gian, src/timeskip.js) |
 | BOHEMIAN RHAPSODY | stages/bohemian.js | stages/fables.js (`strikes`, `struck`, `aimHit`, sói), stages/fabledraw.js (dáng), stages/parade.js (người đi nền) |
@@ -228,7 +247,7 @@ tools/quay-chieu.mjs: `CLIPS` là kịch bản từng chiêu, `record` chạy tr
 4. Máy: khối `ai` ở cuối file nhân vật, KHÔNG sửa ComAI.js. Chiêu mới nguy hiểm với người khác thì khai thêm ở `danger`, `attack`, `casting`... trong chính khối đó (nghĩa từng mục: đầu src/aisense.js). Máy phải tự đưa `out.aim` (game không tự nhắm).
 5. Super Fly: stages/towerecho.js (`catchShots` chép trường trong `COPY`; đòn tay mới thêm vào `ARM` và `tipOf`).
 6. Bohemian Rhapsody: `strikes()` trong stages/fables.js (đòn tay kiểu mới), `aimHit` (tầm của máy).
-7. Vật nằm trên map hay nhớ toạ độ: thêm vào phần xoay của stages/cmoon.js.
+7. Vật nằm trên map hay nhớ toạ độ: làm theo mục Trọng lực C-MOON trong design/chi-tiet/map.md (`turnMan` trong src/gravity.js).
 8. Tài liệu: design/bo-chieu.md, design/chi-tiet/<tên>.md, design/huong-dan.md (cách chơi, bảng nhân vật).
 9. Tiếng: thêm vào `BANK` (src/audio/bank.js); chưa có đoạn riêng thì khai `use: '<tiếng khác>'` (thêm `rate` để đổi cao độ) để dùng lại, không bao giờ trỏ vào tiếng có giọng; việc xảy ra đúng một chỗ (nổ, vỡ, trúng) thì gọi `sfx` ngay tại đó, việc suy ra được từ trạng thái (lấy đà, vung đòn, kéo dài) thì thêm vào src/audio/watch.js. Lúc trúng đòn `applyHit` và `hazard` đã tự kêu. Nhân vật có tiếng hô: đặt `voice` trong `strike`, thêm tiếng <voice> và <voice>_big. Có tiếng thật theo đòn thì thêm `<voice>_punch`, `<voice>_rush` (giọng hô, có `lead`) và bản `_hit` (tiếng va chạm khi trúng), đều `fileOnly`; `cry` và `hear` trong watch.js phát. Tiếng riêng của một nhân vật: `<tên tiếng>_<id>`.
 10. GIF trên thẻ Trello: thêm một dòng vào `CLIPS` (tools/quay-chieu.mjs), quay sau khi đã lên web.

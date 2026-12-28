@@ -27,7 +27,7 @@ Trong trận, hình được chia tam giác sẵn và đẩy thẳng vào card �
 Stand vẽ cùng phong cách, cỡ ngang người dùng (không to hơn nhiều). Dấu tam giác màu trên đầu cho biết người chơi XANH/ĐỎ.
 
 ## Đã có hình, chưa có chiêu
-- Đã có hình (src/figures/stick/), CHƯA có chiêu nên chưa vào màn chọn: Pucci + Whitesnake, C-MOON, Made in Heaven (đĩa, thánh giá, xương DIO), Jonathan (kiếm Luck & Pluck),
+- Đã có hình (src/figures/stick/), CHƯA có chiêu nên chưa vào màn chọn: Made in Heaven của Pucci (kèm thánh giá, xương DIO), Jonathan (kiếm Luck & Pluck),
   Dio Phần 1 (mặt nạ đá, mặt nạ bật gai, dao găm, đầu trong lọ), Johngalli A. + Manhattan Transfer (súng giấu trong gậy, súng lục giảm thanh, đầu đạn, vỏ đạn).
   Hình cũ đã xoá, phải vẽ mới từ đầu: Death 13 (lưỡi hái, Mannish Boy, bọ cạp), Weather Report + Stand (mây, sét, ếch độc, cầu vồng, ốc sên),
   DIO không áo, dao, xe lu. Chữ hay mắt răng chỉ giữ ở mặt nạ, mặt Stand không phải mặt người và mặt hề của Death 13.

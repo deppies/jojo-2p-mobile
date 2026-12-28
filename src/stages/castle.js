@@ -923,6 +923,7 @@ export const castle = {
   far,
   near,
   above: { top: -1010, bottom: -186, paint: above },
+  ceil: -150, // trần phòng: ai rơi lên trời vì C-MOON thì đứng ngược ở đây
   below: { top: 880, bottom: 1780, paint: below },
   ambient,
   gimmick: castleout,

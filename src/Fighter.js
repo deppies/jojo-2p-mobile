@@ -7,6 +7,7 @@ import { ITEMS } from './figures/stick/index.js';
 import { drawFur, drawWolf } from './figures/stick/beasts.js';
 import { tinted } from './draw.js';
 import { TUNE as R } from './rules.js';
+import { carryPoint, inFrame } from './gravity.js';
 import { FLIGHT_STATE, FLIGHT_TIMERS, blowAway, glide, hitScreenEdge, isFlying, newFlight, poseFlight, stepFlight } from './flight.js';
 import { GAIT_STATE, GAIT_TIMERS, gaitArm, gaitBody, gaitLegs, newGait, stepGait } from './gait.js';
 import { actingHand, bodyStance, drawSwing, gripSpot, guardToss, newGuard, standLift, struggle, throwBlow, tossOut, westwoodTick, WESTWOOD_STATE, WESTWOOD_TIMERS } from './moves/westwood.js';
@@ -21,6 +22,8 @@ import { bodyShape, flames } from './aura.js';
 import { calmGiorno, driveSoul, giornoHand, giornoOut, giornoStance, giornoTick, holdFirst, loadGiorno, newGiorno, poseGiorno, saveGiorno, soulOut } from './moves/giorno.js';
 import { clearJosuke, drawPound, jailHurt, jailed, josukeHand, josukeStance, josukeTick, loadJosuke, newJosuke, poseJosuke, ride, riding, saveJosuke } from './moves/josuke.js';
 import { erasing, okuBase, okuFirm, okuFist, okuHand, okuOut, okuStance, okuWalk, drawScrape, poseOku, steerOku } from './moves/okuyasu.js';
+import { bareFist, discInput, loadPuc, newPuc, onlyHold, savePuc, sinkOver, sinkUnder, slump, standless, swapPuc } from './discs.js';
+import { TUNE as PUCCI, basicHit, digDash, digTo, drawHeld, drawInverted, drawPucciHand, outOf, sideOn, piercing, posePucci, pucciArm, pucciAura, pucciBase, pucciFist, pucciGlow, pucciInput, pucciOut, pucciStance, pucciSwitch, steerPucci } from './moves/pucci.js';
 import { FOOT_STATE, FOOT_TIMERS, dropOff, footTop, newFooting, stepFooting } from './footing.js';
 import { LIMB_STATE, LIMB_TIMERS, armLeft, armPower, canBasic, canSpecial, crawling, legSpeed, lieDown, limbHand, limbStance, lostPose, newLimbs, prone, proneGrounded } from './limbs.js';
 import { RINGO_STATE, RINGO_TIMERS, answerHit, canShoot, cockTilt, drawTimes, dropGun, dryFire, gunWalk, loaded, newGun, quickDraw, reloadDir, ringoPose, ringoTick, standsFirm } from './moves/ringo.js';
@@ -41,7 +44,7 @@ const LOWER_LEG = 36;
 const LIMBS = ['uArmL', 'lArmL', 'uArmR', 'lArmR', 'uLegL', 'lLegL', 'uLegR', 'lLegR'];
 
 // Trạng thái được lưu lại để Mandom tua ngược thời gian
-const STATE = ['hp', 'face', 'slot', 'nextArm', 'storedKnock', 'frozenColor', 'aimDir', 'gripTarget', 'heldBy', 'frozenHits', 'look', 'lightHits', 'runDir', 'climbTop', 'climbDir', 'duckK', 'acting', ...GAIT_STATE, ...FLIGHT_STATE, ...RINGO_STATE, ...WESTWOOD_STATE, ...HOLD_STATE, ...LIMB_STATE, ...FOOT_STATE, ...POSE_STATE];
+const STATE = ['lay', 'stands', 'char', 'hp', 'face', '_face', 'slot', 'nextArm', 'storedKnock', 'frozenColor', 'aimDir', 'gripTarget', 'heldBy', 'frozenHits', 'look', 'lightHits', 'runDir', 'climbTop', 'climbDir', 'duckK', 'acting', ...GAIT_STATE, ...FLIGHT_STATE, ...RINGO_STATE, ...WESTWOOD_STATE, ...HOLD_STATE, ...LIMB_STATE, ...FOOT_STATE, ...POSE_STATE];
 const TIMERS = ['busyUntil', 'standUntil', 'cooldownUntil', 'stunUntil', 'flashUntil', 'frozenUntil', 'rootUntil', 'windUntil', 'gunUntil', 'heldUntil', 'iframeUntil', 'staggerUntil', 'hushUntil', 'dazeUntil', 'lightUntil', 'jumpAt', 'basicReadyAt', 'stuckUntil', 'runSince', 'climbUntil', 'clinchUntil', 'drawAt', 'recoilAt', 'throwUntil', 'looseUntil', 'slamFrom', 'slamUntil', ...GAIT_TIMERS, ...FLIGHT_TIMERS, ...RINGO_TIMERS, ...WESTWOOD_TIMERS, ...JOTARO_TIMERS, ...LIMB_TIMERS, ...FOOT_TIMERS, ...POSE_TIMERS];
 
 // Luật chung (máu, chạy nhảy, trúng đòn...) nằm ở src/rules.js (R). Dưới đây chỉ là số để vẽ và đặt chỗ.
@@ -108,13 +111,15 @@ function elbowAt(sh, hand, a, b, side) {
 }
 
 // Cú đấm đơn của Stand cận chiến (đấm thường, Sensory Overload), không phải các chiêu có đường tay riêng
-const plainPunch = (a) => !!a?.melee && !(a.flurry || a.finger || a.inhale || a.judge || a.knives || a.donut || a.jo || a.gio || a.oku);
+const plainPunch = (a) => !!a?.melee && !(a.flurry || a.finger || a.inhale || a.judge || a.knives || a.donut || a.jo || a.gio || a.oku || a.puc);
 
 // Một người que ragdoll: các khúc nối với nhau bằng khớp.
 // "Lò xo" nhẹ kéo các khúc về tư thế đứng. Bị đánh văng thì vẫn giữ dáng (holdShape), chỉ không điều khiển được; hết máu mới tắt lò xo (ngã oặt hẳn).
 export default class Fighter {
   constructor(scene, x, floorY, color, group, face, char) {
     this.scene = scene;
+    this.lay = 0; // lấy mặt nào làm đất: 0 mặt đất, 1 và 3 đứng ngang, 2 đứng ngược đầu (src/gravity.js)
+    this.stands = false; // có đang đứng không, cho mã chạy ở khung toạ độ khác hỏi
     this.char = char;
     this.frozenUntil = 0;
     this.storedKnock = 0;
@@ -189,6 +194,7 @@ export default class Fighter {
     newJotaro(this); // lấy đà dừng thời gian (moves/jotaro.js)
     newJosuke(this); // tường, vết máu, xe máy (moves/josuke.js)
     newGiorno(this); // ếch, rễ, linh hồn của đối thủ (moves/giorno.js)
+    newPuc(this); // đĩa, acid, lộn ngược... do Whitesnake, C-MOON gây ra (discs.js)
     newHold(this); // ô có hai chiêu: bấm hay giữ nút (holdkey.js)
     newGait(this); // bước chân (src/gait.js)
     newFlight(this); // bị đánh bay, dính tường (src/flight.js)
@@ -261,6 +267,7 @@ export default class Fighter {
   // Mặt đất ngay dưới thân (đất hoặc bục)
   get floorY() {
     const p = this.torso.position;
+    if ((this.scene.lay || 0) !== this.lay) return p.y + 105; // nhìn từ khung khác: không có mặt đất nào dưới chân họ
     // Con sói cúi thấp: cộng lại phần hạ người, không thì đi ngang thùng rác, xe... cũng tưởng đang đứng trên đó
     return this.scene.terrain.topUnder(this, p.x, p.y + (this.wolf?.form === 'wolf' ? 32 : 0));
   }
@@ -271,6 +278,7 @@ export default class Fighter {
   }
 
   isGrounded() {
+    if ((this.scene.lay || 0) !== this.lay) return this.stands;
     for (const leg of [this.lLegL, this.lLegR]) {
       const foot = this.foot(leg);
       if (foot.y > this.groundAt(foot, leg.velocity.y) - 8) return true;
@@ -355,7 +363,9 @@ export default class Fighter {
     return this._face;
   }
   set face(v) {
-    if (!this.pins.length) this._face = v;
+    const out = !this.mods?.face && !this.heldBy && outOf(this);
+    if (out && !out.home) out.face = v; // đang lái Stand từ xa: chỉ Stand quay, người dùng giữ nguyên hướng
+    else if (!this.pins.length) this._face = v;
   }
 
   // input: { move: -1/0/1, jump, drop, basic, special, cycle } (jump/basic/special chỉ đúng lúc vừa kích hoạt)
@@ -364,6 +374,8 @@ export default class Fighter {
     stepIdle(this, input, now); // đứng yên đủ lâu thì tạo dáng
     if (this.mods.wolf && input) input = { ...input, basic: false, special: false, aim: null }; // sói chỉ di chuyển, cú cắn do stages/fables.js lo
     this.switchInput(input);
+    input = pucciInput(this, input, now); // Pucci: lộn ngược thân (cả lúc đang bị đánh), lái Stand từ xa, đang đọc 14 từ
+    input = discInput(this, input, now); // đang lơ lửng, bị đất kẹp; máy đi nhặt đĩa
     if (now < this.dazeUntil && input) input = { ...input, move: 0, jump: false, drop: false, duck: false, basic: false, special: !!this.special?.anytime && input.special, aim: null }; // Release của Sale vẫn bấm được (saleTick)
     if (soulOut(this)) input = driveSoul(this, input); // hồn bị Giorno đấm tách ra: xác đứng im, chỉ lái được hồn
     if (jailed(this)) return void this.jailedIdle(); // bị nhốt trong tường của Josuke: chỉ đổi chiêu được
@@ -375,6 +387,7 @@ export default class Fighter {
     steerFlurry(this, now); // đang đấm liên hoàn: xoay theo joystick
     steerInhale(this, now); // đang hít: cũng vậy
     steerKnives(this, now); // giữa hai lượt ném dao: cũng vậy
+    steerPucci(this, now); // Whitesnake đang ngắm súng, sắp đâm: cũng vậy
     steerOku(this, now); // The Hand đang giơ tay sắp quẹt: cũng vậy
     this.passThrough(now);
     input = ringoTick(this, input, now); // súng của Ringo: bắn, chờ, nạp đạn
@@ -500,6 +513,7 @@ export default class Fighter {
     if (stunned) {
       this.gaitK = this.gaitRun = this.gaitStop = 0;
       if (this.mods.sleep === 'wake' && this.hp > 0) this.getUp(this.mods.wake);
+      else if (!limp && this.puc.slump && now < this.downUntil) slump(this); // vừa bị Whitesnake rút tay khỏi người: trượt xuống từ từ
       else if (!limp && now < this.downUntil) lieDown(this); // Stomp Rush của Okuyasu: nằm chịu giẫm
       else if (!limp && this.flyFrom) poseFlight(this, now, grounded);
       else if (!limp) this.holdShape(grounded);
@@ -518,7 +532,7 @@ export default class Fighter {
     else if (this.attack && this.attack.rush) this.spring(this.torso, f * 0.5, 0.3, 0.6); // chúi người lao tới
     else if (this.gripTarget && !this.gripToss) this.spring(this.torso, f * 0.32, 0.3, 0.6); // cúi người ghì xuống (lúc quăng: bodyStance)
     else if (now < this.throwUntil) this.spring(this.torso, f * 0.55, 0.35, 0.6); // gập người quật ra
-    const stance = this.mods.lean === undefined && ((grounded && crawling(this) && limbStance(this, now, !!input?.move)) || bodyStance(this, now) || (grounded && (okuStance(this, now) || flurryStance(this, now, !!input?.move) || dioStance(this, now) || jotaroStance(this, now, !!input?.move) || josukeStance(this, now, !!input?.move) || giornoStance(this, now, !!input?.move) || limbStance(this, now, !!input?.move) || idleStance(this, now)))); // thế thân lúc đá, lúc quăng (Boot Kick, Guard Toss), lúc Kinetic Barrage
+    const stance = this.mods.lean === undefined && ((grounded && crawling(this) && limbStance(this, now, !!input?.move)) || bodyStance(this, now) || pucciStance(this, now, !!input?.move, grounded) || (grounded && (okuStance(this, now) || flurryStance(this, now, !!input?.move) || dioStance(this, now) || jotaroStance(this, now, !!input?.move) || josukeStance(this, now, !!input?.move) || giornoStance(this, now, !!input?.move) || limbStance(this, now, !!input?.move) || idleStance(this, now)))); // thế thân lúc đá, lúc quăng (Boot Kick, Guard Toss), lúc Kinetic Barrage
     const lean = this.mods.lean ?? (stance ? stance.lean : 0); // mods.lean, low, hand { x, y, arm }: map điều khiển người (Bohemian Rhapsody)
     if (lean) this.spring(this.torso, f * lean, stance ? 0.4 : 0.25, stance ? 0.5 : 0.65);
     if (stance?.idle) this.spring(this.head, f * stance.head, 0.25, 0.65);
@@ -561,7 +575,7 @@ export default class Fighter {
 
     // Tay: đang đấm thì duỗi về phía đối thủ; tự đỡ đòn thì hai tay che trước mặt (có Stand cận chiến đỡ thay thì thôi); đang đi thì theo dáng riêng từng người; đứng yên thì buông thõng
     const atk = this.attack;
-    const punching = atk && !atk.melee && !atk.rush && opponent && now < atk.end;
+    const punching = atk && !atk.melee && !atk.rush && !atk.puc && opponent && now < atk.end;
     for (const s of ['L', 'R']) {
       const up = this['uArm' + s];
       const low = this['lArm' + s];
@@ -569,7 +583,7 @@ export default class Fighter {
         this.driveArmTo(up, low, this.actHand(s, now, winding));
         continue;
       }
-      if (idleArm(this, s, now, UPPER_ARM, LOWER_ARM)) continue;
+      if (pucciArm(this, s, now, UPPER_ARM, LOWER_ARM) || idleArm(this, s, now, UPPER_ARM, LOWER_ARM)) continue;
       const act = this.mods.hand?.arm === s ? this.mods.hand : actingHand(this, s, now) || flurryHand(this, s, now) || dioHand(this, s, now) || jotaroHand(this, s, now) || josukeHand(this, s, now) || giornoHand(this, s, now) || okuHand(this, s, now) || limbHand(this, s, now, moving);
       if (act) {
         this.driveArmTo(up, low, act);
@@ -705,10 +719,15 @@ export default class Fighter {
   useBasic(opponent, now) {
     const b = this.char.basic;
     if (this.char.gun && !canShoot(this)) return dryFire(this); // ổ rỗng: không mất hồi chiêu
+    if (bareFist(this)) {
+      // Bị lấy mất Stand: tự tay đấm
+      this.basicReadyAt = now + PUCCI.bare.cooldown;
+      return this.punch(opponent, now, { ...PUCCI.bare, cooldown: PUCCI.bare.lag, bare: true });
+    }
     this.basicReadyAt = now + b.cooldown;
     if (b.kind === 'toss') guardToss(this, now);
     else if (b.kind === 'shot') quickDraw(this, now);
-    else this.punch(opponent, now, { ...b, cooldown: b.lag });
+    else this.punch(opponent, now, { ...b, cooldown: b.lag, onHit: b.onHit || basicHit(this) });
   }
 
   // Một khung lao tới. Chân đang bị ghim (bẫy Kinetic Punch) thì chỉ vươn tay chứ không lao được.
@@ -810,7 +829,7 @@ export default class Fighter {
     const side = aim ? aim.x : this.face; // lao người theo hướng đánh
     const base = { aim, dir: aim && Math.abs(aim.x) > 0.3 ? Math.sign(aim.x) : this.pins.length ? Math.sign(turn) || undefined : undefined, no: ++this.punchNo, arm, start, until: start + opts.active, damage: this.boost(opts.damage, now), knock: opts.knock, special: !!opts.special, onHit: opts.onHit, light: !!opts.light, basic: !opts.special, kinetic: !!opts.kinetic, ora: !!opts.ora, heavy: opts.heavy || '', reach: opts.reach || 0, windup: opts.windup || 0 };
 
-    if (this.char.standMelee) {
+    if (this.char.standMelee && !opts.bare) {
       // Stand cận chiến ra đấm thay người dùng (vị trí nắm đấm tính trong standFist)
       this.attack = { ...base, fist: null, melee: true };
       const v = this.torso.velocity;
@@ -910,7 +929,9 @@ export default class Fighter {
   // Đổi chiêu được mọi lúc, kể cả đang choáng, khựng, bị đánh bay, bị khoá, bị ghim và lúc cả trận khựng (GameScene.update).
   // Trừ lúc hết máu, ngủ gục, hay Westwood đang chọn hướng gọi thiên thạch
   switchInput(input) {
-    if (input?.cycle && this.hp > 0 && (!this.mods.sleep || this.mods.out) && !this.callAt) this.cycleSpecial();
+    if (!input || this.hp <= 0 || (this.mods.sleep && !this.mods.out) || this.callAt) return;
+    if (this.char.remote) pucciSwitch(this, input); // giữ nút là lái Stand từ xa
+    else if (input.cycle) this.cycleSpecial();
   }
 
   // Tung chiêu đang chọn
@@ -918,7 +939,7 @@ export default class Fighter {
     const sp = this.special;
     // Có Stand chỉ hiện khi dùng đúng chiêu của nó (Mandom: chỉ khi tua thời gian)
     const only = this.char.standMoves;
-    const showStand = !only || (sp && only.includes(sp.name));
+    const showStand = !standless(this) && (!only || (sp && only.includes(sp.name)));
     if (!sp) {
       // Chưa có chiêu đặc biệt: chỉ gọi Stand hiện ra một lúc
       if (showStand) this.standUntil = now + 900;
@@ -927,6 +948,7 @@ export default class Fighter {
     if (!this.specialOpen(now)) return; // chưa hồi chiêu xong
     if (sp.can && !sp.can(this)) return sp.dry ? sp.dry(this) : dryFire(this); // hết đạn, hay không có vật nào để thả: không ra, không mất hồi chiêu
     if (this.gripTarget && (this.gripToss || !sp.inClinch)) return; // đang khóa thì chỉ gọi được thiên thạch
+    if (onlyHold(this)) this.heldWant = true; // mất Stand: ô này chỉ còn bản giữ nút
     this.startCooldown(now, this.slot);
     if (showStand) this.standUntil = now + sp.duration;
     this.busyUntil = now + (sp.duration || 0);
@@ -1105,6 +1127,7 @@ export default class Fighter {
     this.cancelDraw();
     if (this.isFrozen(now)) this.unfreeze(now);
     releasePins(this);
+    Object.assign(this.puc, { out: null, float: 0, trap: 0, self: 0 });
     this.attack = null;
     this.callAt = 0;
     this.busyUntil = this.rootUntil = this.windUntil = this.throwUntil = this.climbUntil = this.stuckUntil = 0;
@@ -1114,6 +1137,7 @@ export default class Fighter {
   // Đi theo cơ thể: hình dáng, máu, dáng đang có, đà bay, choáng và miễn đòn. Stand, bộ chiêu, hồi chiêu đi theo linh hồn.
   swapBody(o) {
     for (const k of ['look', 'hp', 'maxHp', 'face', 'stunUntil', 'flashUntil', 'iframeUntil', 'staggerUntil', 'slamFrom', 'slamUntil', 'lightHits', 'lightUntil', 'lost', 'downUntil']) [this[k], o[k]] = [o[k], this[k]];
+    swapPuc(this, o);
     const get = (b) => [{ ...b.position }, b.angle, { ...b.velocity }, b.angularVelocity];
     const set = (b, [p, a, v, w]) => {
       M.Body.setPosition(b, p);
@@ -1131,7 +1155,7 @@ export default class Fighter {
   // ---------- Lưu và trả lại trạng thái (Six Second Rewind) ----------
 
   snapshot() {
-    const s = { sale: saveSale(this), jo: saveJosuke(this), gio: saveGiorno(this), pending: this.pending.slice(), attack: this.attack && { ...this.attack }, bodies: [] };
+    const s = { sale: saveSale(this), jo: saveJosuke(this), gio: saveGiorno(this), puc: savePuc(this), pending: this.pending.slice(), attack: this.attack && { ...this.attack }, bodies: [] };
     for (const k of STATE) s[k] = this[k];
     for (const k of TIMERS) s[k] = this[k];
     s.readyAts = this.readyAts.slice();
@@ -1146,7 +1170,7 @@ export default class Fighter {
     for (const k of TIMERS) if (this[k] && !JOTARO_TIMERS.includes(k)) this[k] += dt;
     this.readyAts = this.readyAts.map((t) => (t ? t + dt : 0));
     this.pending = this.pending.map((p) => ({ ...p, at: p.at + dt }));
-    if (this.attack) for (const k of ['start', 'until', 'end', 'turnAt', 'meetAt']) if (this.attack[k]) this.attack[k] += dt;
+    if (this.attack) for (const k of ['start', 'until', 'end', 'turnAt', 'meetAt', 'shotAt', 'readAt']) if (this.attack[k]) this.attack[k] += dt;
     delaySale(this, dt);
   }
 
@@ -1161,6 +1185,7 @@ export default class Fighter {
     loadSale(this, s.sale, shift);
     loadJosuke(this, s.jo);
     loadGiorno(this, s.gio);
+    loadPuc(this, s.puc);
     // Lần vặn đồng hồ dở trong bản lưu thì bỏ: để lại là tua về đúng lúc đang vặn, tua lại mãi không thoát
     this.pending = s.pending.filter((p) => !p.fn.rewinds).map((p) => ({ at: p.at + shift, fn: p.fn }));
     this.attack = s.attack && { ...s.attack, start: later(s.attack.start), until: later(s.attack.until), end: later(s.attack.end), meetAt: later(s.attack.meetAt) };
@@ -1358,30 +1383,32 @@ export default class Fighter {
     const atk = this.attack;
     if (donuting(this, now)) return donutSide(this, now);
     if (atk?.oku) return atk.dir;
+    if (atk?.puc && now < atk.end) return atk.dir;
     if (this.kw && this.kw.k > 0.3 && !this.kw.snapFrom) return this.kw.side; // đang gõ vật bị ghim: quay về phía vật
-    return (atk && atk.melee && now < atk.start + 300 && atk.dir) || this.face;
+    return (atk && atk.melee && now < atk.start + 300 && (outOf(this) ? sideOn(outOf(this), atk.aim, atk.dir) : atk.dir)) || (outOf(this)?.home === false && outOf(this).face) || this.face;
   }
 
   // Chỗ Stand đứng: cận chiến thì đứng chắn trước mặt, còn lại thì lơ lửng sau lưng
   standBase(now) {
     const behind = donutBase(this, now) || okuBase(this, now);
     if (behind) return behind; // Donut: The World ở sau lưng đối thủ; The Hand đang quẹt, đang giẫm
+    const out = outOf(this); // Pucci đang lái Stand từ xa
     const p = this.torso.position;
     const neckY = p.y - 30;
     if (!this.char.standMelee) return { x: p.x - this.face * 40, y: neckY - 20 + Math.sin(now / 160) * 4 };
     const over = this.standOver(now);
-    const x = p.x + this.standSide(now) * this.standGap * (1 - over);
-    const y = neckY - 6 + Math.sin(now / 160) * 3 + (this.perch && this.attack?.aim?.y > 0 ? STAND_DIP * over : 0);
+    const x = out ? out.x : p.x + this.standSide(now) * this.standGap * (1 - over);
+    const y = out ? out.y : neckY - 6 + Math.sin(now / 160) * 3 + (this.perch && this.attack?.aim?.y > 0 ? STAND_DIP * over : 0);
     const plan = this.standPunch(now, x, y);
     if (plan) return { x: x + plan.dash.x, y: y + plan.dash.y };
-    return flurryBase(this, { x, y }, now) || jotaroBase(this, tapBase(this, { x, y }, now), now);
+    return pucciBase(this, { x, y }, now) || flurryBase(this, { x, y }, now) || jotaroBase(this, tapBase(this, { x, y }, now), now);
   }
 
   // Đấm gần thẳng lên, thẳng xuống: lúc lấy đà Stand lướt vào ngay chỗ người dùng rồi đấm, không thì nắm đấm đi song song, trượt người đang đứng chồng lên đầu.
   // Trả về 0 (đứng cạnh như thường) tới 1 (đúng chỗ người dùng)
   standOver(now) {
     const atk = this.attack;
-    if (!atk || !atk.aim || !plainPunch(atk)) return 0;
+    if (!atk || !atk.aim || !plainPunch(atk) || outOf(this)) return 0;
     const steep = Math.abs(atk.aim.y) / (Math.hypot(atk.aim.x, atk.aim.y) || 1);
     const k = Phaser.Math.Clamp((steep - 0.8) / 0.15, 0, 1); // chếch quá khoảng 53 độ thì bắt đầu lướt vào, quá 72 độ thì vào hẳn
     const go = Phaser.Math.Clamp((now - atk.start + (atk.windup || 0)) / ((atk.windup || 0) * 0.8 || 1), 0, 1);
@@ -1402,7 +1429,7 @@ export default class Fighter {
     const side = this.standSide(now);
     const sh = { x: x + side * 4, y: y + 8 };
     // chiêu đặc biệt vươn xa hơn; cộng thêm cú lao người như trước
-    const reach = 26 + (atk.reach ? atk.reach - 26 : atk.special ? 104 : atk.kinetic ? 96 : 74) * ext + (stiff ? 0 : Math.sin((t / 260) * Math.PI) * 22);
+    let reach = 26 + (atk.reach ? atk.reach - 26 : atk.special ? 104 : atk.kinetic ? 96 : 74) * ext + (stiff ? 0 : Math.sin((t / 260) * Math.PI) * 22);
     if (atk.meet) {
       // Hai nắm đấm sắp chạm nhau (src/clash.js): vươn đúng tới chỗ gặp, chạm rồi thì ghì ở đó
       this._plan = { now, atk, from: sh, side, ...meetPlan(atk, sh, now, STAND_ARM) };
@@ -1416,10 +1443,15 @@ export default class Fighter {
     }
     const len = Math.hypot(atk.aim.x, atk.aim.y) || 1;
     const u = { x: atk.aim.x / len, y: atk.aim.y / len };
-    const arm = Math.min(reach, STAND_ARM * (0.45 + 0.55 * ext)); // lúc chưa duỗi thì tay còn co
+    let arm = Math.min(reach, STAND_ARM * (0.45 + 0.55 * ext)); // lúc chưa duỗi thì tay còn co
+    atk.dig ??= digTo(this, atk, sh, u); // C-MOON đấm chéo xuống đất: lao tới khi nắm đấm chạm đất
+    if (atk.dig > reach) reach += (atk.dig - reach) * ext;
+    if (atk.ward) reach = Math.min(reach, atk.ward); // bị lớp chắn Zero Gravity của Pucci chặn lại
+    arm = Math.min(arm, reach);
     const lunge = reach - arm;
     // Thân Stand lao chủ yếu theo chiều ngang; phần dọc còn lại do tay vươn lên/xuống
     const dash = { x: u.x * lunge, y: u.y * lunge * 0.5 };
+    if (atk.dig) digDash(atk, u, dash, ext);
     const shoulder = { x: sh.x + dash.x, y: sh.y + dash.y };
     const fist = { x: sh.x + u.x * reach, y: sh.y + u.y * reach };
     this._plan = { now, atk, from: sh, dash, shoulder, fist, ext, side };
@@ -1432,6 +1464,7 @@ export default class Fighter {
     if (!atk || !atk.melee || !this.opponent) return null;
     if (atk.flurry) return flurryFist(this, this.standBase(now), now);
     if (atk.oku) return okuFist(this, now);
+    if (atk.puc) return pucciFist(this, now);
     if (atk.finger) return fingerTip(this, this.standBase(now), now);
     if (atk.inhale || atk.judge || atk.knives || atk.donut || atk.jo || atk.gio) return null;
     const t = now - atk.start;
@@ -1443,10 +1476,11 @@ export default class Fighter {
 
   standVisible(now) {
     if (this.char.standWorn) return false; // Stand mặc trên người (Oasis), đã vẽ chung với nhân vật
+    if (standless(this)) return false; // Whitesnake đã lấy mất đĩa Stand
     if (bareThrow(this, now)) return false; // DIO tự tay ném dao (Muda Knife)
     if (now < this.standUntil) return true;
     if (!this.char.standMelee) return false;
-    if (saleOut(this, now) || flurryOut(this, now) || jotaroOut(this, now) || throwing(this, now) || donuting(this, now) || giornoOut(this, now) || okuOut(this, now)) return true; // đang gõ vật bị ghim, búng tay, đấm đất, đấm liên hoàn, Star Finger, hít, dừng thời gian
+    if (saleOut(this, now) || flurryOut(this, now) || jotaroOut(this, now) || throwing(this, now) || donuting(this, now) || giornoOut(this, now) || okuOut(this, now) || pucciOut(this, now)) return true; // đang gõ vật bị ghim, búng tay, đấm đất, đấm liên hoàn, Star Finger, hít, dừng thời gian
     const atk = this.attack;
     return !!(atk && atk.melee && now < atk.start + 300);
   }
@@ -1456,12 +1490,21 @@ export default class Fighter {
   standBody(now) {
     if (this.char.standCling || !this.standVisible(now)) return [];
     const { x, y } = this.standBase(now);
-    return [{ x, y: y - 24 }, { x, y: y + 12 }, { x: x - this.face * 3, y: y + 46 }];
+    return [{ x, y: y - 24 }, { x, y: y + 12 }, { x: x - this.standSide(now) * 3, y: y + 46 }];
   }
 
   // Điểm trên Stand bị chạm khi một vật bán kính r ở (x, y), hoặc null.
   // Có (fx, fy): vật vừa bay từ (fx, fy) tới (x, y) trong khung này, xét cả đoạn đường đó để đạn nhanh không bay lọt qua.
   standTouch(x, y, r, now, fx = x, fy = y) {
+    const { scene } = this;
+    const at = scene.lay || 0;
+    if (at !== this.lay) {
+      // Stand của người đang đứng ngang: đo trong khung của họ
+      if (!this.standVisible(now)) return null;
+      const [a, b] = [carryPoint(scene, at, this.lay, { x: fx, y: fy }), carryPoint(scene, at, this.lay, { x, y })];
+      const hit = inFrame(scene, this.lay, () => this.standTouch(b.x, b.y, r, now, a.x, a.y), true);
+      return hit && carryPoint(scene, this.lay, at, hit);
+    }
     return this.standBody(now).find((b) => segDist(fx, fy, x, y, b.x, b.y, b.x, b.y) < r + 18) || null;
   }
 
@@ -1485,7 +1528,7 @@ export default class Fighter {
 
   // Stand vẽ phía trước người dùng: Stand cận chiến, hoặc Stand bám trên người (Mandom)
   get standInFront() {
-    return (this.char.standMelee && !saleBehind(this)) || !!this.char.standCling;
+    return (this.char.standMelee && !saleBehind(this) && !piercing(this, this.scene.now)) || !!this.char.standCling;
   }
 
   standPose(now) {
@@ -1542,9 +1585,9 @@ export default class Fighter {
       pose['elbow' + other] = { x: x + f * 6, y: y + 26 };
       pose['hand' + other] = { x: x + f * 22, y: y + 8 };
     }
-    if (!poseOku(this, pose, x, y, f, now, elbowAt) && !poseFlurry(this, pose, x, y, now, elbowAt) && !poseJosuke(this, pose, x, y, f, now, elbowAt) && !poseGiorno(this, pose, x, y, f, now, elbowAt) && !poseDio(this, pose, x, y, f, now, elbowAt) && !poseJotaro(this, pose, x, y, f, now, elbowAt)) poseSale(this, pose, x, y, f, now, elbowAt);
+    if (!posePucci(this, pose, x, y, f, now, elbowAt) && !poseOku(this, pose, x, y, f, now, elbowAt) && !poseFlurry(this, pose, x, y, now, elbowAt) && !poseJosuke(this, pose, x, y, f, now, elbowAt) && !poseGiorno(this, pose, x, y, f, now, elbowAt) && !poseDio(this, pose, x, y, f, now, elbowAt) && !poseJotaro(this, pose, x, y, f, now, elbowAt)) poseSale(this, pose, x, y, f, now, elbowAt);
     // Đang đấm liên hoàn thì nắm đấm do src/barrage.js vẽ riêng, có dáng riêng
-    if (!(atk?.flurry && now < atk.until)) fitArms(pose, f);
+    if (!(atk?.flurry && now < atk.until) && !piercing(this, now) && !pose.longArm) fitArms(pose, f);
     return lostPose(this, pose, this.striking(now)); // Stand mất tay chân theo chủ
   }
 
@@ -1561,6 +1604,7 @@ export default class Fighter {
     const pose = this.standPose(now);
     drawScrape(g, this, now, pose); // vệt không gian bị quẹt mất, ở sau tay
     drawStandFigure(g, pose, look, this.standAlpha * 0.88);
+    drawPucciHand(g, this, now, pose);
     drawFlurryFront(g, this, now);
     drawPound(g, this, now, false);
     drawJotaroFront(g, this, now, pose);
@@ -1570,7 +1614,7 @@ export default class Fighter {
 
   // Stand tạo dáng lúc người dùng đứng yên (src/idlepose.js), vẽ trước hay sau người dùng tuỳ Stand. Stand ra đánh thật thì thôi
   idleStand(now) {
-    if (this.poseK < 0.03 || this.mods.out || this.char.standCling || this.standVisible(now)) return null;
+    if (this.poseK < 0.03 || this.mods.out || this.char.standCling || standless(this) || this.standVisible(now)) return null;
     return lostPose(this, idleStandPose(this, now), false);
   }
 
@@ -1586,7 +1630,7 @@ export default class Fighter {
     const look = this.char.standLook?.aura;
     const c = this.char.standColor;
     // Stand cận chiến: hễ Stand ra (đánh thường, tung chiêu) là có aura
-    const standOut = this.poseAt || now < this.standUntil || (this.char.standMelee && this.standVisible(now));
+    const standOut = this.poseAt || now < this.standUntil || (this.char.standMelee && this.standVisible(now)) || pucciGlow(this, now);
     const on = (look || c) && standOut && !this.isStunned(now) ? 1 : 0;
     this.auraAlpha += (on - this.auraAlpha) * (on ? 0.2 : 0.1);
     if (this.auraAlpha < 0.03) return;
@@ -1594,7 +1638,8 @@ export default class Fighter {
     if (this.char.standMelee && this.standAlpha > 0.1) flames(g, bodyShape(this.standPose(now)), now + 400, colors, Math.min(this.auraAlpha, this.standAlpha));
     const idle = this.idleStand(now);
     if (idle) flames(g, bodyShape(idle), now + 400, colors, Math.min(this.auraAlpha, this.poseK));
-    flames(g, bodyShape(this.pose()), now, colors, this.auraAlpha);
+    const p = this.pose();
+    flames(g, pucciAura(this, p, bodyShape(p)), now, colors, this.auraAlpha);
   }
 
   // Đang ra đòn bằng tay (Erase chỉ dùng tay phải nên không đổi tay được)
@@ -1645,14 +1690,18 @@ export default class Fighter {
       for (const q of Object.values(p)) if (q && typeof q === 'object') q.x += shake;
     }
     if (this.wolf?.form === 'wolf') return this.drawAsWolf(g, now);
+    if (drawInverted(g, this, p, look)) return void this.drawMark(g, p.hip.x, p.hip.y - 118); // Self Inversion: chỉ còn thân dưới
     // Bị Kraft Work khóa: phủ xanh đúng phần bị khóa (cả người, hoặc chỉ hai chân). Trúng một phát lúc bị ghim thì viền đổi vàng: phát nữa là văng
     let lock = null;
     if (this.isFrozen(now)) lock = { color: this.frozenColor || 0x4dff7a, rim: this.frozenHits ? 0xffd84a : 0 };
     else if (now < this.stuckUntil) lock = { color: 0x4dff7a, legs: true };
     // Đang hoá thép (map Super Fly đặt this.steel): từng bộ phận thành thép, từ chân lên đầu
+    drawHeld(g, this, p, now, 1); // đĩa ở tay xa của Pucci: nằm sau người
+    sinkUnder(g, this, p, now); // C-MOON lộn ngược: thịt áo bị hút vào một điểm, nằm dưới cánh tay
     if (this.steel > 0 && look === this.look) drawSteel(g, p, look, this.steel);
     else if (this.pins.length && !lock && look === this.look) drawPinned(g, p, look, this.pins);
     else drawFigure(g, p, look, 1, lock);
+    sinkOver(g, this, p, now);
 
     if (this.gunInHand(now)) this.drawGun(g, p, now);
     if (bareThrow(this, now)) drawKnivesInHand(g, this, now, p); // Muda Knife: dao trong tay DIO

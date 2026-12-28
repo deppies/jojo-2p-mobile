@@ -110,7 +110,7 @@ export function flurryZone(f) {
 export const inZone = (p, zone, r = 0) => zone.some(([a, b, w]) => gapTo(p, a, b) <= w + r);
 // Đường chắn: từ thân người dùng tới nắm đấm. Chỉ để tường, vách Love Train đứng giữa hai người chặn được loạt đấm
 export function flurryPath(f) {
-  const T = f.torso.position;
+  const T = f.puc?.out || f.torso.position; // Stand bị lái đi xa thì tính từ Stand
   const tip = flurryZone(f)[0][1];
   const { aim: u } = f.attack;
   return [{ x: T.x, y: T.y - 16 }, { x: tip.x + u.x * FISTS_R, y: tip.y + u.y * FISTS_R }];
@@ -179,7 +179,7 @@ export function stepFlurry(scene, f, now, onBeat, onLast) {
   }
 
   // Đang ăn đấm: choáng tại chỗ, không đi, nhảy hay ra đòn được. KHÔNG kéo hay đẩy đi (người dùng chốt 2026-12-24); trên không thì vẫn rơi theo trọng lực
-  if (!atk.caught || o.halted || o.heldBy || o.isFrozen(now) || o.hp <= 0) return;
+  if (!atk.caught || now < o.iframeUntil || o.halted || o.heldBy || o.isFrozen(now) || o.hp <= 0) return;
   o.staggerUntil = Math.max(o.staggerUntil, now + 160);
   if (o.pins.length || o.torso.isStatic) return;
   // Giữ nguyên chỗ đang đứng (người giật làm trôi vài điểm); bị dời hẳn đi vì chuyện khác (map xoay...) thì lấy chỗ mới

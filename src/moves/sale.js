@@ -62,6 +62,7 @@ export const TUNE = {
   trap: {
     max: 1, // số bẫy tối đa; đặt thêm thì bẫy cũ nhất mất
     reach: 200, // với tới mặt đất, tường, bục cách Sale bấy nhiêu
+    dig: 270, // đấm chéo xuống: với tới mặt đất, bục cách Sale bấy nhiêu (đủ cho góc chếch từ khoảng 30 độ)
     ms: 4000, // bẫy còn bấy lâu (ms)
     half: 38, // bẫy rộng mỗi bên
     pinMs: 4000, // bộ phận chạm bẫy bị ghim bấy lâu (ms)
@@ -334,8 +335,8 @@ export function interruptSale(f, now) {
 }
 
 // ---------- Mỗi khung hình (GameScene gọi sau khi đạn bay và sau khi xét đòn) ----------
-export function stepSale(scene, now, dt) {
-  for (const f of scene.fighters) {
+export function stepSale(scene, now, dt, list = scene.fighters) {
+  for (const f of list) {
     if (!f.kw || f.halted) continue; // đang bị dừng thời gian: bẫy, việc gõ đứng yên hết
     const { kw } = f;
     if (kw.slamFrom && now > kw.slamFrom + TUNE.rubble.duration) kw.slamFrom = 0;
@@ -351,7 +352,7 @@ export function stepSale(scene, now, dt) {
     stepShot(f, scene, now);
     stepTraps(f, scene, now);
   }
-  for (const f of scene.fighters) if (!f.halted) stepPins(f, scene, now);
+  for (const f of list) if (!f.halted) stepPins(f, scene, now);
 }
 
 // Chỗ tay Kraft Work chạm vào vật: mép vật phía Sale (vật to như thiên thạch khổng lồ cũng tính theo mép)
@@ -517,7 +518,7 @@ export function castRay(f, aim, from, reach, thin = -1) {
 
 // Cú Kinetic Punch đang ra nhắm vào bề mặt nào (tính một lần lúc đấm ra), chỉ theo hướng ngắm; null: đấm vào khoảng không.
 export function punchSpot(f, atk) {
-  if (atk.spot === undefined) atk.spot = findSurface(f, atk.aim);
+  if (atk.spot === undefined) atk.spot = findSurface(f, atk.aim, atk.aim.y >= 0.5 ? Math.max(TUNE.trap.dig, TUNE.trap.reach) : undefined);
   return atk.spot;
 }
 

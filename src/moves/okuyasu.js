@@ -339,7 +339,7 @@ function eraseHere(scene, f, now) {
 }
 
 // Đi từ chỗ from theo hướng u, xa nhất far, dừng ngay trước vật đặc (đồ vật, tường, vách đất, mép map). Trả về độ dời { dx, dy }, chân luôn ở trên mặt đất
-function clearRun(scene, from, u, far) {
+export function clearRun(scene, from, u, far) {
   const t = scene.terrain;
   const { left, right, top } = scene.matter.world.walls;
   const [lo, hi, roof] = [(left?.bounds.max.x ?? 0) + 30, (right?.bounds.min.x ?? scene.worldW) - 30, (top?.bounds.max.y ?? -1e9) + 70];
@@ -356,7 +356,7 @@ function clearRun(scene, from, u, far) {
 }
 
 // Dời hẳn một người sang chỗ khác: hết đà, hết đang bay
-function carry(o, dx, dy) {
+export function carry(o, dx, dy) {
   o.shift(dx, dy);
   o.launch(0, 0);
   Object.assign(o, { flyFrom: 0, flyGo: false, stickFrom: 0, flyArc: false, flyWall: 0, climbUntil: 0, slamUntil: 0 });

@@ -5,6 +5,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 
 - Mỗi việc một dòng: `- **Tên** [nhãn, nhãn]: mô tả`. Dòng con `  - [ ] ...` là ô tick trên thẻ.
 - Đổi bước của một việc thì chuyển cả dòng sang mục khác, giữ nguyên tên. Làm xong thì xoá dòng (thẻ trên Trello tự được cất đi).
+- Mục Important: các link hay dùng, mỗi link một dòng. Có trang mới hay đổi địa chỉ thì sửa ở đây.
 - Mục Xong chờ test: làm xong là chuyển vào đây ngay, còn chờ test hay chờ người dùng chơi thử; ghi rõ đã lên web hay chưa.
 - Mục Đã hoàn thiện: chỉ ghi thứ đã lên GitHub Pages và người dùng nói là xong. Chiêu tối thượng làm sau nên không tính là thiếu.
 - Bộ chiêu trên thẻ nhân vật tự lấy từ design/bo-chieu.md của bản đang có trên web. Hình thẻ: design/trello/<tên thẻ viết thường, bỏ dấu, nối gạch>.png (nhân vật mới có hình: `node tools/quay-chieu.mjs nhap`).
@@ -19,7 +20,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 
 ## Đã hoàn thiện: Map
 - **CLASSIC**: Sân phẳng, không có cơ chế.
-- **CAPE CANAVERAL** [Phần 6]: Pucci và C-MOON đi vòng quanh map. Họ đứng ở mặt nào thì mặt đó thành sàn cho cả hai người chơi, map xoay theo. Không gây sát thương.
+- **CAPE CANAVERAL** [Phần 6]: Pucci đi lại trên map. Lúc C-MOON hiện ra, hai người chơi rơi ngang ra xa Pucci, đứng ngang trên tường và mặt bên đồ vật. Không gây sát thương.
 - **SUPER FLY** [Phần 4]: Cột điện giữa map. Có người trong cột thì Toyohiro trèo dần lên rồi thoát ra; từ lúc đó ai rời cột sau cùng thì hoá thép dần, kín người là chết. Đánh vào cột thì 2 giây sau đòn dội ngược lại.
 - **COLOSSEUM** [Phần 5]: Mỗi trận Chariot Requiem hiện ra một lần: hai người ngủ gục rồi bị tráo xác. Máu đi theo cơ thể, Stand và chiêu đi theo người chơi, tới khi Requiem biến mất.
 - **BOHEMIAN RHAPSODY** [Phần 6]: Ba nhóm nhân vật thay phiên chui ra từ cuốn sách. Chạm Van Gogh thì tự bắn mình, chạm Pinocchio thì bị mũi đâm, tới gần đàn dê thì hoá sói. Đánh hạ họ thì bùa tan.
@@ -33,11 +34,22 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Tắt cơ chế map**: Nút GIMMICKS ON/OFF trong SETTINGS.
 - **Menu tạm dừng**: Nút ⏸, phím P hoặc Esc.
 
+## Important
+- **Link: chơi game**: https://deppies.github.io/jojo-2p-mobile/ (bản trên web, gửi bạn bè được; điện thoại thì xoay ngang máy)
+- **Link: chơi bản đang làm**: http://localhost:5173/ (chỉ mở được trên máy tính đang chạy `npm run dev`)
+- **Link: xem toàn bộ ngoại hình nhân vật, Stand, đồ vật**: http://localhost:5173/design/tat-ca.html (chỉ mở được trên máy tính đang chạy `npm run dev`)
+- **Link: trang chỉnh số**: http://localhost:5173/design/chinh-so.html (chỉ mở được trên máy tính đang chạy `npm run dev`)
+- **Link: xem dáng tạo dáng**: http://localhost:5173/design/thu-tao-dang.html (chỉ mở được trên máy tính đang chạy `npm run dev`)
+- **Link: xem cảnh map**: http://localhost:5173/design/thu-map.html?map=canaveral (chỉ mở được trên máy tính đang chạy `npm run dev`). Đổi chữ sau `map=` để xem map khác.
+- **Link: nghe tiếng**: http://localhost:5173/design/nghe-tieng.html (chỉ mở được trên máy tính đang chạy `npm run dev`)
+- **Link: tải mp3 từ YouTube**: http://localhost:5173/design/tai-mp3.html (chỉ mở được trên máy tính đang chạy `npm run dev`)
+- **Link: mã nguồn GitHub**: https://github.com/deppies/jojo-2p-mobile
+- **Link: bảng Trello đã hoàn thiện**: https://trello.com/b/5OJjOuZb (công khai, gửi bạn bè xem được)
+
 ## Ý tưởng
 - **Jonathan Joestar** [Nhân vật]: Đã có hình (kiếm Luck & Pluck), chưa có chiêu. Để sau bản 1.0.
 - **Dio Brando, Phần 1** [Nhân vật]: Đã có hình (mặt nạ đá, dao găm, đầu trong lọ), chưa có chiêu. Để sau bản 1.0.
 - **Johngalli A.** [Nhân vật]: Stand Manhattan Transfer. Đã có hình, chưa có chiêu.
-- **Enrico Pucci** [Nhân vật]: Stand Whitesnake, C-MOON, Made in Heaven. Đã có hình, chưa có chiêu. C-MOON đang đi trên map Cape Canaveral.
 - **Johnny Joestar** [Nhân vật]: Bị liệt chân nên có cách di chuyển riêng, khác hẳn người khác. Chưa bàn chi tiết.
 - **Death 13** [Nhân vật]: Hình cũ đã xoá, phải vẽ lại từ đầu.
 - **Weather Report** [Nhân vật]: Hình cũ đã xoá, phải vẽ lại từ đầu.
@@ -54,6 +66,22 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Bản cài Android** [Bản 1.0, Hệ thống]: Đóng gói bằng Capacitor, chạy mượt trên máy tầm trung.
 
 ## Đang làm
+- **Enrico Pucci** [Bản 1.0, Phần 6, Nhân vật]: Đã viết xong mã Whitesnake và C-MOON 2026-12-27, chờ test, chưa lên web. Made in Heaven bàn sau; tiếng Whitesnake, C-MOON, 14 từ đã ghép. Người dùng duyệt, đã commit 2026-12-28.
+  - [x] Chọn Stand: cả ba, đổi ngay trong trận
+  - [x] Bộ chiêu Whitesnake, C-MOON
+  - [ ] Bộ chiêu Made in Heaven, cách lên (bàn sau)
+  - [x] Tư thế ra chiêu của Whitesnake, C-MOON (duyệt 2026-12-27)
+  - [x] Hình Green Baby (duyệt 2026-12-27)
+  - [x] Ngoại hình Pucci, Whitesnake, C-MOON (duyệt 2026-12-27)
+  - [x] Dáng tạo dáng (duyệt 2026-12-27)
+  - [x] Hiệu ứng lòi đĩa kiểu anime/manga (duyệt 2026-12-27)
+  - [x] Mã chiêu, máy của Whitesnake và C-MOON (viết xong 2026-12-27)
+  - [x] Sửa chiêu theo góp ý sau khi chơi thử, bốn lượt (2026-12-28, chờ duyệt)
+  - [ ] Test, cân bằng Whitesnake và C-MOON
+  - [x] Tiếng Whitesnake: cắt từ ba mp3 người dùng đưa, đã ghép (2026-12-28, chờ người dùng nghe)
+  - [x] Tiếng C-MOON, 14 từ (ghép 2026-12-28, chờ người dùng nghe)
+  - [ ] Tiếng Green Baby, rút tay Heart Pierce, đếm ngược mất hai đĩa (chưa có mp3)
+  - [x] C-MOON: trọng lực lấy Pucci làm tâm, thay kiểu xoay map; đi được trên mặt bên đồ vật; chia đôi màn hình khi xa nhau (viết mã 2026-12-28, chờ người dùng chơi thử)
 - **PHILADELPHIA SEASIDE** [Bản 1.0, Map]: Bờ biển nơi Gyro đấu Funny Valentine. Gyro cưỡi ngựa chở Lucy chạy trên map, thỉnh thoảng dừng thì khoang sáng Love Train dựng lên; đòn đánh vào vách sáng trúng ngẫu nhiên một người chơi hoặc sinh vật.
   - [x] Cảnh
   - [x] Hình tạm của Gyro, Lucy, Johnny và hai con ngựa

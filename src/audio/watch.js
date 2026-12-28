@@ -1,7 +1,7 @@
 // Tiếng theo trạng thái: mỗi khung so người chơi, vật bay, map với khung trước, thấy đổi thì phát tiếng (GameScene.update gọi stepSounds).
 // Nhờ vậy mã chiêu không phải gọi tiếng cho từng bước nhỏ. Việc xảy ra đúng một chỗ trong mã (trúng đòn, nổ, vỡ...) thì gọi sfx ngay tại đó.
 // Chỉ đọc trạng thái, không bao giờ sửa. Đang tua thời gian (Mandom) thì im, tua xong lấy lại mốc mới.
-import { drone, sfx, tape } from './sfx.js';
+import { drone, sfx, tape, sfxTurn } from './sfx.js';
 import { isReal } from './engine.js';
 import { BANK } from './bank.js';
 import { LOAD, TUNE as RINGO, loaded } from '../moves/ringo.js';
@@ -10,6 +10,8 @@ import { TUNE as DIO } from '../moves/dio.js';
 import { TUNE as JOTARO } from '../moves/jotaro.js';
 import { TUNE as OKUYASU } from '../moves/okuyasu.js';
 import { tapCharge } from '../moves/sale.js';
+import { isMoon } from '../moves/pucci.js';
+import { standless } from '../discs.js';
 
 const BEAT = 560; // tim đập một nhịp (ms)
 const PIT_Y = 720; // rơi quá đây ở chỗ vực thì nghe tiếng rơi
@@ -56,13 +58,23 @@ export function cryOf(f) {
 }
 // Loạt đấm có tiếng trúng riêng: thôi kêu từng cú
 export const rushHit = (f) => !!f.attack?.flurry && !!cryOf(f) && isReal(cryOf(f) + '_hit');
-const own = (name, f) => (isReal(name + '_' + f.char.id) ? name + '_' + f.char.id : name); // tiếng riêng của nhân vật, có file mới dùng
+const PUCCI_LINES = { steal: 'steal_line', throw: 'throw_line', pierce: 'pierce_line', gun: 'pistol_line' }; // câu nói lúc ra chiêu của Whitesnake
+const MOON_LINES = { zero: 'zero_line', rocks: 'rock_line' }; // của C-MOON
+const own = (name, f) => {
+  const mine = name + '_' + (isMoon(f) ? 'cmoon' : f.char.id);
+  return isReal(mine) ? mine : name;
+}; // tiếng riêng của nhân vật, có file mới dùng
 
+// Tiếng loạt đấm trúng có nhiều bản (<voice>_rush_hit, _hit2, _hit3): chọn theo số thứ tự của đòn
+function hitTurn(name, no) {
+  const list = ['_hit', '_hit2', '_hit3'].map((s) => name + s).filter(isReal);
+  return list[no % list.length] || name + '_hit';
+}
 // Giọng hô cả câu và tiếng loạt đấm, chạy theo đòn. c: đòn đang kêu của người này { name, no, flurry, start (giây, lúc nắm đấm ra), hit, over }. Trả về đòn còn kêu tiếp
 function cry(scene, f, i, c, now, dt) {
   const a = f.attack;
   const name = cryOf(f);
-  if (name && c?.no !== a.no) c = { name, no: a.no, flurry: !!a.flurry };
+  if (name && c?.no !== a.no) c = { name, no: a.no, flurry: !!a.flurry, hitName: a.flurry ? hitTurn(name, a.no) : name + '_hit' };
   if (!c) return null;
   if (a && a.no === c.no) {
     c.start = a.start / 1000;
@@ -74,7 +86,7 @@ function cry(scene, f, i, c, now, dt) {
     return c; // đang bị dừng thời gian: im, chạy lại thì kêu tiếp
   }
   const at = now / 1000 - c.start;
-  const hit = c.name + '_hit';
+  const hit = c.hitName;
   const lead = BANK[c.name].lead;
   if (at > Math.max(BANK[c.name].d - lead, BANK[hit]?.d || 0)) return null;
   if (isReal(c.name)) tape(scene, 'cry' + i, c.name, f.x, { at: at + lead });
@@ -162,9 +174,20 @@ function hear(scene, f, i, was, is, now) {
       tape(scene, 'stomp_shout' + i, 'stomp_shout', x, { at: (now - a.start + a.windup) / 1000 });
       if (is.stomp === 'stomp' || is.stomp === 'kick') tape(scene, 'stomp_rush' + i, 'stomp_rush', f.opponent.x, { at: (u + (is.stomp === 'kick' ? last : -0.4 * (ms / hits))) / 1000 });
     }
+    if (fresh && f.char.strike?.voice === 'uosha') {
+      if (a.basic && !standless(f)) say('uosha_punch');
+      else if (PUCCI_LINES[a.puc]) say(PUCCI_LINES[a.puc]);
+    }
+    if (fresh && f.char.strike?.voice === 'usha') {
+      if (a.basic && !standless(f)) {
+        sfxTurn(scene, 'usha_punch', 2, x);
+        say('usha_swing');
+      } else if (MOON_LINES[a.puc]) say(MOON_LINES[a.puc]);
+    }
+    if (a.puc === 'lure' && now < a.end) tape(scene, 'illusion' + i, 'illusion', x, { at: (now - a.start + a.windup) / 1000 }); // thôi chờ thì tắt theo
     if (is.stomp === 'kick' && was.stomp !== 'kick') say('hand_kick', { delay: 90 });
     if (a.gio === 'heal' && now >= a.start) tape(scene, 'heal' + i, 'self_heal', x, { at: (now - a.start) / 1000 }); // bị đánh ngắt thì tắt theo
-    if (is.live && (fresh || !was.live) && !a.flurry && !a.inhale && !a.knives && !a.blink && !a.donut && !a.jo && !a.gio && !a.oku) {
+    if (is.live && (fresh || !was.live) && !a.flurry && !a.inhale && !a.knives && !a.blink && !a.donut && !a.jo && !a.gio && !a.oku && !a.puc) {
       say(a.finger ? 'finger' : a.kick ? 'kick' : a.rush ? 'grab_swing' : 'punch_swing');
       if (voice && a.ora) say(voice + '_big');
     }

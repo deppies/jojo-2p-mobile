@@ -10,6 +10,13 @@ Năng lực của nhân vật không có Stand, dùng thay cho Stand (ví dụ H
 **Stand cận chiến**:
 Stand đứng trước người dùng, ra chiêu thay họ. Chiêu của nó không nhất thiết phải đấm vào người đối thủ (ví dụ Kraft Work).
 
+**Tiến hoá**:
+Pucci bỏ Stand đang dùng để có Stand kế tiếp: Whitesnake, rồi C-MOON, rồi Made in Heaven. Chỉ đi một chiều, giữ tới hết **Trận** trừ khi bị **Tua**.
+_Tránh dùng_: biến hình, đổi Stand
+
+**Điều khiển từ xa**:
+Người chơi lái Stand rời khỏi người dùng, còn người dùng đứng yên tại chỗ. Bình thường Stand luôn ở cạnh người dùng.
+
 ## Trận đấu
 
 **Trận**:
@@ -22,6 +29,25 @@ Chiêu chỉ dùng được khi đạt điều kiện riêng của từng nhân 
 
 **Hiệu ứng**:
 Mọi thứ người chơi thấy và cảm nhận khi một chiêu diễn ra: hình của chiêu, động tác của nhân vật và Stand, và cảm giác trúng đòn (khựng, rung, văng). Không gồm chữ hiện trong **Trận**, âm thanh hay ngoại hình nhân vật.
+
+**Đĩa Stand**:
+Stand của một người ở dạng chiếc đĩa, bị Whitesnake lấy ra khỏi đầu. Ai mất đĩa này thì không dùng được chiêu cần Stand tới khi lấy lại.
+_Tránh dùng_: DISC
+
+**Đĩa ký ức**:
+Ký ức của một người ở dạng chiếc đĩa, bị Whitesnake lấy ra khỏi đầu. Ai mất đĩa này thì quên hai chiêu ngẫu nhiên tới khi lấy lại.
+_Tránh dùng_: DISC
+
+**Rút đĩa**:
+Kéo hẳn chiếc đĩa đang lòi ra khỏi đầu đối thủ. Đĩa mới chỉ lòi ra thì đối thủ chưa mất gì.
+
+**Ảo ảnh**:
+Hình giả của Pucci chịu đòn thay rồi tan chảy thành acid, còn Pucci thật hiện ra sau lưng người đánh. Khác với **Dịch chuyển**: chỉ xảy ra khi bị đánh trúng.
+_Tránh dùng_: phân thân
+
+**Lộn ngược**:
+Chỗ bị nắm đấm C-MOON chạm vào lật từ trong ra ngoài: người thì mất máu liên tục, mặt đất thì **Nhốt** đối thủ. Người bị đấm thêm lần nữa thì trở lại bình thường.
+_Tránh dùng_: đảo ngược
 
 **Khựng**:
 Trúng đòn nhẹ: lùi một đoạn ngắn, chân vẫn trên đất, mất điều khiển rất ngắn.
@@ -80,3 +106,9 @@ Ngã xuống và nằm trên mặt đất, chưa đứng dậy được. Khác v
 
 **Tạo dáng**:
 Tư thế đặc trưng của nhân vật và Stand, tự hiện khi đứng yên 3 giây không làm gì, hoặc khi thắng trận. Chỉ để nhìn, Stand lúc đó không đánh và không bị đánh trúng.
+
+**Rơi ngang**:
+Bị trọng lực của C-MOON kéo ra xa Pucci theo chiều ngang thay vì rơi xuống đất. Khác với **Đánh bay**: không do trúng đòn, không mất máu.
+
+**Đứng ngang**:
+Đứng trên tường hay mặt bên đồ vật như đứng trên đất, vì trọng lực của C-MOON.

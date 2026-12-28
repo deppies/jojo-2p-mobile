@@ -64,7 +64,8 @@ export function blowAway(f, vx, vy, now, o = {}) {
 function screenWall(f, vx, vy) {
   const { scene } = f;
   const dir = Math.sign(vx);
-  if (Math.abs(vx) < R.hit.edgeSpeed || !scene.camView || scene.split?.k || scene.camTurn || scene.stage.camera) return 0;
+  if (f.lay || scene.lay) return 0; // đang đứng ngang (src/gravity.js): chỉ đập vào mặt thật
+  if (Math.abs(vx) < R.hit.edgeSpeed || !scene.camView || scene.split?.k || scene.stage.camera) return 0;
   const eye = eyeOn(scene, f);
   const wall = eye.x + dir * eye.hw;
   const far = (wall - f.x) * dir;
@@ -83,7 +84,7 @@ export function facingEdge(f, now) {
   const v = f.torso.velocity.x * f.flyDir;
   const stuck = f.stickFrom > 0 || !!scene.slamFx?.some((q) => q.f === f);
   const coming = now <= f.slamUntil && v >= R.life.slamSpeed && !(now - f.slamFrom > 120 && f.isGrounded());
-  const ok = (stuck || coming) && !f.halted && !f.frozenUntil && !f.heldBy && !scene.rewind && !scene.camTurn && !scene.split?.k && !scene.stage.camera;
+  const ok = (stuck || coming) && !f.halted && !f.frozenUntil && !f.heldBy && !scene.rewind && !scene.split?.k && !scene.stage.camera;
   if (!ok) f.flyWall = 0;
   return ok;
 }

@@ -10,6 +10,7 @@ import dio from './moves/dio.js';
 import josuke from './moves/josuke.js';
 import giorno from './moves/giorno.js';
 import okuyasu from './moves/okuyasu.js';
+import pucci from './moves/pucci.js';
 
-export const CHARACTERS = [westwood, sale, ringo, jotaro, dio, josuke, giorno, okuyasu];
+export const CHARACTERS = [westwood, sale, ringo, jotaro, dio, josuke, giorno, okuyasu, pucci];
 export const getCharacter = (id) => CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];

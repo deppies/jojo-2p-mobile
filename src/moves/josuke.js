@@ -168,7 +168,7 @@ export function loadJosuke(f, s) {
 
 export const riding = (f) => f.jo?.bike?.phase === 'ride';
 // Người này đang bị nhốt trong tường của đối thủ
-export const jailed = (f) => !!f.opponent?.jo?.wall?.jail;
+export const jailed = (f) => !!(f.opponent?.jo?.wall || f.opponent?.jo?.wallOff)?.jail; // wallOff: tường đang nằm ở khung của chủ nó (src/gravity.js)
 
 // ---------- Tường ----------
 const box = (w, pad = 0) => [w.x - WALL_W / 2 - pad, w.y - WALL_H - pad, w.x + WALL_W / 2 + pad, w.y];
@@ -206,7 +206,7 @@ function wallSpot(f, dir) {
 // Thân vật lý và chỗ đứng trên đầu tường theo đúng trạng thái; người bị nhốt thì đứng cứng (cũng gọi sau mỗi lần tua)
 export function syncWalls(scene) {
   for (const f of scene.fighters) {
-    if (!f.jo) continue;
+    if (!f.jo || f.jo.wallOff) continue;
     const w = f.jo.wall?.form ? null : f.jo.wall; // còn đang ghép: chưa chắn gì
     const p = f.joPlat;
     if (!w) {
@@ -882,8 +882,8 @@ export function boomLoose(scene, now) {
 }
 
 // ---------- Mỗi khung (GameScene.update gọi, lúc thời gian không bị dừng) ----------
-export function stepJosuke(scene, now, dt) {
-  for (const f of scene.fighters) {
+export function stepJosuke(scene, now, dt, list = scene.fighters) {
+  for (const f of list) {
     const { jo } = f;
     if (!jo) continue;
     if (jo.cut) jo.cutT += dt;

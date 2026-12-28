@@ -564,8 +564,8 @@ function bikeLife(f, now) {
 }
 
 // ---------- Mỗi khung (GameScene.update gọi, lúc thời gian không bị dừng) ----------
-export function stepGiorno(scene, now, dt) {
-  for (const f of scene.fighters) {
+export function stepGiorno(scene, now, dt, list = scene.fighters) {
+  for (const f of list) {
     const { gio } = f;
     if (!gio) continue;
     const atk = f.attack;
@@ -613,19 +613,6 @@ export function calmGiorno(f) {
   if (f.gio) f.gio.press = -1;
   for (const g of [f, f.opponent]) if (g?.gio?.soul) soulHome(g);
 }
-// Trọng lực đổi chiều (stages/cmoon.js): ếch, hồn xoay theo map, rễ bật khỏi mặt đất cũ nên héo
-export function turnGiorno(f, T) {
-  const { gio } = f;
-  if (!gio) return;
-  for (const q of [gio.frog, gio.soul]) {
-    if (!q) continue;
-    const v = T.v(q.vx, q.vy);
-    Object.assign(q, T.p(q.x, q.y), { vx: v.x, vy: v.y, rest: 0 });
-  }
-  killRoot(f, f.scene.now);
-  gio.husk = null; // mặt đất cũ đã xoay đi
-}
-
 // ---------- Dáng ----------
 export const giornoOut = (f, now) => !!f.attack?.gio && now < f.attack.end;
 // Gold Experience lúc ra chiêu riêng. Trả về true nếu đang làm (cú đấm tách hồn dùng dáng ORA!)

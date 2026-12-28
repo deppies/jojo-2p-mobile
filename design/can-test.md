@@ -54,6 +54,7 @@ Máy đã soát: đúng lúc, trượt không kêu tiếng trúng, không lỗi.
 ## CLASH, 2026-12-26
 - [ ] 📱 Độ mượt lúc hai loạt đấm chạm nhau.
 - [ ] Nghe bằng tai tiếng CLASH: `clash` (đấm thường chạm nhau, cú cuối hai loạt đấm) và `clash_rush` (từng cú trong loạt) khớp lúc chạm, không có giọng, không bị rè khi kêu dồn, không át tiếng hô.
+- [ ] Sale đấm chéo xuống 30 tới 45 độ: đặt được bẫy, kể cả trên bục; máy Sale không đổi nết.
 - [ ] Người dùng chơi thử với máy Sale: bẫy được thì lùi xa rồi gõ, không lùi mãi. (Đã đo: khoảng 3 trong 4 lần bẫy thì kịp gõ, hơn một nửa số lần đối thủ ăn đòn lúc còn bị ghim.)
 
 ## Tính cách của máy ở mọi mức khó, 2026-12-26
@@ -120,7 +121,7 @@ Phần luật, máy và hình đã thử hết 2026-12-27. Còn lại cần đi�
 
 ## Bốn map nới ra 4800, 2026-12-27
 Phần luật, chỗ đứng, máy đã thử hết 2026-12-27. Còn phải chơi:
-- [ ] CAPE CANAVERAL: người chơi thấy map xoay có quá thưa hay quá dày không (số `speed`; đo được: xoay ở giây 13, 23, 55, 65, 96, 107, 138, 148).
+- [ ] CAPE CANAVERAL: Pucci của map bật C-MOON 9 giây, nghỉ 10 giây có vừa không (số `on`, `off`).
 - [ ] CAPE CANAVERAL chia đôi màn hình: chơi thật xem có rối mắt không, tách nhập có nhiều quá không.
 - [ ] 📱 Độ mượt lúc đang chia đôi màn hình (cảnh vẽ hai lần).
 - [ ] Mọi map rộng 4800 và khoảng cách vào trận gấp đôi: chơi thật xem người đánh gần có quá khó áp sát Ringo, Westwood không (tỉ lệ thắng mới ở design/can-sua.md).
@@ -153,7 +154,7 @@ Phần luật, chỗ đứng, tỉ lệ thắng đã thử hết 2026-12-27.
 - [ ] 📱 CAPE CANAVERAL: thêm aura có giật máy không, nhất là lúc chia đôi màn hình.
 
 ## Tiếng đổi trọng lực ở Cape Canaveral, 2026-12-27
-- [ ] Người dùng nghe: Pucci gọi "C-MOON!" lúc sắp bước lên mặt kế, tiếng nổ rền trúng lúc map xoay; to nhỏ vừa không.
+- [ ] Người dùng nghe: Pucci gọi "C-MOON!" lúc C-MOON hiện ra, tiếng nổ rền trúng lúc trọng lực đổi; to nhỏ vừa không.
 
 ## Tiếng Love Train ở Philadelphia Seaside, 2026-12-27
 - [ ] Người dùng nghe: vách sáng to bắt đầu mọc thì tiếng rền bùng lên, kéo tới lúc vách tắt, không có giọng gọi (người dùng bảo bỏ); to nhỏ vừa không, có lấn tiếng đánh nhau không.
@@ -194,3 +195,35 @@ Máy đã đo: đối thủ đứng im thì Ora Ora Rush, Star Finger, Judge n�
 - [ ] Chơi với máy DIO, chạy thật xa lúc nó dừng thời gian: nó phải chạy lại rồi Donut, đấm hay ném dao, không đứng im. Bản thật có thêm câu hô nên Donut ra muộn hơn bản đo.
 - [ ] Máy DIO hô Muda Knife: chỉ khi ở xa hay lúc mình đang hở.
 - [ ] Máy Sale, DIO, Josuke bước vào rồi mới đấm liên hoàn: trông tự nhiên, không đấm vào khoảng không.
+
+## Hình Pucci sửa cho đồng bộ, 2026-12-27
+- [ ] Cape Canaveral: Pucci và C-MOON của map đi, bước lên tường vẫn đúng dáng với hình mới, tà áo xẻ không vỡ hình, không giật.
+
+## Pucci: Whitesnake và C-MOON, 2026-12-27
+Mới chụp vài khung hình trong game để soát hình (2026-12-28), chưa test trận.
+- [ ] Người dùng nghe tiếng Whitesnake (đã đo bằng máy: tiếng nào phát lúc nào; CHƯA nghe bằng tai): câu nói có đúng chiêu, có lẫn giọng người khác, to nhỏ, có quá dày không; giọng hô Disc Punch khớp nắm đấm; ba bản đĩa lòi, đĩa trở lại đầu.
+- [ ] Người dùng nghe tiếng C-MOON, bản cắt lại từ cmoon 3 (máy đã đo: tiếng nào phát lúc nào; CHƯA nghe bằng tai): `float_air`, `pose_cmoon`, `zero_line`, `usha_rush_hit` (ba bản), `self_back` có lẫn giọng người khác không; `cmoon_walk` có đủ to; `soil_warp` (kim loại) có hợp lúc chờ bẫy không; lúc tiến hoá evolve, moon_call, moon_out chồng nhau có đục không.
+- [ ] Người dùng nghe 14 từ: đúng từ với chữ hiện, không cụt đầu cuối, từ cuối dừng ở "kotei"; thả nút giữa chừng rồi đọc lại thì nói tiếp.
+- [ ] Vào trận, đấu máy, tua bằng Ringo, dừng thời gian: không lỗi, không treo; bảy nhân vật cũ và Okuyasu vẫn như cũ.
+- [ ] Disc Punch: khe vắt ngang mặt ở tầm mắt, đĩa dẹt trượt ra từ khe, phần còn trong đầu không thấy, không che mặt, với đủ các nhân vật; Disc Steal rút xong thì khe trống khép dần; luân phiên, 4 giây trượt vào.
+- [ ] Pucci cầm một và hai đĩa (đứng, đi, nhảy, đấm, tạo dáng, quay trái phải): đĩa không che bàn tay, người; Whitesnake, C-MOON cũng vậy.
+- [ ] Disc Steal: giữ rồi giật, đúng đĩa; chưa có đĩa thì giữ rồi chặt một phát, tóe máu. Disc Throw theo joystick. Pucci bị đánh thì rơi đĩa.
+- [ ] Mất đĩa Stand, đĩa ký ức với cả 9 nhân vật: ô nào tắt đúng ô đó, Bare Fist đánh trúng; mất cả hai thì đếm ngược 5 giây rồi chết; nhặt lại một chiếc thì thoát. Đĩa rơi xuống vực hiện lại. Máy đi nhặt đĩa.
+- [ ] Melting Illusion, Zero Gravity: phản đòn đấm thường, đấm liên hoàn, vật bay, chiêu đặc biệt; hiện ra sau lưng không kẹt trong đồ vật; lơ lửng 2 giây khoá, 3 giây đánh được. Zero Gravity: lớp chắn tím nằm đúng chỗ nắm đấm với đủ 9 nhân vật, cả người tự đấm, đạn, lúc đang lái C-MOON từ xa; bay 230 không kẹt vào bục. Melting Illusion: người đánh choáng 1 giây, Pucci có aura. Melting Illusion lúc đang lái Stand (đánh vào Stand, đánh vào Pucci, Stand ở trên không, trên tường): tan đúng hình, Pucci ra sau lưng, tắt lái.
+- [ ] Fourteen Words: giữ, thả, bị đánh ngang, đủ 14 từ; em bé nằm đúng trong tay; thành C-MOON thì đổi hình, tên Stand, màu chữ; tua thì quay lại Whitesnake.
+- [ ] Heart Pierce: tay xuyên qua người, từ sau lưng 45; rút từ từ, tay ra hẳn thì đối thủ mới khuỵu xuống (1 giây) rồi nằm (1 giây), Pucci bị đánh giữa chừng thì họ thoát; đâm trên không, ở mép vực. Pistol: 4 phát ra đúng nòng súng.
+- [ ] Inversion Punch: mất máu, đấm lại thì khỏi; đấm xuống đất và bục (cả chéo 35 tới 60 độ, cả lúc lái C-MOON từ xa), hai mảng đất uốn cong kẹp chân 5 giây, vẫn đánh và tung đủ chiêu được (từng nhân vật; Josuke đang lái xe, DIO dịch chuyển, Ringo quay lại thời gian), bị đánh không bật ra, kẹp cả Pucci, đúng chỗ trên dốc và bục. Lỗ trên ngực hút thịt và áo vào theo nhịp, không lan ra ngoài người, không che cánh tay (cả lúc bị ghim, hoá thép), đúng màu áo 9 nhân vật (cả đánh gương Pucci, tráo xác), máu phun không làm giật hình.
+- [ ] Ushaa Rush: 15 lúc đấm, 2 giây sau lỗ chỗ lấy thêm 30 trong 2 giây; trúng ít cú thì ít hơn; chết được vì các lỗ; tráo xác, tua, dừng thời gian.
+- [ ] Self Inversion: thoát đấm liên hoàn, Judge, Donut, Stomp Rush, khoá cổ, tường của Josuke, ghim của Sale; hình thân dưới, aura chỉ nửa dưới, C-MOON tạo dáng sau lưng.
+- [ ] Rock Launch: 4 mảnh bay thẳng, vỡ ở đất và đồ vật; không có đất thì không mất hồi chiêu; C-MOON giáng chạm đất ở chỗ dốc, trên bục, lúc lái từ xa.
+- [ ] Lái Stand từ xa: bật tắt, vòng 2400, đủ mọi chiêu, đi, nhảy, rơi, tụt bục như người, giữ lên 0,5 giây thì bay (cả điện thoại), đẩy xuống là đáp, rơi xuống vực rồi bay lên, màn hình chia đôi nhìn theo Stand, thả joystick (cả điện thoại) là dừng, bám mép map, camera, Pucci bị đánh thì Stand văng; bấm nhanh vẫn đổi chiêu. Stand quay đầu, đánh ngược hướng thì Pucci không quay theo; không đẩy joystick thì chiêu ra theo hướng Stand.
+- [ ] Trọng lực C-MOON (đã đo bằng máy đánh máy 12 trận, 9 nhân vật, 9 map: không lỗi mã, không ai lọt ra ngoài; CHƯA chơi tay): rơi trái, rơi phải, đứng ngang trên tường và mặt bên đồ vật; joystick, nhắm, nhảy khi đứng ngang có dễ hiểu không; từng chiêu của 9 nhân vật khi đứng ngang (nhất là Josuke tường và xe, Giorno rễ và ếch, Sale bẫy, Okuyasu Stomp Rush, Ringo tua, DIO và Jotaro dừng thời gian); đánh nhau lúc hai người khác chiều; Pucci vòng qua góc quầy vé, bồn cây, mép map; Bohemian, Super Fly, Philadelphia, Colosseum (tráo xác).
+- [ ] Pucci đi khắp mọi bề mặt (tường, trần, mặt dưới, vòng quanh tên lửa, sàn treo), joystick qua góc có thuận tay không, ấn xuống không bị rơi, đi trên trần lâu đài hết khựng; C-MOON lái từ xa bám tường, trần, đồ vật, chui qua bục mỏng, đấm lúc nghiêng và ngược đầu; máy cầm Pucci thả C-MOON đuổi theo.
+- [ ] Lái Whitesnake, C-MOON: Stand nhảy cao bằng người; đang đấm liên hoàn mà đẩy lên thì chỉ nhắm, không nhảy, không bay (máy đo: 229 so với 226 px; lúc đấm: 0).
+- [ ] Rơi lên trời: nhảy qua đầu Pucci đang có C-MOON, đứng ngược đầu ở trần, dưới đồ vật; joystick lúc đứng ngược có thuận tay không; cách quay lại đất có dễ không; mọi map.
+- [ ] Chia đôi màn hình lúc C-MOON làm hai người xa nhau: tách và nhập có giật không, màn điện thoại dài, tốc độ khung hình trên điện thoại.
+- [ ] Rơi ngang tới tận mép map có làm trận bị dài, khó áp sát không (số `gravity` trong pucci.js).
+- [ ] Mọi map: Super Fly dội lại, Bohemian Rhapsody (thành sói, ngủ, bị nhân vật truyện giữ), Philadelphia Seaside (vách chuyển đòn), COLOSSEUM tráo xác.
+- [ ] Máy cầm Pucci: đọc từ lúc xa, bỏ đọc khi bị áp sát, biết giật đĩa, không đứng đọc mãi. Cân bằng với 8 người còn lại.
+- [ ] Tạo dáng hai bản, dáng ra chiêu so với design/phac-thao-pucci.html.
+- [ ] 📱 Độ mượt khi có Pucci; giữ nút đổi chiêu trên điện thoại.

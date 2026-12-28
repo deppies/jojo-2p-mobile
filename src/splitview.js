@@ -1,11 +1,12 @@
-// Chia đôi màn hình: Cape Canaveral lúc mặt nhà làm sàn thì map dựng đứng (cao 4800), hai người có thể cách nhau xa quá một khung hình.
+// Chia đôi màn hình lúc C-MOON đổi trọng lực (src/gravity.js): đối thủ rơi ngang ra rất xa, một khung hình không ôm nổi hai người.
+// Cảnh ở cả hai nửa luôn đứng thẳng, camera không xoay (người dùng chốt 2026-12-28).
 // Nửa trái (camera chính) bám người 1, nửa phải (camera twin) bám người 2; lại gần nhau thì nhập lại.
 // Lúc tách và nhập, hai nửa ghép lại đúng bằng một khung hình liền rồi mới trượt ra, nên không giật.
 // Người 1 đang ở nửa phải hay người 2 ở nửa trái thì trượt sẽ cắt ngang người họ: chuyển thẳng.
 import Phaser from 'phaser';
 
-const FAR = 1300; // cách nhau theo chiều dọc quá bấy nhiêu thì tách
-const NEAR = 950; // gần hơn bấy nhiêu thì nhập lại
+const FAR = 1500; // cách nhau quá bấy nhiêu thì tách
+const NEAR = 1150; // gần hơn bấy nhiêu thì nhập lại
 const MOVE_MS = 380; // tách hay nhập trong bao lâu
 const VEIL_MS = 220; // chuyển thẳng thì màn hình tối nhẹ rồi sáng lại trong bao lâu
 const FOLLOW = 60; // mỗi nửa bám người chơi sát cỡ nào (ms, nhỏ là sát hơn): người rơi rất nhanh
@@ -16,67 +17,76 @@ export function newSplit(scene) {
   return { on: false, k: 0, veil: 0, eyes: null, line };
 }
 
-// Khung hình mỗi nửa nhắm tới: người chơi ở giữa, thấy hết bề ngang map
-function aim(scene, f, lim) {
-  const { width, height } = scene.scale;
-  const zoom = Clamp(width / 2 / scene.stage.def.box.h, 0.25, lim.zoom);
-  const [hw, hh] = [width / 4 / zoom, height / 2 / zoom];
-  return {
-    x: hw * 2 >= scene.worldW ? scene.worldW / 2 : Clamp(f.x, hw, scene.worldW - hw),
-    y: Clamp(Math.min(f.torso.position.y, 800) - 20, lim.top + hh, lim.bottom - hh),
-    zoom,
-  };
+// Nửa màn hình của f nhìn vào đâu: chính f; đang lái Stand thì nhìn Stand, lệch về phía f cho thấy cả hai lúc còn gần nhau
+const spot = (f) => {
+  const [x, y] = [f.x, Math.min(f.torso.position.y, 800)];
+  const q = f.puc.out;
+  if (!q || q.home) return { x, y };
+  return { x: q.x + Clamp((x - q.x) / 2, -280, 280), y: q.y + 40 + Clamp((y - q.y - 40) / 2, -140, 140) };
+};
+// Hai người (và Stand đang lái) trải ra rộng nhất bao nhiêu
+function spread(scene) {
+  const all = scene.fighters.flatMap((f) => [{ x: f.x, y: Math.min(f.torso.position.y, 800) }, ...(f.puc.out && !f.puc.out.home ? [{ x: f.puc.out.x, y: f.puc.out.y + 40 }] : [])]);
+  return Math.max(...['x', 'y'].map((k) => Math.max(...all.map((p) => p[k])) - Math.min(...all.map((p) => p[k]))));
 }
 
-// Trọng lực đổi chiều trong lúc đang tách: chỗ nhìn xoay theo mọi thứ
-export function turnSplit(sp, T) {
-  for (const e of sp.eyes || []) Object.assign(e, T.p(e.x, e.y));
+const SEE = 1000; // mỗi nửa thấy bề ngang bấy nhiêu px của map
+// Khung hình mỗi nửa nhắm tới: người chơi ở giữa
+function aim(scene, f, lim) {
+  const { width, height } = scene.scale;
+  const zoom = Clamp(width / 2 / SEE, 0.25, lim.zoom);
+  const [hw, hh] = [width / 4 / zoom, height / 2 / zoom];
+  const p = spot(f);
+  return {
+    x: hw * 2 >= scene.worldW ? scene.worldW / 2 : Clamp(p.x, hw, scene.worldW - hw),
+    y: Clamp(p.y - 20, lim.top + hh, lim.bottom - hh),
+    zoom,
+  };
 }
 
 const EDGE = 75; // người chơi luôn cách mép khung hình ít nhất bấy nhiêu (px trên màn hình)
 
 // Chỗ của người f trên màn hình, tính từ tâm khung hình
-function onScreen(f, v, rot) {
-  const [dx, dy] = [(f.x - v.x) * v.zoom, (Math.min(f.torso.position.y, 800) - v.y) * v.zoom];
-  return [dx * Math.cos(rot) - dy * Math.sin(rot), dx * Math.sin(rot) + dy * Math.cos(rot)];
+function onScreen(f, v, p = { x: f.x, y: Math.min(f.torso.position.y, 800) }) {
+  return [(p.x - v.x) * v.zoom, (p.y - v.y) * v.zoom];
 }
 
-// Map hộp: rơi nhanh hay map đang xoay thì camera theo không kịp, lùi thêm cho cả hai còn trong khung hình
+// Map hộp: rơi nhanh thì camera theo không kịp, lùi thêm cho cả hai còn trong khung hình
 function fit(scene, one) {
   const { width, height } = scene.scale;
   let k = 1;
   for (const f of scene.fighters) {
-    const [x, y] = onScreen(f, one, one.rot);
+    const [x, y] = onScreen(f, one);
     k = Math.min(k, (width / 2 - 25) / Math.abs(x || 1), (height / 2 - EDGE) / Math.abs(y || 1));
   }
   return k < 1 ? { ...one, zoom: Math.max(Math.min(0.25, one.zoom), one.zoom * k) } : one;
 }
 
 // Dời khung hình của một nửa vừa đủ để người chơi không lọt ra ngoài
-function hold(f, v, rot, hw, hh) {
-  const [x, y] = onScreen(f, v, rot);
+function hold(f, v, hw, hh) {
+  const [x, y] = onScreen(f, v, spot(f));
   const [ox, oy] = [x - Clamp(x, -hw, hw), y - Clamp(y, -hh, hh)];
-  return { zoom: v.zoom, x: v.x + (ox * Math.cos(rot) + oy * Math.sin(rot)) / v.zoom, y: v.y + (oy * Math.cos(rot) - ox * Math.sin(rot)) / v.zoom };
+  return { zoom: v.zoom, x: v.x + ox / v.zoom, y: v.y + oy / v.zoom };
 }
 
-// one: khung hình liền { x, y, zoom, rot }; lim: { top, bottom, zoom }
+// one: khung hình liền { x, y, zoom }; lim: { top, bottom, zoom }
 export function placeCameras(scene, dt, one, lim) {
   const sp = scene.split;
   const { main } = scene.cameras;
   const { twin } = scene;
   const { width, height } = scene.scale;
-  if (scene.stage.def.box) one = fit(scene, one);
+  if (scene.fighters.some((f) => f.lay)) one = fit(scene, one);
   const [a, b] = scene.fighters;
-  const gap = Math.abs(Math.min(a.torso.position.y, 800) - Math.min(b.torso.position.y, 800));
-  // map xoay tiếp lúc đang tách: xoay gần xong mới nhập lại
-  sp.on = (scene.stage.upright && gap > (sp.on ? NEAR : FAR)) || (sp.on && Math.abs(one.rot) > 0.25);
+  const gap = spread(scene);
+  // Chỉ tách khi có người đang rơi ngang; đã tách rồi thì lại gần nhau mới nhập
+  sp.on = !scene.rewind && !scene.stage.camera && (sp.on ? gap > NEAR : gap > FAR && scene.fighters.some((f) => f.lay));
   sp.veil = Math.max(0, sp.veil - dt / VEIL_MS);
   if (dt && sp.k === (sp.on ? 0 : 1)) {
-    const crossed = onScreen(a, one, one.rot)[0] > -20 || onScreen(b, one, one.rot)[0] < 20;
+    const crossed = onScreen(a, one)[0] > -20 || onScreen(b, one)[0] < 20;
     if (crossed) Object.assign(sp, { k: sp.on ? 1 : 0, veil: 1 });
   }
   sp.k = Clamp(sp.k + (sp.on ? dt : -dt) / MOVE_MS, 0, 1);
-  const show = (cam, v) => cam.setRotation(one.rot).setZoom(v.zoom).centerOn(v.x, v.y);
+  const show = (cam, v) => cam.setZoom(v.zoom).centerOn(v.x, v.y);
   twin.setVisible(sp.k > 0 && main.visible);
   sp.line.setVisible(sp.k > 0 || sp.veil > 0).clear().fillStyle(0x14081f, 0.6 * sp.veil).fillRect(0, 0, width, height);
   if (!sp.k) {
@@ -96,10 +106,10 @@ export function placeCameras(scene, dt, one, lim) {
     const off = ((i ? 1 : -1) * width) / 4 / one.zoom; // tâm nửa này trong khung hình liền
     cam.setViewport(i ? half : 0, 0, i ? width - half : half, height);
     show(cam, hold(scene.fighters[i], {
-      x: Linear(one.x + Math.cos(one.rot) * off, eye.x, e),
-      y: Linear(one.y - Math.sin(one.rot) * off, eye.y, e),
+      x: Linear(one.x + off, eye.x, e),
+      y: Linear(one.y, eye.y, e),
       zoom: Linear(one.zoom, eye.zoom, e),
-    }, one.rot, width / 4 - 25 * e, height / 2 - EDGE * e));
+    }, width / 4 - 25 * e, height / 2 - EDGE * e));
   });
   sp.line.fillStyle(0x14081f, e).fillRect(half - 5, 0, 10, height).fillStyle(0xffd84a, e).fillRect(half - 1.5, 0, 3, height);
 }

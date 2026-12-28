@@ -894,7 +894,7 @@ export const canaveral = {
   id: 'canaveral',
   name: 'CAPE CANAVERAL',
   part: 'PART 6',
-  tip: 'Whatever Pucci stands on becomes the floor.',
+  tip: 'When C-MOON appears, you fall away from Pucci.',
   w: W,
   box: { w: W, h: FLOOR - TOP, sideW: 3600 }, // lòng hộp, đáy ở y = 640; map xoay quanh tâm hộp; sideW: camera thấy rộng nhất bao nhiêu lúc mặt nhà làm sàn
   pad: { x: EXTRA, top: HIGH, bottom: LOW }, // cảnh gần vẽ tràn ra ngoài lòng sân để lúc xoay không hở

@@ -14,6 +14,7 @@ export const POSE_TIMERS = ['idleAt', 'poseAt'];
 // t: ngả thân (dương là chúi tới), hd: đầu nghiêng thêm; near, far: tay phía gần, tay phía xa [bắp tay, cẳng tay]; fore, rear: chân trước, chân sau [đùi, cẳng chân]
 // point: tay gần chỉ một ngón (Planet Waves)
 // front: Stand đứng trước mặt người dùng, vẽ đè lên (Gold Experience: người dùng chốt 2026-12-27; Kraft Work: theo ảnh anime); không ghi thì đứng sau lưng
+// back: đứng sau lưng thì lùi thêm bấy nhiêu
 // palm: tay gần luôn là tay PHẢI và xoè lòng bàn tay (The Hand)
 export const POSES = {
   jotaro: { // chỉ tay thẳng tới trước, tay kia đút túi, chân dạng rộng; Star Platinum thủ hai nắm đấm
@@ -46,6 +47,14 @@ export const POSES = {
   westwood: { // theo ảnh người dùng gửi: khom người, hai nắm tay thủ trước ngực, hai gối chùng; Planet Waves gập tay chỉ một ngón lên trời, tay kia buông, một gối co
     user: { t: 16, hd: 4, near: [-14, 142], far: [44, 158], fore: [48, 2], rear: [-12, -44] },
     stand: { t: -4, hd: 2, near: [-68, 181], far: [18, 8], fore: [36, -30], rear: [-7, -5], point: true },
+  },
+  pucci: { // Whitesnake khom người, tay cầm một chiếc đĩa; Pucci chống hông, tay kia giơ ngang ngực
+    user: { t: -8, hd: 10, near: [-58, 42], far: [30, 104], fore: [-2, -16], rear: [12, 10] },
+    stand: { t: 58, hd: 62, near: [2, -4], far: [-20, 40], fore: [34, -16], rear: [-4, -8], back: 74 }, // khom tới trước nhiều nên phải lùi xa hơn, không thì đầu nằm sau Pucci
+  },
+  pucciMoon: { // C-MOON giơ hai tay lên trời
+    user: { t: -6, hd: 8, near: [-44, 66], far: [18, 10], fore: [24, 6], rear: [-24, -16] },
+    stand: { t: -4, hd: 2, near: [-82, 188], far: [84, 172], fore: [40, -4], rear: [-34, -10] },
   },
 };
 
@@ -92,7 +101,8 @@ export function stepIdle(f, input, now) {
   f.poseK = f.poseAt ? Math.min(1, f.poseK + 0.08) : Math.max(0, f.poseK - 0.16);
 }
 
-const dataOf = (f) => (f.poseAt ? POSES[f.char.id]?.user : null);
+const poseOf = (f) => POSES[f.char.pose || f.char.id]; // pose: Pucci lúc có C-MOON tạo dáng khác
+const dataOf = (f) => (f.poseAt ? poseOf(f)?.user : null);
 const drop = ([a, b]) => THIGH * Math.cos(a * RAD) + SHIN * Math.cos(b * RAD);
 
 // Thế thân: cùng kiểu với stance trong Fighter.update. Chân nào đang ở trước thì làm chân trước, để không bước chéo đổi chỗ
@@ -139,13 +149,13 @@ export function buildPose(d, x, y, face, { torso = 56, head = 23, upper = 28, lo
   return p;
 }
 
-export const idleSpot = (d) => (d.front ? { x: BACK, y: -8 } : { x: -BACK, y: -RISE });
-export const idleMid = (f) => (POSES[f.char.id]?.stand ? (f.face * idleSpot(POSES[f.char.id].stand).x) / 2 : 0); // giữa người và Stand, tính từ người
-export const idleInFront = (f) => !!POSES[f.char.id]?.stand?.front;
+export const idleSpot = (d) => (d.front ? { x: BACK, y: -8 } : { x: -BACK - (d.back || 0), y: -RISE });
+export const idleMid = (f) => (poseOf(f)?.stand ? (f.face * idleSpot(poseOf(f).stand).x) / 2 : 0); // giữa người và Stand, tính từ người
+export const idleInFront = (f) => !!poseOf(f)?.stand?.front;
 
 // Stand có thân riêng thì tạo dáng sau lưng hay trước mặt; bám trên người (Mandom) thì hiện ngay trên người (Fighter.drawStand)
 export function idleStandPose(f, now) {
-  const d = POSES[f.char.id]?.stand;
+  const d = poseOf(f)?.stand;
   if (!d) return null;
   const T = f.torso.position;
   const at = idleSpot(d);

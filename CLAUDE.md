@@ -13,11 +13,12 @@ Phaser 3 + Matter.js, JavaScript, Vite, PWA, Capacitor. Nghĩa các từ: GLOSSA
 - Chiêu tối thượng: NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất.
 - Thứ gì lấy từ JoJo: trước khi làm phải đọc wiki (jojowiki.com, cả chữ lẫn ảnh, nhất là Gallery) và ghi vào design/ghi-chu/<tên>.md. Đã có ghi chú thì dùng ghi chú, không mở lại wiki. Báo rõ phần nào theo truyện, phần nào tự thêm.
 - Bắt đầu hay xong việc: sửa design/tien-do.md, design/can-sua.md ngay trong lần làm đó, cuối việc chạy `npm run trello` một lần. Không sửa Trello trực tiếp.
+- Gặp lỗi nào (người dùng báo hay tự thấy) thì ghi ngay vào design/chi-tiet/loi-da-gap.md: lỗi gì, vì sao, cách tránh. Trước khi báo xong thì soát theo sổ đó, không để lặp lại.
 
 ## BẮT BUỘC đọc trước khi làm
 | Làm việc gì | Đọc file nào |
 |---|---|
-| Sửa bất kỳ mã nào | design/ban-do-ma.md (đổi cấu trúc mã thì cập nhật luôn) |
+| Sửa bất kỳ mã nào | design/ban-do-ma.md (đổi cấu trúc mã thì cập nhật luôn), design/chi-tiet/loi-da-gap.md |
 | Vẽ, sửa hình nhân vật, Stand, đồ vật | design/chi-tiet/cach-ve.md, design/ghi-chu/<tên>.md |
 | Chiêu, máy, cân bằng của một nhân vật | design/chi-tiet/nhan-vat-moi.md, design/chi-tiet/<tên>.md, design/bo-chieu.md |
 | Thêm nhân vật mới, viết máy (ComAI) | design/chi-tiet/nhan-vat-moi.md, design/ghi-chu/<tên>.md |

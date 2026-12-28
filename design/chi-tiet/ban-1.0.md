@@ -3,7 +3,7 @@
 Tách từ CLAUDE.md 2026-12-27. Có luật mới thuộc loại việc này thì ghi vào đây.
 
 ## Người dùng chốt 2026-12-20
-- 6 nhân vật (người dùng chốt 2026-12-26): Westwood, Sale, Ringo, Jotaro, DIO, Josuke Phần 4. Jonathan, Dio Phần 1 để sau 1.0 (Secco đã bỏ 2026-12-22). Nghĩa các từ: GLOSSARY.md.
+- 7 nhân vật (người dùng chốt 2026-12-26, thêm Pucci 2026-12-27): Westwood, Sale, Ringo, Jotaro, DIO, Josuke Phần 4, Pucci. Jonathan, Dio Phần 1 để sau 1.0 (Secco đã bỏ 2026-12-22). Nghĩa các từ: GLOSSARY.md.
 - CLASSIC + 8 map (thêm Air Supplena Island 2026-12-27), làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.
   Người chơi tự chọn map, có ô RANDOM; Settings có nút tắt cơ chế. Số liệu map đặt tạm, người dùng chơi thử rồi chỉnh.
   - Cape Canaveral (đã làm), Super Fly (đã làm), Colosseum (đã làm), Bohemian Rhapsody (đã làm), Cairo Bridge, cầu trên sông Nile (đã làm, chờ chơi thử), Philadelphia Seaside (đã làm, chờ chơi thử), Dio's Castle (đã làm, chờ chơi thử), Air Supplena Island (đã làm, chờ chơi thử): ý tưởng từng map ở design/chi-tiet/map.md.

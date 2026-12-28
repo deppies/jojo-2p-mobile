@@ -13,6 +13,7 @@ Cập nhật lần cuối: 2026-12-27.
 | Josuke Higashikata (Phần 4) | Crazy Diamond | Đặt bẫy, đa năng: nhốt vào tường, đánh dấu bằng máu, lái xe đâm; sợ kẻ cơ động | Chờ chơi thử |
 | Giorno Giovanna (Phần 5) | Gold Experience | Gài sinh vật cho đối thủ đánh nhầm, tách hồn rồi dồn đòn; sợ kẻ túm quăng, đánh từ sau lưng | Chờ chơi thử |
 | Okuyasu Nijimura (Phần 4) | The Hand | Ít đòn nhưng rất nặng: quẹt trúng thì đối thủ mất tay, chân tới hết trận; kéo đối thủ lại hay tự dịch chuyển tới; sợ kẻ nhanh, cắt được lúc lấy đà | Chờ test |
+| Enrico Pucci (Phần 6) | Whitesnake, rồi C-MOON | Mưu mô, đánh úp: đấm lòi đĩa rồi giật lấy, đối thủ mất Stand hay mất 2 chiêu; giăng bẫy phản đòn; đọc đủ 14 từ thì đổi hẳn sang C-MOON; sợ kẻ áp sát không cho đọc, đánh rơi đĩa đang cầm | Chờ test |
 
 Chiêu tối thượng: chưa nhân vật nào có.
 
@@ -76,6 +77,7 @@ Luật ghim:
 Bẫy Kinetic Punch:
 - Không có dấu hiệu gì. Đối thủ chạm phần nào vào bẫy (một bàn chân, một bàn tay, hoặc đầu) thì chỉ đúng phần đó bị ghim 2 giây (LOCKED!) và chuyển xanh.
 - Người còn lại vẫn giằng, lắc quanh chỗ kẹt. Không nhảy, không trèo, không quay người; vẫn đánh được. Bị đánh văng cũng không kéo ra được.
+- Đấm chéo xuống (từ khoảng 30 độ) thì với tới mặt đất, bục cách 270, nên góc nào cũng đặt được bẫy. Trúng người trước thì không đặt.
 - Đấm ngang mà có vách thấp bên cạnh thì bẫy nằm trên vách (trừ khi đối thủ đang ở ngay phía đó).
 - Mỗi bẫy bắt một phần rồi hết; đang dính một chỗ thì không dính thêm. Bẫy trên bục di chuyển thì đi theo bục.
 
@@ -196,3 +198,34 @@ Mất tay chân (tới hết trận, có thể mất cả bốn; số ở Luật
 - **Okuyasu mất tay phải:** mất cả Erase, Erase Rush, Space Pull và Teleport.
 - **Lấy lại:** Self Heal của Giorno mọc lại lần lượt, chia đều cả lượt chữa, bị ngắt thì cái đã mọc vẫn giữ; hay Ringo tua về trước lúc bị quẹt.
 - Tráo xác ở COLOSSEUM: tay chân mất đi theo cơ thể.
+
+## Enrico Pucci, Phần 6 (Whitesnake, C-MOON)
+Stand cận chiến. Vào trận với Whitesnake; đọc đủ 14 từ thì thành C-MOON tới hết trận (Ringo tua thì quay lại). Hai Stand hai bộ chiêu. Luật đầy đủ: design/chi-tiet/pucci.md.
+
+| Whitesnake | Chiêu | Sát thương | Hồi | Làm gì |
+|---|---|---|---|---|
+| – | **Disc Punch** (thường) | 12 | 2,5 giây | Một chiếc đĩa lòi khỏi đầu đối thủ 4 giây rồi trượt vào lại; luân phiên đĩa ký ức, đĩa Stand. |
+| 1 | **Uoshaa Rush** | 37,5 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 2,5). |
+| 2 (bấm) | **Disc Steal** | 10; chưa có đĩa lòi: 5 | 10 giây | Lấy đà 0,84 giây, tầm 165: một tay giữ đối thủ, tay kia giật đĩa, Pucci cầm. Chưa có đĩa nào lòi ra thì tay kia giơ thẳng lên trời 0,46 giây (thân đứng yên, tay nằm trước đầu) rồi chặt một phát, tóe máu. |
+| 2 (giữ nút 0,2 giây) | **Disc Throw** | 0 | 2 giây, chung ô 2 | Ném hết đĩa đang cầm theo joystick. Không cầm đĩa nào thì giữ hay bấm đều là Disc Steal. |
+| 3 (bấm) | **Melting Illusion** | acid 20 trong 5 giây | 12 giây | Đứng chờ 1,5 giây. Bị đánh trúng thì đó là ảo ảnh: không mất máu, hiện ra sau lưng người đánh, họ choáng 1 giây. Đang lái Stand mà Stand bị đánh trúng thì Stand tan ra, Pucci hiện ra sau lưng người đánh và thôi lái. |
+| 3 (giữ nút 0,26 giây) | **Fourteen Words** | 0 | 2 giây, chung ô 3 | Trung bình mỗi từ 1 giây (từ dài từ ngắn theo bản thu, cả 14 từ là 14 giây), đủ 14 từ thì thành C-MOON. Thả nút hay bị đánh thì dừng, phần đã đọc còn nguyên. Phải đứng trên đất. |
+| 4 (bấm) | **Heart Pierce** | 25, từ sau lưng 45 | 8 giây | Lấy đà 0,5 giây, tầm 180, đâm tay xuyên qua người 0,5 giây, rút ra từ từ trong 0,75 giây; tay ra hẳn rồi đối thủ mới khuỵu gối, trượt xuống trong 1 giây rồi nằm 1 giây. |
+| 4 (giữ nút 0,22 giây) | **Pistol** | 4 × 6 | 10 giây, chung ô 4 | Bắn 4 phát, xoay hướng theo joystick. |
+
+| C-MOON | Chiêu | Sát thương | Hồi | Làm gì |
+|---|---|---|---|---|
+| – | **Trọng lực** (tự chạy) | 0 | – | Suốt lúc có C-MOON, ở mọi map: đối thủ rơi ngang ra xa Pucci, đụng mặt bên đồ vật hay mép map thì đứng ngang trên đó. Ở trên đầu Pucci thì rơi thẳng lên trời, đứng ngược đầu; ở dưới thì bị đẩy xuống đất. Pucci và C-MOON lái từ xa đi được trên mọi bề mặt: tường, trần, mặt bên, mặt dưới đồ vật. Đạn không bị ảnh hưởng. |
+| – | **Inversion Punch** (thường) | 8, rồi 2 mỗi giây | 2,5 giây | Mất máu tới chết, chỉ khỏi khi bị chính đòn này đấm lại. Đấm xuống đất, bục (chéo từ khoảng 35 độ trở xuống là C-MOON lao tới chạm đất, xa nhất 240): 3 giây sau hai mảng đất uốn cong lên, kẹp chân ai đứng đó 5 giây (cả Pucci): không đi, không nhảy, bị đánh văng cũng không bật ra, nhưng vẫn đánh và tung chiêu được. Bị túm đi hay tự lướt, dịch chuyển xa bằng chiêu thì thoát. Trong lúc chờ không có dấu hiệu gì. |
+| 1 | **Ushaa Rush** | 15, lát sau thêm 30 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 1). Cú trúng cuối cùng xong 2 giây thì người đối thủ lộn ngược lỗ chỗ, mất thêm 30 máu trong 2 giây (trúng ít cú thì ít đi theo phần). |
+| 2 | **Zero Gravity** | 0 | 14 giây | Đứng chờ 1,5 giây. Ai đánh trúng thì nắm đấm bị lớp chắn tím chặn lại, rồi bay lên trời (cao 230), lơ lửng 5 giây: 2 giây đầu không làm được gì, 3 giây sau đánh và tung chiêu được mà không đi lại được. |
+| 3 | **Self Inversion** | 0 | 25 giây | Bấm được cả lúc đang bị đánh, giữ, nhốt, ghim: thoát ra, 1 giây không gì đánh trúng, vẫn đi lại được, không ra đòn được. |
+| 4 | **Rock Launch** | 4 × 8 | 8 giây | Lấy đà 0,48 giây, 4 mảnh đất bật lên rồi bay thẳng theo joystick. Dưới Stand phải có đất hay bục. |
+
+Đĩa:
+- **Mất đĩa Stand:** không gọi được Stand. Còn: Deadlock, Boot Kick, Guard Toss của Westwood; ba chiêu súng và đòn thường của Ringo; Muda Knife, Blink của DIO; Disc Throw của Whitesnake. Ai đánh thường bằng Stand thì chỉ còn **Bare Fist** (tự đấm, 5 máu, hồi 2,5 giây). Nội tại bắt vật bay của Sale cũng tắt.
+- **Mất đĩa ký ức:** quên 2 ô chiêu ngẫu nhiên.
+- **Mất cả hai:** 5 giây không nhặt lại được chiếc nào thì chết.
+- Pucci trúng đòn thì mọi đĩa đang cầm rơi xuống đất; chủ của đĩa chạm vào là lấy lại.
+
+Lái Stand từ xa: giữ nút đổi chiêu 0,35 giây để bật, giữ lần nữa để tắt. Pucci đứng yên, giữ nguyên hướng mặt (chỉ Stand quay), joystick lái Stand trong vòng bán kính 2400, dùng được mọi chiêu. Stand đi, nhảy, rơi như người chơi; giữ lên 0,5 giây thì bay, đẩy xuống chạm đất thì thôi bay. Tốc độ 7 px mỗi khung hình.

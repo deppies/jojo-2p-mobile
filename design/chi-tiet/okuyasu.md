@@ -96,7 +96,7 @@ Nóng nảy, nghĩ chậm, thích lao vào đánh; còn dưới 40% máu thì tu
 - Không khoét hố được ở sát mép map, trên vực, trong và sát hố chông của AIR SUPPLENA ISLAND.
 - Mẩu bục còn lại ngắn hơn 26 thì mất luôn.
 - Super Fly: đánh Erase vào cột thì 2 giây sau dội lại, trúng ai người đó cũng mất tay hay chân. Love Train chuyển đòn cũng vậy.
-- Cape Canaveral xoay thì Stomp Rush bị ngắt; hố thuộc về mặt đã bị khoét, map xoay về mặt đó thì hố hiện lại.
+- Trọng lực C-MOON đổi chiều thì Stomp Rush bị ngắt; đang đứng ngang thì Erase không khoét được đất, đồ vật.
 
 ## Hiệu ứng Space Pull, Teleport (người dùng yêu cầu giống anime, 2026-12-27)
 - Vẽ ở src/rift.js, hai kiểu: `claw` (Space Pull, theo cảnh đấu Josuke, lục bảo) và `bowl` (Teleport, theo cảnh đấu Red Hot Chili Pepper, xanh lam). Vết rách mở theo góc tay (swipeOf), quẹt gần hết (CUT_AT) mới kéo người.

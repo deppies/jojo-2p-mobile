@@ -19,6 +19,8 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
 - Josuke Higashikata (Phần 4), Stand Crazy Diamond, cận chiến, đặt bẫy: dựng tường nhốt đối thủ, vẩy máu rồi bắn tim kính, lái xe máy: design/chi-tiet/josuke.md
 - Giorno Giovanna (Phần 5), Stand Gold Experience, cận chiến, sinh vật dội đòn, tách hồn (ô 4: bấm là Sensory Overload, giữ là Self Heal): design/chi-tiet/giorno.md
 - Okuyasu Nijimura (Phần 4), Stand The Hand, cận chiến, ít đòn nhưng rất nặng: quẹt mất tay chân, đất, bục; kéo đối thủ lại hay tự dịch chuyển (ô 3: bấm là Space Pull, giữ là Teleport): design/chi-tiet/okuyasu.md
+- Enrico Pucci (Phần 6), Stand Whitesnake rồi C-MOON (đổi hẳn giữa trận), cận chiến, giật đĩa làm đối thủ mất Stand hay mất chiêu, phản đòn, lái Stand từ xa: design/chi-tiet/pucci.md
+  Nhân vật mới có chiêu không cần Stand phải thêm một dòng vào bảng `BARE` (src/discs.js), để lúc bị Whitesnake lấy đĩa Stand vẫn dùng được chiêu đó.
   Nhân vật mới phải thêm một dòng vào bảng `NEED` (src/limbs.js): chiêu nào cần tay, cần chân. Đòn chân thì đánh dấu `legs: true` khi gọi applyHit để không bị yếu đi lúc mất tay.
 - LÀM NHÂN VẬT THÌ LÀM LUÔN DÁNG (người dùng chốt 2026-12-27): dáng của người và Stand (hiện lúc đứng yên 3 giây và lúc thắng trận) làm cùng lượt với hình và chiêu, chưa có dáng thì chưa tính là xong nhân vật.
   Tìm ảnh dáng ngay lúc đọc wiki, báo dáng định làm (kèm ảnh gốc) cùng lúc báo chiêu và ngoại hình. Được duyệt rồi thì thêm một dòng vào bảng `POSES` (src/idlepose.js), ghi nguồn ảnh vào design/ghi-chu/tao-dang.md, xem hình ở design/thu-tao-dang.html?who=<id>, đặt cạnh ảnh gốc mà soát.

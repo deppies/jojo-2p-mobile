@@ -6,54 +6,96 @@ import { band, at } from '../core.js';
 const K = {
   blk: flat('#30383d'), blkB: flat('#20262b'), blkD: '#1d2226', blkH: '#4c575e', pant: flat('#252b31'), pantB: flat('#1a1f24'),
   skin: flat('#a9643f'), skinB: flat('#7e482d'), skinD: '#8a4e31', hair: flat('#efedfa'), hairD: '#c3bfe0', hairB: flat('#c9c5e4'),
-  gold: flat('#f3b752'), goldB: flat('#c08c3c'), drop: flat('#e8a13a'), slv: flat('#d9e0ea'), slvD: '#9aa6b8', goldH: '#ffdb8c', rim: '#a04f2c', teal: flat('#38adc8'), tealB: flat('#247f96'), tealD: '#247f96', wht: flat('#f4f7fb'), whtD: '#c9d2df', red: '#c2273c', shoe: flat('#3c4160'), shoeB: flat('#292d45'),
+  gold: flat('#f3b752'), goldB: flat('#c08c3c'), drop: flat('#e8a13a'), slv: flat('#d9e0ea'), slvD: '#9aa6b8', goldH: '#ffdb8c', rim: '#a04f2c', teal: flat('#38adc8'), tealB: flat('#247f96'), tealD: '#247f96', wht: flat('#f4f7fb'), whtD: '#c9d2df', line: flat('#4a5262'), red: '#c2273c', shoe: flat('#3c4160'), shoeB: flat('#292d45'),
 };
 
 function arm({ U, L: B }, far, moon) {
   const c = far ? K.blkB : K.blk;
-  P(B, ARM, far ? K.skinB : K.skin);
-  P(B, '-8.4,0 -5.6,-19 0,-27 5.6,-19 8.4,0 8.6,40 8,88! -8,88! -8.6,40', c);
+  P(B, '-6,84! 6,84! 7,100 5,118 0,126 -5,118 -7,100', far ? K.skinB : K.skin);
+  if (!far) {
+    F(B, '-6,84! -2.2,84! -2.4,104 -2.8,122 -5,118 -7,100', K.skinD);
+    fold(B, '6,107 3,110 1.4,117', 0.5, K.skinB);
+  }
+  // tay áo bó, phồng nhẹ ở khuỷu
+  P(B, '-7.6,0 -5.4,-19 0,-27 5.4,-19 7.6,0 8.4,18 7.2,44 7.4,78! -7.6,80! -7.2,46 -8.6,20', c);
   if (moon) {
-    P(B, '-8.2,80! 8.2,80! 8.4,101! -8.4,101!', far ? K.tealB : K.teal); // cổ tay xanh ngọc
-    if (!far) F(B, '-8.2,80! -3.4,80! -3.4,101! -8.4,101!', K.tealD);
+    P(B, '-8,72! 8,70! 9,92! 0,95 -9.2,94!', far ? K.tealB : K.teal); // cổ tay xanh ngọc
+    if (!far) {
+      F(B, '-8,72! -3.4,71.6! -3.8,94.8! -9.2,94!', K.tealD);
+      fold(B, '4.6,74 5.6,82 5.4,90', 0.9, '#8fe0ef');
+    }
   } else {
     // sọc cam viền nâu, rồi măng sét đen phồng
-    F(B, '-8.7,58! 8.7,58! 8.7,78! -8.7,78!', K.rim);
-    F(B, '-8.7,61! 8.7,61! 8.7,75! -8.7,75!', far ? K.goldB : K.gold);
-    P(B, '-8.8,78! 8.8,78! 9.8,89 8.8,101! -8.8,101! -9.8,89', c);
+    F(B, '-8.2,54! 8,53! 8.2,73! -8.4,74!', K.rim);
+    F(B, '-8.2,57! 8,56! 8.1,70! -8.3,71!', far ? K.goldB : K.gold);
+    if (!far) F(B, '-8.2,57! -3.6,56.8! -3.6,70.8! -8.3,71!', K.goldB);
+    P(B, '-8.4,74! 8.2,73! 9.4,82 8.6,94! 0,96 -9,95! -9.8,84', c);
   }
-  P(U, '-9,0 -6.6,-20 0,-29 6.6,-20 9,0! 8.4,100! 5.6,118 0,127 -5.6,118 -8.4,100!', c);
-  if (far) return;
-  F(U, '-9,0 -6.6,-20 -2,-27 -4,20 -3,60 -4,104! -8.4,100!', K.blkD);
-  F(B, '-8.4,0 -4,-6 -3.6,40 -4,79! -8.2,79! -8.6,40', K.blkD);
-  fold(U, '5,-12 6.4,14 5.6,44', 1.1, K.blkH);
-  fold(U, '7.4,78 1,90 -4,84', 1, K.blkH);
-  fold(B, '7,14 2,26 -3,20', 0.9, K.blkH);
-  fold(B, '6,40 5.6,58 2,70', 0.8, K.blkH);
+  P(U, '-9.4,2 -9.2,-14 -6.4,-33! 2.6,-32 8.8,-19 9.8,4 9.2,32 7.8,62 7.8,96 5,118 0,126 -5,118 -7.8,98 -7.8,64 -9.6,34', c); // vai dựng vuông như ảnh gốc
+  if (far) {
+    fold(U, '7,80 1,92 -5,87', 0.7, K.blkH);
+    fold(B, '7,18 1,30 -5,25', 0.7, K.blkH);
+    return;
+  }
+  F(U, '-9.4,2 -9.2,-14 -6.4,-33! -4.4,-10 -4.6,30 -3,62 -3.4,108 -7.8,98 -7.8,64 -9.6,34', K.blkD);
+  F(B, '-7.6,0 -3,-6 -4,22 -2.8,40 -3.4,53! -8.2,54! -7.2,46 -8.6,20', K.blkD);
+  F(U, '1.6,-27 6.8,-16 8,6 7,40! 4.6,8', K.blkH);
+  F(U, '5.6,56 6.4,70 4.6,86! 4,68', K.blkH);
+  F(B, '4.8,24 6.2,34 5.6,52! 3.8,40', K.blkH);
+  F(U, '-4,-21! 2,-15 9,-8! 2,-9', K.blkD); // nếp dưới cầu vai
+  F(U, '7.8,72! 1,85 -5,79! 1,92 7.8,82!', K.blkD);
+  F(B, '8.4,10! 1,22 -5,16! 1,29 8.2,21!', K.blkD);
+  for (const q of ['7.6,64 1,76 -4,71', '7.6,94 2,102 -4,97']) fold(U, q, 0.7, K.blkD);
+  for (const q of ['-7,-6 -3,-1 1,0', '8,34 2,42 -4,38']) fold(q[0] === '-' ? U : B, q, 0.7, K.blkD);
 }
 function leg({ U, L: B, F: Ft }, far) {
   const c = far ? K.pantB : K.pant;
-  P(Ft, '-5.6,-9! 5.4,-9! 7,-1 13,2.4 18.4,5 18,8.6! -6.6,8.6! -6.8,1', far ? K.shoeB : K.shoe);
-  if (!far) F(Ft, '-6.8,6.2! 18.4,6.2! 18,8.6! -6.6,8.6!', '#23263a');
-  P(B, '-8,0 -6,-19 0,-27 6,-19 8,0 7.4,60 7.8,100! -7.8,100! -7.4,60', c);
+  // giày da mũi nhọn có gót
+  P(Ft, '-6,-10! 5.2,-10! 7,-3 12,0.4 18,3.2 23,6.8! 21.6,8.4! 3,8.4! 1.4,7! -1.8,7! -2.4,9.6! -7,9.6! -7.4,0', far ? K.shoeB : K.shoe);
+  if (!far) {
+    F(Ft, '-7.4,3.6! 6,4.6 23,6.8! 21.6,8.4! 3,8.4! 1.4,7! -1.8,7! -2.4,9.6! -7,9.6!', '#23263a');
+    fold(Ft, '9.6,0.8 14,2.8 19,5', 0.9, '#7d86c4');
+  }
+  P(B, '-8.4,0 -6.6,-19 0,-27 6.6,-19 8.4,0 7.4,40 7.8,84 8.8,102! 0,105 -8.6,103! -7.4,84 -7.6,40', c);
   P(U, LEG, c);
+  if (far) return;
+  F(B, '-8.4,0 -3,-4 -3.6,40 -2.8,103.8! -8.6,103! -7.4,84 -7.6,40', K.pantB);
+  F(B, '4,30 5.6,48 4.8,80! 3,54', K.blkH);
+  fold(B, '7.6,84 2,92 -4,88', 0.8, K.blkD);
+  fold(B, '7.4,6 2,14 -4,9', 0.8, K.blkD);
 }
-function coat(R) {
+// Tà áo: u chạy từ mép sau (0) tới mép trước (1), v từ eo (0) xuống gấu (1). Trước mặt xẻ tà từ gối, hai mép có viền cam.
+const SLIT = 0.63;
+function skirt(R) {
   const { T } = R;
-  const h = hem(R, 1.4, 12, 13);
-  const q = hem(R, 0.5, 9, 10);
-  const low = add(h.m, { x: 0, y: 1 }, 5);
-  free([corner(T(-12, 12)), corner(T(12, 12)), q.f, corner(h.f), low, corner(h.b), q.b], K.blk, 0);
-  free([corner(T(-12, 12)), T(-5, 10), lerp(q.b, q.f, 0.24), corner(lerp(h.b, low, 0.5)), corner(h.b), q.b], K.blkD, 0);
-  free([T(9, 4), lerp(q.b, q.f, 0.86), corner(lerp(lerp(low, h.f, 0.7), q.f, 0.08)), corner(lerp(lerp(low, h.f, 0.6), q.f, 0.08)), lerp(q.b, q.f, 0.8)], K.blkH, 0);
-  // sọc vàng chạy tiếp tới gấu áo
-  const a = lerp(q.b, q.f, 0.62);
-  const e = lerp(low, h.f, 0.3);
-  const side = (p, d) => ({ x: p.x + d, y: p.y });
-  const strip = (w, c) => free([corner(T(3 - w, 9)), side(a, -w), corner(side(e, -w)), corner(side(e, w)), side(a, w), corner(T(3 + w, 9))], c, 0);
-  strip(3.4, K.rim);
-  strip(2.5, K.gold);
-  strip(0.5, K.rim);
+  const h = hem(R, 1.42, 13, 14);
+  const q = hem(R, 0.5, 9.4, 10.4);
+  return (u, v) => {
+    const mid = lerp(q.b, q.f, u);
+    if (v < 0.4) return lerp(T(-12.4 + 24.8 * u, 10), mid, v / 0.4);
+    const low = add(lerp(h.b, h.f, u), { x: 0, y: 1 }, 20 * u * (1 - u));
+    return lerp(mid, low, (v - 0.4) / 0.6);
+  };
+}
+const lining = (C) => F(C, '0.12,0.5! 0.92,0.5! 0.9,0.97! 0.7,0.93 0.5,0.95 0.16,0.96!', K.line);
+function coat(C) {
+  P(C, `0,0! 1,0! 1.03,0.36 1.02,0.7 1.05,1! 0.94,1.02 0.84,0.985 0.76,1.01! ${SLIT + 0.03},0.74 ${SLIT},0.6! ${SLIT - 0.04},0.78 0.49,1.01! 0.38,1.03 0.26,0.985 0.12,1.03 -0.07,1! -0.02,0.7 -0.03,0.36`, K.blk);
+  // mặt khuất phía sau, các nếp dài
+  F(C, '0,0! 0.24,0! 0.15,0.3 0.17,0.7 0.12,1.03! -0.07,1! -0.02,0.7 -0.03,0.36', K.blkD);
+  F(C, '0.36,0.2! 0.31,0.55 0.33,0.8 0.26,0.985! 0.38,1.03! 0.4,0.8 0.36,0.5', K.blkD);
+  F(C, '0.86,0.3! 0.84,0.6 0.84,0.985! 0.94,1.02! 0.91,0.7 0.89,0.5', K.blkD);
+  F(C, '0.95,0.1 0.99,0.4 0.985,0.8! 0.955,0.5', K.blkH);
+  F(C, '0.76,0.36! 0.79,0.6 0.78,0.9! 0.745,0.62', K.blkH);
+  F(C, '0.23,0.3! 0.24,0.6 0.21,0.92! 0.2,0.6', K.blkH);
+  F(C, '0.44,0.14 0.47,0.4 0.44,0.72! 0.425,0.4', K.blkH);
+  // sọc vàng tới chỗ xẻ tà, rồi thành viền hai mép
+  F(C, `0.49,0! 0.77,0! ${SLIT + 0.082},0.4 ${SLIT + 0.05},0.62! ${SLIT - 0.05},0.62! ${SLIT - 0.082},0.4`, K.rim);
+  F(C, `0.525,0! 0.735,0! ${SLIT + 0.058},0.4 ${SLIT + 0.03},0.6! ${SLIT - 0.03},0.6! ${SLIT - 0.058},0.4`, K.gold);
+  F(C, `0.612,0! 0.648,0! ${SLIT + 0.012},0.4 ${SLIT},0.6! ${SLIT - 0.012},0.4`, K.rim);
+  for (const [w, c] of [[0.075, K.rim], [0.052, K.gold]]) {
+    F(C, `${SLIT},0.58! ${SLIT + 0.03},0.74 0.76,1.01! ${0.76 + w},1.0! ${SLIT + 0.03 + w},0.72 ${SLIT + 0.02},0.58!`, c);
+    F(C, `${SLIT},0.58! ${SLIT - 0.04},0.78 0.49,1.01! ${0.49 - w},1.02! ${SLIT - 0.04 - w},0.76 ${SLIT - 0.02},0.58!`, c);
+  }
 }
 function belt(T) {
   // đai xanh ngọc, hai mảng da vàng mép lượn đục lỗ, khoá bạc
@@ -65,7 +107,7 @@ function belt(T) {
   P(T, '0,8.6! 6.4,8.8! 6.4,2! 0,1.8!', K.wht);
   F(T, '1.4,7.2! 5,7.4! 5,3.4! 1.4,3.2!', K.teal);
 }
-const CROSS = '-2.4,2.2! -6.4,2 -6.2,5.4 -3.8,8.6! -9.4,7.4 -10.4,3.4! -14,0! -10.4,-3.4! -9.4,-7.4 -3.8,-8.6! -6.2,-5.4 -6.4,-2 -2.4,-2.2! 2.4,-2.2! 5,-2 5,-5.2 3,-8! 7.6,-7 8.4,-3.2! 11.4,0! 8.4,3.2! 7.6,7 3,8! 5,5.2 5,2 2.4,2.2!';
+const CROSS = '-2.2,1.6! -7.4,1.5! -8.2,4 -6.6,8.6! -10.8,6.6 -11.4,2.4! -14.8,0! -11.4,-2.4! -10.8,-6.6 -6.6,-8.6! -8.2,-4 -7.4,-1.5! -2.2,-1.6! 2.2,-1.6! 6.6,-1.5! 7.2,-4 5.8,-8.6! 9.6,-6.6 10.2,-2.4! 13,0! 10.2,2.4! 9.6,6.6 5.8,8.6! 7.2,4 6.6,1.5! 2.2,1.6!'; // thanh ngang, hai đầu xoè ba nhánh
 
 function hairMoon(H) {
   // tóc húi ôm sát, viền trán răng cưa thành hình sao
@@ -91,26 +133,34 @@ function hairFirst(H) {
 }
 function pucciOf(R, moon) {
   const { T, H } = R;
+  const C0 = skirt(R);
   arm(R.armB, true, moon);
+  lining(C0);
   leg(R.legB, true);
   leg(R.legF, false);
   // đuôi tóc luồn ra sau cổ áo
   if (moon) for (const x of [['-8,-9 -17,-8 -24,-14 -33,-11', 4.4], ['-8,-11 -16,-13 -21,-20 -30,-22', 4], ['-8,-7 -15,-4 -22,-6', 3]]) M(H, [x], K.hairB, 0.4);
-  coat(R);
+  coat(C0);
   // thân áo bó, vai vuông
   P(T, '-8,58 8,58 14.6,52 15,42 12.4,26 11.4,14 12.4,4! -12.4,4! -11.2,14 -12,28 -14.6,42 -13.6,53', K.blk);
-  F(T, '-8,58 -13.6,53 -14.6,42 -12,28 -11.2,14 -12.4,4! -6,4! -6,16 -7.4,30 -8.6,44', K.blkD);
-  F(T, '13.8,37 9.6,32.6 4.8,34.6 9,36.4', K.blkH);
-  F(T, '10,54 13.4,50 13.6,44 10.4,49', K.blkH);
-  fold(T, '-4,31 -9,33 -11.6,38', 0.8, K.blkH);
-  fold(T, '10.6,24 7,20 6.2,14', 0.8, K.blkH);
+  F(T, '-8,58 -13.6,53 -14.6,42 -12,28 -11.2,14 -12.4,4! -6.4,4! -6.8,16 -7.4,30 -8.6,44', K.blkD);
+  // ngực, sườn, nếp kéo về eo
+  F(T, '14.8,38! 11,32 6,31.4! 6,34 10.4,35.4', K.blkD);
+  F(T, '-1,31! -5,30 -10,33.6! -5,33.4 -1,34!', K.blkD);
+  F(T, '12.8,27! 9.6,22 6,22.6! 9.4,24.6', K.blkD);
+  F(T, '-1,20! -6,18 -10,22! -5,21.4', K.blkD);
+  F(T, '12,14! 8.4,11 6,14! 9,14.4', K.blkD);
+  F(T, '10.4,55 13.8,50.6 14.4,44 11.2,49.4', K.blkH);
+  F(T, '7.6,39.6 11.4,39 13.4,41! 10,41.6', K.blkH);
+  F(T, '10.8,31 12.4,28.6 11.8,24! 10.4,27.4', K.blkH);
+  F(T, '-2,28.4 -4.6,27.4 -5.6,23! -2.6,25', K.blkH);
   // sọc dọc và chữ thập lớn đầu xoè
   F(T, '-0.4,57! 6.4,57! 6.4,3.8! -0.4,3.8!', K.rim);
   const C = (k) => (x, y) => T(3 + x * k, 43 + y * k);
-  F(C(1.04), CROSS, K.rim);
+  F(C(1.02), CROSS, K.rim);
   F(T, '0.5,57! 5.5,57! 5.5,3.8! 0.5,3.8!', K.gold);
   F(C(0.86), CROSS, K.gold);
-  F(C(0.86), '-13,0.4! -9.6,2.6 -2,1.2! 9,1.6 10.6,0.2! 2,-0.2! -6,-0.2!', K.goldH);
+  F(C(0.86), '-12.6,0.3! -9.8,1.6 -6.4,0.9! 5,0.9! 7.6,1.5 9.8,0.2! 4.6,0.2! -6.4,0.2!', K.goldH);
   F(T, '2.5,57! 3.5,57! 3.5,3.8! 2.5,3.8!', K.rim);
   if (moon) belt(T);
   arm(R.armF, false, moon);
@@ -131,10 +181,22 @@ function pucciOf(R, moon) {
   }
   // đầu
   P(H, '0,15.4 10,11.6 14.8,2 13.6,-7 7.6,-14.6 0,-16 -8.6,-13 -14,-5 -14.6,3 -10,11.6', K.skin);
-  F(H, '-11,-6 -5,-6 -1.6,-11 4.6,-15.6! 0,-16 -8.6,-13', K.skinD);
+  F(H, '-14,-5 -9,-4! -3.4,-8.6 1.4,-13 7.6,-14.6! 0,-16 -8.6,-13', K.skinD);
+  F(H, '-6.4,8! 14.8,8! 14.8,4 11,5.6 7.6,5.2 5,3 2,6 -1.6,7.4 -5,5 -6.4,1.6!', K.skinD); // bóng dưới viền tóc
   (moon ? hairMoon : hairFirst)(H);
   F(H, '-10.6,1 -7.4,2.6 -5.6,0 -6.6,-5 -8.8,-5.6', K.skinB);
   P(H, '-10,0.8 -7.4,2 -6.2,0 -7,-4.4 -8.8,-5', K.skin);
+}
+// Cẳng tay gần vẽ lại đè lên Green Baby đang được ôm
+export const nearArm = (R, moon) => arm(R.armF, false, moon);
+// Self Inversion: thân trên lõm hết, chỉ còn chân, áo choàng, thắt lưng
+export function drawFold(R) {
+  const C0 = skirt(R);
+  lining(C0);
+  leg(R.legB, true);
+  leg(R.legF, false);
+  coat(C0);
+  belt(R.T);
 }
 const pucci = (R) => pucciOf(R, false);
 const pucciMoon = (R) => pucciOf(R, true);
@@ -150,17 +212,25 @@ const W = {
   bod: flat('#dedcf5'), bodB: flat('#a09ccb'), bodD: '#b5b1dd', bodH: '#f6f5ff', eye: flat('#f0efff'), ink: '#8ea2d2', inkB: '#7f84ba', mus: '#8b84b8',
   blk: flat('#2a2146'), blkB: flat('#1d1733'), blkD: '#1b152f', blkH: '#54467f', gold: flat('#f0c060'), goldD: '#a8702c', sole: '#a79fe0',
 };
+// bắp tay của Whitesnake, C-MOON: cơ vai tròn nở, bắp tay phồng, thu về khuỷu (người dùng muốn hai Stand đô hơn, 2026-12-27)
+const BULK = '-9.8,0 -7,-20 0,-29 7,-20 9.8,0 8.6,22 9.4,46 7.8,78 6.8,100 5,116 0,120 -5,116 -6.8,100 -7.8,78 -9.4,46 -8.6,22';
 const bands = (m, ys, w, c) => { for (const y of ys) L(m, `${-w},${y}! ${w},${y}!`, 0.5, c); };
 function snakeArm({ U, L: B }, far) {
   const b = far ? W.bodB : W.bod;
   const i = far ? W.inkB : W.ink;
   const k = far ? W.blkB : W.blk;
   P(B, ARM, b);
-  P(U, ARM, b);
+  P(U, BULK, b);
   if (!far) {
     F(B, '-7.6,0 -5.4,-19 -2,-24 -3,20 -2.4,118 -5,118 -7,100!', W.bodD);
-    F(U, '-7.6,0 -5.4,-19 -2,-24 -3.4,20 -2.6,110 -7,100!', W.bodD);
-    F(U, '4,-14 6,0 5.6,16 3.6,4', W.bodH);
+    F(U, '-9.8,0 -7,-20 -2,-27 -4.2,20 -4.6,46 -2.6,110 -5,116 -6.8,100 -7.8,78 -9.4,46 -8.6,22', W.bodD);
+    F(U, '4.6,-16 7.6,-2 6.8,14 4,2', W.bodH);
+    // cơ vai, bắp tay, khuỷu
+    F(U, '8.6,20! 2,29 -4,23! 2,25.4 8.8,14!', W.bodD);
+    F(U, '5,32 8,46 6,72! 4.2,54', W.bodH);
+    fold(U, '7,84 2,93 -3,89', 0.7, W.mus);
+    fold(B, '7.4,2 2,10 -3,6', 0.7, W.mus);
+    F(B, '4,14 6.2,22 6,36! 4,28', W.bodH);
   }
   bands(U, [10, 28, 46, 64, 82], 7, i);
   gact(U, -3.8, 19, 3, i, 0, -3.4);
@@ -176,6 +246,7 @@ function snakeArm({ U, L: B }, far) {
   }
   P(B, '-8.8,40! 8.8,40! 8.8,47! -8.8,47!', k);
   P(B, '-8.6,92! 8.6,92! 8.6,99! -8.6,99!', k);
+  if (!far) F(B, '-7,99! -2.8,99! -2.8,122 -5,118 -7,100', W.bodD);
   // nhẫn gai vàng hình thoi
   for (const x of [-4.4, -1.4, 1.6, 4.6]) F(B, `${x},104! ${x + 1.4},112! ${x},121! ${x - 1.4},112!`, far ? W.goldD : W.gold);
 }
@@ -191,6 +262,8 @@ function snakeLeg({ U, L: B, F: foot }, far) {
     F(U, '-10,0 -7,-19 -2,-25 -4.6,30 -3.6,104 -5.4,114 -7.4,100 -8.4,70 -9.6,30', W.bodD);
     F(B, '-7.4,0 -5.4,-8 -4.4,20 -3.4,60 -2.6,100! -5.8,98 -6.2,70 -7.8,42 -8.6,20', W.bodD);
     F(U, '4,14 6.8,30 6,66 4.2,48', W.bodH);
+    F(U, '8.4,72! 2,88 -3.6,82! 1,94 7.8,86!', W.bodD); // cơ đùi trên gối
+    F(B, '2.6,30 5,42 4.4,60! 2.4,48', W.bodH);
   }
   for (const [y, w] of [[36, 9.3], [52, 8.9], [68, 8.3], [84, 7.8]]) bands(U, [y], w, i);
   gact(U, -6.2, 44, 4, i, 1, -2.8);
@@ -215,22 +288,34 @@ function snakeLeg({ U, L: B, F: foot }, far) {
     fold(Ft, '2,5 8,5.4 13.4,4.6', 0.8, W.blkH);
   }
 }
+// vai áo choàng ôm cơ vai, mép cong đinh vàng
+function snakeCape(U) {
+  P(U, '-10.8,2 -8,-22 0,-31 8,-22 10.8,2 10.4,15 5,20 0,21.4 -5,20 -10.4,15', W.blk);
+  F(U, '-10.8,2 -8,-22 -2,-30 -5.4,-6 -5,20 -10.4,15', W.blkD);
+  fold(U, '7.6,-14 8.2,0 7,12', 1.2, W.blkH);
+  fold(U, '1.6,-22 2.6,-6 1.6,10', 0.9, W.blkH);
+  for (const [x, y] of [[-7.6, 13], [-0.2, 16.6], [7.4, 13.4]]) dot(U(x, y), 1.25, W.gold);
+}
 function whitesnake(R) {
   const { T } = R;
   snakeArm(R.armB, true);
   snakeLeg(R.legB, true);
   snakeLeg(R.legF, false);
-  P(T, '-7,60 7,60 13,52 13.4,42 11,28 10,14 11.8,0 -11.8,0 -9.8,14 -11,28 -13.2,42 -12.4,53', W.bod);
-  F(T, '-7,60 -12.4,53 -13.2,42 -11,28 -9.8,14 -11.8,0 -6.6,0 -6,16 -7.4,30 -8.8,46', W.bodD);
-  for (const [y, w] of [[10.6, 10.2], [16.6, 10], [23, 10.4], [29, 11], [36.4, 12.4]]) L(T, `${-w},${y}! ${w},${y}!`, 0.45, W.ink);
+  P(T, '-7,60 7,60 14.4,53 15.2,42 11.6,28 8.8,14 11,0 -11,0 -8.6,14 -11.4,28 -15,42 -14,53', W.bod);
+  F(T, '-7,60 -14,53 -15,42 -11.4,28 -8.6,14 -11,0 -6.4,0 -5,16 -7.4,30 -9.8,46', W.bodD);
+  for (const [y, w] of [[10.6, 8.8], [16.6, 8.8], [23, 10], [29, 11.4], [36.4, 13.2]]) L(T, `${-w},${y}! ${w},${y}!`, 0.45, W.ink);
   gact(T, -8, 13.6, 2, W.ink, 1);
   gact(T, 8.6, 13.6, 1, W.ink, 3);
   gact(T, -9, 26, 2, W.ink, 2);
   gact(T, 9, 26, 1, W.ink, 0);
   gact(T, -10.4, 39.4, 2, W.ink, 0);
   gact(T, 9.6, 39.4, 1, W.ink, 2);
-  fold(T, '13,35.6 10,32.8 6.6,33.4', 0.8, W.mus); // nét dưới ngực
-  fold(T, '-1.6,32.6 -6,31 -11,34.6', 0.8, W.mus);
+  // cơ ngực dày, bóng dưới ngực, sườn và cơ bụng
+  F(T, '14.2,37 11.6,30 7,28.6 5.6,30.6 9.6,31.4 12.6,36', W.mus);
+  F(T, '-1,30.4 -5.6,27.6 -10.6,29.6 -13.4,37 -10.4,32.6 -5.6,30.6', W.mus);
+  F(T, '7.6,43 11.6,44 12.8,39 10,34.4 7.6,36', W.bodH);
+  fold(T, '10.4,25 8.4,22.4 6.6,22.8', 0.7, W.mus);
+  fold(T, '8.8,18.6 7.6,16.4 6.4,16.8', 0.7, W.mus);
   // dải da giữa thân: loe rộng ở ngực rồi thắt lại
   P(T, '-9,48! 12.6,48! 8,41 5.8,34 5.6,24 6.4,4! -0.6,4! 0,24 -0.4,34 -3,41', W.blk);
   F(T, '-9,48! 0,48! 1.8,28 1.6,4! -0.6,4! 0,24 -0.4,34 -3,41', W.blkD);
@@ -247,15 +332,21 @@ function whitesnake(R) {
   P(T, '-12.6,11! 0,9 12.6,11! 12.8,5! 0,3 -12.8,5!', W.blk);
   L(T, '-12.7,5.2! 0,3.2 12.7,5.2!', 0.8, W.blkH);
   for (const x of [-10, -4, 2.4, 8.6]) dot(T(x, 6 + Math.abs(x) * 0.16), 1.25, W.gold);
-  snakeArm(R.armF, false);
   // cổ rồi áo choàng vai rộng, rủ nếp, mép đinh vàng
   P(T, '-7,54! 7,54! 6.6,69! -7,71!', W.bodB);
-  P(T, '-18,46.4 -16,53 -9,59 -6,62 6.6,62 10,59 15.6,53 17,46.6 12,45.4 3.4,41.6 -5,43.4 -13,45', W.blk);
-  F(T, '-18,46.4 -16,53 -9,59 -6,62 -4,55 -8.6,49 -13,45', W.blkD);
+  P(T, '-20,46.4 -18.4,54 -10.4,60 -6,62 6.6,62 11,60 18,54 19.2,46.6 13,45.4 3.4,41.6 -5,43.4 -13,45', W.blk);
+  F(T, '-20,46.4 -18.4,54 -10.4,60 -6,62 -4,55 -8.6,49 -13,45', W.blkD);
   fold(T, '-9,57 1.6,51 11.6,56', 1.2, W.blkH);
   fold(T, '-12,54 1.6,48 14.4,53', 1.3, W.blkH);
   fold(T, '-15,50.4 -7,47 2,45', 0.9, W.blkH);
-  for (const [x, y] of [[-15.4, 47.8], [-9.8, 46.6], [-3.6, 45.4], [3, 43.8], [9.4, 46.6], [14.6, 47.8]]) dot(T(x, y), 1.25, W.gold);
+  for (const [x, y] of [[-17, 47.8], [-9.8, 46.6], [-3.6, 45.4], [3, 43.8], [9.4, 46.6], [16.4, 48]]) dot(T(x, y), 1.25, W.gold);
+  // tay gần nằm trên áo choàng, vai áo phủ lên cơ vai và đi theo cánh tay; vòng cổ vẽ sau nên không bị tay che
+  const over = R.pose.longArm; // đang giơ tay chặt (Disc Steal): cánh tay nằm trước đầu, thấy trọn từ vai tới bàn tay
+  const near = () => {
+    snakeArm(R.armF, false);
+    snakeCape(R.armF.U);
+  };
+  if (!over) near();
   // vòng cổ da, gai vàng chĩa ra
   P(T, '-8,64.8! 0,62.4 8.2,64.8! 8.4,59.4! 0,56.8 -8.2,59.4!', W.blk);
   L(T, '-7.9,64.2! 0,61.8 8.1,64.2!', 0.5, W.blkH);
@@ -294,6 +385,7 @@ function whitesnake(R) {
   F(H, '5,-12! 6.9,-11.1 8.2,-11.4 9.5,-11.1 10.8,-12! 8.2,-13.2', W.mus);
   L(H, '5,-12.1! 8.2,-12 10.8,-12.1!', 0.5, '#5a5288');
   F(H, '7.4,-14! 8.3,-13.7 9.2,-14! 8.4,-16.2!', W.blk);
+  if (over) near();
 }
 
 // ---------- C-MOON ----------
@@ -310,20 +402,27 @@ function moonArm({ U, L: B }, far) {
   const b = far ? C.bodB : C.bod;
   for (const y of [14, 44, 76]) P(spin(U, -6, y, -1.4, 3.2), ARROW, g);
   P(B, ARM, b);
-  P(U, ARM, b);
+  P(U, BULK, b);
   // cầu vai xanh, dải xanh mặt trong; bắp tay để trần
-  F(U, '-7.6,0 -5.4,-19 0,-27 5.4,-19 7.6,0 7,100! 4,104! 5,70 3.6,40 0,30 -4,32 -7.4,46!', g);
+  F(U, '-9.8,0 -7,-20 0,-29 7,-20 9.8,0 8.6,22 9.4,46 7.8,78 6.8,102! 4,104! 5.6,74 5,42 0,31 -5,33 -9.4,46! -8.6,22', g);
   // ống tay xanh từ khuỷu tới cổ tay, hai bên hở hai mảng trắng
   P(B, '-7,12! -2.6,3 2.4,7 7.4,-2! 7.4,88! 8.6,97! -8.6,97! -7.4,88!', g);
   F(B, '-7.6,16! -4,22 -3.4,36 -5,50 -7.5,56!', b);
   F(B, '7.6,12! 4.6,18 4,30 5.4,42 7.5,48!', b);
   if (far) return;
-  F(U, '-7.4,46! -4.6,36 -4.4,70 -4.2,104! -7,100!', C.bodD);
-  F(U, '-7.6,0 -5.4,-19 -2,-25 -3.6,0 -4,32 -7.4,46!', C.grnD);
-  F(U, '1.4,-17 5,-11 5,5 3,0', C.grnH);
+  F(U, '-9.4,46! -5.4,36 -5.6,66 -4.2,108! -6.8,100 -7.8,78', C.bodD);
+  F(U, '-9.8,0 -7,-20 -2,-27 -4.6,0 -5,33 -9.4,46! -8.6,22', C.grnD);
+  F(U, '2,-19 6.6,-11 6.8,6 4,0', C.grnH);
   F(U, '0.6,46 2.6,60 2.2,86 0,68', C.bodH);
+  F(U, '5.2,42! 1,50 -5.4,46! 0,54 5.4,50!', C.bodD); // dưới cầu vai
+  fold(U, '6.2,88 2,97 -4,93', 0.7, C.bodK);
+  F(U, '7.4,18! 2,25 -4,20! 1,29 7,26!', C.grnD);
   F(B, '-5,50 -3.4,36 -2.8,97! -8.6,97! -7.4,88! -7.5,56!', C.grnD);
   F(B, '1.6,46 3.4,58 3.2,84 1.4,70', C.grnH);
+  F(B, '7.4,64! 1,75 -4,70! 1,80 7.4,73!', C.grnD); // nếp ống tay
+  L(B, '-8.2,92 0,94.4 8.2,92', 0.9, C.grnD);
+  F(B, '-7,97! -2.8,97! -2.8,122 -5,118 -7,100', C.bodD);
+  fold(B, '6,106 3,109 1.4,117', 0.5, C.bodK);
 }
 // chân thon dần, ống quần ôm chun lại ở cổ chân; giày trơn có mũi tên trên mu, đế xanh có gót
 function moonLeg({ U, L: B, F: Ft }, far) {
@@ -340,6 +439,9 @@ function moonLeg({ U, L: B, F: Ft }, far) {
     F(U, '-10,0 -7,-19 -2,-25 -4.6,30 -3.6,104 -5.4,114 -7.4,100 -8.4,70 -9.6,30', C.bodD);
     F(B, '-7.6,0 -5.4,-8 -4.4,20 -3.4,60 -2.6,94! -5.8,94 -6.4,70 -7.8,42 -8.4,20', C.bodD);
     F(U, '4,14 6.8,30 6,66 4.2,48', C.bodH);
+    F(U, '8.2,62! 2,78 -3.8,72! 1,85 7.8,76!', C.bodD); // cơ đùi trên gối
+    fold(U, '1.6,16 0,40 1.4,62', 0.7, C.bodD);
+    fold(B, '-3,36 0.6,56 -0.6,76', 0.7, C.bodD); // bắp chân
     F(B, '2.6,28 4.6,44 4,72 2.4,52', C.bodH);
     F(Ft, '-6,-4! -2.4,-4! -2.6,5.4! -6.9,5.4! -6.8,1', C.bodD);
   }
@@ -350,6 +452,14 @@ function moonLeg({ U, L: B, F: Ft }, far) {
   L(B, '-6.6,91.6 0,94 6.4,91.6', 0.8, d);
   L(B, '-7.2,97.4 0,101 7.2,97.4', 1, d);
 }
+// vạt yếm phủ cơ vai: mép dưới nhọn, gai ở lưng vai
+function moonCape(U) {
+  for (const [y, a] of [[-12, -1.9], [4, -1.6]]) P(spin(U, -8, y, a, 3.2), ARROW, C.grnB);
+  P(U, '-11,2 -8.2,-22 0,-31 8.2,-22 11,2 10.4,18! 5,16 0,27! -5,17 -10.4,20!', C.grn);
+  F(U, '-11,2 -8.2,-22 -2,-30 -5.6,-6 -5,17 -10.4,20!', C.grnD);
+  F(U, '2,-23 6.8,-14 7.4,4 4,-2', C.grnH);
+  L(U, '10.2,17.4! 5,15.4 0,26! -4.8,16.6', 0.8, C.grnD);
+}
 function cMoon(R) {
   const { T } = R;
   const { H } = R;
@@ -357,9 +467,9 @@ function cMoon(R) {
   moonLeg(R.legB, true);
   moonLeg(R.legF, false);
   // thân: ngực sọc tối, eo thắt nhỏ, bụng sáu múi
-  P(T, '-7,60 7,60 14,52 14.6,42 11.6,30 9,15 11.4,2 10,-6 -10,-6 -11.4,2 -8.8,15 -11.6,30 -14.4,42 -13.4,53', C.bod);
-  F(T, '-7,60 -13.4,53 -14.4,42 -11.6,30 -8.8,15 -11.4,2 -6,0 -4.6,16 -6.6,32 -8.4,46', C.bodD);
-  P(T, '-14.4,46! 14.8,46! 12.6,32! 3,30.4 -12,32!', C.ink);
+  P(T, '-7,60 7,60 15,52 15.8,42 11.8,29 8.4,15 10.8,2 10,-6 -10,-6 -10.8,2 -8,15 -11.8,29 -15.6,42 -14.4,53', C.bod);
+  F(T, '-7,60 -14.4,53 -15.6,42 -11.8,29 -8,15 -10.8,2 -6,0 -4,16 -6.6,32 -8.8,46', C.bodD);
+  P(T, '-15.2,46! 15.4,46! 12.8,32! 3,29.6 -12.6,32!', C.ink);
   P(T, '-13.6,41.6! 0,40.6 13.8,41.6! 13.6,38.4! 0,37.4 -13.4,38.4!', C.inkH);
   P(T, '-13,36.4! 0,35.4 13.2,36.4! 12.8,33.2! 0,32.2 -12.4,33.2!', C.inkH);
   for (const [y, g] of [[39.2, 2], [34, 0]]) for (let i = 0; i < 5; i++) L((u, v) => T(-5.6 + i * 3.6 + u * 0.9, y + v * 0.85), GLYPH[(i + g) % 4], 0.4, C.ink);
@@ -393,17 +503,19 @@ function cMoon(R) {
   F(T, '4.4,1.4! 6,1! 7.6,-8.6! 9.6,-15! 2,-10! 5.6,-9!', C.grnD);
   L(T, '0.4,9! 6,9.4! 6.4,-0.4! 0.8,-0.8! 0.4,9!', 1.6, C.gold);
   L(T, '1,4.2! 6,4.4!', 1, C.gold);
-  moonArm(R.armF, false);
   // cổ xám; yếm vai rộng rủ qua vai, có gai và mũi tên
   for (const [x, y, a] of [[-14.6, 54, -0.95], [-9.6, 59, -0.5], [13.4, 56.4, 0.8]]) P(spin(T, x, y, a), ARROW, C.grnB);
   P(T, '-5,54! 5.8,54! 5.4,68! -4.8,68!', C.bod);
   F(T, '-5,54! -1,54! 1,61 0,68! -4.8,68!', C.bodD);
   F(T, '2.4,54! 5.8,54! 5.6,62!', C.ink);
-  P(T, '-19.4,46.4! -18,53 -10.4,58.8 -5.4,60.4! -1.6,56.6 2.6,55.4 6.6,57 9,60! 15,56.8 19.4,47.6! 15,45.6 8.6,43.8 1.6,43 -6,43.6 -13.4,45', C.grn);
-  F(T, '-19.4,46.4! -18,53 -10.4,58.8 -5.4,60.4! -9.6,53 -11,48 -6,45.8 2,45 10,46.2 18.6,49 19.4,47.6! 15,45.6 8.6,43.8 1.6,43 -6,43.6 -13.4,45', C.grnD);
+  P(T, '-21,46.4! -19.6,54 -11,59.6 -5.4,60.4! -1.6,56.6 2.6,55.4 6.6,57 9,60! 16.4,57.4 21,47.6! 15,45.6 8.6,43.8 1.6,43 -6,43.6 -13.4,45', C.grn);
+  F(T, '-21,46.4! -19.6,54 -11,59.6 -5.4,60.4! -9.6,53 -11,48 -6,45.8 2,45 10,46.2 20,49 21,47.6! 15,45.6 8.6,43.8 1.6,43 -6,43.6 -13.4,45', C.grnD);
   F(T, '1.4,53.4 5,53.6 4.2,48 2.6,46.6', C.grnH);
   for (const p of ['-10.6,52! -10.4,60 -8.4,65.6! -6.4,60 -5.4,53!', '8.6,53.6! 9.8,60 12,65.4! 13,59 13,52.4!']) P(T, p, C.grn);
   for (const p of ['-10.6,52! -10.4,60 -8.4,65.6! -8.4,58 -8.4,52.4!', '8.6,53.6! 9.8,60 12,65.4! 11,58 10.8,53!']) F(T, p, C.grnD);
+  // tay gần nằm trên yếm và gai cổ, vạt vai đi theo cánh tay
+  moonArm(R.armF, false);
+  moonCape(R.armF.U);
   // đầu theo tỉ lệ ảnh manga: hẹp, dài, mắt thấp hơn giữa đầu, sừng ngắn
   P(H, '-6,17 -4.4,22 -2.6,25! -0.6,21.6 0.4,18', C.grnB); // chóp sau gáy
   // mặt: má thẳng, hàm thu dần, cằm bo
@@ -633,39 +745,125 @@ const wedge = (a, b, r0, r1) => {
 };
 const SHEEN = [[60, 82, '#b8e6b0'], [82, 104, '#e4efaa'], [104, 116, '#d9d4ee'], [150, 172, '#cfc3ec'], [238, 258, '#eadf9a'], [258, 280, '#c3e8bd'], [280, 296, '#a9dfe6'], [322, 346, '#e6bfe6']].map(([a, b, c]) => [wedge(a, b, 2.8, 8.5), c]);
 const WORD = ['-1,1.4! -1,-1.4! 0.2,-1.4! 1,-0.6! 1,0.8! 0.4,1.4! -1,1.4!', '0,1.4! 0,-1.4!', '1,1.4! -0.8,1.4! -1,0.2! 0.9,0! 1,-1.4! -1,-1.4!', '1,1.4! -0.8,1.4! -1,0.6! -1,-1.4! 1,-1.4!'];
-function discBase(m) {
-  ring(m, 0.3, -0.5, 9, '#6f7288'); // bề dày
-  ring(m, 0, 0, 9, DC.edge);
-  ring(m, 0, 0, 8.6, DC.base);
-  for (const [s, c] of SHEEN) F(m, s, c);
+// Bút vẽ đĩa: PEN vẽ cả đĩa; cutPen(x0) chỉ vẽ phần bên phải x0, phần kia nằm trong khe nên không thấy.
+// Phải cắt hình thật: bộ vẽ nhanh (core.js) coi khung m là phép biến đổi thẳng, bẻ cong m để giấu thì trong game không ăn.
+const PEN = { F: nF, P: nP, ring, line: nline };
+const ROUND = Array.from({ length: 28 }, (_, i) => [Math.cos((i / 14) * Math.PI), Math.sin((i / 14) * Math.PI)]);
+const spots = (s) => s.split(' ').map((o) => o.replace('!', '').split(',').map(Number));
+function cutPen(x0) {
+  const cutF = (m, pts, c) => {
+    const keep = [];
+    pts.forEach(([x, y], i) => {
+      const [a, b] = pts[(i + pts.length - 1) % pts.length];
+      if (x > x0 !== a > x0) keep.push([x0, b + ((y - b) * (x0 - a)) / (x - a)]);
+      if (x > x0) keep.push([x, y]);
+    });
+    if (keep.length > 2) free(keep.map(([x, y]) => ({ ...m(x, y), sharp: true })), c, 0);
+  };
+  const F = (m, s, c) => cutF(m, spots(s), c);
+  return { F, P: F, ring: (m, x, y, r, c) => cutF(m, ROUND.map(([u, v]) => [x + u * r, y + v * r]), c), line: () => {} };
 }
-function discTop(m) {
-  ring(m, 0, 0, 3, DC.edge);
-  ring(m, 0, 0, 2.75, DC.hub);
-  ring(m, 0, 0, 1.6, DC.hubD);
-  ring(m, 0, 0, 1.35, DC.hole);
+function discBase(m, q) {
+  q.ring(m, 0.3, -0.5, 9, '#6f7288'); // bề dày
+  q.ring(m, 0, 0, 9, DC.edge);
+  q.ring(m, 0, 0, 8.6, DC.base);
+  for (const [s, c] of SHEEN) q.F(m, s, c);
+}
+function discTop(m, q) {
+  q.ring(m, 0, 0, 3, DC.edge);
+  q.ring(m, 0, 0, 2.75, DC.hub);
+  q.ring(m, 0, 0, 1.6, DC.hubD);
+  q.ring(m, 0, 0, 1.35, DC.hole);
+  if (q !== PEN) return; // đĩa đang cắm trong khe: chữ nằm ở phần bị giấu
   const w = spin(m, -7.1, -2.2, 0.2);
   WORD.forEach((s, i) => nline((x, y) => w(i * 1.3 + x * 0.5, y * 0.75), s, 0.4, DC.ink));
 }
-function standDisc(m) {
-  discBase(m);
+function standDisc(m, q = PEN) {
+  discBase(m, q);
   // hình Stand in trên nửa đĩa (như đĩa Star Platinum)
-  nP(m, '0.6,-8.4 1,-3 2.6,0 3.4,2 6.4,1.6 8.2,-1 8.4,-3 6.4,-6', flat('#8f6fc0'));
-  nF(m, '4.4,0.6 6.4,-0.6 7,-3.6 5,-4.6 3.6,-2', '#b59ae0');
-  nF(m, '6.6,1.4 8.2,-0.6 8.4,-2.6 7.2,-1.4', '#4fa6b4');
-  nP(m, '2.4,2.6 3,5 5.4,5.4 6.6,3.6 5.8,1.4 4,0.8', flat('#a98bd8'));
-  nP(m, '1.4,2.6! 0.4,4.4! 1.6,4.6! 1,6.6! 2.8,6.4! 3.2,7.9! 4.8,6.8! 6.2,6.4! 6.6,4.6 4,4.6 2.8,2.4', flat('#2f2450'));
-  nline(m, '3,4.6! 5,4.7 6.6,4!', 0.5, '#e8b94a');
-  discTop(m);
+  q.P(m, '0.6,-8.4 1,-3 2.6,0 3.4,2 6.4,1.6 8.2,-1 8.4,-3 6.4,-6', flat('#8f6fc0'));
+  q.F(m, '4.4,0.6 6.4,-0.6 7,-3.6 5,-4.6 3.6,-2', '#b59ae0');
+  q.F(m, '6.6,1.4 8.2,-0.6 8.4,-2.6 7.2,-1.4', '#4fa6b4');
+  q.P(m, '2.4,2.6 3,5 5.4,5.4 6.6,3.6 5.8,1.4 4,0.8', flat('#a98bd8'));
+  q.P(m, '1.4,2.6! 0.4,4.4! 1.6,4.6! 1,6.6! 2.8,6.4! 3.2,7.9! 4.8,6.8! 6.2,6.4! 6.6,4.6 4,4.6 2.8,2.4', flat('#2f2450'));
+  q.line(m, '3,4.6! 5,4.7 6.6,4!', 0.5, '#e8b94a');
+  discTop(m, q);
 }
-function memoryDisc(m) {
-  discBase(m);
+function memoryDisc(m, q = PEN) {
+  discBase(m, q);
   // đoạn ký ức đang chiếu: khung cảnh mờ và bóng người
-  nP(m, '-0.4,8.5 -0.2,3.2 2.4,2.2 4,1 8.4,1.4 7,5 4,7.6', flat('#8f86d8'));
-  nF(m, '-0.3,5.4 3,4.4 7.8,3 8.4,1.4 4,1 2.4,2.2 -0.2,3.2', '#d7a3cf');
-  nF(m, '0.4,4.4 3.4,4 6.4,2.8 4,2.4 1.8,3', '#fbeef4');
-  nF(m, '3,6.8 3.8,7 4.2,6 5.4,4.6 4.6,4.2 3.6,5 2.4,4.4 2.6,5.6', '#4a4a9c');
-  discTop(m);
+  q.P(m, '-0.4,8.5 -0.2,3.2 2.4,2.2 4,1 8.4,1.4 7,5 4,7.6', flat('#8f86d8'));
+  q.F(m, '-0.3,5.4 3,4.4 7.8,3 8.4,1.4 4,1 2.4,2.2 -0.2,3.2', '#d7a3cf');
+  q.F(m, '0.4,4.4 3.4,4 6.4,2.8 4,2.4 1.8,3', '#fbeef4');
+  q.F(m, '3,6.8 3.8,7 4.2,6 5.4,4.6 4.6,4.2 3.6,5 2.4,4.4 2.6,5.6', '#4a4a9c');
+  discTop(m, q);
+}
+// Đĩa lòi khỏi đầu, theo cảnh Jotaro bị rút đĩa trong anime (Phần 6 tập 3): một khe mảnh cong vắt ngang mặt ở tầm mắt, trong khe đen ánh tím đỏ như trời sao,
+// đĩa nằm gần như ngang nên nhìn rất dẹt, trượt ra từ khe; mặt không bị che. Chất nhầy trắng bạc chảy dưới mép đĩa: FF_DISC_removal.png.
+// Gốc ở mép mặt, +x là phía đĩa trượt ra; out: 0 còn trong đầu, 1 lòi hơn một nửa; t: giây; burst: 1 → 0 lúc vừa bật ra; open: khe hé bao nhiêu (0 tới 1)
+const GOO = { b: flat('#e9ecfb'), d: '#b9bfe4', h: '#ffffff' };
+// Mảng có số đổi theo từng khung hình: tính thẳng ra điểm. F, P giữ lại mọi chuỗi đã gặp nên chuỗi đổi liên tục làm đầy bộ nhớ.
+const live = (m, s, c, op = 1) => free(s.split(' ').map((o) => {
+  const [x, y] = o.replace('!', '').split(',').map(Number);
+  return { ...m(x, y), sharp: o.endsWith('!') };
+}), c, 0, op);
+// head: tâm và bán kính đầu trong khung này (gốc nằm trên mép đầu)
+function popDisc(m, kind = 'standDisc', out = 1, t = 0, burst = 0, head = { x: -14, y: 0, r: 14 }, open = Math.min(1, out * 4)) {
+  const skin = (v) => head.x + Math.sqrt(Math.max(0, head.r ** 2 - (v - head.y) ** 2)); // mép đầu ở độ cao v
+  const K = 1.75; // cỡ đĩa
+  const FLAT = 0.21; // nhìn gần như ngang mép
+  const R = 9 * K;
+  const cx = -R + out * (R - 1.5); // lòi hết cỡ thì thấy khoảng một nửa đĩa
+  const wob = Math.sin(t * 9) * 0.4 * Math.min(1, out);
+  const cut = Math.sqrt(Math.max(0, 1 - (cx / R) ** 2)) * R * FLAT; // nửa bề cao của đĩa ở chỗ cắt qua mặt
+  // tia sáng loé từ khe lúc đĩa bật ra
+  if (burst > 0) {
+    for (const [a, l, w] of [[74, 30, 2.6], [48, 38, 2], [20, 34, 1.6], [-24, 34, 1.8], [-52, 30, 2.4], [-78, 22, 2]]) {
+      const [c, q] = [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)];
+      const [r0, r1] = [6 + (1 - burst) * 14, 8 + l * (1.15 - burst * 0.35)];
+      live((x, y) => m(x * c - y * q, x * q + y * c), `${r0},${w * burst}! ${r1},0! ${r0},${-w * burst}!`, '#cfe6ff', Math.min(1, burst * 1.3));
+    }
+  }
+  // Khe: từ mép mặt lượn về phía tai, nhọn ở hai đầu
+  const LONG = head.r * 1.05;
+  const line = (q) => -LONG * q;
+  const wave = (q) => 0.8 * Math.sin(q * 5.6) - 0.2 * q;
+  const half = (q) => (1 - q ** 2.2) * (0.6 + (Math.max(1, cut) - 0.6) * (1 - q) ** 2.6);
+  const slit = (k, from, to) => {
+    const Q = Array.from({ length: 9 }, (_, i) => from + ((to - from) * i) / 8);
+    const at = (q, s) => { const y = wave(q) + s * half(q) * k * open; return `${(q ? line(q) : skin(y) - 0.2).toFixed(2)},${y.toFixed(2)}`; };
+    return [...Q.map((q) => at(q, 1)), ...Q.reverse().map((q) => at(q, -1))].join(' ');
+  };
+  if (open > 0.03) {
+    live(m, slit(1.45, 0, 1), '#5a2a3c'); // mép da
+    live(m, slit(1.05, 0, 0.99), '#1b0f2e');
+    live(m, slit(0.55, 0.06, 0.8), '#6d2f9e');
+    live(m, slit(0.28, 0.3, 0.66), '#c04a86');
+    [[0.16, 0.2], [0.4, -0.3], [0.55, 0.3], [0.72, -0.1]].forEach(([q, s], i) => {
+      const r = 0.4 * open * (0.6 + 0.4 * Math.sin(t * 6 + i * 2));
+      const [x, y] = [line(q), wave(q) + s * half(q) * open];
+      live(m, `${x - r},${y}! ${x},${y + r}! ${x + r},${y}! ${x},${y - r}!`, '#f6e6ff');
+    });
+  }
+  if (out <= 0) return;
+  // Chỉ vẽ phần đã trượt ra khỏi miệng khe; phần còn lại nằm trong đầu
+  const mouth = -3;
+  const lay = (drop) => (x, y) => m(cx + x * K, y * K * FLAT + (x / 9) * wob - drop);
+  const pen = cutPen((mouth - cx) / K);
+  pen.ring(lay(1.3), 0, 0, 9, '#5d6078'); // bề dày
+  (kind === 'memoryDisc' ? memoryDisc : standDisc)(lay(0), pen);
+  // chất nhầy chảy dưới mép đĩa
+  if (out > 0.15) {
+    const far = Math.min(1, out);
+    const w = (i) => Math.sin(t * 5 + i * 2.1);
+    for (const [x, l, i] of [[3, 2, 0], [8.6 * far, 3.4, 1]]) {
+      if (x > cx + R - 1.5) continue;
+      const y = -Math.sqrt(Math.max(0, 1 - ((x - cx) / R) ** 2)) * R * FLAT - 0.7;
+      const n = l * far * (0.86 + 0.14 * w(i));
+      live(m, `${x - 1.6},${y + 0.7} ${x + 1.6},${y + 0.7} ${x + 0.4},${y - n * 0.45} ${x + 0.9},${y - n * 0.85} ${x},${y - n - 0.9} ${x - 0.8},${y - n * 0.85} ${x - 0.4},${y - n * 0.45}`, GOO.b);
+      live(m, `${x + 0.1},${y - n * 0.6} ${x + 0.9},${y - n * 0.85} ${x},${y - n - 0.9} ${x - 0.5},${y - n * 0.9}`, GOO.d);
+    }
+  }
 }
 const GC = { gold: flat('#e6bd4a'), goldD: '#a5761f', goldH: '#fff0a6', dark: '#5f4218', gem: '#e9f4fb', cord: '#4c4658' };
 function cross(m) {
@@ -707,21 +905,132 @@ function bone(m) {
   nline(m, '-3.6,-0.4 -0.6,-0.2 1.6,-0.4', 0.3, BN.dd);
 }
 
-const RIG = { build: 0.8, chest: 0.94, shoulder: 8.6, headScale: 0.94 };
+// Green Baby, lấy toạ độ từ Green_Baby_Render_1 (bản thiết kế anime, lật mặt): sọ cao có gân nổi, huy hiệu lá trên trán nối liền lông mày và sống mũi,
+// mí mắt là đài hoa: cánh lá viền xanh mọc kín quanh mắt, lòng tối, tròng đỏ ở giữa; vây lá ở má; miệng hé thấy răng. Gốc ở cổ, mặt 3/4 về +x; vẽ trên lưới lớn rồi thu lại 0.25
+const GB = { b: flat('#98b474'), d: '#5f7f4c', h: '#b7cf94', far: flat('#6f8f58'), farD: '#4f6d42', line: '#2b2a1c', seam: '#48663a', dark: flat('#231712'), eye: flat('#ec6a49'), eyeD: '#c24a35', tooth: '#f1efe6', star: '#c0503f' };
+function greenBaby(m0) {
+  const m = (u, v) => m0(u * 0.25, v * 0.25);
+  const b = (u, v) => m(u * 1.45, 9 + (v - 9) * 1.45); // thân: dài gần bằng đầu, vai gần rộng bằng sọ như ảnh gốc
+  // tay, chân phía xa
+  nP(b, '8,-26 22,-19 31,-22 33,-34 37,-40 45,-42 46,-48 37,-50 28,-46 22,-35', GB.far);
+  nF(b, '8,-26 22,-35 28,-46 37,-50 46,-48 37,-45.6 31,-41 27,-31 18,-27', GB.farD);
+  nP(b, '33,3 38,10 41,8.6 39,2', GB.far);
+  nP(b, '36,2 44,4.6 45,1.4 37,-2.4', GB.far);
+  nP(b, '8,3 16,5 24,-2 33,5 39,1 36,-4.6 26,-10 14,-9', GB.far);
+  nF(b, '14,-9 26,-10 36,-4.6 39,1 33,-2 25,-6.4 16,-4', GB.farD);
+  // thân bụ, gai sống lưng tròn
+  for (const [x, y] of [[-19.4, 1], [-22.8, -8], [-23.6, -18], [-22, -28]]) nP(b, `${x + 2},${y + 4.6} ${x - 3.4},${y + 1.6} ${x - 2.8},${y - 2.6} ${x + 2},${y - 4.4}`, GB.b);
+  nP(b, '-10,13 -19,5 -23,-10 -22,-28 -15,-42 0,-46 15,-42 21,-28 19,-10 15,2 11,9', GB.b);
+  nF(b, '-10,13 -19,5 -23,-10 -22,-28 -15,-42 0,-46 -9,-36 -14,-22 -13,-6 -6,4 8,7 11,9', GB.d);
+  nF(b, '6,-3 13,-4 16,-12 12,-17 6,-14', GB.h);
+  nline(b, '-4,2 4,-5 15,-1', 0.8, GB.seam);
+  nline(b, '4.4,-5 6,-16 4,-29', 0.8, GB.seam);
+  nline(b, '-9,-24 4,-29 19,-24', 0.8, GB.seam);
+    // chân gần: đùi, ống chân, bàn chân có ngón
+  nP(b, '14,-34 25,-29 28,-37 28,-47 21,-51 13,-47', GB.b);
+  nP(b, '12,-45 25,-44 33,-46.6 38,-46 39.4,-49 42,-49.6 41.6,-52.6 43,-54.6 40.6,-57 27,-57.4 14,-56.4 10.6,-51', GB.b);
+  nF(b, '10.6,-51 14,-56.4 27,-57.4 40.6,-57 34,-54.4 22,-53.6', GB.d);
+  nline(b, '36.6,-49 39.4,-49.2', 0.7, GB.seam);
+  nline(b, '38,-52.4 41.4,-52.6', 0.7, GB.seam);
+  nP(b, '-21,-31 -13,-24 0,-23 14,-21 24,-25 27,-34 19,-41 4,-44 -11,-47 -20,-42', GB.b);
+  nF(b, '-21,-31 -20,-42 -11,-47 4,-44 19,-41 27,-34 16,-36.4 0,-38 -12,-38', GB.d);
+  nF(b, '2,-25.6 14,-23.6 21,-27 14,-28.4 4,-28.6', GB.h);
+  nline(b, '-15,-25.4 0,-23.4 14,-21.4 23,-24.6', 0.8, GB.seam);
+  nline(b, '18,-41 24,-38 27,-34', 0.8, GB.seam);
+  nline(b, '13.6,-46 20,-45 27.6,-46', 0.8, GB.seam);
+  // nếp bụng, cơ vai lưng
+  nline(b, '7,-20 13,-21.4 17,-20.4', 0.6, GB.seam);
+  nline(b, '-20,-14 -15,-16 -12,-14.6', 0.6, GB.seam);
+  // tay gần với tới trước, bàn tay xoè
+  for (const f of ['25,-6 26.4,1.4 29.6,1.6 31,-4.6', '31,-3.4 37.6,0.6 40,-1.8 34.4,-7', '33,-6.6 41,-6 42,-9 34,-10.6', '32,-10 39,-12.4 39,-15.4 31,-14.6']) nP(b, f, GB.b);
+  nP(b, '-2,-24 1,-13 12,-8 22,-3.6 30,-2.6 35,-7.6 33,-14.4 26,-16 15,-20 6,-26.4', GB.b);
+  nF(b, '-2,-24 6,-26.4 15,-20 26,-16 33,-14.4 24,-12.6 12,-15 3,-19', GB.d);
+  nP(b, '-19,-1 -13,5 -4,4 3,-5 9,-13 8,-22 0,-27 -9,-23 -16,-13', GB.b);
+  nF(b, '-19,-1 -16,-13 -9,-23 0,-27 8,-22 0,-20.4 -8,-13 -11,-1', GB.d);
+  nF(b, '-7,2 -2,0 3,-8 -1,-8.4 -6,-3', GB.h);
+  nline(b, '-13,5 -4,4 3,-5 9,-13', 0.8, GB.seam);
+  nline(b, '20.4,-4.4 22.4,-9 21.6,-13.6', 0.8, GB.seam);
+  nline(b, '32.6,-7 35.4,-6.8', 0.7, GB.seam);
+  nline(b, '32.4,-10.6 35,-10.8', 0.7, GB.seam);
+  nline(b, '-14.6,-13 -9,-17.4 -4,-17', 0.6, GB.seam);
+  nline(b, '2,-17.6 7,-17 9.6,-13.4', 0.7, GB.seam);
+  nline(b, '12,-17 14.6,-12.4 13.4,-7.6', 0.7, GB.seam);
+  // bóng cổ
+  nF(m, '-10,13 0,5 11,1 20,5 16,10 4,14', GB.d);
+  // tai dài nhọn chĩa lên và ra sau, vành gấp
+  nP(m, '-18,46 -30,54 -51,67! -43,48 -35,33 -26,22 -18,21 -14,34', GB.b);
+  nF(m, '-22,44 -33,52 -46,62.4! -39,47 -32,34 -25,27 -20,28', GB.d);
+  nF(m, '-22,40 -28,44 -33,44.6 -29,37 -24,31 -21,33', GB.b);
+  nline(m, '-22,41 -28,44.6 -33,45', 0.8, GB.line);
+  // đầu: sọ cao, má thon về cằm
+  const SKULL = '-32.3,60.5 -31.2,68.5 -27.2,77.3 -20,83.7 -10.4,89 0.8,91 12,90.6 21.6,87 28.8,80.5 33.6,71.7 36.3,60.5 36,54 35.7,44.5 34.6,36.5 33.4,30 31.4,24 26.6,15.6 19,8 8.8,4.5 -0.8,5.3 -10.4,12 -17.6,21 -22,29 -27.4,44.5 -30.6,52';
+  nP(m, SKULL, GB.b);
+  nF(m, '-32.3,60.5 -31.2,68.5 -27.2,77.3 -20,83.7 -12,88.4 -20,79 -24,68 -23.4,57 -18.6,45 -14.6,34 -9,23 -1,14.4 8,9 19,8 8.8,4.5 -0.8,5.3 -10.4,12 -17.6,21 -22,29 -27.4,44.5 -30.6,52', GB.d);
+  nF(m, '4,87.6 12,87.6 20,84 25,79 17,80.6 7,83.4', GB.h);
+  // gân nổi chia mảng: một mảng bầu dục trên đỉnh, gân chạy xuống trán
+  for (const l of ['-26.6,77.6 -14,77.4 -5,79 -2,83 -9.6,88.8', '-3.4,80 -1,72 4.6,66 5.4,60', '14.4,89.8 21.6,83.4 28.4,80.8', '28.4,80.8 31,72 29.4,64 30,59']) { nline(m, l, 2.3, GB.line); nline(m, l, 1.3, GB.h); }
+  // vây lá ở má: một lá chĩa lên tai, bốn vây xếp dọc hàm, khía chạy vào mặt
+  nP(m, '-12,31.6 -17,37.6 -28,42! -25,35 -18,29.6', GB.b);
+  nline(m, '-12,31.6 -17,37.6 -28,42! -25,35 -18,29.6', 0.7, GB.line);
+  nline(m, '-15,33.4 -23,38.4', 0.6, GB.line);
+  for (const [x, y] of [[-22, 27], [-18, 21.4], [-13, 16], [-7, 11.4]]) {
+    nP(m, `${x + 1},${y + 3} ${x - 3.6},${y + 1} ${x - 2},${y - 3} ${x + 5},${y - 3.4} ${x + 12},${y - 0.4}! ${x + 7},${y + 2.6}`, GB.b);
+    nF(m, `${x + 1},${y + 2.2} ${x - 2},${y + 0.8} ${x + 4},${y + 0.2} ${x + 10},${y - 0.2}! ${x + 6},${y + 1.8}`, GB.h);
+    nline(m, `${x - 3.6},${y + 1} ${x - 2},${y - 3} ${x + 5},${y - 3.4} ${x + 12},${y - 0.4}`, 0.7, GB.line);
+  }
+  // hốc mắt, sống mũi hình chữ T
+  nF(m, '9,50 16,48.6 17.4,42 16,34 11,41', GB.d);
+  nF(m, '22.6,48.6 26,50 24,41 22.4,35 21.8,42', GB.d);
+  nP(m, '6,53.4 14,51.6 17.6,49 17.8,36! 21.8,36! 22.4,49 25,51.4 32,53 31,56 8,56.6', GB.b);
+  nline(m, '6,53 14,51.2 17.6,48.6 17.8,36! 21.8,36! 22.4,48.6 25,51 32,52.4', 0.8, GB.line);
+  // huy hiệu lá ba cánh giữa trán
+  const LEAF = '18.9,80! 16.6,74.6 13.6,68.4 14.8,62.6! 8.8,63 2.4,60 -3.6,61.4! 1.6,56 7,52.8 17.6,51.6 24,51.8 31,55.4 36.2,61.4! 28.6,60.8 23,62! 24.6,66.4 23.4,72';
+  nP(m, LEAF, GB.b);
+  nF(m, '18.9,80! 16.6,74.6 13.6,68.4 14.8,62.6! 17,64 16.6,71', GB.d);
+  nF(m, '20.4,74 22.6,68 21,62 26,58.4 32,59.4 27,55 20,55', GB.h);
+  nline(m, `${LEAF} 18.9,80!`, 0.8, GB.line);
+  for (const [x, y] of [[18.8, 69], [10, 58.6], [27.4, 58.6], [14.6, 54.6], [22.6, 54.6]]) { nline(m, `18.8,57.8 ${x},${y}`, 0.6, GB.line); ring(m, x, y, 0.85, GB.line); }
+  // mắt: đài hoa cánh lá quanh cả mắt (viền, cánh xanh, lòng tối), rồi tròng đỏ lồi
+  nP(m, '15.5,35.9! 12.8,40.1 10.0,44.7 6.4,48.2 0.4,52.2! -1.2,47.7 -1.1,46.1! -4.1,47.8 -11.8,48.4! -9.6,43.3 -7.5,41.0! -9.9,41.0 -15.7,37.5! -10.5,34.2 -7.4,33.9! -8.7,32.1 -10.4,26.4! -4.1,27.6 -0.9,29.1! -0.2,27.1 4.1,23.5! 6.6,27.7 8.1,30.3! 11.7,32.1', GB.dark);
+  nF(m, '14.6,36.0! 12.2,39.7 9.4,44.3 6.0,47.6 0.8,51.1! -0.5,47.6 -0.3,44.8! -4.4,47.0 -10.6,47.6! -9.0,43.7 -6.2,40.4! -9.7,40.2 -14.3,37.5! -10.2,34.9 -6.0,34.5! -8.0,31.8 -9.3,27.4! -4.4,28.3 -0.5,30.1! 0.4,27.5 3.9,24.6! 6.0,28.1 7.6,30.8! 11.3,32.7', GB.h);
+  nF(m, '13.2,36.1! 11.3,39.1 8.6,43.6 5.3,46.8 1.3,49.5! 0.6,47.4 0.9,43.0! -4.7,46.0 -8.9,46.4! -8.0,44.3 -4.3,39.6! -9.4,39.2 -12.3,37.4! -9.9,35.9 -4.0,35.4! -7.1,31.3 -7.8,28.7! -4.7,29.3 0.1,31.6! 1.3,28.2 3.6,26.2! 5.0,28.6 6.9,31.7! 10.7,33.6', '#231712');
+  nP(m, '22.8,35.9! 24.5,40.1 26.3,44.7 28.6,48.2 32.3,52.2! 33.4,47.7 33.3,46.1! 35.2,47.8 40.0,48.4! 38.6,43.3 37.4,41.0! 38.9,41.0 42.5,37.5! 39.2,34.2 37.3,33.9! 38.1,32.1 39.1,26.4! 35.2,27.6 33.2,29.1! 32.7,27.1 30.0,23.5! 28.5,27.7 27.5,30.3! 25.2,32.1', GB.dark);
+  nF(m, '23.4,36.0! 24.9,39.7 26.6,44.3 28.9,47.6 32.1,51.1! 32.9,47.6 32.8,44.8! 35.3,47.0 39.3,47.6! 38.2,43.7 36.5,40.4! 38.7,40.2 41.6,37.5! 39.1,34.9 36.4,34.5! 37.7,31.8 38.5,27.4! 35.3,28.3 32.9,30.1! 32.3,27.5 30.1,24.6! 28.9,28.1 27.8,30.8! 25.5,32.7', GB.h);
+  nF(m, '24.3,36.1! 25.5,39.1 27.2,43.6 29.3,46.8 31.8,49.5! 32.2,47.4 32.0,43.0! 35.5,46.0 38.2,46.4! 37.7,44.3 35.3,39.6! 38.5,39.2 40.3,37.4! 38.8,35.9 35.2,35.4! 37.1,31.3 37.5,28.7! 35.6,29.3 32.5,31.6! 31.8,28.2 30.3,26.2! 29.4,28.6 28.3,31.7! 25.9,33.6', '#231712');
+  nP(m, '12.1,36.7 9.7,32.7 3.7,31.6 -1.9,34.1 -3.3,38.5 -0.9,42.5 5.1,43.6 10.7,41.1', GB.eye);
+  nF(m, '12.1,36.7 9.7,32.7 3.7,31.6 -1.9,34.1 -3.3,38.5 -0.5,35.7 4.0,34.0 8.7,34.5', GB.eyeD);
+  nP(m, '34.1,38.3 33.3,34.1 30.0,32.0 26.3,33.4 24.7,37.3 25.5,41.5 28.8,43.6 32.5,42.2', GB.eye);
+  nF(m, '34.1,38.3 33.3,34.1 30.0,32.0 26.3,33.4 24.7,37.3 26.8,35.1 29.7,34.3 32.4,35.7', GB.eyeD);
+  // mũi tẹt cánh rộng
+  nF(m, '17.6,34.4 22,34.4 22.6,29.6 20,28.4 17,29.6', GB.d);
+  nF(m, '15,25 20,22 23,23.4 21,25.6 17.4,25.8', GB.d);
+  nline(m, '16.6,29 14.4,25 17,22.6 20,22 24.6,25.4 23,29.4', 0.7, GB.line);
+  // môi dày, miệng hé thấy răng
+  nF(m, '11.4,16.2 15.6,20 18.6,19.6 21,20.6 24.6,18.6 22,16.8 17,16.4', GB.d);
+  nF(m, '12.4,16.2 17,17 22.4,17.2 21.4,15 16.4,14.6', '#231712');
+  nF(m, '13.4,16 17,16.6 20.8,16.7 20,15.4 16.6,15.1', GB.tooth);
+  nF(m, '12.6,14.8 16.4,14.2 21.4,14.6 21.4,12 17.6,10.6 14,11.8', GB.h);
+  nline(m, '12.4,12.2 17,10.2 22.2,12', 0.7, GB.line);
+  nF(b, '-19.6,1.9! -18.7,-0.3! -16.4,-0.4! -18.2,-1.9! -17.6,-4.1! -19.6,-2.8! -21.6,-4.1! -21.0,-1.9! -22.8,-0.4! -20.5,-0.3!', GB.star); // bớt sao sau vai
+}
+
+const RIG = { build: 0.86, chest: 1.04, shoulder: 10.4, headScale: 0.82 };
 export default {
   user: [
     { id: 'pucci', name: 'Enrico Pucci', draw: pucci, rig: RIG },
     { id: 'pucciMoon', name: 'Enrico Pucci (trăng non)', draw: pucciMoon, rig: RIG },
   ],
   stand: [
-    { id: 'whitesnake', name: 'Whitesnake', draw: whitesnake, rig: { build: 0.82, chest: 0.97, shoulder: 9.8, headScale: 0.78 } },
-    { id: 'cMoon', name: 'C-MOON', draw: cMoon, rig: { build: 0.82, chest: 0.98, shoulder: 10, headScale: 0.82 } },
+    { id: 'whitesnake', name: 'Whitesnake', draw: whitesnake, rig: { build: 0.91, chest: 1.07, shoulder: 12, headScale: 0.8 } },
+    { id: 'cMoon', name: 'C-MOON', draw: cMoon, rig: { build: 0.91, chest: 1.07, shoulder: 12, headScale: 0.84 } },
     { id: 'madeInHeaven', name: 'Made in Heaven', draw: madeInHeaven, rig: { build: 0.8, chest: 0.96, shoulder: 10, headScale: 0.9 } },
   ],
   items: [
     { id: 'standDisc', name: 'Đĩa Stand', draw: standDisc, big: 8 },
     { id: 'memoryDisc', name: 'Đĩa ký ức', draw: memoryDisc, big: 8 },
+    { id: 'popDisc', name: 'Đĩa lòi khỏi đầu', draw: popDisc, big: 4 },
     { id: 'cross', name: 'Thánh giá vàng', draw: cross, big: 5.4 },
+    { id: 'greenBaby', name: 'Green Baby', draw: greenBaby, big: 6 },
     { id: 'bone', name: 'Xương của DIO', draw: bone, big: 7 },
   ],
 };

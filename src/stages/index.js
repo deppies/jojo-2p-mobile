@@ -23,6 +23,8 @@ import { castle } from './castle.js';
 import { supplena } from './supplena.js';
 import { frameOf, setFrame, turnOf } from './cmoon.js';
 import { useMesh } from '../gfxmesh.js';
+import { inFrame } from '../gravity.js';
+import { FALL_Y } from '../terrain.js';
 import { FLOOR as BOX_FLOOR } from './towerman.js';
 import { SKIN, heightOn, pitDepth } from '../erased.js';
 
@@ -144,11 +146,6 @@ export class StageRunner {
     return this.def.box ? 640 - frameOf(this.def.box, this.o).h - 180 : undefined;
   }
 
-  // Map hộp đang dựng đứng (mặt nhà làm sàn): xa nhau thì chia đôi màn hình, xem splitview.js
-  get upright() {
-    return !!this.def.box && this.o % 2 === 1;
-  }
-
   // Vật bay lên quá đây thì bỏ (map hộp nằm dọc thì cao tới mấy nghìn)
   get skyY() {
     return this.def.box ? Math.min(-1500, 640 - frameOf(this.def.box, this.o).h - 100) : -1500;
@@ -183,6 +180,16 @@ export class StageRunner {
     const s = this.def.farW / farPx(this.def);
     const dy = this.def.farTop + (FAR_H * s) / 2 - this.boxY;
     this.far.setScale(s).setRotation(a).setPosition(F.x - Math.sin(a) * dy + (camX - F.x) * 0.16, F.y + Math.cos(a) * dy + (camY - F.y) * 0.16);
+  }
+
+  // Chỗ thấp nhất của mặt đất (không tính vực): chân tường hai mép map
+  get baseY() {
+    return (this._base ??= Math.max(...this.def.ground.map(([, y]) => y).filter((y) => y < FALL_Y)));
+  }
+
+  // Pucci của map đang có C-MOON thì ở đâu { x, y }, không thì null
+  get moonAt() {
+    return this.gimmick?.moonAt?.(this, this.s) ?? null;
   }
 
   get fighters() {
@@ -301,12 +308,13 @@ export class StageRunner {
   }
 
   advise(f) {
+    if (this.scene.lay) return null; // đang đứng ngang: lời khuyên của map không còn đúng chiều
     return this.gimmick?.advise ? this.gimmick.advise(this, this.s, f) : null;
   }
 
   // Đòn sắp trúng target có bị map chặn hay chuyển đi không (GameScene.applyHit hỏi)
   ward(attacker, target, atk, now) {
-    return !!this.gimmick?.ward?.(this, this.s, attacker, target, atk, now);
+    return !!this.gimmick?.ward && inFrame(this.scene, 0, () => !!this.gimmick.ward(this, this.s, attacker, target, atk, now));
   }
 
   // Cơ chế của map sắp cắt ngang mọi thứ (máy hỏi trước khi bắt đầu chiêu phải đứng yên lâu)
@@ -320,12 +328,6 @@ export class StageRunner {
 
   load(d) {
     this.s = structuredClone(d.s);
-    if (this.gimmick && this.def.box && this.s.o !== this.o) {
-      // Tua về lúc map đang xoay hướng khác: người và đạn đã ở đúng chỗ trong bản lưu, chỉ đổi sân và camera
-      const T = turnOf(this.def.box, this.o, this.s.o);
-      setFrame(this, this.s.o);
-      this.scene.turnCamera(T);
-    }
     if (d.marks !== this.terrain.marks) {
       this.terrain.setMarks(d.marks); // chỗ bị Erase quẹt mất cũng trở lại
       this.showHoles();

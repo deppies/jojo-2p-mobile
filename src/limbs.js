@@ -6,6 +6,7 @@ import Phaser from 'phaser';
 import { TUNE as R } from './rules.js';
 import { sfx } from './audio/sfx.js';
 import { bleed } from './blood.js';
+import { slotOpen } from './discs.js';
 
 const M = Phaser.Physics.Matter.Matter;
 const { Clamp } = Phaser.Math;
@@ -64,13 +65,14 @@ const NEED = {
   josuke: ['a', 'a', 'a', 'a', 'a'],
   giorno: ['a', 'a', 'a', 'a', ''], // ô 4: còn Self Heal để mọc lại tay
   okuyasu: ['a', 'a', 'aR', 'aR', 'l'],
+  pucci: ['a', 'a', 'a', '', 'a'], // ô 3: Melting Illusion, Self Inversion
 };
 function has(f, need) {
   if (!need || !f.lost.length) return true;
   return need === 'a' ? armsOf(f) > 0 : need === 'l' ? legsOf(f) > 0 : hasLimb(f, need);
 }
 export const canBasic = (f) => has(f, NEED[f.char.id]?.[0]);
-export const canSpecial = (f, i) => has(f, NEED[f.char.id]?.[i + 1]);
+export const canSpecial = (f, i) => has(f, NEED[f.char.id]?.[i + 1]) && slotOpen(f, i); // slotOpen: Whitesnake lấy mất đĩa thì chiêu nào còn dùng được
 
 // Tay dùng để đánh: tay muốn dùng mất rồi thì đổi tay kia
 export const armLeft = (f, want) => (hasLimb(f, 'a' + want) || armsOf(f) === 0 ? want : want === 'R' ? 'L' : 'R');

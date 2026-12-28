@@ -1,0 +1,38 @@
+{
+  "source": "tai-ve/14 words.mp3",
+  "about": "Người dùng đưa 2026-12-28: Pucci đọc 14 từ, rồi nói thêm. Chia từ theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"fw-001.mp3","from":0.01,"to":1.15,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 1: rasen kaidan (đoán theo thứ tự 14 từ)","used":"word_1"},
+    {"file":"fw-002.mp3","from":1.15,"to":2.09,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 2: kabutomushi (đoán theo thứ tự 14 từ)","used":"word_2"},
+    {"file":"fw-003.mp3","from":2.09,"to":3.26,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 3: haikyo no machi (đoán theo thứ tự 14 từ)","used":"word_3"},
+    {"file":"fw-004.mp3","from":3.26,"to":4.55,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 4: ichijiku no taruto (đoán theo thứ tự 14 từ)","used":"word_4"},
+    {"file":"fw-005.mp3","from":4.55,"to":5.49,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 5: kabutomushi (đoán theo thứ tự 14 từ)","used":"word_5"},
+    {"file":"fw-006.mp3","from":5.49,"to":6.9,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; rất to, ít nhạc nền; từ thứ 6: Dororosa e no michi (đoán theo thứ tự 14 từ)","used":"word_6"},
+    {"file":"fw-007.mp3","from":6.9,"to":7.82,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 7: kabutomushi (đoán theo thứ tự 14 từ)","used":"word_7"},
+    {"file":"fw-008.mp3","from":7.82,"to":8.6,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 8: tokuiten (đoán theo thứ tự 14 từ)","used":"word_8"},
+    {"file":"fw-009.mp3","from":8.6,"to":9.34,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 9: Jotto (đoán theo thứ tự 14 từ)","used":"word_9"},
+    {"file":"fw-010.mp3","from":9.34,"to":9.98,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 10: enjeru (đoán theo thứ tự 14 từ)","used":"word_10"},
+    {"file":"fw-011.mp3","from":9.98,"to":10.73,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 11: ajisai (đoán theo thứ tự 14 từ)","used":"word_11"},
+    {"file":"fw-012.mp3","from":10.73,"to":11.66,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 12: kabutomushi (đoán theo thứ tự 14 từ)","used":"word_12"},
+    {"file":"fw-013.mp3","from":11.66,"to":12.45,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 13: tokuiten (đoán theo thứ tự 14 từ)","used":"word_13"},
+    {"file":"fw-014.mp3","from":12.45,"to":14.03,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền; từ thứ 14: himitsu no kotei (đoán theo thứ tự 14 từ)","used":"word_14"},
+    {"file":"fw-015.mp3","from":14.03,"to":16.19,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền","used":""},
+    {"file":"fw-016.mp3","from":16.19,"to":18.58,"note":"GIỌNG nhân vật (nói, kêu hay hô), chưa rõ lời; to, ít nhạc nền","used":""}
+  ],
+  "game": [
+    {"name":"word_1","from":0.02,"to":1.15,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_2","from":1.17,"to":2.06,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_3","from":2.13,"to":3.28,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_4","from":3.29,"to":4.58,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_5","from":4.59,"to":5.43,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_6","from":5.5,"to":6.9,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_7","from":6.92,"to":7.81,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_8","from":7.85,"to":8.62,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_9","from":8.64,"to":9.32,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_10","from":9.36,"to":9.98,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_11","from":9.99,"to":10.75,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_12","from":10.76,"to":11.65,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_13","from":11.7,"to":12.46,"level":-6,"in":0.005,"out":0.02},
+    {"name":"word_14","from":12.51,"to":14.04,"level":-6,"in":0.005,"out":0.02}
+  ]
+}

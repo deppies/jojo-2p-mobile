@@ -46,7 +46,7 @@ Chiêu tối thượng: người dùng đưa ý tưởng, đừng đề xuất.
 
 ## Trên map
 - Super Fly: rễ quật vào cột thì cột đấm thép trả lại. Đòn tay khác như ORA!.
-- Cape Canaveral: xoay map thì ếch, rễ, linh hồn xoay theo (`turnGiorno`, cmoon.js gọi).
+- Trọng lực C-MOON (mọi map): ếch, linh hồn theo chiều của chủ, đổi chiều thì rễ héo (src/gravity.js).
 - Bohemian Rhapsody: rễ đánh trúng nhân vật truyện (strikes trong fables.js).
 
 ## Người dùng đã chọn khi xem bản chạy (2026-12-26)

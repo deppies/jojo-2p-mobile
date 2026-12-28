@@ -3,7 +3,7 @@
 Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 
 ## Ý tưởng 5 map của bản 1.0 (người dùng chốt 2026-12-20)
-  - Cape Canaveral: Pucci và C-MOON đi trên map, đứng ở mặt nào thì mặt đó thành sàn cho cả hai, map xoay theo; nút, thanh máu, cách điều khiển giữ nguyên. Chỉ đổi trọng lực, không gây sát thương.
+  - Cape Canaveral: Pucci đi trên map; lúc C-MOON hiện ra thì mọi người rơi ngang ra xa Pucci (đổi 2026-12-28, trước đó là map xoay). Chỉ đổi trọng lực, không gây sát thương.
   - Colosseum: Chariot Requiem tráo xác, máu đi theo cơ thể, Stand và chiêu đi theo người chơi, tráo tới khi Requiem biến mất.
   - Cầu trên sông Nile (trận cuối Jotaro và DIO): có lúc dừng thời gian, cả hai đứng yên; dao ném ngẫu nhiên bay một chút rồi khựng, hết dừng thì bay tiếp. Không có xe lu.
   - Super Fly: cột điện giữa map nhốt một người tới khi người khác vào thay, đánh vào cột thì đòn dội lại, như truyện; cảnh xung quanh giống nguyên tác.
@@ -12,12 +12,12 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
 
 ## Cape Canaveral (đã làm)
 - Cape Canaveral: cảnh ở src/stages/canaveral.js, cơ chế ở src/stages/cmoon.js (số liệu TẠM ở đầu file, người dùng chơi thử rồi chỉnh).
-  Pucci và C-MOON đi vòng trong lòng hộp 4800 x 1350, 170 px/giây, dừng 1,5–3 giây giữa mỗi mặt, 30% quay đầu. Còn cách góc 260 px thì C-MOON giơ tay lên, KHÔNG hiện chữ hay mũi tên báo trước (người dùng chọn), rồi bước lên mặt kế: mặt đó thành sàn cho cả hai.
+  Pucci của map đi qua đi lại trên sân, 170 px/giây. Cứ 10 giây thì C-MOON hiện ra, giơ tay 0,9 giây (KHÔNG hiện chữ hay mũi tên báo trước), rồi 9 giây ai cũng rơi ra xa Pucci và đứng ngang trên mặt bên đồ vật, mép map. Map và camera không xoay. Có người chơi Pucci thì Pucci của map không ra.
   Dáng đi (chỉ để nhìn): `walkPose`, `legAt`, `moonPose` trong cmoon.js, ảnh gốc ghi ở design/ghi-chu/canaveral.md. Đổi độ dài bước thì đổi luôn STRIDE, không thì chân trượt trên sàn.
-  Không gây sát thương, đánh vào Pucci không có tác dụng. Vật lý luôn kéo xuống: lúc đổi mặt thì xoay 90 độ mọi thứ trong trận (người, đạn, bẫy, chỗ bị ghim, đường bay thiên thạch) rồi camera xoay bù về trong 0,85 giây.
+  Không gây sát thương, đánh vào Pucci không có tác dụng.
   Địa hình là ĐỒ VẬT trong cảnh (người dùng chọn, không dùng bục trơn): PROPS trong canaveral.js (quầy vé, bồn cây, tàu Explorer, dù, ban công, cục điều hoà, biển MOON CAFE, hộp chảo thu, xe thang, sàn ngắm cảnh trên cột, tên lửa, máy bay T-38, vệ tinh, bảng tên, biểu ngữ, giàn đèn; người dùng không thích thùng hàng).
-  Mỗi đồ là hình chữ nhật [x, y, rộng, cao]; map xoay thì cạnh quay lên trên thành bục một chiều. Nhảy cao tối đa khoảng 230 (với mép thêm 70): đặt đồ mới thì hai bậc cách nhau không quá 220, tốt nhất dưới 190, theo hướng của mặt đang làm sàn.
-  Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.
+  Mỗi đồ là hình chữ nhật [x, y, rộng, cao], mặt trên là bục; đồ dày hơn 60 thì đứng ngang được ở hai mặt bên lúc có C-MOON. Nhảy cao tối đa khoảng 230 (với mép thêm 70): đặt đồ mới thì hai bậc cách nhau không quá 220, tốt nhất dưới 190, theo hướng của mặt đang làm sàn.
+  Chiêu mới nhớ toạ độ thì xem mục C-MOON ở dưới. Map hình hộp khai báo bằng def.box.
 
 ## Super Fly (đã làm)
 - Cảnh ở src/stages/superfly.js. Cơ chế: src/stages/towerman.js (Toyohiro, hoá thép), towerecho.js (dội đòn), src/steel.js (hình hoá thép). Số liệu TẠM ở đầu mỗi file. Ghi chú đối chiếu: design/ghi-chu/superfly.md. Chỗ đứng: ba sàn trong cột (450, 265, 80), sáu tảng đá (`ROCKS`, đỉnh 514 tới 580), hai vách đất ở hai mép sân (505). Rộng 4800, cột ở x = 2400.
@@ -155,9 +155,17 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
   Đòn của map phải báo trước và né được; có advise() để máy biết tránh.
 - Nền vẽ một lần thành texture (src/art.js); phần động vẽ ít hình. src/lightarc.js giảm số đoạn của hình tròn cho nhẹ.
 
-## Chia đôi màn hình (Cape Canaveral, người dùng chọn 2026-12-27)
-Mặt nhà làm sàn thì map cao 4800, hai người có thể cách nhau quá xa. Rơi trúng đồ vật thì bám, đứng lên đó là CƠ CHẾ, đừng bỏ. LUÔN phải thấy cả hai người.
-Cách nhau hơn 1300 theo chiều dọc thì màn hình tách đôi (trái: người 1, phải: người 2), gần hơn 950 thì nhập lại. Mã và số: src/splitview.js. Hiệu ứng cần biết đang nhìn thấy tới đâu thì gọi viewBox(scene) hay eyeOn(scene, f), đừng đọc cameras.main.worldView; vật tạo ở lớp 'world' tự hiện ở cả hai nửa.
+## Trọng lực C-MOON, chạy ở mọi map (src/gravity.js, 2026-12-28)
+Mỗi người có `f.lay`: 0 đứng trên đất, 1 rơi về bên phải, 2 rơi lên trời (đứng ngược đầu), 3 rơi về bên trái. Map trong nhà khai `ceil` (độ cao của trần) trong def để người rơi lên trời đứng ở trần. Toạ độ thật của trận không đổi; mã của một người (update, máy, xét đòn, vẽ) chạy trong khung của người đó nhờ `inOwn(f, fn)`, `drawIn(f, g, fn)`: khung nào cũng có đất ở dưới chân, nên chiêu không cần biết mình đang nằm ngang.
+Chiêu mới phải làm:
+- Hàm chạy mỗi khung hình cho từng người (`stepXxx`) nhận thêm danh sách `list = scene.fighters` và gọi qua `eachFrame` trong GameScene; hàm vẽ gọi qua `each` trong drawAll và drawPeople (timestop.js).
+- Người, vật nhớ toạ độ (x, y, vx, vy) thì thêm vào `turnMan`; vật bay có trường toạ độ, hướng tên lạ thì thêm vào `POINTS`, `ARROWS`.
+- Vật bám đất của riêng một người (tường, rễ) thì thêm vào `hideThings`.
+- Bục, đất thì đọc `scene.terrain`, bề ngang thì đọc `scene.worldW`, đừng đọc `scene.stage.terrain`.
+
+## Chia đôi màn hình (mọi map, người dùng chọn 2026-12-27, đổi 2026-12-28)
+Rơi trúng đồ vật thì bám, đứng lên đó là CƠ CHẾ, đừng bỏ. LUÔN phải thấy cả hai người.
+Chỉ tách khi đang có người rơi ngang vì C-MOON và hai người cách nhau hơn 1500 (trái: người 1, phải: người 2), gần hơn 1150 thì nhập lại. Cảnh ở hai nửa luôn đứng thẳng. Mã và số: src/splitview.js. Hiệu ứng cần biết đang nhìn thấy tới đâu thì gọi viewBox(scene) hay eyeOn(scene, f), đừng đọc cameras.main.worldView; vật tạo ở lớp 'world' tự hiện ở cả hai nửa.
 
 ## Chỗ đứng lúc vào trận
 Hai người cách nhau 1000 tới 1280 px ở mọi map (`spawns` trong từng map; người dùng cho dài gấp đôi 2026-12-27). Map mới cũng theo khoảng này, đừng đặt sau lưng đồ vật che người.
@@ -181,7 +189,7 @@ Camera nhìn sâu tới đâu: map rộng tới khoảng 3300 thì không quá y
 - Thêm map mới hay sửa map cũ (người dùng chốt 2026-12-27): phác thảo bằng một nét, không tô màu, gửi người dùng TRƯỚC; duyệt rồi mới vẽ và viết mã. Mẫu: tools/phac-thao-4800.mjs.
 - Làm hay sửa hình map nào cũng phải kiểm tra kĩ (người dùng chốt 2026-12-27, sau khi thấy map Philadelphia trống phần dưới): TRƯỚC KHI báo xong, tự xem ảnh chụp trong trận ở đủ các vị trí trong mục "Soát map trước khi báo xong" của design/chi-tiet/map.md, không chỉ chỗ hai người đứng lúc vào trận. Việc này KHÔNG đợi người dùng bảo test.
 - Làm nhân vật mới, thêm hay sửa chiêu: BẮT BUỘC làm cho cột Super Fly phản lại được đòn đó (src/stages/towerecho.js) và thử trong trận. Cách làm: mục Super Fly trong design/chi-tiet/map.md. Đòn tay kiểu mới còn phải thêm vào strikes() trong src/stages/fables.js (map Bohemian Rhapsody), và catchBlows, catchShots trong src/stages/lovetrain.js (map Philadelphia Seaside); chiêu sinh ra sinh vật sống thì thêm vào LIVING ở file đó.
-- Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải thêm vào phần xoay trong cmoon.js. Map hình hộp khai báo bằng def.box.
+- Chiêu mới có thứ gì nằm trên map hay nhớ toạ độ thì phải làm theo mục Trọng lực C-MOON. Map hình hộp khai báo bằng def.box.
 - Bẫy map chạm liên tục thì tự nhớ đã trúng, một đòn chỉ trừ máu một lần.
 
 ## Chỗ bị Erase của Okuyasu quẹt mất (viết mã 2026-12-27, đã test)
@@ -189,7 +197,7 @@ Mã: src/terrain.js (`erase`, `canDig`, `setMarks`), src/erased.js (hình hố, 
 - Mặc định mọi bục và mặt đất đều xoá được, giữ tới hết trận; Ringo tua thì trở lại. Map mới không phải làm gì thêm.
 - Bục không cho xoá thì khai `hard: true` trong plats (sàn trong cột Super Fly: người dùng chốt chỉ xoá được đất dưới cột).
 - Hố đặc biệt (như hố chông của Air Supplena Island) khai `def.pit: { x0, x1 }` để không bị khoét ở trong và sát đó. Vực (đất thấp hơn 900) và sát mép map tự không khoét được.
-- Map hộp xoay: hố ghi theo mặt (`o`), đồ vật cắt theo toạ độ lúc chưa xoay. Đổi mặt sàn thì gọi `terrain.turn(o, base)`, đừng gán thẳng `terrain.ground`, rồi gọi `showHoles`.
+- Đang đứng ngang (C-MOON) thì Erase không khoét được gì.
 - Cơ chế map nhớ mặt đất hay bục thì đọc `terrain.h`, `terrain.plats` lúc chạy, đừng chép ra từ đầu trận.
 - Cơ chế map chuyển hay dội đòn thì phải mang theo `erase` để người trúng cũng mất tay chân (đã làm: towerecho.js, lovetrain.js, timestop.js).
 - Bục tự di chuyển bị cắt thì đoạn mất trôi theo bục, nhưng hình chưa được khoét (`showHoles` bỏ qua bục có `move`, `want`).

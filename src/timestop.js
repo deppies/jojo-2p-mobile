@@ -18,10 +18,13 @@ import { useMesh } from './gfxmesh.js';
 import { castFlash } from './moves/jotaro.js';
 import { drawJosukeBack, drawJosukeFront } from './moves/josuke.js';
 import { drawGiornoBack, drawGiornoFront } from './moves/giorno.js';
+import { drawVictim } from './discs.js';
+import { drawPucciBack, drawPucciFront } from './moves/pucci.js';
 import { donuting, drawHoles } from './moves/dio.js';
 import { BANK } from './audio/bank.js';
 import { isReal } from './audio/engine.js';
 import { sfx } from './audio/sfx.js';
+import { drawIn } from './gravity.js';
 import { TUNE as RULES } from './rules.js';
 
 const M = Phaser.Physics.Matter.Matter;
@@ -300,17 +303,28 @@ function drawPeople(scene, g, now, pick) {
   const list = scene.fighters.filter(pick);
   if (g !== scene.gfx) scene.drawMarks(g);
   // Aura dưới cùng như lúc thường: người bị dừng thì aura đứng yên, ngả màu lạnh theo họ; người còn cử động thì aura vẫn cháy
-  for (const f of list) f.drawAura(g === scene.gfx ? scene.art.behind : g, now);
-  for (const f of list) drawJosukeBack(g, f, now);
-  for (const f of list) drawGiornoBack(g, f, now);
-  for (const f of list) f.drawIdleStand(g, now, false);
-  for (const f of list) if (!f.standInFront) f.drawStand(g, now);
-  for (const f of list) f.draw(g, now);
-  for (const f of list) f.drawIdleStand(g, now, true);
-  for (const f of list) drawJosukeFront(g, f);
-  for (const f of list) drawGiornoFront(g, f, now);
-  for (const f of list) scene.drawTrail(g, f, now);
-  for (const f of list) if (f.standInFront) f.drawStand(donuting(f, now) ? scene.art.behind : g, now);
+  const each = (fn) => { for (const f of list) drawIn(f, g, () => fn(f)); };
+  for (const f of list) {
+    const to = g === scene.gfx ? scene.art.behind : g;
+    drawIn(f, to, () => f.drawAura(to, now));
+  }
+  each((f) => drawJosukeBack(g, f, now));
+  each((f) => drawGiornoBack(g, f, now));
+  each((f) => drawPucciBack(g, f, now));
+  each((f) => f.drawIdleStand(g, now, false));
+  each((f) => !f.standInFront && f.drawStand(g, now));
+  each((f) => f.draw(g, now));
+  each((f) => f.drawIdleStand(g, now, true));
+  each((f) => drawJosukeFront(g, f));
+  each((f) => drawGiornoFront(g, f, now));
+  each((f) => drawVictim(g, f, now));
+  each((f) => drawPucciFront(g, f, now));
+  each((f) => scene.drawTrail(g, f, now));
+  for (const f of list) {
+    if (!f.standInFront) continue;
+    const to = donuting(f, now) ? scene.art.behind : g;
+    drawIn(f, to, () => f.drawStand(to, now));
+  }
 }
 
 // Chớp đảo màu cả màn hình trong ms (Blink của DIO)
