@@ -20,7 +20,8 @@ import { PIECES, bikeDiscs } from '../figures/stick/josuke.js';
 import { FALL_Y } from '../terrain.js';
 import { showReach } from '../reach.js';
 import { leadShot, sureRush } from '../comsharp.js';
-import { openFor } from '../aisense.js';
+import { gauge, need, weigh } from '../aitune.js';
+import { farThreat, openFor } from '../aisense.js';
 import { sfx } from '../audio/sfx.js';
 import { drawCracks } from '../flight.js';
 import { crumble } from './sale.js';
@@ -1190,6 +1191,27 @@ const lineCut = (me, foe, w) => {
   const P = foe.torso.position;
   return segBox(T.x, T.y - 10, P.x, P.y - 10, box(w)) >= 0;
 };
+// Mốc: số của chiêu lúc bài đánh dưới đây được viết (2026-12-28). Máy so TUNE với mốc rồi tự đổi cách đánh (src/aitune.js).
+// KHÔNG sửa bảng này khi chỉnh TUNE, sửa theo là máy hết biết số đã đổi. Chỉ sửa khi viết lại bài đánh.
+// power: tổng sát thương (cộng điểm cho hiệu ứng riêng); time: lấy đà cộng thu về (ms)
+const MARK = {
+  basic: { power: 15, time: 600, reach: 122 },
+  rush: { power: 45, time: 460, reach: 176, range: 135 },
+  wall: { power: 30, time: 1200 },
+  cutter: { power: 32, time: 440 },
+  bike: { power: 50, time: 1000 },
+};
+const { worth, longer, closeIn } = gauge(TUNE, MARK, {
+  basic: (B) => B.damage,
+  rush: (B) => B.damage * B.hits,
+  wall: (B) => B.jail / 100, // nhốt một giây đáng bằng 10 máu
+  cutter: (B) => B.damage + TUNE.heart.damage - B.cost, // lần 2 là tim kính
+  bike: (B) => B.damage + B.boom,
+}, { wall: (B) => B.windup + B.pound + B.form + B.lag, bike: (B) => B.windup });
+const basicAt = () => Math.max(60, 190 + longer('basic')); // vào gần bấy nhiêu thì đánh thường
+const josukePlan = (me, foe, gap, now) => weigh((can) => josukePick(me, foe, gap, now, can), {
+  worth, slots: [['rush'], ['wall'], ['cutter'], ['bike']], jab: { ready: me.basicReady(now) >= 1 && gap < basicAt(), key: 'basic' },
+});
 // Tường đã ghép xong, chưa nhốt ai
 const standing = (me) => (me.jo.wall && !me.jo.wall.form && !me.jo.wall.jail ? me.jo.wall : null);
 
@@ -1217,8 +1239,8 @@ function josukeTrap(me, foe, now) {
     const rush = ready(SLOT.rush);
     const cut = !jo.cut && !jo.marked && ready(SLOT.blood) && me.hp > TUNE.cutter.cost * 2;
     if (cut && gap < 400 && w.jail > (rush ? 1700 : 800) && w.hp > TUNE.cutter.damage) return { move: near, slot: SLOT.blood };
-    if (rush && w.jail > 350) return gap < 135 ? { move: 0, slot: SLOT.rush } : { move: side };
-    if (fist < w.jail - 350) return { move: near, basic: fist <= 0 && gap < 150 };
+    if (rush && w.jail > TUNE.rush.windup + 150) return gap < closeIn('rush') ? { move: 0, slot: SLOT.rush } : { move: side };
+    if (fist < w.jail - 350) return { move: near, basic: fist <= 0 && gap < basicAt() - 40 };
     if (jo.cut && ready(SLOT.blood)) return { move: near, slot: SLOT.blood };
     return { move: near };
   }
@@ -1242,35 +1264,42 @@ function josukeTrap(me, foe, now) {
 }
 
 // Chọn chiêu: { slot, odds: tỉ lệ tung mỗi khung hình, now: tung ngay }; null: chưa có chiêu nào hợp lúc này
-function josukePlan(me, foe, gap, now) {
+// can: ô nào được đưa ra (weigh hỏi lại khi có chiêu đáng hơn hẳn)
+function josukePick(me, foe, gap, now, can) {
   const ready = (i) => me.specialReady(now, i) >= 1;
+  const use = (i) => can(i) && ready(i);
   const { jo } = me;
   const dy = Math.abs(me.torso.position.y - foe.torso.position.y);
   const side = Math.sign(foe.x - me.x) || 1;
   const w = standing(me);
   const blocked = w && lineCut(me, foe, w); // tường của mình chặn cả đồ mình bắn
   const second = jo.cut === 1 && ready(SLOT.blood);
-  if (second && jo.marked && !blocked) return { slot: SLOT.blood, odds: 0.12, now: true }; // tim kính tự đuổi theo: bắn từ đâu cũng được
+  if (second && jo.marked && !blocked) return { slot: SLOT.blood, must: true, odds: 0.12, now: true }; // tim kính tự đuổi theo: bắn từ đâu cũng được
   // Đối thủ đứng giữa mình và tường: đấm dồn vào tường, cú cuối nhốt luôn
-  if (w && ready(SLOT.rush) && gap < TUNE.rush.reach - 15 && dy < 70 && (w.x - foe.x) * side > -20 && Math.abs(w.x - foe.x) < 110) return { slot: SLOT.rush, odds: 0.3, now: true };
-  if (ready(SLOT.wall) && !jo.wall && me.isGrounded() && dy < 90 && wallSpot(me, side)) {
+  if (w && use(SLOT.rush) && gap < TUNE.rush.reach - 15 && dy < 70 && (w.x - foe.x) * side > -20 && Math.abs(w.x - foe.x) < 110) return { slot: SLOT.rush, key: 'rush', odds: 0.3, now: true };
+  // Tường còn để chắn: họ ở xa mà có chiêu bắn tới thì dựng giữa hai người.
+  // Nấp sau tường, họ lại gần thì đấm liên hoàn xuyên tường mà nhốt (josukeTrap)
+  if (use(SLOT.wall) && !jo.wall && me.isGrounded() && gap > 300 && !(foe.attack && now < foe.attack.until) && wallSpot(me, side)) {
+    if (!foe.char.standMelee && farThreat(foe, me, now)) return { slot: SLOT.wall, key: 'wall', odds: 0.03, now: true };
+  }
+  if (use(SLOT.wall) && !jo.wall && me.isGrounded() && dy < 90 && wallSpot(me, side)) {
     // Đối thủ sẽ ở đâu lúc tường ghép xong
     const ms = TUNE.wall.windup + TUNE.wall.pound + TUNE.wall.form;
-    const held = openFor(foe, now);
+    const held = Math.max(openFor(foe, now), foe.attack && now < foe.attack.until ? foe.attack.until - now : 0); // đang hở, hay đang kẹt trong một đòn dài
     const at = Math.abs(foe.x + foe.torso.velocity.x * Math.min(ms - held, 400) * 0.03 - me.x);
-    if (held > ms * 0.6 && Math.abs(at - TUNE.wall.gap) < 44) return { slot: SLOT.wall, odds: 0.4, now: true }; // còn đứng hở lâu, đúng chỗ tường mọc: nhốt
+    if (held > ms * need(0.6, worth('wall')) && Math.abs(at - TUNE.wall.gap) < 44) return { slot: SLOT.wall, key: 'wall', odds: 0.4, now: true }; // còn đứng hở lâu, đúng chỗ tường mọc: nhốt
     const calm = !(foe.attack && now < foe.attack.until);
     // Đang chạy tới: dựng sao cho tường vừa ghép xong thì họ vừa tới nơi, dính vào giữa hay đứng sát bên kia, rồi Rush xuyên qua
     const v = -foe.torso.velocity.x * side;
     const there = gap - v * (ms / 1000) * 54;
-    if (calm && v > 2.4 && (ready(SLOT.rush) || me.basicReadyAt < now + 1200) && gap > 230 && there > 20 && there < 170) return { slot: SLOT.wall, odds: 0.6, now: true };
+    if (calm && v > 2.4 && (ready(SLOT.rush) || me.basicReadyAt < now + 1200) && gap > 230 && there > 20 && there < 170) return { slot: SLOT.wall, key: 'wall', odds: 0.6, now: true };
   }
-  if (ready(SLOT.rush) && gap < 200) {
-    if (me.sharp ? sureRush(me, foe, TUNE.rush) : gap < 190 && dy < 80) return { slot: SLOT.rush, odds: me.sharp ? 0.5 : 0.08, now: me.sharp, close: !me.sharp };
+  if (use(SLOT.rush) && gap < 200 + longer('rush')) {
+    if (me.sharp ? sureRush(me, foe, TUNE.rush) : gap < 190 + longer('rush') && dy < 80) return { slot: SLOT.rush, key: 'rush', odds: me.sharp ? 0.5 : 0.08, now: me.sharp, close: !me.sharp, range: closeIn('rush') };
   }
-  if (ready(SLOT.blood) && !blocked && gap > 130 && gap < TUNE.cutter.range && dy < 220 && (second || me.hp > TUNE.cutter.cost * 2)) return { slot: SLOT.blood, odds: 0.04, now: true };
+  if (use(SLOT.blood) && !blocked && gap > 130 && gap < TUNE.cutter.range && dy < 220 && (second || me.hp > TUNE.cutter.cost * 2)) return { slot: SLOT.blood, key: 'cutter', odds: 0.04, now: true };
   // Ghép xe mất cả giây: chỉ gọi khi đối thủ ở xa, tường không cản đường
-  if (ready(SLOT.bike) && !blocked && gap > 380 && dy < 120 && me.isGrounded()) return { slot: SLOT.bike, odds: 0.03, now: true };
+  if (use(SLOT.bike) && !blocked && gap > 380 && dy < 120 && me.isGrounded()) return { slot: SLOT.bike, key: 'bike', odds: 0.03, now: true };
   return null;
 }
 
@@ -1316,6 +1345,7 @@ function cutterDanger(f, now) {
 // Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
 const ai = {
   plan: josukePlan,
+  basicAt,
   temper: () => ({ think: 1.1, space: 1.3, cast: 1.2 }), // vào trận thì bình tĩnh, quan sát, nhiều mưu: nhử đối thủ vào chỗ mọc tường
   steer: josukeSteer, // đang lái xe
   trap: josukeTrap,
@@ -1362,7 +1392,10 @@ const josuke = {
   look: { sn: 'josuke' }, // hình vẽ trong src/figures/stick/josuke.js
   standLook: { sn: 'cd', aura: [0xb646f2, 0xf8d2ff, 0xdf8cff] },
   basic: TUNE.basic,
-  basicSpan: 210, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
+  // Đứng yên mà đánh thường thì trúng người cách bấy nhiêu: 210 đo lúc tầm bằng mốc, chỉnh reach thì tự dài ngắn theo
+  get basicSpan() {
+    return 210 + longer('basic');
+  },
   habits: { space: 0.6, wait: 0.7, punish: 1 }, // nết của máy base: nhử cho đối thủ vào đúng chỗ mọc tường
   specials: [
     tuned(TUNE.rush, {

@@ -23,8 +23,16 @@ const DISC_R = 12; // nửa bề rộng đĩa vẽ trên đất
 export function newPuc(f) {
   f.puc = { pop: null, cut: 0, stand: null, memory: null, gone: [], doom: 0, acid: 0, inv: false, ooze: 0, pox: null, hole: null, slump: 0, float: 0, floatY: 0, trap: 0, trapX: 0, next: 'memory', words: 0, read: 0, self: 0, selfOut: 0, glow: 0, out: null, soil: [], goo: null, ward: null, grav: null, lift: false, sw: -1 };
 }
-export const savePuc = (f) => structuredClone(f.puc);
-export const loadPuc = (f, s) => { f.puc = structuredClone(s); };
+// Stand đang lái đứng trên bục: bục là đồ của map (có hàm vẽ, không chép được), chỉ nhớ là bục nào
+const copyPuc = (p) => {
+  if (!p.out) return structuredClone(p);
+  const { ride, dropPlat, ...out } = p.out;
+  const c = structuredClone({ ...p, out });
+  Object.assign(c.out, { ride, dropPlat });
+  return c;
+};
+export const savePuc = (f) => copyPuc(f.puc);
+export const loadPuc = (f, s) => { f.puc = copyPuc(s); };
 // Tráo xác (Chariot Requiem): acid, vết lộn ngược nằm trên cơ thể; đĩa thì theo linh hồn
 export function swapPuc(a, b) {
   for (const k of ['acid', 'inv', 'ooze', 'pox', 'hole', 'slump', 'float', 'floatY', 'trap', 'trapX']) [a.puc[k], b.puc[k]] = [b.puc[k], a.puc[k]];

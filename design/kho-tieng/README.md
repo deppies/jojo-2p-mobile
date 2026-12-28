@@ -6,6 +6,7 @@ Mỗi thư mục có `chu-thich.json`: `source` (file gốc), `clips` gồm `fil
 - Nghe và xem chú thích: http://localhost:5173/design/nghe-tieng.html, mục "Kho tiếng".
 - Lấy ra dùng: cắt gọn, chỉnh độ to rồi lưu thành `src/audio/files/<tên tiếng>.mp3`, và ghi tên tiếng vào `used`.
 - Kho không nằm trong bản game nên không làm game nặng thêm.
+- Các thư mục `<tên>-voice` có thêm `loi.txt`: lời cả file do máy nghe (whisper.cpp), kèm giây. Tìm câu cho chiêu mới thì tìm ở đây trước.
 
 ## Cách làm
 

@@ -52,6 +52,8 @@ const blow = {
 
 const sale = {
   pose_sale: { vi: 'Sale nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 5.5, v: 0.9 },
+  // die_<id nhân vật>: tiếng kêu lúc bị hạ gục, kêu cùng lúc với ko
+  die_sale: { vi: 'Sale hét "are o!" lúc bị hạ gục', d: 0.82, v: 0.95, duck: 0.3 },
   kraft_call: { vi: 'Sale gọi "Kraft Work!": Kinetic Barrage, Release', d: 1.18, v: 0.9, duck: 0.2, gap: 1.2 },
   stand_out_sale: { vi: 'Kraft Work hiện ra', d: 1.2, v: 0.5, gap: 0.25 },
   pin: { vi: 'Kraft Work ghim vật bay (LOCK!)', d: 1, v: 0.62 },
@@ -69,7 +71,10 @@ const sale = {
 };
 
 const ringo = {
-  pose_ringo: { vi: 'Ringo nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 5, v: 0.9 },
+  pose_ringo: { vi: 'Ringo nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 6.3, v: 0.9 },
+  die_ringo: { vi: 'Ringo nói "youkoso... otoko no sekai e" lúc bị hạ gục', d: 4.4, v: 0.95, duck: 0.3 },
+  duel_line: { vi: 'True Man\'s World: Ringo nói "seitou naru bouei de wa" lúc vào thế', d: 2.25, v: 0.95, duck: 0.2 },
+  eye_line: { vi: 'Deadeye: Ringo nói "hikari no michi o miro" lúc ngắm', d: 1.9, v: 0.95, duck: 0.2 },
   gun: { vi: 'súng Colt: Quick Draw', d: 1.2, v: 0.95, duck: 0.5 },
   gun_fan: { vi: 'súng Colt: Fan the Hammer', d: 0.8, v: 0.85, duck: 0.35 },
   gun_heavy: { vi: 'súng Colt: Deadeye, bắn trả', d: 3.2, v: 1, duck: 0.85 },
@@ -83,12 +88,13 @@ const ringo = {
   reload_close: { vi: 'đóng ổ, nạp xong', d: 0.6, v: 0.5 },
   heartbeat: { vi: 'tim đập lúc ngắm Deadeye, chờ True Man\'s World', d: 0.7, v: 0.72 },
   duel: { vi: 'vào thế True Man\'s World', d: 3, v: 0.72, duck: 0.6 },
-  rewind_call: { vi: 'Ringo gọi "Mandom" lúc vặn đồng hồ, bắt đầu tua', d: 0.41, v: 0.95, duck: 0.3 },
+  rewind_call: { vi: 'Ringo gọi "Mandom" lúc vặn đồng hồ, bắt đầu tua', d: 0.82, v: 0.95, duck: 0.3 },
   watch: { vi: 'vặn đồng hồ', d: 0.7, v: 0.5 },
 };
 
 const westwood = {
   pose_westwood: { vi: 'Westwood nói rồi hét lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 4.7, v: 0.9 },
+  die_westwood: { vi: 'Westwood hét lúc bị hạ gục', d: 1.32, v: 0.95, duck: 0.3, use: 'westwood_shout' },
   stand_out_westwood: { vi: 'Planet Waves hiện ra', d: 0.78, v: 0.5, gap: 0.25 },
   grab_swing: { vi: 'lao tới chộp', d: 0.5, v: 0.45, use: 'punch_swing', rate: 0.85 },
   grab: { vi: 'túm được', d: 0.4, v: 0.62, use: 'hit_mid', rate: 1.1 },
@@ -110,9 +116,12 @@ const westwood = {
 
 const jotaro = {
   pose_jotaro: { vi: 'Jotaro nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 1.13, v: 0.9 },
+  die_jotaro: { vi: 'Jotaro hét lúc bị hạ gục', d: 1.97, v: 0.95, duck: 0.3 },
+  inhale_line: { vi: 'Inhale: Jotaro nói "hito-kokyuu suru uchi da" lúc lấy đà', d: 1.5, v: 0.95, duck: 0.2 },
   // <tên tiếng>_<id nhân vật>: thay tiếng chung cho riêng người đó, chỉ chạy khi có file (watch.js)
   stand_out_jotaro: { vi: 'Star Platinum hiện ra', d: 1.4, v: 0.8, gap: 0.25 },
   stop_cast_jotaro: { vi: 'hô Star Platinum! lúc lấy đà dừng thời gian', d: 1.2, v: 0.9, duck: 0.3 },
+  resume_call_jotaro: { vi: 'Jotaro nói "toki wa ugokidasu", nói xong đúng lúc thời gian chạy lại', d: 1.41, v: 0.95, duck: 0.3 },
   judge_call: { vi: 'Judge: hô Star Platinum! lúc lấy đà', d: 1.2, v: 0.9, duck: 0.3, use: 'stop_cast_jotaro' },
   finger: { vi: 'Star Finger vươn ra', d: 0.98, v: 0.6 },
   finger_wind: { vi: 'Jotaro hô Star Finger!', d: 1.93, v: 1, duck: 0.3 },
@@ -124,7 +133,11 @@ const jotaro = {
 
 const dio = {
   pose_dio: { vi: 'DIO nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 3.81, v: 0.9 },
+  die_dio: { vi: 'DIO hét "kono DIO ga!" lúc bị hạ gục', d: 3.83, v: 0.95, duck: 0.3 },
+  checkmate_line: { vi: 'Checkmate: DIO nói "checkmate da!" lúc rút dao', d: 1.22, v: 0.95, duck: 0.2 },
+  blink_line: { vi: 'Blink: DIO nói "noroi noroi!"', d: 1.41, v: 0.95, duck: 0.2 },
   stand_out_dio: { vi: 'The World hiện ra', d: 1.07, v: 0.5, gap: 0.25 },
+  resume_call_dio: { vi: 'DIO nói "toki wa ugokidasu", nói xong đúng lúc thời gian chạy lại', d: 1.66, v: 0.95, duck: 0.3 },
   stop_call_dio: { vi: 'DIO hô câu thứ hai, lúc thời gian vừa dừng', d: 1.67, v: 0.9, duck: 0.3 },
   stop_cast_dio: { vi: 'DIO hô The World lúc lấy đà dừng thời gian', d: 1.5, v: 0.9, duck: 0.3 },
   donut_fly: { vi: 'Donut: The World bay ra sau lưng', d: 0.5, v: 0.7 },
@@ -142,6 +155,11 @@ const dio = {
 
 const josuke = {
   pose_josuke: { vi: 'Josuke nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 1.8, v: 0.9 },
+  die_josuke: { vi: 'Josuke hét lúc bị hạ gục', d: 2.3, v: 0.95, duck: 0.3 },
+  heart_line: { vi: 'Glass Heart: Josuke nói "ore no jidou tsuibi-dan da ze"', d: 1.94, v: 0.95, duck: 0.2 },
+  pebble_line: { vi: 'Pebble Shot: Josuke hô "bearing-dan!"', d: 1.01, v: 0.95, duck: 0.2 },
+  bike_line: { vi: 'Motorcycle Rush: Josuke hô "tsukkitte buchinomesu"', d: 1.59, v: 0.95, duck: 0.2 },
+  cut_line: { vi: 'Blood Cutter: Josuke hô "kurae!"', d: 0.58, v: 0.95, duck: 0.2 },
   stand_out_josuke: { vi: 'Crazy Diamond hiện ra', d: 0.62, v: 0.5, gap: 0.25 },
   restore: { vi: 'Crazy Diamond chữa lành: mảnh tường, mảnh xe bay về ghép lại', d: 1.75, v: 0.85 },
   restore_quick: { vi: 'Crazy Diamond chữa lành, bản ngắn: ghép xe lúc chạm đất, tim kính bị kéo về vết máu', d: 0.92, v: 0.75 },
@@ -169,6 +187,10 @@ const josuke = {
 
 const giorno = {
   pose_giorno: { vi: 'Giorno nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 2.48, v: 0.9 },
+  die_giorno: { vi: 'Giorno hét lúc bị hạ gục', d: 1.71, v: 0.95, duck: 0.3 },
+  root_line: { vi: 'Root Surge: Giorno nói "umarero, seimei yo", thay gold_call', d: 1.92, v: 0.95, duck: 0.2 },
+  frog_line: { vi: 'Life Giver: Giorno nói "umarero, atarashii inochi yo", thay gold_call', d: 2.35, v: 0.95, duck: 0.2 },
+  heal_line: { vi: 'Self Heal: Giorno nói "jibun no buhin o tsukutta", thay gold_call', d: 1.26, v: 0.95, duck: 0.2 },
   stand_out_giorno: { vi: 'Gold Experience hiện ra', d: 0.8, v: 0.5, gap: 0.25 },
   gold_call: { vi: 'Giorno gọi "Gold Experience!": Root Surge, Life Giver, Self Heal', d: 1.77, v: 0.9, duck: 0.2 },
   root_wind: { vi: 'Root Surge: Gold Experience cúi xuống chạm đất', d: 0.4, v: 0.5, use: 'punch_swing', rate: 0.75 },
@@ -206,9 +228,9 @@ const voice = {
   useless_rush_hit: { vi: 'Useless Rush: loạt đấm trúng', d: 2.3, v: 0.95 },
   useless: { vi: 'MUDA của Giorno: mỗi cú trong Useless Rush', d: 0.19, v: 0.42 },
   useless_big: { vi: 'MUDAAA! của Giorno: cú đấm nặng, cú cuối của Useless Rush', d: 0.95, v: 0.62 },
-  oku_punch: { vi: 'Heavy Knuckle: Okuyasu hét cả câu', d: 0.9, v: 0.9, lead: 0.2 },
+  oku_punch: { vi: 'Heavy Knuckle: Okuyasu hét "dabo ga!"', d: 1.14, v: 0.9, lead: 0.2 },
   oku_punch_hit: { vi: 'Heavy Knuckle trúng, cú cuối của Hand Rush trúng', d: 1.2, v: 0.85, duck: 0.3 },
-  oku_rush: { vi: 'Hand Rush: Okuyasu hét cả tràng', d: 2.5, v: 0.85, lead: 0.2 },
+  oku_rush: { vi: 'Hand Rush: Okuyasu hét cả tràng', d: 2.57, v: 0.85, lead: 0.2 },
   oku_rush_hit: { vi: 'Hand Rush: loạt đấm trúng', d: 2.2, v: 0.95 },
   oku: { vi: 'Okuyasu hét: mỗi cú trong Hand Rush', d: 0.19, v: 0.42 },
   oku_big: { vi: 'Okuyasu hét to: cú đấm nặng, cú cuối của Hand Rush', d: 0.9, v: 0.62 },
@@ -238,7 +260,7 @@ const time = {
   stop_tick: { vi: 'kim đồng hồ lúc thời gian đang dừng', d: 0.7, v: 0.42 },
   time_resume: { vi: 'thời gian chạy lại', d: 2.6, v: 0.95, duck: 0.6 },
   rewind: { vi: 'Mandom tua ngược', d: 1.02, v: 0.8, duck: 0.6 }, // khớp REWIND_PLAY_MS
-  rewind_tick: { vi: 'kim giật lùi một giây', d: 0.6, v: 0.8 },
+  rewind_tick: { vi: 'kim giật lùi một giây', d: 0.6, v: 0.5, use: 'stop_tick' },
   rewind_end: { vi: 'tua xong, kim khựng lại', d: 0.52, v: 1, duck: 0.8 },
 };
 
@@ -306,8 +328,9 @@ const map = {
 
 const okuyasu = {
   pose_okuyasu: { vi: 'Okuyasu nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 4.57, v: 0.9 },
+  die_okuyasu: { vi: 'Okuyasu hét lúc bị hạ gục', d: 2.16, v: 0.95, duck: 0.3 },
   stand_out_okuyasu: { vi: 'The Hand hiện ra', d: 0.8, v: 0.5, gap: 0.25 },
-  hand_call: { vi: 'Okuyasu gọi "The Hand!": Erase, Space Pull, Teleport', d: 1, v: 0.9, duck: 0.2, gap: 1.2 },
+  hand_call: { vi: 'Okuyasu gọi "The Hand!": Erase, Erase Rush, Space Pull, Teleport', d: 1.15, v: 0.9, duck: 0.2, gap: 1.2 },
   erase_wind: { vi: 'Erase: The Hand giơ tay phải lên lấy đà', d: 1.4, v: 0.55, use: 'punch_swing', rate: 0.6 },
   erase: { vi: 'Erase: tay phải quẹt mất một khoảng không gian', d: 0.9, v: 1, duck: 0.5, use: 'launch', rate: 0.75 },
   erase_rush: { vi: 'Erase Rush: tay phải quẹt xoá liên tục, chỉ tiếng xoẹt, cả loạt', d: 1.5, v: 0.95, duck: 0.4 },
@@ -328,6 +351,9 @@ const okuyasu = {
 
 const pucci = {
   pose_pucci: { vi: 'Whitesnake hiện ra, Pucci nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo', d: 3.86, v: 0.9 },
+  die_pucci: { vi: 'Pucci hét lúc bị hạ gục', d: 2.27, v: 0.95, duck: 0.3 },
+  die_cmoon: { vi: 'Pucci hét, dạng C-MOON lúc bị hạ gục', d: 1.85, v: 0.95, duck: 0.3 },
+  self_line: { vi: 'Self Inversion: Pucci nói "sude ni uragaette iru!"', d: 2.54, v: 0.95, duck: 0.2 },
   stand_out_pucci: { vi: 'Whitesnake hiện ra (C-MOON: stand_out_cmoon)', d: 0.66, v: 0.5, gap: 0.25 },
   ws_call: { vi: 'gọi Whitesnake: lúc bật lái Stand từ xa', d: 0.97, v: 0.9, duck: 0.2 },
   // <tên>2, <tên>3...: cùng một việc, thay phiên nhau (sfx.js sfxTurn)

@@ -85,7 +85,7 @@ Hồi tính bằng giây. Hai chiêu chung ô thì hồi chung cả ô.
 |---|---|---|---|---|---|
 | Whitesnake | thường | Disc Punch | 12 | 2,5 | đĩa lòi ra 4 giây |
 | Whitesnake | 1 | Uoshaa Rush | 37,5 trong 2 giây | 8 | đấm liên hoàn dùng chung |
-| Whitesnake | 2 bấm | Disc Steal | 10, chưa có đĩa lòi: 5 | 6 | rút đĩa, Pucci cầm |
+| Whitesnake | 2 bấm | Disc Steal | 10, chưa có đĩa lòi: 30 | 6 | rút đĩa, Pucci cầm |
 | Whitesnake | 2 giữ | Disc Throw | 0 | 2 | ném hết đĩa đang cầm theo joystick |
 | Whitesnake | 3 bấm | Melting Illusion | acid 20 trong 5 giây | 12 | chờ 1,5 giây |
 | Whitesnake | 3 giữ | Fourteen Words | 0 | 2 | đọc 14 từ, trung bình mỗi từ 1 giây (theo bản thu), tổng 14 giây |
@@ -128,11 +128,16 @@ Phác thảo ba khung mỗi chiêu: design/phac-thao-pucci.html. Tên ảnh là 
 - C-MOON lái từ xa đi được trên mọi bề mặt (xem mục Trọng lực lấy Pucci làm tâm).
 - (bỏ kiểu map xoay khi Pucci đi sát mép, xem mục Trọng lực lấy Pucci làm tâm)
 - Bị giật đĩa hay lộn ngược khi tráo xác ở COLOSSEUM: đĩa theo linh hồn, acid và vết lộn ngược theo cơ thể.
-- Máy: đứng xa thì đọc từ, sát người thì phản đòn, đĩa vừa lòi là lao vào giật; ai mất đĩa thì máy của họ tự đi nhặt.
+- Máy cầm Whitesnake (sửa 2026-12-28): họ ở xa hay còn hở lâu thì đọc từ, sát người thì phản đòn. Phản đòn xong thì nối đòn ngay trong 1 giây họ choáng (người dùng góp ý): có đĩa lòi thì Disc Steal, không thì Heart Pierce từ sau lưng, còn hồi thì chặt hay đấm liên hoàn. Ô được chọn sẵn từ lúc đang chờ phản đòn. Ngoài ra Disc Steal, Heart Pierce chỉ tung lúc họ còn hở đủ lâu.
+- Máy cầm C-MOON: đấm thường trúng MỘT cái là họ lộn ngược, tự mất máu tới chết; đấm thường nữa là khỏi (người dùng nhắc 2026-12-28). Nên họ chưa lộn thì đấm trước đã; lộn rồi thì không đấm thường vào người nữa, giữ khoảng cách, chỉ vào tung chiêu lúc họ hở, bị áp sát thì C-MOON về với Pucci; vẫn đấm xuống chân họ để đất kẹp. Lái từ xa cũng theo luật này.
+- Máy lái Whitesnake từ xa (2026-12-28): họ ở xa Pucci thì thả ra, vòng ra sau lưng họ lúc họ hở, hết đòn thì lùi ra ngoài tầm, đứng xa thì bắn súng, sát thì Heart Pierce; họ vào gần Pucci, hay họ ngã, văng xa (tranh thủ đọc từ) thì gọi Stand về. Chỉ đọc từ khi họ còn hơn 1,5 giây mới đánh tới. Số: `PILOT`, `READ` trong pucci.js.
+- Máy đối thủ khi gặp Stand đang lái (2026-12-28): Pucci ở gần thì đánh Pucci, Stand gần hơn hẳn thì đánh Stand; đổi mục tiêu chậm một nhịp theo mức khó. Mã: `ai.decoy` (pucci.js), `ComAI.target`, `atDecoy` (aisense.js).
+- Đang lái mà không đẩy joystick thì mọi chiêu ra theo hướng Stand quay mặt, không theo Pucci (người dùng báo 2026-12-28: trước đây ô 4 của Whitesnake bị sai).
+- Ai mất đĩa thì máy của họ tự đi nhặt.
 
 ## Người dùng góp ý sau khi chơi thử (2026-12-28), đã sửa, chờ duyệt
 - Melting Illusion: người đánh trúng ảo ảnh choáng thêm 1 giây; Pucci có aura (cả lúc đứng chờ lẫn lúc phản đòn).
-- Disc Steal lúc chưa có đĩa lòi: vẫn cầm đối thủ rồi chặt một phát, tóe máu. Giữ nguyên tổng 5 máu.
+- Disc Steal lúc chưa có đĩa lòi: vẫn cầm đối thủ rồi chặt một phát, tóe máu. Tổng 30 máu (người dùng chốt 2026-12-28, trước là 5).
 - Heart Pierce: tóe máu, rút tay ra từ từ, đối thủ ngã 1 giây.
 - Self Inversion: aura chỉ ở nửa thân dưới, C-MOON đứng sau lưng tạo dáng.
 - Whitesnake tạo dáng: lùi xa ra sau để Pucci không che.

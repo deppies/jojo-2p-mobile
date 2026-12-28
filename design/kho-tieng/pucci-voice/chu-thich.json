@@ -1,0 +1,14 @@
+{
+  "source": "tai-ve/pucci voice.mp3",
+  "about": "Người dùng đưa, cắt 2026-12-28, người dùng duyệt danh sách. Mới cắt các câu đang dùng, phần còn lại CHƯA cắt: tìm câu khác trong loi.txt. Lời do máy nghe, mốc cắt theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"puv-001.mp3","from":187.43,"to":189.97,"note":"GIỌNG nhân vật: \"sude ni uragaette iru!\" (đã lộn ngược rồi)","used":"self_line"},
+    {"file":"puv-002.mp3","from":67.04,"to":69.31,"note":"GIỌNG nhân vật: hét dài lúc bị hạ gục","used":"die_pucci"},
+    {"file":"puv-003.mp3","from":69.34,"to":71.19,"note":"GIỌNG nhân vật: hét dài lúc bị hạ gục, dạng C-MOON","used":"die_cmoon"}
+  ],
+  "game": [
+    {"name":"self_line","from":187.43,"to":189.97,"level":-7,"in":0.01,"out":0.05},
+    {"name":"die_pucci","from":67.04,"to":69.31,"level":-7,"in":0.01,"out":0.05},
+    {"name":"die_cmoon","from":69.34,"to":71.19,"level":-7,"in":0.01,"out":0.05}
+  ]
+}

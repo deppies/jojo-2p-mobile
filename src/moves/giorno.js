@@ -23,6 +23,7 @@ import { FALL_Y } from '../terrain.js';
 import { stashHit } from '../timestop.js';
 import { openFor } from '../aisense.js';
 import { lead, sureRush } from '../comsharp.js';
+import { gauge, need, weigh } from '../aitune.js';
 import { sfx } from '../audio/sfx.js';
 import { armsOf, growLimb } from '../limbs.js';
 import { isCalled, meteorBlow } from './westwood.js';
@@ -962,6 +963,27 @@ function drawFrog(g, f, q, now) {
 }
 
 // ---------- Máy điều khiển Giorno ----------
+// Mốc: số của chiêu lúc bài đánh dưới đây được viết (2026-12-28). Máy so TUNE với mốc rồi tự đổi cách đánh (src/aitune.js).
+// KHÔNG sửa bảng này khi chỉnh TUNE, sửa theo là máy hết biết số đã đổi. Chỉ sửa khi viết lại bài đánh.
+// power: tổng sát thương (cộng điểm cho hiệu ứng riêng); time: lấy đà cộng thu về (ms)
+const MARK = {
+  basic: { power: 12, time: 600, reach: 122 },
+  rush: { power: 37.5, time: 460, reach: 176, range: 135 },
+  root: { power: 20, time: 640, reach: 450, range: 430 },
+  sense: { power: 28, time: 840, reach: 122 },
+  heal: { power: 50, time: 2360 },
+};
+const { worth, longer, closeIn } = gauge(TUNE, MARK, {
+  basic: (B) => B.damage,
+  rush: (B) => B.damage * B.hits,
+  root: (B) => B.damage,
+  sense: (B) => B.damage + B.ms / 100, // tách hồn một giây đáng bằng 10 máu
+  heal: (B) => B.hp,
+}, { heal: (B) => B.windup + B.ms + B.lag });
+const basicAt = () => Math.max(60, 190 + longer('basic')); // vào gần bấy nhiêu thì đánh thường
+const giornoPlan = (me, foe, gap, now, scene) => weigh((can) => giornoPick(me, foe, gap, now, scene, can), {
+  worth, slots: [['rush'], ['root'], [], ['sense']], jab: { ready: me.basicReady(now) >= 1 && gap < basicAt(), key: 'basic' },
+});
 // Bài đánh (bình tĩnh, quan sát, gài bẫy): đối thủ áp sát thì gọi ếch lên ngực chờ họ đánh vào; họ đứng vừa tầm trên đất thì cho rễ lao tới;
 // sát người thì đấm tách hồn rồi dồn trọn Useless Rush và USELESS! vào cái xác đứng im; được yên thì đứng chữa lành.
 // Có vật của đối thủ sắp bay tới từ phía trước, hay họ đang giơ súng: kịp gọi ếch ra hứng
@@ -970,7 +992,7 @@ function shotComing(me, foe, scene) {
   const wait = (TUNE.frog.windup + 80) / FRAME;
   if (foe.gunMode && foe.gunMode !== 'duel') return true;
   return scene.projectiles.some((p) => {
-    if (p.owner !== foe || p.pinned || p.falling || p.harmless || p.dead) return false;
+    if (p.owner !== me.opponent || p.pinned || p.falling || p.harmless || p.dead) return false;
     const [dx, dy] = [T.x - p.x, T.y - p.y];
     const v = Math.hypot(p.vx, p.vy);
     if (v < 2 || Math.sign(p.vx) !== Math.sign(foe.x < me.x ? 1 : -1) || Math.abs(p.vx) < v * 0.3) return false;
@@ -978,45 +1000,52 @@ function shotComing(me, foe, scene) {
     return n > wait * 0.7 && n < wait + 80 && Math.hypot(dx - p.vx * n, dy - p.vy * n) < 90 + p.r;
   });
 }
-function giornoPlan(me, foe, gap, now, scene) {
+// can: ô nào được đưa ra (weigh hỏi lại khi có chiêu đáng hơn hẳn)
+function giornoPick(me, foe, gap, now, scene, can) {
   const ready = (i) => me.specialReady(now, i) >= 1;
+  const use = (i) => can(i) && ready(i);
   const { gio } = me;
   const dy = Math.abs(me.torso.position.y - foe.torso.position.y);
   const calm = !foe.isStunned(now);
   gio.want = '';
   if (gio.soul) {
     // Đối thủ đang đứng im: dồn đòn
-    if (ready(SLOT.rush) && gio.soul.left > 350) return { slot: SLOT.rush, odds: gap < 135 && dy < 90 ? 0.6 : 0, close: gap > 135, now: gap < 135 };
+    const near = closeIn('rush');
+    if (ready(SLOT.rush) && gio.soul.left > TUNE.rush.windup + 150) return { slot: SLOT.rush, must: true, odds: gap < near && dy < 90 ? 0.6 : 0, close: gap > near, now: gap < near, range: near };
     return null;
   }
   const hurt = me.hp < me.maxHp * 0.7 && me.maxHp - me.hp >= TUNE.heal.hp;
-  const safe = gap > 430 || (!calm && gap > 260) || (dy > 260 && gap > 200);
-  if (ready(SLOT.hand) && hurt && safe && me.isGrounded() && !(foe.attack && now < foe.attack.until)) {
+  // Ếch bám trước ngực che mọi đòn phía trước gần hai giây, vừa đủ một lần chữa
+  const guarded = gio.frog?.phase === 'chest' && TUNE.frog.cling - gio.frog.t > TUNE.heal.ms * 0.6 && gap > 110 && (foe.x - me.x) * me.face > 0;
+  const safe = guarded || gap > 430 || (!calm && gap > 260) || (dy > 260 && gap > 200);
+  if (ready(SLOT.hand) && hurt && safe && me.isGrounded() && (guarded || !(foe.attack && now < foe.attack.until))) {
     if (me.slot === SLOT.hand) gio.want = 'heal';
-    return { slot: SLOT.hand, odds: me.hp < me.maxHp * 0.4 ? 0.1 : 0.04, now: true };
+    return { slot: SLOT.hand, key: 'heal', must: true, odds: guarded ? 0.3 : me.hp < me.maxHp * 0.4 ? 0.1 : 0.04, now: true };
   }
   const rush = ready(SLOT.rush);
-  if (ready(SLOT.hand) && gap < 200 && dy < 90 && (rush || me.basicReadyAt < now + 700)) {
+  const far = longer('rush');
+  const arm = longer('sense');
+  if (use(SLOT.hand) && gap < 200 + arm && dy < 90 && (rush || me.basicReadyAt < now + 700)) {
     // Lấy đà nửa giây: đấm lúc họ còn hở, hay ít nhất là lúc họ vừa đánh xong, chưa cắt ngang được
     const at = lead(me, foe, TUNE.sense.windup + 60);
-    if (openFor(foe, now) > TUNE.sense.windup * 0.6 && at.d < 185) return { slot: SLOT.hand, odds: me.sharp ? 0.6 : 0.3, now: true };
-    if (foe.basicReadyAt > now + TUNE.sense.windup && (me.sharp ? at.d < 150 && Math.abs(at.dy) < 90 : gap < 160)) return { slot: SLOT.hand, odds: me.sharp ? 0.04 : 0.07, now: true };
+    if (openFor(foe, now) > TUNE.sense.windup * need(0.6, worth('sense')) && at.d < 185 + arm) return { slot: SLOT.hand, key: 'sense', odds: me.sharp ? 0.6 : 0.3, now: true };
+    if (foe.basicReadyAt > now + TUNE.sense.windup && (me.sharp ? at.d < 150 + arm && Math.abs(at.dy) < 90 : gap < 160 + arm)) return { slot: SLOT.hand, key: 'sense', odds: me.sharp ? 0.12 : 0.07, now: true };
   }
-  if (rush && gap < 200 && (me.sharp || !ready(SLOT.hand))) {
-    if (me.sharp ? sureRush(me, foe, TUNE.rush) : gap < 130 && dy < 80) return { slot: SLOT.rush, odds: me.sharp ? 0.5 : 0.08, now: me.sharp, close: !me.sharp };
+  if (use(SLOT.rush) && gap < 200 + far && (me.sharp || !use(SLOT.hand))) {
+    if (me.sharp ? sureRush(me, foe, TUNE.rush) : gap < 130 + far && dy < 80) return { slot: SLOT.rush, key: 'rush', odds: me.sharp ? 0.5 : 0.08, now: me.sharp, close: !me.sharp, range: closeIn('rush') };
   }
   // Ếch: gọi đúng lúc họ sắp vào tầm đánh, hay lúc rảnh ở xa để có con nhảy sẵn quanh map
   const coming = -(foe.torso.velocity.x * Math.sign(foe.x - me.x)) > 2;
-  if (ready(SLOT.frog) && !gio.frog && calm) {
+  if (use(SLOT.frog) && !gio.frog && calm) {
     if (shotComing(me, foe, scene)) return { slot: SLOT.frog, odds: 0.35, now: true };
     if (gap < 320 && (coming || gap < 220)) return { slot: SLOT.frog, odds: 0.12, now: true };
     if (gap > 500) return { slot: SLOT.frog, odds: 0.01, now: true };
   }
-  if (ready(SLOT.root) && !gio.root && me.isGrounded() && foe.isGrounded() && Math.abs(foe.floorY - me.floorY) < 30 && gap > 110 && gap < TUNE.root.range) {
+  if (use(SLOT.root) && !gio.root && me.isGrounded() && foe.isGrounded() && Math.abs(foe.floorY - me.floorY) < 30 && gap > 110 && gap < closeIn('root')) {
     const held = openFor(foe, now);
-    if (!me.sharp || held > 250 || coming || chance(0.02)) return { slot: SLOT.root, odds: held > 250 ? 0.3 : 0.05, now: true };
+    if (!me.sharp || held > 250 || coming || chance(0.02)) return { slot: SLOT.root, key: 'root', odds: held > 250 ? 0.3 : 0.05, now: true };
   }
-  if (rush && gap < 130 && dy < 80 && !me.sharp) return { slot: SLOT.rush, odds: 0.05, close: true };
+  if (use(SLOT.rush) && gap < 130 + far && dy < 80 && !me.sharp) return { slot: SLOT.rush, key: 'rush', odds: 0.05, close: true, range: closeIn('rush') };
   return null;
 }
 // Hồn đối thủ đang ở ngoài: chạy tới xác mà đấm, Rush còn thì để Rush đánh trước
@@ -1025,14 +1054,15 @@ function giornoAdvice(me, foe, now) {
   if (!s) return null;
   const gap = Math.abs(foe.x - me.x);
   const dy = Math.abs(me.torso.position.y - foe.torso.position.y);
-  const rush = me.specialReady(now, SLOT.rush) >= 1 && s.left > 350;
-  if (!rush && me.basicReady(now) >= 1 && gap < 170 && dy < 100) return { basic: true, aim: me.aimAt(foe) };
+  const rush = me.specialReady(now, SLOT.rush) >= 1 && s.left > TUNE.rush.windup + 150;
+  if (!rush && me.basicReady(now) >= 1 && gap < basicAt() - 20 && dy < 100) return { basic: true, aim: me.aimAt(foe) };
   return { move: gap > 100 ? Math.sign(foe.x - me.x) || 1 : 0, stay: gap < 260 };
 }
 
 // Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
 const ai = {
   plan: giornoPlan,
+  basicAt,
   temper: () => ({ think: 1.1, space: 1.2, punish: 1.2, dodge: 1.1 }), // bình tĩnh, quan sát rồi mới đánh, dụ đối thủ ra đòn trước
   advice: giornoAdvice,
   mayBasic: (me) => !me.gio.soul || me.specialReady(me.scene.now, SLOT.rush) < 1,
@@ -1049,6 +1079,7 @@ const ai = {
     // Ếch đang che ngay trước mặt, hay nhảy vào giữa hai người: đánh vào là tự ăn đòn
     const q = gio.frog;
     if (!q) return null;
+    if (o.char.basic.kind === 'toss') return null; // túm thì ếch không cản được
     if (q.phase === 'chest') return (o.x - f.x) * f.face > 0 ? { key: `q${q.no}`, still: true } : null;
     const side = Math.sign(f.x - o.x) || 1;
     const d = (q.x - o.x) * side;
@@ -1079,7 +1110,10 @@ const giorno = {
   look: { sn: 'giorno' }, // hình vẽ trong src/figures/stick/giorno.js
   standLook: { sn: 'ge', aura: [0xffb81e, 0xfff6c0, 0xffe05a] },
   basic: TUNE.basic,
-  basicSpan: 210, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
+  // Đứng yên mà đánh thường thì trúng người cách bấy nhiêu: 210 đo lúc tầm bằng mốc, chỉnh reach thì tự dài ngắn theo
+  get basicSpan() {
+    return 210 + longer('basic');
+  },
   habits: { space: 1, bait: 1900, punish: 1, dodge: 1.5 }, // nết của máy base: đứng ngoài dụ đối thủ ra đòn trước rồi phạt
   specials: [
     tuned(TUNE.rush, {

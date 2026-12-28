@@ -1,0 +1,16 @@
+{
+  "source": "tai-ve/giorno voice.mp3",
+  "about": "Người dùng đưa, cắt 2026-12-28, người dùng duyệt danh sách. Mới cắt các câu đang dùng, phần còn lại CHƯA cắt: tìm câu khác trong loi.txt. Lời do máy nghe, mốc cắt theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"gv-001.mp3","from":481.98,"to":483.9,"note":"GIỌNG nhân vật: \"umarero, seimei yo\" (sinh ra đi, sự sống)","used":"root_line"},
+    {"file":"gv-002.mp3","from":484.73,"to":487.08,"note":"GIỌNG nhân vật: \"umarero, atarashii inochi yo\" (sinh ra đi, sinh mệnh mới)","used":"frog_line"},
+    {"file":"gv-003.mp3","from":738.5,"to":739.76,"note":"GIỌNG nhân vật: \"jibun no buhin o tsukutta\" (đã tạo bộ phận cho mình)","used":"heal_line"},
+    {"file":"gv-004.mp3","from":54.46,"to":56.17,"note":"GIỌNG nhân vật: hét dài lúc bị hạ gục, chưa chắc hết tiếng ở đâu","used":"die_giorno"}
+  ],
+  "game": [
+    {"name":"root_line","from":481.98,"to":483.9,"level":-7,"in":0.01,"out":0.05},
+    {"name":"frog_line","from":484.73,"to":487.08,"level":-7,"in":0.01,"out":0.05},
+    {"name":"heal_line","from":738.5,"to":739.76,"level":-7,"in":0.01,"out":0.05},
+    {"name":"die_giorno","from":54.46,"to":56.17,"level":-7,"in":0.01,"out":0.05}
+  ]
+}

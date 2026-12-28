@@ -5,7 +5,16 @@ Người dùng nêu, CHƯA làm. Làm xong mục nào thì xoá mục đó khỏ
 - [ ] **Đá Rubble Lock của Sale có lên 20 mỗi viên không?** Chờ người dùng quyết: đá này không gõ được nên luật "gõ đủ thì ít nhất 20" không chạm tới, hiện vẫn 12 mỗi viên (8 viên). Số ở TUNE.rubble.damage trong src/moves/sale.js.
 
 
-- [ ] **Okuyasu thiếu tiếng**: đã cắt "the hand.mp3" thành 141 đoạn (design/kho-tieng/the-hand/), mới gán erase (th-134) và space_swipe (th-059) theo dạng sóng, chờ người dùng nghe xác nhận. Tiếng hô (Heavy Knuckle, Hand Rush, gọi The Hand; Stomp Rush đã có tiếng riêng): người dùng nghe chọn trong th-052, 058, 078, 083, 099, 133, 069, 085; tiếng khác đang mượn tạm. Danh sách: design/tieng-can-them.md.
+- [ ] **Okuyasu thiếu tiếng**: đã cắt "the hand.mp3" thành 141 đoạn (design/kho-tieng/the-hand/), mới gán erase (th-134) và space_swipe (th-059) theo dạng sóng, chờ người dùng nghe xác nhận. Tiếng hô đã ghép 2026-12-28 từ file giọng của Okuyasu; tiếng khác đang mượn tạm. Danh sách: design/tieng-can-them.md.
+
+## Máy chưa dùng hết chiêu, hay dùng sai lúc (người dùng nhờ 2026-12-28, đã sửa một lượt)
+Đã sửa Pucci, DIO, Jotaro, Okuyasu, Josuke, Giorno; soát Sale, Ringo, Westwood. Số đo trước và sau: design/tien-do.md. Khi sửa tiếp: liệt kê hết tác dụng của từng chiêu (đọc mã và bo-chieu.md) rồi mới dạy lúc nào dùng (người dùng dặn).
+Còn lại:
+- [ ] **Máy Pucci vẫn yếu nhất**: thắng khoảng 22% (43 trong 192 trận, đối thủ đã biết đánh Stand) và ít khi thành C-MOON: trận dài chừng 45 giây mà phải đọc 14 giây. Có sẵn C-MOON thì thắng 36% (23 trong 64). Muốn hơn nữa thì phải chỉnh số.
+- [ ] **Máy Okuyasu EXPERT hầu như không dùng Stomp Rush**: phải sát người 95 trong lúc họ còn hở, ép dùng thì trượt hết.
+- [ ] **Sensory Overload của Giorno chỉ dính khoảng 1 trong 6 lần**: lấy đà nửa giây nên họ kịp ra khỏi tầm. Bỏ bớt hay siết chặt đều không thắng nhiều hơn.
+- [ ] **Concrete Wall của Josuke hiếm khi nhốt được** (khoảng 1 trong 15 lần): máy đã dựng thêm để chắn người bắn xa. Dựng mỗi lần đánh văng họ thì Josuke yếu đi, vì tường chắn luôn đồ của mình.
+- [ ] **Ringo thắng 86%**: máy không sai, do số của chiêu (Deadeye, xem mục dưới).
 
 ## Tìm thấy lúc test 2026-12-27, chờ người dùng quyết
 - [ ] **Cúi thì né trọn cả loạt đấm liên hoàn đánh ngang**: trước khi chỉnh vùng trúng theo hình thì vẫn dính đủ 45 máu. Đấm thường ngang thì xưa nay vẫn trượt người cúi (đúng luật ở bo-chieu.md). Đánh chếch xuống 25 độ thì loạt đấm trúng lại.
@@ -27,9 +36,6 @@ Số trong ô: người ở đầu dòng thắng bao nhiêu phần trăm. In đ�
 | Giorno | 61 | **72** | **19** | **21** | **18** | 47 |  | 38 | 39 |
 | Okuyasu | 33 | 49 | **15** | 36 | 53 | 53 | 62 |  | 43 |
 
-- [ ] **Máy DIO, Jotaro hiếm khi dùng chiêu giữ nút** (người dùng hỏi 2026-12-27, bảo CHƯA làm, để session khác): đo 280 trận CLASSIC, NORMAL và EXPERT: Muda Knife gần 0 lần mỗi trận, Judge khoảng 0,1 (ra thì hay trúng). Okuyasu dùng ổn (Erase Rush 0,5 – 0,6, Teleport 0,6 – 0,8); Self Heal của Giorno chưa đo riêng.
-  Vì sao: `dioPlan` (src/moves/dio.js) xét Blink lao vào (gap > 300) TRƯỚC Muda Knife, và `canCall` đòi đối thủ rất xa hay hở lâu; `jotaroPlan` (src/moves/jotaro.js) xét Ora Ora Rush và Inhale trước, Judge chỉ ra khi đối thủ hở lâu hay không còn gì hơn.
-  Hướng đề xuất, chờ người dùng chọn: DIO có lúc chọn Muda Knife thay Blink khi đối thủ ở xa mà không chạy lại hay vừa bị đánh văng; Jotaro có lúc chọn Judge thay Inhale (coi chừng: Jotaro đã thắng khoảng 70%). Claude khuyên làm DIO trước, đo lại trước và sau, yếu đi thì trả về như cũ.
 - [ ] **Deadeye của Ringo gần như không né được** (đo 2026-12-27): trúng 86 – 100% với mọi người trừ Giorno. Máy bắn sớm (ngắm 0,1 – 0,6 giây) lúc đối thủ đang bận ra đòn, đạn 46 mỗi khung hình nên có nhảy cũng không kịp; đã thử dạy máy nhảy né, không ăn thua. Muốn Ringo bớt mạnh thì phải chỉnh số, ví dụ `TUNE.deadeye.minDamage` 20 → 12 để bắn vội thì ít đau.
 - [ ] **Jotaro cũng thành quá mạnh sau khi sửa máy**: tổng 69 – 71%, gần bằng Ringo; Star Finger không còn bị đâm hụt vô ích. Chưa đổi số nào.
 - [ ] **Okuyasu mức EXPERT rất yếu** (thắng 25%): đối thủ EXPERT né hết đòn lấy đà lâu của The Hand.

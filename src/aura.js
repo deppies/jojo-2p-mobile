@@ -77,6 +77,45 @@ export function flames(g, { segs = [], discs = [] }, now, [fill, edge, core], a 
   layer(core, 0.6 * a, 3.6, 0.5);
 }
 
+// Hào quang sáng toả quanh (x, y): nhiều vòng tròn mờ chồng nhau nên sáng dần vào giữa, phập phồng nhẹ. colors như flames
+export function halo(g, x, y, now, [fill, edge], a = 1, r = 120) {
+  if (a < 0.03) return;
+  const R = r * (0.6 + 0.4 * a) * (1 + 0.04 * Math.sin(now / 300));
+  const n = 22; // đủ nhiều vòng để không lộ từng bậc
+  for (let i = 0; i < n; i++) {
+    g.fillStyle(i < n / 2 ? fill : edge, (0.008 + 0.0024 * i) * a); // vòng ngoài mờ nhất nên mép không cứng
+    g.fillCircle(x, y, R * (1 - i / (n + 2)));
+  }
+}
+
+// Mấy tia sáng từ trên trời xiên xuống chỗ (x, y) dưới đất, mỗi tia tự sáng tối và lay nhẹ, dưới chân có vũng sáng. a: 0..1, tia rọi dần từ trên xuống; pool: có vẽ vũng sáng không (đang trên không thì thôi)
+const RAYS = [[-104, 13, 0.3], [-58, 24, 0.75], [-4, 36, 1], [52, 20, 0.8], [98, 11, 0.35]]; // [lệch so với người, nửa bề rộng, độ sáng]
+export function skyRays(g, x, y, now, [fill, edge], a = 1, pool = true) {
+  if (a < 0.03) return;
+  const H = 1500; // cao quá mép trên màn hình
+  const end = Math.min(1, a * 1.15);
+  RAYS.forEach(([dx, w, k], i) => {
+    const lit = k * a * (0.78 + 0.22 * Math.sin(now / (520 + 90 * i) + i * 2.1));
+    const foot = x + dx + Math.sin(now / 1400 + i * 1.7) * 5;
+    const top = x + dx * 0.5 - 520; // các tia toả ra từ một phía trên trời
+    // nhiều lớp hẹp dần nên mép tia mềm
+    for (let n = 0; n < 5; n++) {
+      const s = 1 - n * 0.18;
+      const wt = w * 0.55 * s;
+      const wb = w * s;
+      const mid = top + (foot - top) * end;
+      const yb = y - H * (1 - end);
+      const we = wt + (wb - wt) * end;
+      g.fillStyle(n < 2 ? fill : edge, 0.105 * lit);
+      g.fillPoints([{ x: top - wt, y: y - H }, { x: top + wt, y: y - H }, { x: mid + we, y: yb }, { x: mid - we, y: yb }], true);
+    }
+  });
+  for (let n = 0; pool && n < 10; n++) {
+    g.fillStyle(n < 5 ? fill : edge, 0.065 * a);
+    g.fillEllipse(x, y, 290 * (1 - n * 0.085), 34 * (1 - n * 0.085));
+  }
+}
+
 // Dáng người (pose của Fighter) thành khung cho flames
 export const bodyShape = (p) => ({
   segs: [

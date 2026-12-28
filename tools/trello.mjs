@@ -24,7 +24,7 @@ const WEB = 'https://deppies.github.io/jojo-2p-mobile/';
 
 const BOARDS = {
   xong: { name: 'Jojo 2P: đã hoàn thiện', desc: `Những thứ đã xong và đang có trong game. Chơi thử: ${WEB}`, lists: ['Nhân vật', 'Map', 'Chế độ, hệ thống'] },
-  viec: { name: 'Jojo 2P: chưa hoàn thiện', desc: `Ý tưởng, lỗi và việc đang làm. Chơi thử: ${WEB}`, lists: ['Ý tưởng', 'Lỗi, cần sửa', 'Sẽ làm', 'Đang làm', 'Xong chờ test'] },
+  viec: { name: 'Jojo 2P: chưa hoàn thiện', desc: `Ý tưởng, lỗi và việc đang làm. Chơi thử: ${WEB}`, lists: ['Important', 'Ý tưởng', 'Lỗi, cần sửa', 'Sẽ làm', 'Đang làm', 'Xong chờ test'] },
 };
 const COLORS = { 'Bản 1.0': 'red', 'Nhân vật': 'blue', Map: 'green', Tiếng: 'purple', Test: 'yellow', Máy: 'orange', 'Cân bằng': 'pink', 'Hệ thống': 'sky' };
 

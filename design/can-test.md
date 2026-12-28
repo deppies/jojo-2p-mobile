@@ -227,3 +227,41 @@ Mới chụp vài khung hình trong game để soát hình (2026-12-28), chưa t
 - [ ] Máy cầm Pucci: đọc từ lúc xa, bỏ đọc khi bị áp sát, biết giật đĩa, không đứng đọc mãi. Cân bằng với 8 người còn lại.
 - [ ] Tạo dáng hai bản, dáng ra chiêu so với design/phac-thao-pucci.html.
 - [ ] 📱 Độ mượt khi có Pucci; giữ nút đổi chiêu trên điện thoại.
+
+## Máy của 8 nhân vật tự đổi cách đánh theo thông số, 2026-12-28
+Jotaro, DIO, Giorno, Josuke, Sale, Westwood, Ringo, Pucci (cả C-MOON). Đã soát bằng mã: bảng mốc khớp TUNE, gói và nạp được. Lúc chưa đổi số: 32 trận (4 mức khó, 9 map) giống hệt bản cũ từng khung hình. Chưa thử đổi số.
+- [ ] Mỗi nhân vật: từng chiêu gây sát thương tăng gấp đôi rồi giảm còn một phần năm, đếm chiêu: mạnh thì dùng nhiều hơn, yếu thì ít hơn mà không mất hẳn.
+- [ ] rush.reach, basic.reach, judge.reach, finger.reach, sense.reach, root.length, pierce.reach dài và ngắn đi: đứng xa hay gần theo, không đứng ngớ ra, không hụt nhiều hơn.
+- [ ] Đang dừng thời gian (Jotaro, DIO) mà rush.reach ngắn đi: vẫn chạy tới đủ gần mà đấm.
+- [ ] Pucci: đủ 14 từ thành C-MOON thì máy tính theo chiêu của C-MOON; Ringo đổi số viên trong ổ (gun.rounds).
+
+## Máy Pucci sửa lại, Disc Steal chặt 30 máu, 2026-12-28
+- [ ] Người dùng chơi thử: đánh trúng Melting Illusion thì máy có nối Disc Steal hay Heart Pierce ngay không, có quá khó chịu không.
+- [ ] Cú chặt 30 máu lúc chưa có đĩa lòi: có mạnh quá so với giật được đĩa (10 máu) không.
+- [ ] Máy cầm C-MOON: không đấm lại người đang lộn ngược, có đấm đất đặt bẫy, lái C-MOON tung đủ chiêu.
+- [ ] Ringo đấu Pucci đang lái C-MOON đứng trên bục rồi tua thời gian: không văng lỗi, Stand về đúng chỗ (đã chạy lại bằng máy đúng trận từng văng: hết lỗi).
+
+## Máy biết đánh Stand, Pucci lái Stand khôn hơn, sửa hướng chiêu khi lái, 2026-12-28
+- [x] Máy đấu máy: bốn mức khó, 9 map, cả Pucci đấu Pucci, không lỗi mã; 224 trận không có Pucci giống hệt trước khi sửa. Hướng chiêu: mọi ô của Whitesnake và C-MOON, quay trái và phải, đều ra theo hướng Stand.
+- [ ] Người dùng chơi thử: lái Stand, thả joystick rồi bấm từng ô (nhất là ô 4: bấm Heart Pierce, giữ Pistol), chiêu ra đúng hướng Stand quay mặt.
+- [ ] Người dùng lái Stand đấu với máy: máy quay sang đánh Stand khi Stand ở gần, quay lại đánh Pucci khi Pucci ở gần, không đứng phân vân.
+- [ ] Đấu với máy cầm Pucci: bớt bị đánh lúc đọc từ chưa; máy C-MOON đấm lộn ngược một lần rồi giữ khoảng cách, có bị quá nhát không.
+
+## Máy các nhân vật sửa lại, 2026-12-28
+- [x] Máy đấu máy 576 trận, 10 map, NORMAL và EXPERT: không lỗi mã. EASY, HARD: 72 trận, không lỗi mã, chưa xem tỉ lệ thắng.
+- [ ] Người dùng chơi thử: DIO ném Muda Knife lúc mình ở xa, Jotaro chộp Judge lúc mình đang ra đòn, Josuke dựng tường chắn khi mình cầm Ringo hay Westwood.
+- [ ] Giorno chữa sau con ếch; Westwood túm được Giorno đang có ếch và Pucci đang chờ phản đòn.
+
+## Câu nói lúc ra chiêu, tiếng kêu lúc bị hạ gục, 2026-12-28
+Máy đã test 2026-12-28 (ghi tiếng nào phát lúc nào): từng câu đúng chiêu, Checkmate một lần mỗi lượt dừng, "Toki wa ugokidasu" xong đúng lúc chạy lại, bị choáng thì tắt, bị dừng thì nói tiếp, 9 nhân vật và C-MOON chết kêu một tiếng ở mọi kiểu thua. Còn phải nghe bằng tai:
+- [ ] Người dùng nghe từng câu: to nhỏ vừa, đúng giọng. Jotaro (Inhale), DIO (Checkmate, Blink), Josuke (Blood Cutter, Glass Heart, Pebble Shot, Motorcycle Rush), Giorno (Root Surge, Life Giver, Self Heal), Ringo (True Man's World, Deadeye), Okuyasu (Heavy Knuckle, Hand Rush, The Hand!), C-MOON (Self Inversion); DIO và Jotaro lúc hết dừng thời gian.
+- [ ] Six Second Rewind: Ringo nói đủ chữ "Mandom", hết tiếng "hoe"; tiếng kim giật lùi giờ mượn `stop_tick`, có hợp không; vặn đồng hồ thì im (chưa có tiếng).
+- [ ] Ringo tạo dáng bằng câu mới "Shin no shouri e no michi ni wa... otoko no kachi ga hitsuyou da": giữa câu nghỉ 1,5 giây có thấy bị hụt không.
+- [ ] Inhale: tiếng hút gió có át câu nói không.
+- [ ] Thắng trận: tạo dáng ngay, người thua kêu hết rồi người thắng mới nói (máy đã đo: không chồng); Ringo thua thì đợi khoảng 4 giây, có thấy lâu không.
+- [ ] Tiếng chết của Sale (đoán, lẫn nhạc) và Westwood (dùng lại tiếng hét Guard Toss) có ổn không.
+
+## Tia sáng chiếu xuống lúc Ringo chết, 2026-12-28
+Đã chụp trên CLASSIC, CAPE CANAVERAL, BOHEMIAN RHAPSODY: tia sáng hiện đúng khi Ringo gục, kể cả bị đánh văng; người khác gục thì không có. Trên máy tính vẫn đủ 60 khung hình.
+- [ ] Người dùng xem: độ sáng, màu, số tia có vừa ý không. Ringo rơi vực, chết lúc dừng thời gian, bị C-MOON lật trọng lực, màn hình chia đôi: tia sáng vẫn đúng chỗ.
+- [ ] 📱 Lúc tia sáng hiện, điện thoại tầm trung có tụt khung hình không.

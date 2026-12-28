@@ -13,6 +13,7 @@ import { erasing } from './okuyasu.js';
 import { standsFirm } from './ringo.js';
 import { openFor } from '../aisense.js';
 import { goodStop, leadShot, sureRush } from '../comsharp.js';
+import { gauge, need, weigh } from '../aitune.js';
 import { sfx } from '../audio/sfx.js';
 
 const M = Phaser.Physics.Matter.Matter;
@@ -790,44 +791,69 @@ export function castFlash(scene, x, y) {
 }
 
 // ---------- Máy điều khiển Jotaro ----------
+// Mốc: số của chiêu lúc bài đánh dưới đây được viết (2026-12-28). Máy so TUNE với mốc rồi tự đổi cách đánh (src/aitune.js).
+// KHÔNG sửa bảng này khi chỉnh TUNE, sửa theo là máy hết biết số đã đổi. Chỉ sửa khi viết lại bài đánh.
+// power: tổng sát thương (cộng điểm cho hiệu ứng riêng); time: lấy đà cộng thu về (ms)
+const MARK = {
+  basic: { power: 15, time: 600, reach: 122 },
+  rush: { power: 45, time: 460, reach: 176, range: 135 },
+  judge: { power: 55, time: 1250, reach: 330, range: 290 },
+  finger: { power: 35, time: 1100, reach: 450, range: 410 },
+  inhale: { reach: 400, range: 390 },
+};
+const { worth, longer, closeIn } = gauge(TUNE, MARK, {
+  basic: (B) => B.damage,
+  rush: (B) => B.damage * B.hits,
+  judge: (B) => B.grab + B.damage * B.hits + B.finish,
+  finger: (B) => B.damage,
+});
+const basicAt = () => Math.max(60, 190 + longer('basic')); // vào gần bấy nhiêu thì đánh thường
+const jotaroPlan = (me, foe, gap, now) => weigh((can) => jotaroPick(me, foe, gap, now, can), {
+  worth, slots: [['rush', 'judge'], ['finger'], ['rush'], []], jab: { ready: me.basicReady(now) >= 1 && gap < basicAt(), key: 'basic' },
+});
+// Đối thủ còn kẹt tại chỗ bấy lâu (ms): đang hở, hay đang dở một đòn dài. Judge không gì cắt được nên họ đang ra đòn cũng chộp
+const stuckFor = (foe, now) => Math.max(openFor(foe, now), foe.attack && now < foe.attack.until ? foe.attack.until - now : 0);
 // Chọn chiêu: { slot, odds: tỉ lệ tung mỗi khung hình, now: tung ngay }; null: chưa có chiêu nào hợp lúc này
-function jotaroPlan(me, foe, gap, now) {
+// can: ô nào được đưa ra (weigh hỏi lại khi có chiêu đáng hơn hẳn)
+function jotaroPick(me, foe, gap, now, can) {
   const ready = (i) => me.specialReady(now, i) >= 1;
+  const use = (i) => can(i) && ready(i);
   const soon = (i, ms) => (me.readyAts[i] || 0) < now + ms;
   const dy = Math.abs(foe.torso.position.y - me.torso.position.y);
   // Đang hít: chọn sẵn Ora Ora Rush, kéo tới nơi là đấm
-  if (inhaling(me, now)) return ready(0) ? { slot: 0, close: true, odds: (gap < 105 || me.attack.until - now < 130) && gap < 135 ? 0.6 : 0 } : null;
+  if (inhaling(me, now)) return ready(0) ? { slot: 0, must: true, close: true, range: closeIn('rush'), odds: (gap < 105 || me.attack.until - now < 130) && gap < closeIn('rush') ? 0.6 : 0 } : null;
   // Dừng thời gian để dành: khi dồn được trọn bộ, đủ giết, hay sắp thua. Đối thủ cũng dừng được thì đừng dừng trước cho không
   if (ready(3) && gap < 650 && dy < 240) {
     const [rush, finger] = [soon(0, 2500), soon(1, 3000)];
     const sum = (rush ? TUNE.rush.damage * TUNE.rush.hits : 0) + (finger ? TUNE.finger.damage : 0) + TUNE.basic.damage;
     const rival = foe.char.stopsTime && foe.char.specials.some((sp, i) => sp.stopsTime && foe.specialReady(now, i) >= 1);
-    if (sum >= foe.hp || (me.hp < me.maxHp * 0.3 && sum >= 50)) return { slot: 3, odds: 0.12, now: true };
+    if (sum >= foe.hp || (me.hp < me.maxHp * 0.3 && sum >= 50)) return { slot: 3, must: true, odds: 0.12, now: true };
     const opened = Math.min(foe.hp / foe.maxHp, me.hp / me.maxHp) < 0.7; // trận đã vào guồng, không tung ngay đầu trận
-    if (rush && finger && !rival && (me.sharp ? opened && goodStop(foe, gap) : opened)) return { slot: 3, odds: 0.03, now: true };
+    if (rush && finger && !rival && (me.sharp ? opened && goodStop(foe, gap) : opened)) return { slot: 3, must: true, odds: 0.03, now: true };
   }
   const pulled = me.attack?.inhale && now - me.attack.until < 600; // vừa kéo được tới sát: đấm liên hoàn ngay
-  if (me.sharp && ready(0) && gap < 200) {
-    if (sureRush(me, foe, TUNE.rush)) return { slot: 0, odds: 0.5, now: true };
-  } else if (ready(0) && gap < 130 && dy < 80) return { slot: 0, odds: pulled ? 0.5 : 0.08, close: true };
+  if (me.sharp && use(0) && gap < 200 + longer('rush')) {
+    if (sureRush(me, foe, TUNE.rush)) return { slot: 0, key: 'rush', odds: 0.5, now: true };
+  } else if (use(0) && gap < 130 + longer('rush') && dy < 80) return { slot: 0, key: 'rush', odds: pulled ? 0.5 : 0.08, close: true, range: closeIn('rush') };
   // Judge không bị cắt nhưng lấy đà lâu: đợi đối thủ hở đủ lâu
-  const judge = ready(0) && canJudge(me, foe);
-  if (judge && openFor(foe, now) > TUNE.judge.windup * 0.7) return { slot: 0, odds: 0.25, now: true };
+  const judge = use(0) && canJudge(me, foe);
+  if (judge && stuckFor(foe, now) > TUNE.judge.windup * need(0.7, worth('judge'))) return { slot: 0, key: 'judge', odds: 0.25, now: true };
   // Hít rồi đấm liên hoàn; chưa có đấm liên hoàn thì hít để kịp ORA!
-  const drag = ready(2) && gap > 170 && gap < TUNE.inhale.range && dy < 200 && !foe.pins.length;
-  if (drag && ready(0)) return { slot: 2, odds: 0.05 };
+  const drag = use(2) && gap > 170 && gap < closeIn('inhale') && dy < 200 && !foe.pins.length;
+  if (drag && foe.attack?.special && !foe.attack.flurry && foe.attack.until - now > 600) return { slot: 2, must: true, odds: 0.2, now: true }; // họ đang đứng tung chiêu dài: hít là họ bỏ dở
+  if (drag && ready(0)) return { slot: 2, key: 'rush', odds: 0.05, range: closeIn('inhale') };
   // Star Finger đâm thẳng một đường: chỉ đâm người đang đứng trên đất, hay đang hở
   // Lấy đà nửa giây nên đâm người đang rảnh thì họ nhảy qua: để dành cho lúc đối thủ hở đủ lâu, hay đang bị đánh văng ra vừa tầm
-  if (ready(1) && gap > 90 && gap < TUNE.finger.range && dy < 160 && (openFor(foe, now) > 300 || foe.isStunned(now))) return { slot: 1, odds: me.sharp ? 0.3 : 0.12, now: true };
-  if (drag && me.basicReadyAt - now < 900) return { slot: 2, odds: 0.03 };
-  if (judge) return { slot: 0, odds: 0.01, now: true }; // không có gì hơn: liều chộp
+  if (use(1) && gap > 90 && gap < closeIn('finger') && dy < 160 && (openFor(foe, now) > TUNE.finger.windup * need(0.6, worth('finger')) || foe.isStunned(now))) return { slot: 1, key: 'finger', odds: me.sharp ? 0.3 : 0.12, now: true };
+  if (drag && me.basicReadyAt - now < 900) return { slot: 2, key: 'basic', odds: 0.03, range: closeIn('inhale') };
+  if (judge) return { slot: 0, key: 'judge', odds: 0.01, now: true }; // không có gì hơn: liều chộp
   return null;
 }
 
 // Đối thủ đứng trên đất, ngoài tầm Ora Ora Rush mà trong tầm chộp
 function canJudge(me, foe) {
   const gap = Math.abs(foe.x - me.x);
-  return gap > 140 && gap < TUNE.judge.range && Math.abs(foe.torso.position.y - me.torso.position.y) < 70 && foe.isGrounded() && !me.attack?.inhale;
+  return gap > 140 + longer('rush') && gap < closeIn('judge') && Math.abs(foe.torso.position.y - me.torso.position.y) < 70 && foe.isGrounded() && !me.attack?.inhale;
 }
 
 // Đang dừng thời gian, đối thủ đứng yên: chạy lại sát người mà dồn đòn. Trả về chiêu muốn chọn (hoặc -1)
@@ -836,15 +862,16 @@ function stopSteer(me, foe, now, out) {
   const dir = Math.sign(foe.x - me.x) || 1;
   const up = me.torso.position.y - foe.torso.position.y; // dương: đối thủ ở trên
   const d = Math.hypot(gap, up); // người đang bị dừng đứng yên nên đánh chéo vẫn trúng
-  out.move = gap > 96 ? dir : 0;
+  const hit = closeIn('rush') - 10; // gần bấy nhiêu thì loạt đấm trúng
+  out.move = gap > Math.min(96, hit - 10) ? dir : 0;
   out.aim = me.aimAt(foe);
   if (now < me.busyUntil || inFlurry(me, now)) return -1;
   if (up > 120 && gap < 160) out.jump = true;
   if (up < -120 && gap < 160) out.drop = true;
   const ready = (i) => me.specialReady(now, i) >= 1;
-  const want = d < 125 && ready(0) ? 0 : d < TUNE.finger.reach - 40 && ready(1) ? 1 : ready(0) ? 0 : -1;
-  if (want === me.slot && (want === 1 || (want === 0 && d < 125))) out.special = true;
-  else if (d < 145 && me.basicReady(now) >= 1) out.basic = true;
+  const want = d < hit && ready(0) ? 0 : d < TUNE.finger.reach - 40 && ready(1) ? 1 : ready(0) ? 0 : -1;
+  if (want === me.slot && (want === 1 || (want === 0 && d < hit))) out.special = true;
+  else if (d < basicAt() - 45 && me.basicReady(now) >= 1) out.basic = true;
   else out.aim = null;
   return want;
 }
@@ -852,16 +879,17 @@ function stopSteer(me, foe, now, out) {
 // Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
 const ai = {
   plan: jotaroPlan,
+  basicAt,
   temper: () => ({ think: 1.2, punish: 1.4, wait: 0.9 }), // lạnh, ít đổi ý, đọc đối thủ: chờ họ đánh hụt là phạt
   stop: stopSteer,
-  aim: (me, foe, now, out) => (out.special && me.slot === 1 ? leadShot(me, foe, 200, 500) : undefined), // Star Finger
+  aim: (me, foe, now, out) => (out.special && me.slot === 1 ? leadShot(me, foe, 200, TUNE.finger.windup) : undefined), // Star Finger
   channeling: inhaling,
   hold: (me, foe) => me.slot === 0 && !me.scene.stop && canJudge(me, foe) && !(me.sharp && sureRush(me, foe, TUNE.rush)), // ô 1: giữ nút là Judge
   // Người khác dè chừng Jotaro
   danger(f, now) {
     const atk = f.attack;
     if (atk?.judge && !atk.caught && now < atk.start) return { key: `j${atk.no}`, far: TUNE.judge.reach + 50 }; // sắp chộp: chạy khỏi tầm
-    if (atk?.inhale && now < atk.until) return { key: `i${atk.no}`, far: 430 };
+    if (atk?.inhale && now < atk.until) return { key: `i${atk.no}`, far: TUNE.inhale.reach + 30 };
     // Star Finger: đâm một đường thẳng đã chốt, lùi không kịp, phải nhảy qua
     return atk?.finger && now < atk.start ? { key: `s${atk.no}`, leap: atk.start - 190 } : null;
   },
@@ -893,7 +921,10 @@ const jotaro = {
   standLook: { sn: 'sp', aura: [0xffcb1e, 0xfffbc4, 0xffe873] },
   basic: TUNE.basic,
   neverBaits: true, // máy HARD cầm Jotaro không đứng ngoài nhử: lối đánh là áp sát dồn đòn, nhử thì thua nhiều hơn (vẫn phạt đòn hụt)
-  basicSpan: 210, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
+  // Đứng yên mà đánh thường thì trúng người cách bấy nhiêu: 210 đo lúc tầm bằng mốc, chỉnh reach thì tự dài ngắn theo
+  get basicSpan() {
+    return 210 + longer('basic');
+  },
   habits: { punish: 1, think: 140 }, // nết của máy base: lạnh, ít đổi ý, đợi đối thủ đánh hụt là phạt ngay (không đứng ngoài nhử: xem neverBaits)
   specials: [
     tuned(TUNE.rush, {

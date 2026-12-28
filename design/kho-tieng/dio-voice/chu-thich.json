@@ -1,0 +1,16 @@
+{
+  "source": "tai-ve/dio voice.mp3",
+  "about": "Người dùng đưa, cắt 2026-12-28, người dùng duyệt danh sách. Mới cắt các câu đang dùng, phần còn lại CHƯA cắt: tìm câu khác trong loi.txt. Lời do máy nghe, mốc cắt theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"dv-001.mp3","from":94.38,"to":95.6,"note":"GIỌNG nhân vật: \"checkmate da!\"","used":"checkmate_line"},
+    {"file":"dv-002.mp3","from":652.38,"to":653.79,"note":"GIỌNG nhân vật: \"noroi noroi!\" (chậm quá), đoán","used":"blink_line"},
+    {"file":"dv-003.mp3","from":71.17,"to":75,"note":"GIỌNG nhân vật: \"kono DIO ga!\" kéo dài lúc bị hạ gục","used":"die_dio"},
+    {"file":"dv-004.mp3","from":855.1,"to":856.76,"note":"GIỌNG nhân vật: \"toki wa ugokidasu\" (thời gian bắt đầu chuyển động)","used":"resume_call_dio"}
+  ],
+  "game": [
+    {"name":"checkmate_line","from":94.38,"to":95.6,"level":-7,"in":0.01,"out":0.05},
+    {"name":"blink_line","from":652.38,"to":653.79,"level":-7,"in":0.01,"out":0.05},
+    {"name":"die_dio","from":71.17,"to":75,"level":-7,"in":0.01,"out":0.05},
+    {"name":"resume_call_dio","from":855.1,"to":856.76,"level":-7,"in":0.01,"out":0.05}
+  ]
+}

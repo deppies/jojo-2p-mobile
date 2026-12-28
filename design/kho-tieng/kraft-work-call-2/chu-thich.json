@@ -1,0 +1,10 @@
+{
+  "source": "tai-ve/kraft work call.webm",
+  "about": "Người dùng đưa, cắt 2026-12-28, người dùng duyệt danh sách. Mới cắt các câu đang dùng, phần còn lại CHƯA cắt: tìm câu khác trong loi.txt. Lời do máy nghe, mốc cắt theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"kc2-001.mp3","from":1185.25,"to":1186.07,"note":"GIỌNG nhân vật: Sale hét \"are o!\" ngay trước khi trúng đạn, đoán, có nhạc nền","used":"die_sale"}
+  ],
+  "game": [
+    {"name":"die_sale","from":1185.25,"to":1186.07,"level":-7,"in":0.01,"out":0.05}
+  ]
+}

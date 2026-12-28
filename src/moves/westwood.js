@@ -9,6 +9,7 @@ import { strike } from '../reach.js';
 import { standsFirm } from './ringo.js';
 import { erasing } from './okuyasu.js';
 import { lead } from '../comsharp.js';
+import { gauge, weigh } from '../aitune.js';
 import { sfx } from '../audio/sfx.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -693,36 +694,64 @@ function guardStand(me, foe, now) {
   return { move: Math.abs(dx) > (close ? 75 : 240) ? s : 0 };
 }
 
+// Mốc: số của chiêu lúc bài đánh dưới đây được viết (2026-12-28). Máy so TUNE với mốc rồi tự đổi cách đánh (src/aitune.js).
+// KHÔNG sửa bảng này khi chỉnh TUNE, sửa theo là máy hết biết số đã đổi. Chỉ sửa khi viết lại bài đánh.
+// power: tổng sát thương (cộng điểm cho hiệu ứng riêng); time: lấy đà cộng thu về (ms)
+const MARK = {
+  basic: { power: 14, time: 790 },
+  deadlock: { power: 26, time: 520 },
+  kick: { power: 25, time: 560 },
+  meteor: { power: 45, time: 3000 },
+  giant: { power: 60, time: 3000 },
+};
+const arrive = () => TUNE.call.arrive;
+const { worth } = gauge(TUNE, MARK, {
+  basic: (B) => B.damage + 10, // túm được còn quăng, giữ lại cho thiên thạch
+  deadlock: (B) => B.damage + B.hold / 300, // khoá một giây rưỡi đáng bằng 5 máu
+  kick: (B) => B.damage,
+  meteor: (B) => B.damage,
+  giant: (B) => B.damage,
+}, { kick: (B) => B.windup + B.recover, meteor: arrive, giant: arrive });
+const KEYS = ['deadlock', 'kick', 'meteor', 'giant'];
+const westwoodPlan = (me, foe, dist, now) => weigh((can) => westwoodPick(me, foe, dist, now, can), {
+  worth,
+  slots: me.char.specials.map((sp) => KEYS.filter((k) => TUNE[k] === sp.tune)),
+  jab: { ready: me.basicReady(now) >= 1 && dist < 125, key: 'basic' },
+});
 // Nên dùng chiêu nào lúc này: { slot, odds } (odds: tỉ lệ tung mỗi khung hình), null: chưa cần
-function westwoodPlan(me, foe, dist, now) {
+// Ếch của Giorno, thế chờ phản đòn của Pucci: túm thì được, đá vào thì bị dội lại
+const bounces = (foe, now) => !!foe.gio?.frog || (['lure', 'zero'].includes(foe.attack?.puc) && now < foe.attack.until);
+// can: ô nào được đưa ra (weigh hỏi lại khi có chiêu đáng hơn hẳn)
+function westwoodPick(me, foe, dist, now, can) {
   const at = (tune) => me.char.specials.findIndex((sp) => sp.tune === tune);
   const ok = (tune) => me.specialReady(now, at(tune)) >= 1;
-  const go = (tune, odds) => ({ slot: at(tune), odds });
+  const use = (tune) => can(at(tune)) && ok(tune) && !(tune === TUNE.kick && bounces(foe, now));
+  const go = (tune, odds) => ({ slot: at(tune), key: KEYS.find((k) => TUNE[k] === tune), odds });
   if (me.gripTarget) {
     if (me.gripToss || me.clinchUntil - now < TUNE.call.arrive + 400) return null;
-    return ok(TUNE.giant) ? go(TUNE.giant, 0.12) : ok(TUNE.meteor) ? go(TUNE.meteor, 0.12) : null;
+    return use(TUNE.giant) ? go(TUNE.giant, 0.12) : use(TUNE.meteor) ? go(TUNE.meteor, 0.12) : null;
   }
   const { due } = incoming(me, now);
   const falling = due > 250; // đã có viên đang trên đường tới: giữ đối thủ lại cho nó trúng
   const level = Math.abs(foe.torso.position.y - me.torso.position.y) < 70;
   if (me.sharp && !falling && dist > 60) {
     // Máy base: gọi thiên thạch trước rồi mới áp sát; hai viên cùng sẵn thì để viên to cho lúc khoá được
-    if (ok(TUNE.meteor)) return go(TUNE.meteor, 0.08);
-    if (ok(TUNE.giant) && !ok(TUNE.deadlock)) return go(TUNE.giant, 0.08);
+    if (use(TUNE.meteor)) return go(TUNE.meteor, 0.08);
+    if (use(TUNE.giant) && !ok(TUNE.deadlock)) return go(TUNE.giant, 0.08);
   }
   if (me.sharp) {
     // Khoá, đá không lao: chỉ ra tay khi tính ra lúc tay chân vươn tới thì họ còn đứng đó
-    const near = (b, r) => dist < 220 && ok(b) && ((at2) => at2.d < r && Math.abs(at2.dy) < 60)(lead(me, foe, b.windup + 40));
-    if (near(TUNE.deadlock, 88)) return { ...go(TUNE.deadlock, 0.6), now: true };
-    if (near(TUNE.kick, 100) && !(ok(TUNE.deadlock) && falling)) return { ...go(TUNE.kick, 0.5), now: true };
+    const near = (b, r) => dist < 220 && use(b) && ((at2) => at2.d < r && Math.abs(at2.dy) < 60)(lead(me, foe, b.windup + 40));
+    if (near(TUNE.deadlock, TUNE.deadlock.range + 8)) return { ...go(TUNE.deadlock, 0.6), now: true };
+    if (near(TUNE.kick, TUNE.kick.range) && !(ok(TUNE.deadlock) && falling)) return { ...go(TUNE.kick, 0.5), now: true };
   } else
   // Khoá và đá phải đứng sát: quyết từ xa hơn tầm một quãng rồi ComAI đi tới (close: hụt tầm thì thôi, không tung bừa)
-  if (dist < TUNE.deadlock.range + 90 && level && ok(TUNE.deadlock)) return { ...go(TUNE.deadlock, falling ? 0.25 : 0.12), close: true };
+  if (dist < TUNE.deadlock.range + 90 && level && use(TUNE.deadlock)) return { ...go(TUNE.deadlock, falling ? 0.25 : 0.12), close: true };
   // Đang chờ thiên thạch thì để dành cú đá tới lúc nó sắp tới, hất người vào đường bay
-  if (!me.sharp && falling && due < 750 && dist < TUNE.kick.range + 50 && level && ok(TUNE.kick)) return { ...go(TUNE.kick, 0.3), close: true };
-  if (!me.sharp && dist < TUNE.kick.range + 50 && level && ok(TUNE.kick)) return { ...go(TUNE.kick, falling ? 0.04 : 0.08), close: true };
-  if (dist > 140 && dist < TUNE.giant.range && ok(TUNE.giant)) return go(TUNE.giant, 0.045);
-  if (dist > 140 && dist < TUNE.meteor.range && ok(TUNE.meteor)) return go(TUNE.meteor, 0.045);
+  if (!me.sharp && falling && due < 750 && dist < TUNE.kick.range + 50 && level && use(TUNE.kick)) return { ...go(TUNE.kick, 0.3), close: true };
+  if (!me.sharp && dist < TUNE.kick.range + 50 && level && use(TUNE.kick)) return { ...go(TUNE.kick, falling ? 0.04 : 0.08), close: true };
+  if (dist > 140 && dist < TUNE.giant.range && use(TUNE.giant)) return go(TUNE.giant, 0.045);
+  if (dist > 140 && dist < TUNE.meteor.range && use(TUNE.meteor)) return go(TUNE.meteor, 0.045);
   return null;
 }
 

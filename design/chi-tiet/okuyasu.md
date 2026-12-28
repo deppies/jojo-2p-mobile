@@ -66,6 +66,7 @@ Bộ chiêu và ngoại hình bàn với người dùng 2026-12-27 (4 vòng hỏ
 - Erase không phá được (người dùng chốt 2026-12-27; hàm `erasing`): từ lúc lấy đà tới lúc quẹt vẫn mất máu nhưng không gì cắt được, không bị túm, bị Space Pull kéo đi vẫn quẹt tiếp, tường Josuke mọc đúng chỗ cũng không nhốt được. Hết máu, mất tay phải, bị Kraft Work ghim thì vẫn hỏng chiêu. Ếch, rễ dội lại thì vẫn trúng Okuyasu. Stomp Rush: cú đấm mở đầu trúng rồi thì chỉ đòn mạnh cắt được.
 - Đang đứng sẵn trước một vật đặc thì vật đó không chặn Space Pull, Teleport.
 - Đòn bị dội lại, đòn chân (Stomp Rush), thiên thạch không bị yếu đi khi mất tay.
+- Stomp Rush: lúc Okuyasu tự đấm thì The Hand đứng SAU lưng (người dùng chốt 2026-12-28; `backOf`), đấm trúng rồi mới từ sau lưng lao tới đối thủ. Đấm hụt thì mờ dần tại chỗ, không nhảy ra trước mặt.
 - Mất tay chân theo cơ thể: Chariot Requiem tráo xác thì ở lại với xác. Đang hoá sói (BOHEMIAN RHAPSODY) thì chạy như sói.
 - Chữ hiện ra: ERASED!, PULLED!, OH NO!, GET LOST!, ARM ERASED!, LEG ERASED!, ARM RESTORED!, LEG RESTORED!.
 
@@ -80,10 +81,18 @@ Bộ chiêu và ngoại hình bàn với người dùng 2026-12-27 (4 vòng hỏ
 Nóng nảy, nghĩ chậm, thích lao vào đánh; còn dưới 40% máu thì tung chiêu dày hơn.
 - Đòn chính (2026-12-27): Space Pull kéo họ tới rồi đánh ngay lúc họ còn khựng. Đang quẹt đã bấm sẵn sang Hand Rush; Hand Rush còn hồi thì nối Stomp Rush, cả hai còn hồi thì đấm thường. Lúc họ còn khựng thì luôn bấm Hand Rush, không giữ (Erase Rush lấy đà lâu, không kịp).
 - Erase: khi đối thủ còn hở, hay còn mắc trong một chiêu dài, hơn 55% thời gian lấy đà (Erase không gì cắt được); thỉnh thoảng liều lúc đang giáp mặt.
-- Hand Rush: cách dưới 190 là chọn rồi tự bước vào cho vừa tầm. Ngoài lúc họ đang khựng, ô 1 dùng Erase Rush 60% số lần khi đối thủ còn đủ tay chân, 35% khi họ đã què.
+- Hand Rush: cách dưới 190 là chọn rồi tự bước vào cho vừa tầm. Erase Rush chỉ quẹt lúc họ còn kẹt đủ lâu (đang hở, đang dở một đòn dài) hay đã què (2026-12-28, `scrubTime`).
 - Stomp Rush: cách dưới 190 thì xông vào, lúc họ đang hở hay vừa đánh xong. EXPERT chỉ dùng khi họ còn hở gần đủ lúc co tay, cả lúc nối sau Space Pull (2026-12-27: trước đó hụt 18 trong 18 lần).
 - Space Pull: đối thủ cách 170 tới 570 và có sẵn Hand Rush, Stomp Rush hay đấm thường để đánh tiếp.
 - Teleport: rơi vực thì tự cứu; đối thủ xa hơn 420 thì một nửa số lần dùng Teleport thay cho Space Pull.
+- Máy tự đổi theo TUNE (người dùng yêu cầu thử 2026-12-28; src/aitune.js, bảng `MARK`). Số trong TUNE bằng mốc thì đánh đúng như các dòng trên. Lệch khỏi mốc thì:
+  - Sát thương tăng, lấy đà và thu về ngắn lại: tung chiêu đó dày hơn (0,2 tới 4 lần); đáng hơn chiêu khác trên 25% thì được chọn trước. Mất tay chân tính như thêm 25 máu.
+  - `reach` đổi thì khoảng cách áp sát, tung chiêu, đánh thường đổi theo. `range` chỉnh tay thì theo đúng số đó.
+  - Đòn nối sau Space Pull: chiêu đáng nhất mà lấy đà không lâu hơn `space.stagger` (Erase lấy đà ngắn từ 500 ms trở xuống thì cũng thành đòn nối). Không chiêu nào kịp thì ít kéo.
+  - Erase càng đáng thì càng dám đánh lúc họ hở ngắn. Hand Rush, Erase Rush: bên nào đáng hơn thì dùng nhiều hơn.
+  - Chưa tính: lực văng, số giây choáng (trừ khựng của Space Pull); hồi chiêu thì chỉ theo lúc nào hồi xong.
+  - KHÔNG sửa `MARK` khi chỉnh TUNE.
+  - Đo 2026-12-28: chưa đổi số thì 72 trận (9 đối thủ, 4 mức khó, 9 map) giống hệt máy cũ từng khung hình. NORMAL, 42 trận mỗi dòng: Erase 0,9 lần mỗi phút, sát thương 100 thì 1,6, sát thương 10 thì 0,2; khựng còn 100 ms thì Space Pull từ 5,3 xuống 3,8.
 - Máy của người khác: thấy The Hand giơ tay Erase thì chạy khỏi tầm, thấy Space Pull thì nhảy khỏi đường quẹt.
 
 ## Claude tự thêm, người dùng chưa chốt

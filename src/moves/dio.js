@@ -12,6 +12,7 @@ import { negFlash } from '../timestop.js';
 import { startCast } from './jotaro.js';
 import { farThreat, openFor } from '../aisense.js';
 import { goodStop, leadShot, sureRush } from '../comsharp.js';
+import { gauge, need, weigh } from '../aitune.js';
 import { takeHold } from '../holdkey.js';
 import { sfx } from '../audio/sfx.js';
 import { bleed } from '../blood.js';
@@ -545,27 +546,49 @@ export function dioHand(f, s, now) {
 }
 
 // ---------- Máy điều khiển DIO ----------
+// Mốc: số của chiêu lúc bài đánh dưới đây được viết (2026-12-28). Máy so TUNE với mốc rồi tự đổi cách đánh (src/aitune.js).
+// KHÔNG sửa bảng này khi chỉnh TUNE, sửa theo là máy hết biết số đã đổi. Chỉ sửa khi viết lại bài đánh.
+// power: tổng sát thương (cộng điểm cho hiệu ứng riêng); time: lấy đà cộng thu về (ms)
+const MARK = {
+  basic: { power: 15, time: 600, reach: 122 },
+  rush: { power: 45, time: 460, reach: 176, range: 135 },
+  knives: { power: 30, time: 850 },
+  knife: { power: 50, time: 2950 },
+};
+const { worth, longer, closeIn } = gauge(TUNE, MARK, {
+  basic: (B) => B.damage,
+  rush: (B) => B.damage * B.hits,
+  knives: (B) => B.damage * B.count * B.volleys,
+  knife: (B) => B.damage,
+}, { knives: (B) => B.windup + B.gap * (B.volleys - 1) + B.lag });
+const basicAt = () => Math.max(60, 190 + longer('basic')); // vào gần bấy nhiêu thì đánh thường
+const dioPlan = (me, foe, gap, now) => weigh((can) => dioPick(me, foe, gap, now, can), {
+  worth, slots: [['rush'], ['knives', 'knife'], ['rush'], []], jab: { ready: me.basicReady(now) >= 1 && gap < basicAt(), key: 'basic' },
+});
 // Chọn chiêu: { slot, odds: tỉ lệ tung mỗi khung hình, now: tung ngay }; null: chưa có chiêu nào hợp lúc này
-function dioPlan(me, foe, gap, now) {
+// can: ô nào được đưa ra (weigh hỏi lại khi có chiêu đáng hơn hẳn)
+function dioPick(me, foe, gap, now, can) {
   const ready = (i) => me.specialReady(now, i) >= 1;
+  const use = (i) => can(i) && ready(i);
   const dy = Math.abs(foe.torso.position.y - me.torso.position.y);
-  if (me.castAt) return { slot: 2, odds: 0 }; // đang lấy đà dừng thời gian: chọn sẵn ô Donut
+  if (me.castAt) return { slot: 2, must: true, odds: 0 }; // đang lấy đà dừng thời gian: chọn sẵn ô Donut
   const rush = (me.readyAts[0] || 0) < now + 2500;
   if (ready(3) && gap < 650 && dy < 240) {
     // Dừng thời gian: đủ giết, sắp thua, hay trận đã vào guồng. Đối thủ cũng dừng được thì đừng dừng trước cho không
     const sum = (rush ? TUNE.rush.damage * TUNE.rush.hits : 0) + TUNE.knives.stopDamage * TUNE.knives.count * TUNE.knives.volleys * 3 + TUNE.donut.damage;
     const rival = foe.char.stopsTime && foe.char.specials.some((sp, i) => sp.stopsTime && foe.specialReady(now, i) >= 1);
-    if (sum >= foe.hp || me.hp < me.maxHp * 0.3) return { slot: 3, odds: 0.12, now: true };
-    if (rush && !rival && (Math.min(foe.hp / foe.maxHp, me.hp / me.maxHp) < 0.75 || (me.sharp && goodStop(foe, gap)))) return { slot: 3, odds: 0.03, now: true };
+    if (sum >= foe.hp || me.hp < me.maxHp * 0.3) return { slot: 3, must: true, odds: 0.12, now: true };
+    if (rush && !rival && (Math.min(foe.hp / foe.maxHp, me.hp / me.maxHp) < 0.75 || (me.sharp && goodStop(foe, gap)))) return { slot: 3, must: true, odds: 0.03, now: true };
   }
-  if (me.sharp && ready(0) && gap < 200) {
-    if (sureRush(me, foe, TUNE.rush)) return { slot: 0, odds: 0.5, now: true };
-  } else if (ready(0) && gap < 190 && dy < 80) return { slot: 0, odds: 0.08, close: true };
+  if (me.sharp && use(0) && gap < 200 + longer('rush')) {
+    if (sureRush(me, foe, TUNE.rush)) return { slot: 0, key: 'rush', odds: 0.5, now: true };
+  } else if (use(0) && gap < 190 + longer('rush') && dy < 80) return { slot: 0, key: 'rush', odds: 0.08, close: true, range: closeIn('rush') };
+  // Đủ yên để hô thì ném Muda Knife, đừng Blink lại gần
+  if (use(1) && canCall(me, foe, now)) return { slot: 1, key: 'knife', odds: 0.06, now: true };
   // Kẻ giữ khoảng cách: thoắt lại gần rồi đấm
-  if (ready(2) && gap > 300 && dy < 200 && (rush || me.basicReadyAt < now + 300)) return { slot: 2, odds: foe.char.standMelee ? 0.02 : 0.05, now: true };
-  if (ready(1) && canCall(me, foe, now)) return { slot: 1, odds: 0.03, now: true }; // Muda Knife
+  if (use(2) && gap > TUNE.blink.far + 50 && dy < 200 && (rush || me.basicReadyAt < now + 300)) return { slot: 2, key: rush ? 'rush' : 'basic', odds: foe.char.standMelee ? 0.02 : 0.05, now: true };
   // Dao ném được mọi hướng: đối thủ ở ngoài tầm đấm, kể cả đứng bục trên hay dưới sát bên
-  if (ready(1) && Math.hypot(gap, dy) > 125 && gap < TUNE.knives.range && dy < 260) return { slot: 1, odds: 0.03, now: true };
+  if (use(1) && Math.hypot(gap, dy) > 125 && gap < TUNE.knives.range && dy < 260) return { slot: 1, key: 'knives', odds: 0.03, now: true };
   return null;
 }
 
@@ -573,8 +596,9 @@ function dioPlan(me, foe, gap, now) {
 function canCall(me, foe, now) {
   const B = TUNE.knife;
   const gap = Math.abs(foe.x - me.x);
+  if (gap < TUNE.knives.range && worth('knives') > worth('knife') * 1.25) return false; // Checkmate giờ đáng hơn hẳn mà ném tới được
   const calm = gap > 600 && (foe.x - me.x) * foe.torso.velocity.x > -1; // đứng xa mà không chạy lại: đang lùi, đang giữ khoảng cách, vừa bị đánh văng
-  return !me.scene.stop && farThreat(foe, me, now) < 2 && gap < B.range && me.isGrounded() && (gap > B.near || calm || (gap > 200 && openFor(foe, now) > B.windup * 0.7));
+  return !me.scene.stop && farThreat(foe, me, now) < 2 && gap < B.range && me.isGrounded() && (gap > B.near || calm || (gap > 200 && openFor(foe, now) > B.windup * need(0.7, worth('knife'))));
 }
 
 // Đang dừng thời gian, đối thủ đứng yên: Donut, rồi đấm liên hoàn, đấm thường, ném dao liên tục. Chưa đủ gần thì chạy lại, không bao giờ đứng chờ. Trả về chiêu muốn chọn (hoặc -1)
@@ -586,6 +610,7 @@ function dioStop(me, foe, now, out, scene) {
   const d = Math.hypot(gap, up);
   const left = stopLeft(me, now); // còn cử động được bấy lâu
   const { rush, knives, donut } = TUNE;
+  const hit = closeIn('rush') - 10; // gần bấy nhiêu thì loạt đấm trúng
   out.aim = me.aimAt(foe);
   if (now < me.busyUntil || inFlurry(me, now)) return scene.stop[seat(me)] || me.attack?.flurry ? 1 : -1; // tay còn bận: chọn sẵn Checkmate cho kịp giờ
   if (canDonut(me, now)) {
@@ -594,7 +619,7 @@ function dioStop(me, foe, now, out, scene) {
   }
   // Chạy lại gần, chọn sẵn chiêu sắp dùng
   const chase = (slot) => {
-    out.move = gap > 96 ? Math.sign(foe.x - me.x) || 1 : 0;
+    out.move = gap > Math.min(96, hit - 10) ? Math.sign(foe.x - me.x) || 1 : 0;
     if (up > 120 && gap < 160) out.jump = true;
     if (up < -120 && gap < 160) out.drop = true;
     out.aim = null;
@@ -603,12 +628,12 @@ function dioStop(me, foe, now, out, scene) {
   const run = (to) => Math.max(0, d - to) * RUN; // chạy tới lúc cách họ bấy nhiêu thì mất bao lâu
   const far = run(donut.range - 10);
   if (far && !scene.stop[seat(me)] && left - far > donutMs() + Math.max(0, lineLeft(me, now) - far)) return chase(2);
-  if (me.specialReady(now, 0) >= 1 && left > rush.windup + rush.ms + run(120)) {
-    if (me.slot !== 0 || d >= 125) return chase(0);
+  if (me.specialReady(now, 0) >= 1 && left > rush.windup + rush.ms + run(hit - 5)) {
+    if (me.slot !== 0 || d >= hit) return chase(0);
     out.special = true;
     return 0;
   }
-  if (d < 145 && me.basicReady(now) >= 1 && left > TUNE.basic.windup + 50) {
+  if (d < basicAt() - 45 && me.basicReady(now) >= 1 && left > TUNE.basic.windup + 50) {
     out.basic = true;
     return 1;
   }
@@ -631,11 +656,12 @@ function dioRescue(me, now, scene) {
 // Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
 const ai = {
   plan: dioPlan,
+  basicAt,
   // Ung dung, coi thường đối thủ khi đang hơn; sắp thua thì dùng mọi thủ đoạn, dồn chiêu
   temper: (me) => (me.hp < me.maxHp * 0.35 ? { wait: 0.6, cast: 1.6, dodge: 1.2 } : { wait: 1.2, think: 1.3, dodge: 0.8 }),
   stop: dioStop,
   rescue: dioRescue,
-  aim: (me, foe, now, out) => (throwing(me, now) || (out.special && me.slot === 1) ? leadShot(me, foe, 20, out.special ? 250 : 0) : undefined), // dao còn cầm thì cứ xoay đón đầu
+  aim: (me, foe, now, out) => (throwing(me, now) || (out.special && me.slot === 1) ? leadShot(me, foe, 20, out.special ? TUNE.knives.windup : 0) : undefined), // dao còn cầm thì cứ xoay đón đầu
   // Người khác dè chừng DIO
   channeling: (me, now) => !!me.attack?.one && now < me.attack.start, // đang hô: xoay theo đối thủ
   hold: (me, foe, now) => me.slot === 1 && canCall(me, foe, now), // Checkmate không ném xa tới đó
@@ -668,7 +694,10 @@ const dio = {
   look: { sn: 'dio' }, // hình vẽ trong src/figures/stick/dio.js
   standLook: { sn: 'tw', aura: [0xff9a14, 0xfff0a4, 0xffcf45] },
   basic: TUNE.basic,
-  basicSpan: 210, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
+  // Đứng yên mà đánh thường thì trúng người cách bấy nhiêu: 210 đo lúc tầm bằng mốc, chỉnh reach thì tự dài ngắn theo
+  get basicSpan() {
+    return 210 + longer('basic');
+  },
   habits: { space: 0.3, wait: 0.9, punish: 1, think: 160 }, // nết của máy base: ung dung bước tới, không vội ra đòn
   specials: [
     tuned(TUNE.rush, {

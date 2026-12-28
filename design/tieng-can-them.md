@@ -2,7 +2,7 @@
 
 <!-- File này do tools/sound-list.js tự viết, đừng sửa tay: chạy lại là mất. -->
 
-**Đã có tiếng: 253/340** (nhóm nên thêm trước: 7/13)
+**Đã có tiếng: 280/365** (nhóm nên thêm trước: 7/13)
 
 - ✅ **Đã có**: có file thật trong `src/audio/files/`, game đang dùng file đó.
 - ♻️ **Dùng lại**: chưa có file riêng, đang mượn file của tiếng khác; bỏ file riêng vào là tự thay.
@@ -90,7 +90,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ♻️ Dùng lại punch_swing | `flurry_swing.mp3` | mỗi cú đấm liên hoàn đấm gió | 0,2 giây |
 | ♻️ Dùng lại hit_heavy | `punch_ground.mp3` | nắm đấm Stand chạm đất, tường | 1,4 giây |
 
-## Tiếng hô (27/37)
+## Tiếng hô (29/37)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -109,9 +109,9 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `useless_rush_hit.mp3` | Useless Rush: loạt đấm trúng | 2,3 giây |
 | ⬜ Chưa có | `useless.mp3` | MUDA của Giorno: mỗi cú trong Useless Rush | 0,19 giây |
 | ⬜ Chưa có | `useless_big.mp3` | MUDAAA! của Giorno: cú đấm nặng, cú cuối của Useless Rush | 0,95 giây |
-| ⬜ Chưa có | `oku_punch.mp3` | Heavy Knuckle: Okuyasu hét cả câu | 0,9 giây |
+| ✅ Đã có | `oku_punch.mp3` | Heavy Knuckle: Okuyasu hét "dabo ga!" | 1,14 giây |
 | ⬜ Chưa có | `oku_punch_hit.mp3` | Heavy Knuckle trúng, cú cuối của Hand Rush trúng | 1,2 giây |
-| ⬜ Chưa có | `oku_rush.mp3` | Hand Rush: Okuyasu hét cả tràng | 2,5 giây |
+| ✅ Đã có | `oku_rush.mp3` | Hand Rush: Okuyasu hét cả tràng | 2,57 giây |
 | ⬜ Chưa có | `oku_rush_hit.mp3` | Hand Rush: loạt đấm trúng | 2,2 giây |
 | ⬜ Chưa có | `oku.mp3` | Okuyasu hét: mỗi cú trong Hand Rush | 0,19 giây |
 | ⬜ Chưa có | `oku_big.mp3` | Okuyasu hét to: cú đấm nặng, cú cuối của Hand Rush | 0,9 giây |
@@ -132,11 +132,12 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `usha_rush_hit2.mp3` | Ushaa Rush: loạt đấm trúng | 1,8 giây |
 | ✅ Đã có | `usha_rush_hit3.mp3` | Ushaa Rush: loạt đấm trúng | 1,98 giây |
 
-## Sale (14/15)
+## Sale (15/16)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `pose_sale.mp3` | Sale nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 5,5 giây |
+| ✅ Đã có | `die_sale.mp3` | Sale hét "are o!" lúc bị hạ gục | 0,82 giây |
 | ✅ Đã có | `kraft_call.mp3` | Sale gọi "Kraft Work!": Kinetic Barrage, Release | 1,18 giây |
 | ⬜ Chưa có | `stand_out_sale.mp3` | Kraft Work hiện ra | 1,2 giây |
 | ✅ Đã có | `pin.mp3` | Kraft Work ghim vật bay (LOCK!) | 1 giây |
@@ -152,11 +153,14 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `rubble_break.mp3` | đá vỡ | 0,75 giây |
 | ♻️ Dùng lại dry | `denied.mp3` | không dùng được (NOTHING LOCKED) | 0,45 giây |
 
-## Ringo (14/16)
+## Ringo (16/19)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
-| ✅ Đã có | `pose_ringo.mp3` | Ringo nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 5 giây |
+| ✅ Đã có | `pose_ringo.mp3` | Ringo nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 6,3 giây |
+| ✅ Đã có | `die_ringo.mp3` | Ringo nói "youkoso... otoko no sekai e" lúc bị hạ gục | 4,4 giây |
+| ✅ Đã có | `duel_line.mp3` | True Man's World: Ringo nói "seitou naru bouei de wa" lúc vào thế | 2,25 giây |
+| ✅ Đã có | `eye_line.mp3` | Deadeye: Ringo nói "hikari no michi o miro" lúc ngắm | 1,9 giây |
 | ✅ Đã có | `gun.mp3` | súng Colt: Quick Draw | 1,2 giây |
 | ✅ Đã có | `gun_fan.mp3` | súng Colt: Fan the Hammer | 0,8 giây |
 | ✅ Đã có | `gun_heavy.mp3` | súng Colt: Deadeye, bắn trả | 3,2 giây |
@@ -170,14 +174,15 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `reload_close.mp3` | đóng ổ, nạp xong | 0,6 giây |
 | ⬜ Chưa có | `heartbeat.mp3` | tim đập lúc ngắm Deadeye, chờ True Man's World | 0,7 giây |
 | ⬜ Chưa có | `duel.mp3` | vào thế True Man's World | 3 giây |
-| ✅ Đã có | `rewind_call.mp3` | Ringo gọi "Mandom" lúc vặn đồng hồ, bắt đầu tua | 0,41 giây |
-| ✅ Đã có | `watch.mp3` | vặn đồng hồ | 0,7 giây |
+| ✅ Đã có | `rewind_call.mp3` | Ringo gọi "Mandom" lúc vặn đồng hồ, bắt đầu tua | 0,82 giây |
+| ⬜ Chưa có | `watch.mp3` | vặn đồng hồ | 0,7 giây |
 
-## Westwood (18/18)
+## Westwood (19/19)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `pose_westwood.mp3` | Westwood nói rồi hét lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 4,7 giây |
+| ♻️ Dùng lại westwood_shout | `die_westwood.mp3` | Westwood hét lúc bị hạ gục | 1,32 giây |
 | ✅ Đã có | `stand_out_westwood.mp3` | Planet Waves hiện ra | 0,78 giây |
 | ♻️ Dùng lại punch_swing | `grab_swing.mp3` | lao tới chộp | 0,5 giây |
 | ♻️ Dùng lại hit_mid | `grab.mp3` | túm được | 0,4 giây |
@@ -196,13 +201,16 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `meteor_boom.mp3` | thiên thạch đâm xuống đất | 1,29 giây |
 | ✅ Đã có | `meteor_melt.mp3` | thiên thạch tan sát người gọi | 0,97 giây |
 
-## Jotaro (10/10)
+## Jotaro (13/13)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `pose_jotaro.mp3` | Jotaro nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 1,13 giây |
+| ✅ Đã có | `die_jotaro.mp3` | Jotaro hét lúc bị hạ gục | 1,97 giây |
+| ✅ Đã có | `inhale_line.mp3` | Inhale: Jotaro nói "hito-kokyuu suru uchi da" lúc lấy đà | 1,5 giây |
 | ✅ Đã có | `stand_out_jotaro.mp3` | Star Platinum hiện ra | 1,4 giây |
 | ✅ Đã có | `stop_cast_jotaro.mp3` | hô Star Platinum! lúc lấy đà dừng thời gian | 1,2 giây |
+| ✅ Đã có | `resume_call_jotaro.mp3` | Jotaro nói "toki wa ugokidasu", nói xong đúng lúc thời gian chạy lại | 1,41 giây |
 | ♻️ Dùng lại stop_cast_jotaro | `judge_call.mp3` | Judge: hô Star Platinum! lúc lấy đà | 1,2 giây |
 | ✅ Đã có | `finger.mp3` | Star Finger vươn ra | 0,98 giây |
 | ✅ Đã có | `finger_wind.mp3` | Jotaro hô Star Finger! | 1,93 giây |
@@ -211,12 +219,16 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `judge_line.mp3` | Judge: Jotaro nói "sabaku no wa... ore no Stand da" | 3,5 giây |
 | ✅ Đã có | `judge_punch.mp3` | Judge: cú đấm mạnh cuối | 1,36 giây |
 
-## DIO (15/15)
+## DIO (19/19)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `pose_dio.mp3` | DIO nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 3,81 giây |
+| ✅ Đã có | `die_dio.mp3` | DIO hét "kono DIO ga!" lúc bị hạ gục | 3,83 giây |
+| ✅ Đã có | `checkmate_line.mp3` | Checkmate: DIO nói "checkmate da!" lúc rút dao | 1,22 giây |
+| ✅ Đã có | `blink_line.mp3` | Blink: DIO nói "noroi noroi!" | 1,41 giây |
 | ✅ Đã có | `stand_out_dio.mp3` | The World hiện ra | 1,07 giây |
+| ✅ Đã có | `resume_call_dio.mp3` | DIO nói "toki wa ugokidasu", nói xong đúng lúc thời gian chạy lại | 1,66 giây |
 | ✅ Đã có | `stop_call_dio.mp3` | DIO hô câu thứ hai, lúc thời gian vừa dừng | 1,67 giây |
 | ✅ Đã có | `stop_cast_dio.mp3` | DIO hô The World lúc lấy đà dừng thời gian | 1,5 giây |
 | ✅ Đã có | `donut_fly.mp3` | Donut: The World bay ra sau lưng | 0,5 giây |
@@ -231,11 +243,16 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `knife_stick.mp3` | dao cắm vào đất, tường | 0,6 giây |
 | ✅ Đã có | `blink.mp3` | Blink: thoắt biến mất | 1,2 giây |
 
-## Josuke (24/24)
+## Josuke (29/29)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `pose_josuke.mp3` | Josuke nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 1,8 giây |
+| ✅ Đã có | `die_josuke.mp3` | Josuke hét lúc bị hạ gục | 2,3 giây |
+| ✅ Đã có | `heart_line.mp3` | Glass Heart: Josuke nói "ore no jidou tsuibi-dan da ze" | 1,94 giây |
+| ✅ Đã có | `pebble_line.mp3` | Pebble Shot: Josuke hô "bearing-dan!" | 1,01 giây |
+| ✅ Đã có | `bike_line.mp3` | Motorcycle Rush: Josuke hô "tsukkitte buchinomesu" | 1,59 giây |
+| ✅ Đã có | `cut_line.mp3` | Blood Cutter: Josuke hô "kurae!" | 0,58 giây |
 | ✅ Đã có | `stand_out_josuke.mp3` | Crazy Diamond hiện ra | 0,62 giây |
 | ✅ Đã có | `restore.mp3` | Crazy Diamond chữa lành: mảnh tường, mảnh xe bay về ghép lại | 1,75 giây |
 | ✅ Đã có | `restore_quick.mp3` | Crazy Diamond chữa lành, bản ngắn: ghép xe lúc chạm đất, tim kính bị kéo về vết máu | 0,92 giây |
@@ -260,11 +277,15 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `bike_join.mp3` | ghép xe lại lúc chạm đất, rồ ga | 0,69 giây |
 | ✅ Đã có | `bike_bail.mp3` | Josuke bỏ xe cho nó tự lao đi | 2 giây |
 
-## Giorno (9/15)
+## Giorno (13/19)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `pose_giorno.mp3` | Giorno nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 2,48 giây |
+| ✅ Đã có | `die_giorno.mp3` | Giorno hét lúc bị hạ gục | 1,71 giây |
+| ✅ Đã có | `root_line.mp3` | Root Surge: Giorno nói "umarero, seimei yo", thay gold_call | 1,92 giây |
+| ✅ Đã có | `frog_line.mp3` | Life Giver: Giorno nói "umarero, atarashii inochi yo", thay gold_call | 2,35 giây |
+| ✅ Đã có | `heal_line.mp3` | Self Heal: Giorno nói "jibun no buhin o tsukutta", thay gold_call | 1,26 giây |
 | ⬜ Chưa có | `stand_out_giorno.mp3` | Gold Experience hiện ra | 0,8 giây |
 | ✅ Đã có | `gold_call.mp3` | Giorno gọi "Gold Experience!": Root Surge, Life Giver, Self Heal | 1,77 giây |
 | ♻️ Dùng lại punch_swing | `root_wind.mp3` | Root Surge: Gold Experience cúi xuống chạm đất | 0,4 giây |
@@ -280,13 +301,14 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `soul_back.mp3` | hồn nhập lại vào xác | 0,6 giây |
 | ✅ Đã có | `self_heal.mp3` | Self Heal: đứng yên chữa lành | 2,1 giây |
 
-## Okuyasu (17/19)
+## Okuyasu (19/20)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `pose_okuyasu.mp3` | Okuyasu nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 4,57 giây |
+| ✅ Đã có | `die_okuyasu.mp3` | Okuyasu hét lúc bị hạ gục | 2,16 giây |
 | ⬜ Chưa có | `stand_out_okuyasu.mp3` | The Hand hiện ra | 0,8 giây |
-| ⬜ Chưa có | `hand_call.mp3` | Okuyasu gọi "The Hand!": Erase, Space Pull, Teleport | 1 giây |
+| ✅ Đã có | `hand_call.mp3` | Okuyasu gọi "The Hand!": Erase, Erase Rush, Space Pull, Teleport | 1,15 giây |
 | ♻️ Dùng lại punch_swing | `erase_wind.mp3` | Erase: The Hand giơ tay phải lên lấy đà | 1,4 giây |
 | ✅ Đã có | `erase.mp3` | Erase: tay phải quẹt mất một khoảng không gian | 0,9 giây |
 | ✅ Đã có | `erase_rush.mp3` | Erase Rush: tay phải quẹt xoá liên tục, chỉ tiếng xoẹt, cả loạt | 1,5 giây |
@@ -304,11 +326,14 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ♻️ Dùng lại donut_hit | `limb_lost.mp3` | bị xoá mất một tay hay một chân | 0,9 giây |
 | ♻️ Dùng lại restore_quick | `limb_back.mp3` | tay, chân mọc lại (Self Heal) | 0,9 giây |
 
-## Pucci (69/72)
+## Pucci (72/75)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ✅ Đã có | `pose_pucci.mp3` | Whitesnake hiện ra, Pucci nói lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận); thôi tạo dáng thì tắt theo | 3,86 giây |
+| ✅ Đã có | `die_pucci.mp3` | Pucci hét lúc bị hạ gục | 2,27 giây |
+| ✅ Đã có | `die_cmoon.mp3` | Pucci hét, dạng C-MOON lúc bị hạ gục | 1,85 giây |
+| ✅ Đã có | `self_line.mp3` | Self Inversion: Pucci nói "sude ni uragaette iru!" | 2,54 giây |
 | ✅ Đã có | `stand_out_pucci.mp3` | Whitesnake hiện ra (C-MOON: stand_out_cmoon) | 0,66 giây |
 | ✅ Đã có | `ws_call.mp3` | gọi Whitesnake: lúc bật lái Stand từ xa | 0,97 giây |
 | ✅ Đã có | `disc_pop.mp3` | đĩa lòi ra khỏi đầu | 2,15 giây |
@@ -386,7 +411,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
 | ⬜ Chưa có | `stop_cast.mp3` | lấy đà dừng thời gian | 0,52 giây |
-| ✅ Đã có | `rewind_tick.mp3` | kim giật lùi một giây | 0,6 giây |
+| ♻️ Dùng lại stop_tick | `rewind_tick.mp3` | kim giật lùi một giây | 0,6 giây |
 | ✅ Đã có | `rewind_end.mp3` | tua xong, kim khựng lại | 0,52 giây |
 
 ## Trận (0/7)

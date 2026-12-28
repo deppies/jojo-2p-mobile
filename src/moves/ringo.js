@@ -6,6 +6,7 @@ import { tuned } from '../specials.js';
 import { chance } from '../chance.js';
 import { aiOf, farThreat, kindOf, openFor, shotsBlocked } from '../aisense.js';
 import { leadShot } from '../comsharp.js';
+import { gauge, weigh } from '../aitune.js';
 import { sfx } from '../audio/sfx.js';
 
 const M = Phaser.Physics.Matter.Matter;
@@ -542,7 +543,7 @@ function standing(me, foe, t, hp, char) {
 function worthRewind(me, foe, scene, slot) {
   const { now, history: h } = scene;
   if (h.length < 3) return false;
-  const [a, b] = [scene.fighters.indexOf(me), scene.fighters.indexOf(foe)];
+  const [a, b] = [scene.fighters.indexOf(me), scene.fighters.indexOf(me.opponent)];
   const danger = me.hp < me.maxHp * 0.33;
   if (!danger && foe.hp <= TUNE.basic.damage * 2) return false; // đang sắp thắng: bắn nốt, đừng trả máu cho họ
   const n = me.char.specials.length;
@@ -561,32 +562,52 @@ function worthRewind(me, foe, scene, slot) {
   return true;
 }
 
+// Mốc: số của chiêu lúc bài đánh dưới đây được viết (2026-12-28). Máy so TUNE với mốc rồi tự đổi cách đánh (src/aitune.js).
+// KHÔNG sửa bảng này khi chỉnh TUNE, sửa theo là máy hết biết số đã đổi. Chỉ sửa khi viết lại bài đánh.
+// power: tổng sát thương (cộng điểm cho hiệu ứng riêng); time: lấy đà cộng thu về (ms)
+// Quick Draw không nằm trong bảng: súng sẵn là bắn, không phải nhường chiêu nào
+const MARK = {
+  fan: { power: 42, time: 680 },
+  duel: { power: 40, time: 560 },
+  deadeye: { power: 50, time: 2500 },
+};
+const { worth } = gauge(TUNE, MARK, {
+  fan: (B) => B.damage * TUNE.gun.rounds,
+  duel: (B) => B.damage,
+  deadeye: (B) => B.damage,
+}, { fan: (B) => B.windup + B.gap * (TUNE.gun.rounds - 1), duel: (B) => B.answer + B.lag, deadeye: (B) => B.full + B.miss });
+const KEYS = Object.keys(MARK);
+const ringoPlan = (me, foe, dist, scene, mayRewind) => weigh((can) => ringoPick(me, foe, dist, scene, mayRewind, can), {
+  worth, slots: me.char.specials.map((sp) => KEYS.filter((k) => TUNE[k] === sp.tune)),
+});
 // Nên dùng chiêu nào lúc này: { slot, odds } (odds: tỉ lệ tung mỗi khung hình), null: chưa cần
-function ringoPlan(me, foe, dist, scene, mayRewind = true) {
+// can: ô nào được đưa ra (weigh hỏi lại khi có chiêu đáng hơn hẳn)
+function ringoPick(me, foe, dist, scene, mayRewind, can) {
   const { now } = scene;
   const at = (tune) => me.char.specials.findIndex((sp) => sp.tune === tune);
   const ok = (tune) => me.specialReady(now, at(tune)) >= 1 && (tune === TUNE.rewind || canShoot(me));
-  if (mayRewind && ok(TUNE.rewind) && worthRewind(me, foe, scene, at(TUNE.rewind))) return { slot: at(TUNE.rewind), odds: 0.4, now: true };
+  const use = (tune) => can(at(tune)) && ok(tune);
+  if (mayRewind && ok(TUNE.rewind) && worthRewind(me, foe, scene, at(TUNE.rewind))) return { slot: at(TUNE.rewind), must: true, odds: 0.4, now: true };
   if (shotsBlocked(foe, me, now)) return null; // đối thủ đang chặn hết đạn từ phía trước
   const open = openFor(foe, now);
   // Deadeye: một viên mà đau gần bằng cả ổ Fan, đáng dùng nhất. Đứng chờ thì chỉ có lời khi đối thủ sắp đánh: họ ở sát và đòn đã sẵn
   const catches = !!aiOf(foe).catchesShots; // thân họ tự bắt đạn (Sale)
   if (me.sharp && !catches) {
     // Máy base: chọn sẵn chiêu lúc đối thủ tới gần, thấy họ vung tay thì mới đứng ra nhận đòn
-    if (ok(TUNE.duel) && dist < 270 && foe.char.basicSpan) {
+    if (use(TUNE.duel) && dist < 270 && foe.char.basicSpan) {
       const atk = foe.attack;
       const coming = atk && now < atk.until && kindOf(foe).touch !== false && dist < (atk.flurry ? 200 : foe.char.basicSpan + 30) && atk.dir !== Math.sign(foe.x - me.x);
-      if (coming) return { slot: at(TUNE.duel), odds: 1, now: true, duel: true };
-      if (foe.basicReady(now) >= 1 && open < 200) return { slot: at(TUNE.duel), odds: 0, now: true };
+      if (coming) return { slot: at(TUNE.duel), key: 'duel', odds: 1, now: true, duel: true };
+      if (foe.basicReady(now) >= 1 && open < 200) return { slot: at(TUNE.duel), key: 'duel', odds: 0, now: true };
     }
-  } else if (dist < TUNE.duel.range && open < 200 && (foe.basicReady(now) >= 1 || (foe.attack && now < foe.attack.until)) && ok(TUNE.duel)) return { slot: at(TUNE.duel), odds: 0.18 };
+  } else if (dist < TUNE.duel.range && open < 200 && (foe.basicReady(now) >= 1 || (foe.attack && now < foe.attack.until)) && use(TUNE.duel)) return { slot: at(TUNE.duel), key: 'duel', odds: 0.18 };
   // Fan the Hammer tốn cả ổ rồi phải nạp: chỉ để giết nốt, hay hất kẻ áp sát ra xa. Với kẻ bắt được đạn thì chỉ khi họ đang choáng, không thì toàn tặng đạn
   const kill = me.ammo * TUNE.fan.damage >= foe.hp;
   const shove = dist < (me.sharp ? 280 : 210) && me.ammo >= 3 && (!catches || foe.isStunned(now));
-  if (dist < TUNE.fan.range && (kill || shove) && ok(TUNE.fan)) return { slot: at(TUNE.fan), odds: 0.05 };
+  if (dist < TUNE.fan.range && (kill || shove) && use(TUNE.fan)) return { slot: at(TUNE.fan), key: 'fan', odds: 0.05 };
   // Deadeye phải đứng yên lâu: chỉ khi đối thủ ở xa hay đang kẹt
   // Họ đang tung chiêu tầm xa thì đừng bắt đầu ngắm
-  if (ok(TUNE.deadeye) && farThreat(foe, me, now) < 2 && (dist > 340 || (dist > 220 && (foe.pins.length || foe.isStunned(now) || open > 500)))) return { slot: at(TUNE.deadeye), odds: 0.05, slow: true };
+  if (use(TUNE.deadeye) && farThreat(foe, me, now) < 2 && (dist > 340 || (dist > 220 && (foe.pins.length || foe.isStunned(now) || open > TUNE.deadeye.full / 3)))) return { slot: at(TUNE.deadeye), key: 'deadeye', odds: 0.05, slow: true };
   return null;
 }
 
@@ -621,7 +642,7 @@ const deadeyeSoon = (foe, now) => foe.gunMode === 'eye' && !foe.drawFired && now
 // Máy base: súng đang giơ thì cứ xoay đón đầu tới lúc nổ
 function ringoAim(me, foe, now, out) {
   if (me.gunMode === 'quick' || (out.basic && !me.gunMode)) {
-    const wait = me.gunMode ? Math.max(0, me.drawAt + me.drawUp + me.drawAim - now) : 350;
+    const wait = me.gunMode ? Math.max(0, me.drawAt + me.drawUp + me.drawAim - now) : 230 + TUNE.basic.aim;
     return leadShot(me, foe, TUNE.basic.speed, wait);
   }
   if (me.gunMode === 'eye') return leadShot(me, foe, TUNE.deadeye.speed, 0);
@@ -670,6 +691,7 @@ const ringo = {
   standMoves: ['Six Second Rewind'], // Mandom chỉ hiện khi tua thời gian
   look: { sn: 'ringo' }, // hình vẽ trong src/sticknodes.js
   standLook: { sn: 'mandom', aura: [0xd63cc6, 0xffc8f4, 0xf080e0] },
+  deathAura: [0xffe07a, 0xfffdf0, 0xfff4c4], // tia sáng trên trời và hào quang lúc bị hạ gục (Fighter.drawDeathAura), thứ tự màu như aura
   basic: TUNE.basic,
   habits: { think: 200, wait: 0.2 }, // nết của máy base: điềm tĩnh, ít đổi ý, súng sẵn là bắn
   specials: [

@@ -1,0 +1,14 @@
+{
+  "source": "tai-ve/jotaro voice.mp3",
+  "about": "Người dùng đưa, cắt 2026-12-28, người dùng duyệt danh sách. Mới cắt các câu đang dùng, phần còn lại CHƯA cắt: tìm câu khác trong loi.txt. Lời do máy nghe, mốc cắt theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"jv-001.mp3","from":116.71,"to":118.21,"note":"GIỌNG nhân vật: \"hito-kokyuu suru uchi da\" (chỉ trong một hơi thở)","used":"inhale_line"},
+    {"file":"jv-002.mp3","from":39.63,"to":41.6,"note":"GIỌNG nhân vật: hét dài lúc bị hạ gục","used":"die_jotaro"},
+    {"file":"jv-003.mp3","from":502.98,"to":504.39,"note":"GIỌNG nhân vật: \"toki wa ugokidasu\" (thời gian bắt đầu chuyển động)","used":"resume_call_jotaro"}
+  ],
+  "game": [
+    {"name":"inhale_line","from":116.71,"to":118.21,"level":-7,"in":0.01,"out":0.05},
+    {"name":"die_jotaro","from":39.63,"to":41.6,"level":-7,"in":0.01,"out":0.05},
+    {"name":"resume_call_jotaro","from":502.98,"to":504.39,"level":-7,"in":0.01,"out":0.05}
+  ]
+}

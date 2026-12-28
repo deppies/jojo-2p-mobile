@@ -63,6 +63,13 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
   - [ ] Jotaro Kujo
   - [ ] DIO
   - [ ] Josuke Higashikata
+- **TEAM BATTLE** [Bản 1.0, Hệ thống]: Đấu theo phe, 2 đấu 2 hoặc 1 đấu 2, người và máy ghép tuỳ ý, chơi trên mọi map. Đánh trúng đồng đội không mất máu; Giorno và Josuke hồi máu được cho đồng đội.
+  - [x] Chốt luật (2026-12-28)
+  - [x] Trang đo 4 nhân vật (2026-12-28)
+  - [x] Đo độ mượt trên điện thoại: 4 người được 58–60 fps (2026-12-28)
+  - [ ] Làm chế độ
+  - [ ] Thu nhỏ thanh máu và ô chiêu của người chơi, cả ở Versus
+  - [ ] Về sau: chỉnh camera cho dễ nhìn khi 4 người đứng xa nhau
 - **Bản cài Android** [Bản 1.0, Hệ thống]: Đóng gói bằng Capacitor, chạy mượt trên máy tầm trung.
 
 ## Đang làm
@@ -97,13 +104,27 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Đập vào mép màn hình** [Hệ thống]: Bị đánh văng đủ nhanh thì mép trái, mép phải màn hình cũng đập vào được như tường: dính lại, nứt, mất 5 máu. Đã làm, đã lên web 2026-12-27, chờ chơi thử.
 
 ## Xong chờ test
+- **Máy tự đổi cách đánh theo thông số** [Máy]: Chỉnh sát thương, tầm, lấy đà của chiêu thì máy tự dùng chiêu nhiều hay ít hơn, đứng xa hay gần hơn. Đủ 9 nhân vật, viết xong 2026-12-28. Okuyasu đã test, 8 người còn lại chưa test, chưa lên web.
+  - [x] Okuyasu
+  - [ ] Người dùng chơi thử, duyệt
+  - [x] Viết cho 8 nhân vật còn lại
+  - [ ] Test 8 nhân vật còn lại
+- **Sửa máy Pucci** [Máy]: Phản đòn xong nối ngay Disc Steal hay Heart Pierce, chịu đọc 14 từ hơn, cầm C-MOON thì dùng đủ chiêu và không đấm chữa cho đối thủ. Disc Steal chưa có đĩa lòi: chặt 30 máu. Sửa lỗi văng trận khi Ringo gặp Pucci lái C-MOON. Làm xong 2026-12-28, chờ người dùng chơi thử.
+- **Máy biết đánh Stand đang lái từ xa** [Máy]: Mọi nhân vật nhắm Stand hay Pucci tuỳ bên nào gần hơn. Máy Pucci: chỉ đọc từ lúc còn đủ thời gian, lái Whitesnake vòng ra sau lưng, C-MOON đấm lộn ngược một lần rồi giữ khoảng cách. Sửa lỗi ô 4 ra theo hướng Pucci lúc đang lái Stand. Làm xong 2026-12-28, chờ người dùng chơi thử.
+  - Đo: máy Pucci thắng 43 trong 192 trận (22%), trước khi sửa 54 trong 192 (28%, lúc đối thủ chưa biết đánh Stand). Có sẵn C-MOON: 23 trong 64, trước là 30 trong 64.
+- **The Hand đứng sau lưng lúc Okuyasu tự đấm** [Okuyasu]: Stomp Rush, xong 2026-12-28, chờ người dùng duyệt.
+- **Sửa máy các nhân vật còn lại** [Máy]: DIO chịu ném Muda Knife, Jotaro dùng Judge khi họ kẹt trong một đòn và hít ngắt chiêu dài, Okuyasu chỉ quẹt Erase Rush lúc họ khó chạy, Josuke dựng tường chắn người bắn xa, Giorno chữa lúc ếch che ngực, Westwood túm xuyên ếch và phản đòn. Xong 2026-12-28, chờ người dùng chơi thử.
+  - Đo 576 trận mỗi bản (NORMAL và EXPERT), tỉ lệ thắng trước → sau: Jotaro 66 → 64, DIO 56 → 70, Giorno 45 → 38, Josuke 45 → 50, Sale 45 → 43, Westwood 48 → 41, Ringo 87 → 86, Okuyasu 47 → 41, Pucci 11 → 19. Lệch dưới khoảng 12 điểm có thể chỉ là may rủi.
 - **Tạo dáng lúc đứng yên** [Hệ thống]: Đứng yên 3 giây không làm gì, hoặc thắng trận, thì nhân vật tạo dáng theo ảnh gốc, Stand hiện ra tạo dáng cùng. Làm xong 2026-12-27, chờ người dùng duyệt hình, đã test, đã lên web 2026-12-27. Tiếng: xem việc "Câu nói lúc tạo dáng".
+- **Tia sáng lúc Ringo chết** [Ringo]: Bị hạ gục thì mấy tia sáng từ trên trời chiếu xuống Ringo, quanh người có hào quang dịu. Xong 2026-12-28, chờ người dùng duyệt.
+- **Câu nói lúc ra chiêu, tiếng kêu lúc bị hạ gục** [Tiếng]: Jotaro, DIO, Josuke, Giorno, Ringo, Okuyasu, Pucci nói thêm câu riêng ở nhiều chiêu; nhân vật nào thua cũng có một tiếng kêu. DIO, Jotaro nói "Toki wa ugokidasu" lúc hết dừng thời gian. Làm xong 2026-12-28, máy đã test, chờ người dùng nghe, chưa lên web.
 - **Câu nói lúc tạo dáng** [Tiếng]: Cả 8 nhân vật nói một câu lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận), bấm phím thì câu nói tắt theo. Làm xong 2026-12-27, chưa test, chờ người dùng nghe, đã lên web 2026-12-27.
 - **Okuyasu Nijimura** [Phần 4, Nhân vật]: Stand The Hand. Đã duyệt hình và bộ chiêu (Heavy Knuckle, Hand Rush, Erase Rush, Erase, Space Pull, Teleport, Stomp Rush), viết mã xong 2026-12-27, đã test (máy cầm thắng khoảng 35%: xem can-sua.md), đã lên web 2026-12-27. Còn thiếu tiếng hô: xem design/tieng-can-them.md.
   - [x] Bộ chiêu
   - [x] Hình
   - [x] Mã chiêu, máy, mất tay chân, xoá đất và bục
-  - [ ] Tiếng hô của Okuyasu, tiếng The Hand hiện ra
+  - [x] Tiếng hô của Okuyasu (2026-12-28, chờ người dùng nghe)
+  - [ ] Tiếng The Hand hiện ra
   - [ ] Test
 - **AIR SUPPLENA ISLAND** [Bản 1.0, Map]: Đảo hố chông nơi Joseph đấu Esidisi (Phần 2). Đứng trên chông mất 5 máu mỗi giây, máu toé liên tục, hết máu là thua; mỗi bước có tiếng đâm xuyên. Làm xong 2026-12-27, người dùng đã duyệt, đã lên web. Còn thiếu tiếng máu phun và tiếng gió biển.
 - **Tiếng của Westwood làm lại** [Tiếng]: Westwood hét khi đánh thường và đá, nói khi khoá, hét khi quật ra; tiếng chỉ lên trời và tiếng thiên thạch cắt lại theo mốc người dùng đưa. Làm xong 2026-12-27, người dùng đã duyệt, đã lên web.

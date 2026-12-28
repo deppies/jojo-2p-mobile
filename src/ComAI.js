@@ -16,7 +16,7 @@
 
 import { inFlurry } from './flurry.js';
 
-import { aiOf, askBoth, dangerOf, kindOf, openFor, shotsBlocked } from './aisense.js';
+import { aiOf, askBoth, atDecoy, dangerOf, kindOf, openFor, shotsBlocked } from './aisense.js';
 
 import { slip, sureHit } from './comsharp.js';
 
@@ -34,6 +34,8 @@ export default class ComAI {
   constructor(level = 'normal') {
     this.level = level;
     this.lastRead = 0;
+    this.onDecoy = false; // đang nhắm thân đối thủ thả ra (Stand lái từ xa), không phải chính họ
+    this.swapAt = 0; // muốn đổi mục tiêu thì lúc nào mới kịp đổi
     this.aimOff = 0; // đang ngắm lệch bao nhiêu: -1 tới 1
     this.aimOffAt = 0;
     this.seenSwing = 0; // đòn thường gần nhất của đối thủ (mốc hồi của nó), từ lúc nào thì vào phạt
@@ -81,12 +83,36 @@ export default class ComAI {
     return { x: aim.x * Math.cos(a) - aim.y * Math.sin(a), y: aim.x * Math.sin(a) + aim.y * Math.cos(a) };
   }
 
+  // Đánh ai: chính đối thủ, hay cái thân họ thả ra đánh từ xa (ai.decoy). Đối thủ ở gần thì đánh đối thủ (đang đứng yên mà lái),
+  // không thì đánh cái nào gần hơn hẳn. Đổi mục tiêu chậm một nhịp phản ứng của mức khó
+  target(me, foe, now) {
+    const d = me && foe && aiOf(foe).decoy?.(foe);
+    if (!d) {
+      this.onDecoy = false;
+      this.swapAt = 0;
+      return foe;
+    }
+    const P = me.torso.position;
+    const F = foe.torso.position;
+    const body = Math.hypot(F.x - P.x, F.y - P.y);
+    const it = Math.hypot(d.x - P.x, d.y - P.y);
+    const want = this.onDecoy ? body > 240 && it < body + 40 && it < 620 : body > 280 && it < body - 60 && it < 480;
+    if (want === this.onDecoy) this.swapAt = 0;
+    else if (!this.swapAt) this.swapAt = now + this.skill.react;
+    else if (now >= this.swapAt) {
+      this.onDecoy = want;
+      this.swapAt = 0;
+    }
+    return this.onDecoy ? atDecoy(foe, d) : foe;
+  }
+
   // Game không tự nhắm hộ, nên máy ra đòn thì tự đưa hướng joystick về phía đối thủ như người chơi
   read(me, foe, now, scene) {
     setFrames(now - this.lastRead);
     this.lastRead = now;
     this.habits = me?.char.habits;
     this.temper = me && foe ? aiOf(me).temper?.(me, foe) : null;
+    foe = this.target(me, foe, now);
     if (me) me.sharp = !!this.skill.sharp; // hàm chọn chiêu trong moves/*.js đọc: máy base dùng chiêu khôn hơn
     const next = this.nextAttack;
     const out = this.think(me, foe, now, scene);
@@ -239,7 +265,7 @@ export default class ComAI {
     const dy = foe.torso.position.y - me.torso.position.y; // âm: đối thủ ở trên
     const toward = Math.sign(dx) || 1;
     const kind = me.char.basic.kind;
-    const reach = kind === 'shot' ? 460 : kind === 'toss' ? 95 : me.char.standMelee ? 190 : 125; // tay súng đứng xa mà bắn
+    const reach = ai.basicAt ? ai.basicAt(me) : kind === 'shot' ? 460 : kind === 'toss' ? 95 : me.char.standMelee ? 190 : 125; // tay súng đứng xa mà bắn
     const ready1 = me.basicReady(now) >= 1;
 
     // Cơ chế của màn đang đe dọa: tránh trước đã
@@ -347,7 +373,7 @@ export default class ComAI {
     // Đã quyết dùng chiêu đặc biệt: áp sát cho vừa tầm rồi bấm
     if (this.chargeStart >= 0) {
       const t = (now - this.chargeStart) / 1000;
-      const range = (me.special && me.special.range) || 520;
+      const range = plan?.range || (me.special && me.special.range) || 520;
       if (planned && (!plan || plan.slot !== me.slot)) {
         this.chargeStart = -1;
         return out;

@@ -1,0 +1,16 @@
+{
+  "source": "tai-ve/okuyasu.mp3",
+  "about": "Người dùng đưa, cắt 2026-12-28, người dùng duyệt danh sách. Mới cắt các câu đang dùng, phần còn lại CHƯA cắt: tìm câu khác trong loi.txt. Lời do máy nghe, mốc cắt theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"ov-001.mp3","from":22.28,"to":23.42,"note":"GIỌNG nhân vật: \"dabo ga!\" (đồ ngu)","used":"oku_punch"},
+    {"file":"ov-002.mp3","from":115.15,"to":117.72,"note":"GIỌNG nhân vật: tiếng hét dài, chỉ lấy khúc đầu của 9,6 giây","used":"oku_rush"},
+    {"file":"ov-003.mp3","from":67.95,"to":69.1,"note":"GIỌNG nhân vật: \"The Hand!\"","used":"hand_call"},
+    {"file":"ov-004.mp3","from":55.69,"to":57.85,"note":"GIỌNG nhân vật: hét dài lúc bị hạ gục","used":"die_okuyasu"}
+  ],
+  "game": [
+    {"name":"oku_punch","from":22.28,"to":23.42,"level":-7,"in":0.01,"out":0.05},
+    {"name":"oku_rush","from":115.15,"to":117.72,"level":-7,"in":0.01,"out":0.25},
+    {"name":"hand_call","from":67.95,"to":69.1,"level":-7,"in":0.01,"out":0.05},
+    {"name":"die_okuyasu","from":55.69,"to":57.85,"level":-7,"in":0.01,"out":0.05}
+  ]
+}

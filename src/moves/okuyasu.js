@@ -16,6 +16,7 @@ import { FALL_Y } from '../terrain.js';
 import { armLeft, armsOf, hasLimb } from '../limbs.js';
 import { openFor } from '../aisense.js';
 import { leadShot, sureRush } from '../comsharp.js';
+import { gain, lean, need, pick } from '../aitune.js';
 import { sfx } from '../audio/sfx.js';
 import { isReal } from '../audio/engine.js';
 import { claim } from './sale.js';
@@ -126,7 +127,7 @@ export const TUNE = {
     lag: 380, // đấm hụt, hay đá xong: đứng hở bấy lâu (ms)
     reach: 92, // Okuyasu đấm xa bấy nhiêu
     half: 14, // nửa bề rộng cú đấm
-    lunge: 12, // nhoài tới lúc đấm
+    lunge: 40, // nhoài tới lúc đấm
     punch: 10, // sát thương cú đấm mở đầu
     push: 16, // lực đấm bay
     wait: 2600, // đối thủ bay lâu hơn mức này mà chưa nằm xuống thì thôi (ms)
@@ -447,6 +448,7 @@ function warp(scene, f, now) {
 }
 
 // ---------- Stomp Rush ----------
+const FADE = 180; // The Hand mờ hẳn trong bấy lâu (ms): hết đòn mới mờ thì nó nhảy ra trước mặt
 function startStomp(f, now) {
   const B = TUNE.stomp;
   const aim = aimOf(f);
@@ -459,7 +461,11 @@ function startStomp(f, now) {
   };
   f.acting = true;
   f.cooldownUntil = f.busyUntil = f.rootUntil = f.attack.end;
+  f.standUntil = f.attack.end - FADE;
 }
+
+// Okuyasu tự đấm nên The Hand đứng sau lưng, không che cú đấm (người dùng chốt 2026-12-28)
+const backOf = (f) => ({ x: f.torso.position.x - f.attack.dir * 68, y: f.torso.position.y - 36 });
 
 function finishStomp(f, now) {
   const { lag } = TUNE.stomp;
@@ -497,12 +503,12 @@ function stepStomp(scene, f, now) {
     punchImpact(scene, { ...b, from: a }, 1.3, PALE);
     const res = scene.applyHit(f, o, { damage: atk.damage, knock: atk.knock, special: true, armless: atk.armless, dir: atk.dir, aim: unit(atk.aim.x || atk.dir * 0.3, Math.min(atk.aim.y, 0) - 0.55), sound: 'stomp_punch_hit' }, now);
     if (f.attack !== atk) return;
+    const at = backOf(f);
+    Object.assign(atk, { hx: at.x, hy: at.y });
     atk.arm = null; // từ đây Okuyasu không đánh nữa: map, tường không tính cánh tay này
     atk.damage = 0;
     if (res.iframe || res.redirected || res.stored || res.firm || o.hp <= 0 || jailed(o)) return finishStomp(f, now);
     scene.hitstop(90);
-    const T = f.torso.position;
-    Object.assign(atk, { hx: T.x + atk.dir * 44, hy: T.y - 36 });
     hold(f, now);
     enter('chase');
     return;
@@ -568,13 +574,13 @@ export const erasing = (f, now) => oku(f) === 'erase' && !f.attack.done && now <
 export const okuFirm = (f, now) => (oku(f) === 'scrub' && now < f.attack.until) || (stomping(f) && now >= f.attack.start && f.attack.phase !== 'punch' && now < f.attack.end); // Erase Rush: từ lúc lấy đà tới cú quẹt cuối
 
 // ---------- Dáng và hình ----------
-export const okuOut = (f, now) => swiping(f) ? now < f.attack.end : stomping(f) && f.attack.phase !== 'punch' && now < f.attack.end - 100;
+export const okuOut = (f, now) => swiping(f) ? now < f.attack.end : stomping(f) && f.attack.phase !== 'punch' && now < f.attack.end - FADE;
 
 // Chỗ The Hand đứng (cổ); null: như thường
 export function okuBase(f, now) {
   const atk = f.attack;
+  if (stomping(f)) return now >= atk.end ? null : atk.phase === 'punch' ? backOf(f) : { x: atk.hx, y: atk.hy };
   if (!okuOut(f, now)) return null;
-  if (atk.oku === 'stomp') return { x: atk.hx, y: atk.hy };
   const T = f.torso.position;
   const { wind, go, rest } = swipeOf(atk, now);
   const home = { x: T.x + atk.dir * Math.abs(f.standGap) - atk.dir * 12 * wind * (1 - go), y: T.y - 36 };
@@ -604,7 +610,7 @@ const reachTo = (sh, side, a, len) => ({ x: sh.x + side * Math.cos(a) * len, y: 
 
 export function poseOku(f, pose, x, y, side, now, elbowAt) {
   const atk = f.attack;
-  if (!okuOut(f, now)) return false;
+  if (stomping(f) ? atk.phase === 'punch' || now >= atk.end : !okuOut(f, now)) return false;
   const put = (s, sh, h) => {
     pose['elbow' + s] = elbowAt(sh, h, ARM / 2 + 1, ARM / 2 + 1, side);
     pose['hand' + s] = h;
@@ -764,32 +770,89 @@ export function okuHand(f, s, now) {
 }
 
 // ===================== MÁY CẦM OKUYASU =====================
+// Mốc: số của chiêu lúc bài đánh dưới đây được viết (2026-12-28). Máy so TUNE với mốc rồi tự đổi cách đánh (src/aitune.js).
+// KHÔNG sửa bảng này khi chỉnh TUNE, sửa theo là máy hết biết số đã đổi. Chỉ sửa khi viết lại bài đánh.
+// power: tổng sát thương, chiêu làm mất tay chân cộng thêm LIMB
+const LIMB = 25; // làm mất một tay hay một chân đáng bằng bấy nhiêu máu
+const MARK = {
+  basic: { power: 15, windup: 200, lag: 400, reach: 122 },
+  rush: { power: 45, windup: 200, lag: 260, reach: 176, range: 135 },
+  scrub: { power: 40 + LIMB, windup: 1000, lag: 600 },
+  erase: { power: 50 + LIMB, windup: 1000, lag: 600 },
+  stomp: { power: 40, windup: 460, lag: 380, reach: 92, range: 95 },
+};
+const POWER = {
+  basic: (B) => B.damage,
+  rush: (B) => B.damage * B.hits,
+  scrub: (B) => B.damage * B.hits + (B.limb <= B.hits ? LIMB : 0),
+  erase: (B) => B.damage + LIMB,
+  stomp: (B) => B.punch + B.damage * B.hits + B.kick,
+};
+const worth = (key) => gain(TUNE[key], POWER[key](TUNE[key]), MARK[key]); // 1: đáng dùng như lúc viết bài đánh
+const longer = (key) => TUNE[key].reach - MARK[key].reach; // tay với xa hơn mốc bấy nhiêu
+const closeIn = (key) => (TUNE[key].range === MARK[key].range ? Math.max(60, TUNE[key].range + longer(key)) : TUNE[key].range); // vào gần bấy nhiêu thì tung: đi theo reach, trừ khi range đã được chỉnh tay
+
+// Đối thủ còn kẹt tại chỗ bấy lâu (ms): đang hở, hay đang dở một đòn dài
+const stuckFor = (foe, now) => Math.max(openFor(foe, now), foe.attack && now < foe.attack.until ? foe.attack.until - now : 0);
+// Erase Rush lấy đà cả giây: chỉ quẹt lúc họ còn kẹt đủ lâu, hay đã què nên khó chạy khỏi tầm
+const lame = (foe) => foe.lost.some((l) => l === 'lL' || l === 'lR');
+const scrubTime = (me, foe, now) => hasLimb(me, 'aR') && (lame(foe) || stuckFor(foe, now) > TUNE.scrub.windup * need(0.4, worth('scrub')));
+
 function okuPlan(me, foe, gap, now) {
   const ready = (i) => me.specialReady(now, i) >= 1;
   const dy = Math.abs(foe.torso.position.y - me.torso.position.y);
   const open = openFor(foe, now);
+  const [rush, erase, stomp] = [worth('rush'), worth('erase'), worth('stomp')];
+  const slow = TUNE.stomp.windup / MARK.stomp.windup; // co tay lâu hơn thì phải đợi họ hở lâu hơn
+  const stompOk = me.sharp ? open > TUNE.stomp.windup * 0.45 : open > 150 * slow || foe.basicReadyAt > now + 700 * slow; // máy base gặp người né giỏi: chỉ đấm mở đầu khi họ còn hở gần đủ lúc co tay
+  // Kéo tới rồi đánh tiếp bằng gì: chiêu nào lấy đà kịp lúc họ còn khựng, đáng nhất. Erase lấy đà ngắn lại đủ mức thì cũng thành đòn nối
+  const fits = (key) => TUNE[key].windup <= TUNE.space.stagger;
+  const next = pick([
+    ready(0) && fits('rush') && { slot: 0, gain: rush },
+    ready(3) && fits('stomp') && { slot: 3, gain: stomp },
+    ready(1) && fits('erase') && { slot: 1, gain: erase },
+  ]);
   // Đang quẹt Space Pull, Teleport: bấm sẵn sang chiêu đánh tiếp, tới nơi là đánh ngay lúc họ còn khựng
   const kind = oku(me);
   const near = kind === 'pull' || kind === 'warp';
-  if (near && now < me.attack.end) return ready(0) ? { slot: 0, odds: 0, close: true } : ready(3) ? { slot: 3, odds: 0, close: true } : null;
-  if (near && now < me.attack.end + 500 && ready(0) && gap < 160 && dy < 90) return { slot: 0, odds: 0.6, now: true };
-  const stomp = me.sharp ? open > TUNE.stomp.windup * 0.65 : open > 150 || foe.basicReadyAt > now + 700; // máy base gặp người né giỏi: chỉ đấm mở đầu khi họ còn hở gần đủ lúc co tay
-  if (near && now < me.attack.end + 500 && !ready(0) && ready(3) && (!me.sharp || stomp) && gap < 160 && dy < 90) return { slot: 3, odds: 0.6, close: true };
+  if (near && now < me.attack.end) return next && { slot: next.slot, odds: 0, close: true };
+  if (near && next && now < me.attack.end + 500 && gap < TUNE.space.land + 50 && dy < 90) {
+    if (next.slot !== 3) return { slot: next.slot, odds: 0.6, now: true };
+    if (!me.sharp || stompOk) return { slot: 3, odds: 0.6, close: true, range: closeIn('stomp') };
+  }
+  // Các chiêu dùng được lúc này, xếp theo ưu tiên của bài đánh; pick đổi thứ tự khi thông số làm một chiêu đáng hơn hẳn
+  const list = [];
   // Erase lấy đà rất lâu nhưng không gì cắt được: lúc họ còn hở đủ lâu, đang mắc kẹt trong một chiêu dài, hay liều lúc giáp mặt
   if (ready(1) && gap < TUNE.erase.reach + 40 && dy < 130) {
     const stuck = foe.attack && now < foe.attack.until ? foe.attack.until - now : 0;
-    if (Math.max(open, stuck) > TUNE.erase.windup * 0.55) return { slot: 1, odds: 0.35, now: true, slow: true };
-    if (gap < TUNE.erase.reach - 20 && !foe.attack) return { slot: 1, odds: me.sharp ? 0.006 : 0.012, now: true, slow: true };
+    const need = Math.min(0.9, 0.55 / Math.sqrt(erase)); // càng đáng thì càng dám liều lúc họ hở ngắn
+    if (Math.max(open, stuck) > TUNE.erase.windup * need) list.push({ slot: 1, odds: 0.35, gain: erase, now: true, slow: true });
+    else if (gap < TUNE.erase.reach - 20 && !foe.attack) list.push({ slot: 1, odds: me.sharp ? 0.006 : 0.012, gain: erase, now: true, slow: true });
   }
-  if (me.sharp && ready(0) && gap < 200) {
-    if (sureRush(me, foe, TUNE.rush)) return { slot: 0, odds: 0.5, now: true };
-  } else if (ready(0) && gap < 190 && dy < 80) return { slot: 0, odds: 0.1, close: true }; // chọn xong thì tự bước vào cho vừa tầm
+  // Ô 1: Hand Rush hay Erase Rush (ai.hold chọn), tính theo cái đáng hơn
+  if (ready(0)) {
+    const first = hasLimb(me, 'aR') ? Math.max(rush, worth('scrub')) : rush;
+    if (gap < TUNE.scrub.reach + 30 && dy < 100 && scrubTime(me, foe, now)) list.push({ slot: 0, odds: 0.3, gain: first, now: true });
+    else if (me.sharp && gap < 200 + longer('rush')) {
+      if (sureRush(me, foe, TUNE.rush)) list.push({ slot: 0, odds: 0.5, gain: first, now: true });
+    } else if (gap < 190 + longer('rush') && dy < 80) list.push({ slot: 0, odds: 0.1, gain: first, close: true, range: closeIn('rush') }); // chọn xong thì tự bước vào cho vừa tầm
+  }
   // Stomp Rush phải sát người: xông vào lúc họ hở hay vừa đánh xong
-  if (ready(3) && gap < 190 && dy < 60 && foe.isGrounded() && stomp) return { slot: 3, odds: 0.1, close: true };
+  if (ready(3) && gap < 190 + longer('stomp') && dy < 60 && foe.isGrounded() && stompOk) list.push({ slot: 3, odds: 0.1, gain: stomp, close: true, range: closeIn('stomp') });
   // Kéo họ tới rồi đánh ngay lúc còn khựng: phải có đòn để đánh tiếp
-  if (ready(2) && gap > 170 && gap < TUNE.space.range - 30 && dy < 220 && (ready(0) || ready(3) || me.basicReadyAt < now + 500)) return { slot: 2, odds: 0.05, now: true };
-  return null;
+  const jab = me.basicReadyAt < now + 500;
+  if (ready(2) && gap > TUNE.space.land + 60 && gap < TUNE.space.range - 30 && dy < 220 && (ready(0) || ready(3) || jab)) {
+    const pull = next ? next.gain : jab && fits('basic') ? worth('basic') : 0.2; // không đòn nào kịp lúc họ khựng: ít kéo
+    list.push({ slot: 2, odds: 0.05, gain: pull, now: true });
+  }
+  const best = pick(list);
+  if (!best) return null;
+  if (me.basicReady(now) >= 1 && gap < basicAt() && worth('basic') > best.gain * 1.25) return null; // đấm thường giờ đáng hơn hẳn: để đấm trước
+  return { ...best, odds: best.odds * best.gain };
 }
+
+// Vào gần bấy nhiêu thì đánh thường
+const basicAt = () => Math.max(60, 190 + longer('basic'));
 
 // Đang rơi vực: dịch chuyển về chỗ có đất
 function okuRescue(me, now, scene) {
@@ -801,6 +864,7 @@ function okuRescue(me, now, scene) {
 
 const ai = {
   plan: okuPlan,
+  basicAt,
   temper: (me) => ({ think: 1.4, wait: 0.8, dodge: 0.8, cast: me.hp < me.maxHp * 0.4 ? 1.5 : 1.1 }), // nóng nảy, nghĩ chậm, thích lao vào đánh
   rescue: okuRescue,
   aim: (me, foe, now, out) => (out.special && me.slot === 2 && !me.scene.terrain.isPit(me.x) ? leadShot(me, foe, 200, TUNE.space.windup) : undefined),
@@ -808,7 +872,7 @@ const ai = {
   channeling: (me, now) => swiping(me) && now < (oku(me) === 'scrub' ? me.attack.until : me.attack.start), // lấy đà: xoay theo đối thủ
   // Giữ nút là Teleport: đang rơi vực, hay đối thủ ở tít xa thì hiện ra sau lưng họ
   // Ô 1 giữ nút là Erase Rush: đối thủ còn đủ tay chân thì hay dùng, để làm họ què
-  hold: (me, foe, now) => (me.slot === 0 ? !(now < foe.staggerUntil) && Math.random() < (foe.lost.length ? 0.35 : 0.6) : me.slot === 2 && (me.scene.terrain.isPit(me.x) || (Math.abs(foe.x - me.x) > 420 && Math.random() < 0.5))),
+  hold: (me, foe, now) => (me.slot === 0 ? scrubTime(me, foe, now) && Math.random() < lean(foe.lost.length ? 0.5 : 0.8, worth('scrub') / worth('rush')) : me.slot === 2 && (me.scene.terrain.isPit(me.x) || (Math.abs(foe.x - me.x) > TUNE.space.range * 0.7 && Math.random() < 0.5))),
   // Người khác dè chừng Okuyasu
   danger(f, now) {
     const atk = f.attack;
@@ -842,7 +906,10 @@ const okuyasu = {
   look: { sn: 'okuyasu' }, // hình vẽ trong src/figures/stick/okuyasu.js
   standLook: { sn: 'hand', aura: [0x3f7bff, 0xe4f1ff, 0x9cc4ff] },
   basic: TUNE.basic,
-  basicSpan: 210, // như Jotaro, cùng số đấm; chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
+  // Đứng yên mà đánh thường thì trúng người cách bấy nhiêu: 210 đo lúc tầm bằng mốc, chỉnh basic.reach thì tự dài ngắn theo
+  get basicSpan() {
+    return 210 + longer('basic');
+  },
   habits: { space: 0.2, wait: 0.5, punish: 1, think: 170 }, // nết của máy base: cứ lao vào
   specials: [
     tuned(TUNE.rush, {

@@ -1,0 +1,18 @@
+{
+  "source": "tai-ve/josuke voice.mp3",
+  "about": "Người dùng đưa, cắt 2026-12-28, người dùng duyệt danh sách. Mới cắt các câu đang dùng, phần còn lại CHƯA cắt: tìm câu khác trong loi.txt. Lời do máy nghe, mốc cắt theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"jsv-001.mp3","from":63.8,"to":65.74,"note":"GIỌNG nhân vật: \"ore no jidou tsuibi-dan da ze\" (đạn tự đuổi của tôi)","used":"heart_line"},
+    {"file":"jsv-002.mp3","from":113.41,"to":114.42,"note":"GIỌNG nhân vật: \"bearing-dan!\" (đạn bi)","used":"pebble_line"},
+    {"file":"jsv-003.mp3","from":92.38,"to":93.97,"note":"GIỌNG nhân vật: \"tsukkitte buchinomesu\" (lao qua đập nát)","used":"bike_line"},
+    {"file":"jsv-004.mp3","from":6.66,"to":7.24,"note":"GIỌNG nhân vật: \"kurae!\" (ăn này), đoán","used":"cut_line"},
+    {"file":"jsv-005.mp3","from":40.57,"to":42.87,"note":"GIỌNG nhân vật: hét dài lúc bị hạ gục","used":"die_josuke"}
+  ],
+  "game": [
+    {"name":"heart_line","from":63.8,"to":65.74,"level":-7,"in":0.01,"out":0.05},
+    {"name":"pebble_line","from":113.41,"to":114.42,"level":-7,"in":0.01,"out":0.05},
+    {"name":"bike_line","from":92.38,"to":93.97,"level":-7,"in":0.01,"out":0.05},
+    {"name":"cut_line","from":6.66,"to":7.24,"level":-7,"in":0.01,"out":0.05},
+    {"name":"die_josuke","from":40.57,"to":42.87,"level":-7,"in":0.01,"out":0.05}
+  ]
+}

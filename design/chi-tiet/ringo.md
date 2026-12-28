@@ -18,6 +18,7 @@ Tách từ CLAUDE.md. Đổi chiêu, số liệu hay ngoại hình thì sửa �
   Tua bao nhiêu lần cũng được, nhưng không lùi quá mốc vừa tua về (người dùng chốt 2026-12-24): tua xong thì GameScene.playRewind bỏ hết lịch sử trước mốc đó. Cứ hồi xong là tua thì trận gần như không tiến lên.
   Cảnh tua: màn ngả đỏ, mặt đồng hồ vàng thật to, mỗi giây lùi lại kim giật ngược một nấc, cuối cùng dừng cứng và cả trận khựng.
   Khi vặn đồng hồ: tay đeo đồng hồ gập ngang ngực, tay kia véo núm.
+  Lúc bị hạ gục (người dùng yêu cầu 2026-12-28): mấy tia sáng vàng từ trên trời xiên xuống Ringo là chính, dưới người có vũng sáng, quanh người thêm hào quang dịu, giữ tới hết trận. Không làm mảnh gỗ, dáng ngã hay cảnh nào khác. Màu: `deathAura` trong src/moves/ringo.js, vẽ: Fighter.drawDeathAura, `skyRays` (src/aura.js).
 
 Máy cầm Ringo (2026-12-24, người dùng yêu cầu dùng rewind đúng cách; mã: worthRewind, ringoPlan trong src/moves/ringo.js):
 - Tua: chấm thế trận lúc này (máu hơn kém, đạn trong ổ, đối thủ có sẵn dừng thời gian không, mình có đang bị đánh không) rồi so với mốc sẽ tua về; chỉ tua khi lời rõ (32 điểm, dưới 33% máu thì 15).

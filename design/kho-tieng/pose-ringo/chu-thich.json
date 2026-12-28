@@ -6,8 +6,8 @@
    "file": "ps-ringo-001.mp3",
    "from": 0,
    "to": 5,
-   "note": "GIỌNG nhân vật, chưa rõ lời; câu nói lúc tạo dáng",
-   "used": "pose_ringo"
+   "note": "GIỌNG nhân vật, chưa rõ lời; câu nói lúc tạo dáng; người dùng đổi sang câu khác 2026-12-28 (ringo-voice/rv-004)",
+   "used": ""
   },
   {
    "file": "ps-ringo-002.mp3",
@@ -17,14 +17,5 @@
    "used": ""
   }
  ],
- "game": [
-  {
-   "name": "pose_ringo",
-   "from": 0,
-   "to": 5,
-   "level": -7,
-   "in": 0.01,
-   "out": 0.12
-  }
- ]
+ "game": []
 }

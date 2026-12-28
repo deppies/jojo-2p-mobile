@@ -44,6 +44,7 @@ Ghi từ trang wiki và ảnh đã mở xem ngày 20/12/2026. Hình vẽ ở `sr
 - Bị Hot Pants đánh úp (Cream Starter) thì tua lại để né, sau đó bắn cả Hot Pants, Johnny, Gyro.
 - Đấu Gyro trong nhà gỗ: gãy xương đòn trái, bắn vào núm đồng hồ để tua; cuối cùng mảnh gỗ cắm vào xương đòn. Câu cuối: chào mừng tới "thế giới của đàn ông".
 - Trang Mandom có ảnh Ringo tua lại ngay trước khi cả hắn và Gyro cùng chết (từng là nguồn của nội tại Second Chance, đã bỏ 2026-12-23).
+- Lúc chết (chương 35, xem 2026-12-28: File:Gyro_kills_Ringo.png, Ringowelcome.png, Ringo_death.jpg, A_shard_of_wood_breaks_Ringo's_collarbone.png): mảnh gỗ cắm vào xương đòn trái, một tay ôm vết thương, súng chúc xuống; bị bi thép kết liễu thì ngả ra sau, mặt ngửa lên trời, máu bắn, NỀN VÀNG SÁNG. Trước đó nhắc "con đường ánh sáng". Tia sáng từ trên trời chiếu xuống trong game là ý người dùng, wiki không có cảnh đó.
 - Wiki không có cảnh hắn ngắm lâu: Deadeye là tự sáng tạo. True Man's World lấy từ trận Gaucho. Wiki không ghi giới hạn số lần tua.
 - Tính cách: điềm tĩnh, trọng đấu công bằng, coi đấu súng là cách hoàn thiện bản thân.
 

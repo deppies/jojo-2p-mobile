@@ -18,7 +18,7 @@ import { holdOff, meetPlan } from './clash.js';
 import { drawFlurryBack, drawFlurryFront, flurryBase, flurryFist, flurryHand, flurryOut, flurryStance, flurryWalk, inFlurry, poseFlurry, steerFlurry } from './flurry.js';
 import { JOTARO_TIMERS, drawJotaroBack, drawJotaroFront, fingerTip, inhaling, jotaroBase, jotaroHand, jotaroOut, jotaroStance, judging, newJotaro, poseJotaro, steerInhale } from './moves/jotaro.js';
 import { bareThrow, breakDonut, dioHand, dioStance, donutBase, donutSide, donuting, drawKnivesInHand, poseDio, steerKnives, throwing } from './moves/dio.js';
-import { bodyShape, flames } from './aura.js';
+import { bodyShape, flames, halo, skyRays } from './aura.js';
 import { calmGiorno, driveSoul, giornoHand, giornoOut, giornoStance, giornoTick, holdFirst, loadGiorno, newGiorno, poseGiorno, saveGiorno, soulOut } from './moves/giorno.js';
 import { clearJosuke, drawPound, jailHurt, jailed, josukeHand, josukeStance, josukeTick, loadJosuke, newJosuke, poseJosuke, ride, riding, saveJosuke } from './moves/josuke.js';
 import { erasing, okuBase, okuFirm, okuFist, okuHand, okuOut, okuStance, okuWalk, drawScrape, poseOku, steerOku } from './moves/okuyasu.js';
@@ -1627,6 +1627,7 @@ export default class Fighter {
   // Aura quanh người dùng lúc gọi Stand, và quanh Stand cận chiến (src/aura.js). GameScene vẽ trước mọi hình khác nên không che ai.
   drawAura(g, now) {
     if (this.mods.out) return void (this.auraAlpha = 0);
+    if (this.char.deathAura && this.hp <= 0 && this.scene.over) return this.drawDeathAura(g, now);
     const look = this.char.standLook?.aura;
     const c = this.char.standColor;
     // Stand cận chiến: hễ Stand ra (đánh thường, tung chiêu) là có aura
@@ -1640,6 +1641,19 @@ export default class Fighter {
     if (idle) flames(g, bodyShape(idle), now + 400, colors, Math.min(this.auraAlpha, this.poseK));
     const p = this.pose();
     flames(g, pucciAura(this, p, bodyShape(p)), now, colors, this.auraAlpha);
+  }
+
+  // Mấy tia sáng từ trên trời chiếu xuống và hào quang dịu quanh người lúc bị hạ gục, giữ tới hết trận. Chỉ nhân vật khai deathAura mới có (Ringo)
+  drawDeathAura(g, now) {
+    this.auraAlpha += (1 - this.auraAlpha) * 0.08;
+    const p = this.pose();
+    const { segs, discs } = bodyShape(p);
+    const x = (p.neck.x + p.hip.x) / 2;
+    const y = (p.neck.y + p.hip.y) / 2;
+    const low = Math.max(p.hip.y, p.head.y, p.footL.y, p.footR.y);
+    skyRays(g, x, low + 6, now, this.char.deathAura, this.auraAlpha, this.floorY - low < 40);
+    halo(g, x, y, now, this.char.deathAura, this.auraAlpha * 0.6);
+    flames(g, { segs: segs.map((s) => ({ ...s, foot: false })), discs }, now, this.char.deathAura, this.auraAlpha * 0.45, 18); // đang nằm thì bàn chân không chỉ xuống đất
   }
 
   // Đang ra đòn bằng tay (Erase chỉ dùng tay phải nên không đổi tay được)

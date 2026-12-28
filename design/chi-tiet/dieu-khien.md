@@ -16,6 +16,7 @@ Tách từ CLAUDE.md 2026-12-27. Có luật mới thuộc loại việc này th�
 - Đấu với máy: người chơi chọn nhân vật cho cả mình lẫn máy.
 - COM VS COM: hai máy tự đấu, người chơi chọn nhân vật cho cả hai rồi xem.
 - Mức khó của máy: EASY / NORMAL / HARD / EXPERT (COM LEVEL ở trang VERSUS), số ở comEasy, comNormal, comHard, comExpert trong src/rules.js; KHÔNG tăng máu hay sát thương. Nhân vật đánh gần BẮT BUỘC khai báo basicSpan (tầm đánh thường, đo trong trận) để máy HARD, EXPERT biết nhử và phạt đòn hụt.
+- TEAM BATTLE (chưa làm): design/chi-tiet/team-battle.md.
 - Menu tạm dừng (src/PauseScene.js): nút ⏸, phím P / Esc.
 
 ## Điều khiển và hiệu năng

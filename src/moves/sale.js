@@ -17,6 +17,7 @@ import { showReach } from '../reach.js';
 import { flash, starShape } from '../barrage.js';
 import { aiOf } from '../aisense.js';
 import { sureRush } from '../comsharp.js';
+import { gauge, weigh } from '../aitune.js';
 import { punchedAt } from '../deflect.js';
 import { sfx } from '../audio/sfx.js';
 import { flurryZone, inFlurry, inZone, mix, out3, punchImpact, seg, standLegs, startFlurry, stepFlurry, unit } from '../flurry.js';
@@ -1031,9 +1032,30 @@ function tapStance(me, foe, gap, now) {
   return gap > need - 200 && !wall && !coming && !foe.isStunned(now) ? { go: false } : null;
 }
 
+// Mốc: số của chiêu lúc bài đánh dưới đây được viết (2026-12-28). Máy so TUNE với mốc rồi tự đổi cách đánh (src/aitune.js).
+// KHÔNG sửa bảng này khi chỉnh TUNE, sửa theo là máy hết biết số đã đổi. Chỉ sửa khi viết lại bài đánh.
+// power: tổng sát thương (cộng điểm cho hiệu ứng riêng); time: lấy đà cộng thu về (ms)
+// Release thả vật đang ghim thì không so, lúc nào có vật trúng đường là thả
+const MARK = {
+  basic: { power: 10, time: 600 },
+  barrage: { power: 30, time: 480, reach: 176, range: 135 },
+  tapShot: { power: 50, time: 2500 },
+  rubble: { power: 96, time: 520 },
+};
+const { worth, longer, closeIn } = gauge(TUNE, MARK, {
+  basic: (B) => B.damage,
+  barrage: (B) => B.damage * B.hits,
+  tapShot: (B) => B.damage,
+  rubble: (B) => B.damage * B.count,
+}, { tapShot: (B) => B.tap, rubble: (B) => B.duration });
+const salePlan = (me, foe, gap, now, scene) => weigh((can) => salePick(me, foe, gap, now, scene, can), {
+  worth, slots: [['barrage'], [], ['tapShot'], ['rubble']], jab: { ready: me.basicReady(now) >= 1 && gap < 190, key: 'basic' },
+});
 // Chọn chiêu: { slot, odds: tỉ lệ tung mỗi khung hình, now: tung ngay, không chờ vào tầm }; null: chưa có chiêu nào hợp lúc này
-function salePlan(me, foe, gap, now, scene) {
+// can: ô nào được đưa ra (weigh hỏi lại khi có chiêu đáng hơn hẳn)
+function salePick(me, foe, gap, now, scene, can) {
   const ready = (i) => me.specialReady(now, i) >= 1;
+  const use = (i) => can(i) && ready(i);
   const dy = foe.torso.position.y - me.torso.position.y;
   let rocks = 0; // mọi viên đá đang treo
   let over = 0; // số viên ngay trên đầu đối thủ
@@ -1051,14 +1073,14 @@ function salePlan(me, foe, gap, now, scene) {
   const stuck = foe.pins.length > 0 || foe.isStunned(now);
   // Đợi đối thủ đứng dưới ít nhất hai viên (hay không chạy được) rồi mới thả
   const crush = over >= 2 || (over && (stuck || foe.hp <= TUNE.rubble.damage));
-  if ((shots || over) && ready(1)) return { slot: 1, odds: shots || crush ? 0.25 : 0.03, now: true };
-  const tap = tapStance(me, foe, gap, now);
-  if (tap) return { slot: 2, odds: tap.go ? tap.odds : 0, now: true, slow: !tap.held }; // chưa đủ xa thì mới chọn sẵn ô, saleAdvice lo việc lùi
+  if ((shots || over) && ready(1)) return { slot: 1, must: true, odds: shots || crush ? 0.25 : 0.03, now: true };
+  const tap = can(2) && tapStance(me, foe, gap, now);
+  if (tap) return { slot: 2, key: 'tapShot', odds: tap.go ? tap.odds : 0, now: true, slow: !tap.held }; // chưa đủ xa thì mới chọn sẵn ô, saleAdvice lo việc lùi
   const storm = !!aiOf(foe).storm?.(foe); // đối thủ đang xả đạn: đấm liên hoàn chặn hết
-  if (me.sharp && ready(0) && !storm && gap < 200) {
-    if (sureRush(me, foe, TUNE.barrage)) return { slot: 0, odds: 0.5, now: true };
-  } else if (ready(0) && ((gap < 190 && Math.abs(dy) < 80) || (storm && gap < 420))) return { slot: 0, odds: storm ? 0.5 : stuck ? 0.2 : 0.06, now: storm }; // từ 190 là chọn rồi tự bước vào cho vừa tầm
-  if (ready(3) && !rocks && gap < TUNE.rubble.range) return { slot: 3, odds: 0.035 };
+  if (me.sharp && use(0) && !storm && gap < 200 + longer('barrage')) {
+    if (sureRush(me, foe, TUNE.barrage)) return { slot: 0, key: 'barrage', odds: 0.5, now: true };
+  } else if (use(0) && ((gap < 190 + longer('barrage') && Math.abs(dy) < 80) || (storm && gap < 420))) return { slot: 0, key: 'barrage', odds: storm ? 0.5 : stuck ? 0.2 : 0.06, now: storm, range: closeIn('barrage') }; // từ 190 là chọn rồi tự bước vào cho vừa tầm
+  if (use(3) && !rocks && gap < TUNE.rubble.range) return { slot: 3, key: 'rubble', odds: 0.035 };
   return null;
 }
 
@@ -1079,7 +1101,7 @@ function saleAdvice(me, foe, now, scene) {
   for (const p of scene.projectiles) {
     if (p.dead || isRubble(p)) continue;
     const d = Math.hypot(p.x - o.x, p.y - o.y) - p.r;
-    if (p.owner === foe && !p.pinned) {
+    if (p.owner === me.opponent && !p.pinned) {
       if ((!threat || d < threat.d) && (p.x - o.x) * p.vx + (p.y - o.y) * p.vy < 0) threat = { p, d };
     } else if (p.owner === me && p.pinned && tapCharge(p) < 1 && d < near && Math.abs(p.y - o.y) - p.r < 190) {
       near = d;

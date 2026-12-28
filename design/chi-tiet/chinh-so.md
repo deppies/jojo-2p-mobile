@@ -16,4 +16,10 @@ Tách từ CLAUDE.md 2026-12-27. Có luật mới thuộc loại việc này th�
     trang chỉnh số mở bằng nút "Luật chung" ở thanh dưới. Thêm luật chung mới có số thì đặt vào đây, đọc qua TUNE lúc chạy, không viết hằng số trong Fighter.js.
   - Số cân bằng của cơ chế map (người dùng yêu cầu 2026-12-27) nằm trong khối TUNE đầu file cơ chế (src/stages/<tên>.js), cùng cách viết như trên: số luôn nằm trong một nhóm, không dùng mảng (tách thành ...Min, ...Max).
     Khai `tunes: { <tên file>: TUNE }` trong gimmick thì nút "Thông số map" trên trang chỉnh số tự hiện; map mới BẮT BUỘC có.
+- Máy tự đổi cách đánh theo TUNE (người dùng yêu cầu 2026-12-28, đủ 9 nhân vật), mã ở src/aitune.js:
+  - Số bằng mốc (`MARK` trong moves/<tên>.js) thì đánh y bài viết tay. Chỉnh TUNE thì KHÔNG sửa `MARK`.
+  - Sát thương tăng, lấy đà và thu về ngắn lại: dùng chiêu đó dày hơn (0,2 tới 4 lần); đáng hơn chiêu khác trên 25% thì được chọn trước. `reach` đổi thì khoảng cách áp sát đổi theo; `range` chỉnh tay thì theo đúng số đó.
+  - Hiệu ứng riêng tính thành máu, Claude tự đặt: mất tay chân 25; mất đĩa 25; tách hồn, nhốt, choáng, khoá mỗi giây 10; Deadlock giữ mỗi giây 3,3; lộn ngược tính 5 giây mất máu; túm quăng 10.
+  - Không so với chiêu khác: dừng thời gian, tua thời gian, Self Heal, Self Inversion, Release, Glass Heart, đòn nối. Self Heal vẫn dày thưa theo số máu hồi.
+  - Chưa tính: lực văng, tốc độ đạn; hồi chiêu thì chỉ theo lúc nào hồi xong. Kinetic Punch của Sale, Guard Toss của Westwood không có `reach` nên khoảng cách đấm thường không tự đổi.
 - Bộ chiêu các nhân vật lưu ở design/bo-chieu.md (bảng tóm tắt cho người dùng tra). Thêm, sửa hay bỏ chiêu, đổi số liệu trong khối TUNE thì cập nhật file này ngay trong cùng lần làm.

@@ -38,7 +38,7 @@ import { TUNE as RULES } from './rules.js';
 import { idleMid } from './idlepose.js';
 import { sfx } from './audio/sfx.js';
 import { play } from './audio/engine.js';
-import { rushHit, stepSounds } from './audio/watch.js';
+import { dying, rushHit, stepSounds } from './audio/watch.js';
 
 const REWIND_MS = 6000; // Mandom quay lại bao xa
 const REWIND_PLAY_MS = 1000; // cảnh tua ngược chiếu trong bao lâu
@@ -1247,6 +1247,7 @@ export default class GameScene extends Phaser.Scene {
     winner.wonAt = this.now; // tạo dáng ăn mừng (src/idlepose.js)
     clearStop(this);
     sfx(this, 'ko');
+    dying(this, winner.opponent);
     // Cú hạ gục: khựng một nhịp rồi quay chậm
     this.hold = 160;
     this.matter.world.engine.timing.timeScale = 0.35;

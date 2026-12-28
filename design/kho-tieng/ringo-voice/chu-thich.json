@@ -1,0 +1,18 @@
+{
+  "source": "tai-ve/ringo voice.mp3",
+  "about": "Người dùng đưa, cắt 2026-12-28, người dùng duyệt danh sách. Mới cắt các câu đang dùng, phần còn lại CHƯA cắt: tìm câu khác trong loi.txt. Lời do máy nghe, mốc cắt theo phổ, chưa nghe bằng tai.",
+  "clips": [
+    {"file":"rv-001.mp3","from":2.95,"to":5.2,"note":"GIỌNG nhân vật: \"seitou naru bouei de wa\" (self defense is not enough), có nhạc nền; vế sau \"ore o korosu koto wa kesshite dekinai\" ở 6,1 tới 8,8","used":"duel_line"},
+    {"file":"rv-002.mp3","from":28.75,"to":30.65,"note":"GIỌNG nhân vật: \"hikari no michi o miro\" (hãy nhìn con đường ánh sáng), có nhạc nền","used":"eye_line"},
+    {"file":"rv-003.mp3","from":42.25,"to":46.65,"note":"GIỌNG nhân vật: \"youkoso... otoko no sekai e\", có nhạc nền; người dùng chọn làm tiếng chết","used":"die_ringo"},
+    {"file":"rv-004.mp3","from":35.8,"to":42.1,"note":"GIỌNG nhân vật: \"shin no shouri e no michi ni wa... otoko no kachi ga hitsuyou da\" (con đường tới chiến thắng thật sự cần giá trị của đàn ông), giữa câu nghỉ 1,5 giây, có nhạc nền; thay câu tạo dáng cũ 2026-12-28","used":"pose_ringo"},
+    {"file":"rv-005.mp3","from":16.03,"to":16.85,"note":"GIỌNG nhân vật: \"Mandom\" trọn chữ, nền gần như im","used":"rewind_call"}
+  ],
+  "game": [
+    {"name":"duel_line","from":2.95,"to":5.2,"level":-7,"in":0.01,"out":0.15},
+    {"name":"eye_line","from":28.75,"to":30.65,"level":-7,"in":0.01,"out":0.12},
+    {"name":"die_ringo","from":42.25,"to":46.65,"level":-7,"in":0.01,"out":0.2},
+    {"name":"pose_ringo","from":35.8,"to":42.1,"level":-7,"in":0.01,"out":0.12},
+    {"name":"rewind_call","from":16.03,"to":16.85,"level":-5,"in":0.01,"out":0.12}
+  ]
+}
