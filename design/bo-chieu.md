@@ -228,4 +228,4 @@ Stand cận chiến. Vào trận với Whitesnake; đọc đủ 14 từ thì th�
 - **Mất cả hai:** 5 giây không nhặt lại được chiếc nào thì chết.
 - Pucci trúng đòn thì mọi đĩa đang cầm rơi xuống đất; chủ của đĩa chạm vào là lấy lại.
 
-Lái Stand từ xa: giữ nút đổi chiêu 0,35 giây để bật, giữ lần nữa để tắt. Pucci đứng yên, giữ nguyên hướng mặt (chỉ Stand quay), joystick lái Stand trong vòng bán kính 2400, dùng được mọi chiêu. Stand đi, nhảy, rơi như người chơi; giữ lên 0,5 giây thì bay, đẩy xuống chạm đất thì thôi bay. Tốc độ 7 px mỗi khung hình.
+Lái Stand từ xa: giữ nút đổi chiêu 0,35 giây để bật, giữ lần nữa để tắt. Pucci đứng yên, giữ nguyên hướng mặt (chỉ Stand quay), joystick lái Stand trong vòng bán kính 2400, dùng được mọi chiêu. Pucci đang choáng thì không bật, tắt, lái Stand được. Stand đi, nhảy, rơi như người chơi; giữ lên 0,5 giây thì bay, đẩy xuống chạm đất thì thôi bay. Tốc độ 7 px mỗi khung hình.

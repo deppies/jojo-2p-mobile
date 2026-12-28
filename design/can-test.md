@@ -246,6 +246,9 @@ Jotaro, DIO, Giorno, Josuke, Sale, Westwood, Ringo, Pucci (cả C-MOON). Đã so
 - [ ] Người dùng chơi thử: lái Stand, thả joystick rồi bấm từng ô (nhất là ô 4: bấm Heart Pierce, giữ Pistol), chiêu ra đúng hướng Stand quay mặt.
 - [ ] Người dùng lái Stand đấu với máy: máy quay sang đánh Stand khi Stand ở gần, quay lại đánh Pucci khi Pucci ở gần, không đứng phân vân.
 - [ ] Đấu với máy cầm Pucci: bớt bị đánh lúc đọc từ chưa; máy C-MOON đấm lộn ngược một lần rồi giữ khoảng cách, có bị quá nhát không.
+- [x] Lỗi lái được Stand lúc choáng: đã chạy thử bằng máy, choáng thì không bật, tắt, đi được, hết choáng lái tiếp.
+- [ ] Người dùng chơi thử: bị choáng giữa lúc lái Stand, và giữ nút đổi chiêu lúc choáng (hết choáng mới bật), có thuận tay không.
+- [ ] Máy cầm Pucci: đĩa lòi thì chờ phản đòn rồi giật đĩa, có dễ đoán quá không.
 
 ## Máy các nhân vật sửa lại, 2026-12-28
 - [x] Máy đấu máy 576 trận, 10 map, NORMAL và EXPERT: không lỗi mã. EASY, HARD: 72 trận, không lỗi mã, chưa xem tỉ lệ thắng.

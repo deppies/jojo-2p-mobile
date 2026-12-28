@@ -46,7 +46,7 @@ Whitesnake và C-MOON: bộ chiêu, ngoại hình, tư thế đã duyệt 2026-1
 - C-MOON, tự lộn ngược thân: bấm được cả khi đang bị đánh, để thoát chuỗi đòn.
 
 ## Người dùng đã chọn (vòng 6, 2026-12-27)
-- Điều khiển từ xa: giữ nút đổi chiêu một lần để bật, giữ lần nữa để tắt. Pucci bị đánh thì mất máu, Stand cũng bị đánh bay, vẫn lái tiếp.
+- Điều khiển từ xa: giữ nút đổi chiêu một lần để bật, giữ lần nữa để tắt. Pucci bị đánh thì mất máu, Stand cũng bị đánh bay; đang choáng thì không bật, tắt, lái được, hết choáng lái tiếp (người dùng đổi 2026-12-28).
 - Người bị lộn ngược mất 2 máu mỗi giây, tới chết nếu không bị đấm lại; chỉ đòn thường của C-MOON mới làm khỏi.
 - Đấm một cú xuống đất, 3 giây sau chỗ đó mới lật lên, ai đang đứng đó thì bị nhốt.
 - Phản đòn của C-MOON: Pucci không mất máu; đối thủ lơ lửng 5 giây, 2 giây đầu không làm được gì (ngoại lệ của luật trọng lực tác động mọi lúc).
@@ -132,6 +132,7 @@ Phác thảo ba khung mỗi chiêu: design/phac-thao-pucci.html. Tên ảnh là 
 - Máy cầm C-MOON: đấm thường trúng MỘT cái là họ lộn ngược, tự mất máu tới chết; đấm thường nữa là khỏi (người dùng nhắc 2026-12-28). Nên họ chưa lộn thì đấm trước đã; lộn rồi thì không đấm thường vào người nữa, giữ khoảng cách, chỉ vào tung chiêu lúc họ hở, bị áp sát thì C-MOON về với Pucci; vẫn đấm xuống chân họ để đất kẹp. Lái từ xa cũng theo luật này.
 - Máy lái Whitesnake từ xa (2026-12-28): họ ở xa Pucci thì thả ra, vòng ra sau lưng họ lúc họ hở, hết đòn thì lùi ra ngoài tầm, đứng xa thì bắn súng, sát thì Heart Pierce; họ vào gần Pucci, hay họ ngã, văng xa (tranh thủ đọc từ) thì gọi Stand về. Chỉ đọc từ khi họ còn hơn 1,5 giây mới đánh tới. Số: `PILOT`, `READ` trong pucci.js.
 - Máy đối thủ khi gặp Stand đang lái (2026-12-28): Pucci ở gần thì đánh Pucci, Stand gần hơn hẳn thì đánh Stand; đổi mục tiêu chậm một nhịp theo mức khó. Mã: `ai.decoy` (pucci.js), `ComAI.target`, `atDecoy` (aisense.js).
+- Máy săn đĩa (2026-12-28, người dùng góp ý): đĩa đã lòi thì làm họ choáng trước (vào gần 260 là chờ phản đòn bằng Melting Illusion) rồi mới Disc Steal; họ ở xa thì lái Stand tới giật. Không liều giật lúc họ rảnh tay: đo 62 lần, họ choáng trúng 14/16, không choáng 9/46. Lúc cầm đĩa Pucci gây 6,3 máu mỗi giây, chỉ mất 2,6. Không có đĩa lòi thì chỉ thả Stand khi họ cách trên 600, họ vào gần 300 thì gọi về. Số: `HUNT`, `PILOT`.
 - Đang lái mà không đẩy joystick thì mọi chiêu ra theo hướng Stand quay mặt, không theo Pucci (người dùng báo 2026-12-28: trước đây ô 4 của Whitesnake bị sai).
 - Ai mất đĩa thì máy của họ tự đi nhặt.
 

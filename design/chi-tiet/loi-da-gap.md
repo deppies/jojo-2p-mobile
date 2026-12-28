@@ -27,6 +27,7 @@ lỗi trông thế nào, vì sao, cách tránh. Lỗi đã có trong sổ mà g�
 
 ## Điều khiển, hướng
 - **Đang lái Stand mà ô 4 ra theo hướng Pucci** (2026-12-28, người dùng báo). Vì sao: hướng Stand chỉ gán ở khung bấm nút, mà ô có bản giữ thì chiêu ra lúc THẢ nút, khung đó không có hướng nên lấy hướng mặt Pucci. Tránh: thứ gì tính theo phím bấm thì thử cả ô bấm, ô giữ, và chiêu ra trễ vì chờ hồi.
+- **Đang choáng vẫn bật, tắt, lái được Stand** (2026-12-28, người dùng báo). Vì sao: `pucciSwitch`, `pucciInput` chạy trước chỗ Fighter kiểm tra choáng. Tránh: thứ gì đọc phím riêng, trước luật chung, thì tự hỏi `dazed` (choáng, bị ghim cứng, `dazeUntil`).
 - **Pucci hụt chân ở góc bồn cây, rơi xuống rồi mới lên lại** (2026-12-28). Chân nảy khỏi mặt một hai khung hình mà mã coi ngay là đang rơi. Tránh: chỉ coi là hụt chân sau một lúc ngắn (`SLIP` trong src/gravity.js), và nhớ mặt vừa đứng.
 - **Pucci đi xuyên qua trước quầy vé, không bước lên** (2026-12-28). Đồ vật đứng ở hàng sau nên chân đồ cao hơn chân người khoảng 60 px, mã đòi hai chân bằng nhau. Tránh: so độ cao với đồ vật thì chừa khoảng này, đo ở map có đồ thật.
 - **Tự đặt giới hạn rồi người dùng phải nhắc** (Pucci không đi được mặt dưới, trần, 2026-12-28). Luật người dùng nói chung chung ("đi được trên mặt") thì làm cho mọi trường hợp, đừng tự chừa ra.
