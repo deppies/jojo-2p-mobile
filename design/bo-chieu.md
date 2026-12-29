@@ -30,8 +30,8 @@ Chiêu tối thượng: chưa nhân vật nào có.
 - **Bị đẩy lùi, khựng (đòn nhẹ):** không đi, nhảy hay ra đòn được (vẫn đổi chiêu được) cho tới khi hết khựng (đòn nhẹ 0,29 giây).
 - **CLASH, đấm thường:** hai Stand đấm thẳng vào nhau, ra tay cách nhau không quá 0,08 giây: hai nắm đấm chạm nhau ở giữa, cả hai bật lùi, không ai mất máu.
 - **CLASH, đấm liên hoàn:** hai loạt đấm hướng vào nhau và đủ gần: đấm chạm nhau liên tục, không ai mất máu. Đứng gần quá thì cả hai bị đẩy ra (tới cách nhau khoảng 240) và không tiến sát lại được, chỉ lùi hay nhảy tại chỗ được; cú cuối cả hai bật lùi như CLASH đấm thường. Hai loạt cùng kết thúc theo loạt ra trước. Quay đi hướng khác hay ra xa thì hết CLASH.
-- **Hai chiêu chung một ô (bấm / giữ):** mỗi chiêu một số hồi khác nhau, nhưng hồi chung: tung chiêu nào thì cả ô hồi theo số của chiêu đó. Ora Ora Rush 8, Judge 14; Checkmate 12, Muda Knife 14; Sensory Overload 12, Self Heal 15; Hand Rush 8, Erase Rush 14; Space Pull 8, Teleport 6 giây.
-- **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây; Okuyasu 8, 8, 8, 12 giây; Giorno 8, 6 (tính từ lúc rễ mất), 5 (tính từ lúc ếch chết), 12 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 12 (Release 1, riêng), 15, 6 (Rubble Lock 8) giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung, chỉ theo thời gian.
+- **Hai chiêu chung một ô (bấm / giữ):** mỗi chiêu một số hồi khác nhau, nhưng hồi chung: tung chiêu nào thì cả ô hồi theo số của chiêu đó. Ora Ora Rush 8, Judge 14; Checkmate 12, Muda Knife 14; Sensory Overload 12, Self Heal 15; Hand Rush 8, Erase Rush 14; Space Pull 8, Teleport 6 giây. Hồi riêng từng chiêu, không khoá nhau: Dead Stop và Release của Sale; ô 1, 2, 3 của Giorno.
+- **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây; Okuyasu 8, 8, 8, 12 giây; Giorno 8 (Piranha Toss 16, riêng), 10 (Tree of Life 12, riêng), 12 (Cold Blood 22, riêng), 12 (Self Heal 15) giây; Westwood 12, 6, 5, 8 giây; Sale 8, 12 (Release 1, riêng), 15, 6 (Rubble Lock 8) giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung, chỉ theo thời gian.
 
 ## Viviano Westwood (Planet Waves)
 Tự đánh. Stand chỉ hiện khi gọi thiên thạch. Tay để giữ, quăng, đá đối thủ; sát thương chính là vài viên thiên thạch nặng. Khắc tinh: kẻ nhanh, khó giữ.
@@ -158,12 +158,15 @@ Stand cận chiến: Gold Experience hiện ra đánh thay Giorno rồi biến m
 |---|---|---|---|---|
 | – | **USELESS!** (thường) | 12 | 2,5 giây | Giống ORA! của Jotaro nhưng yếu hơn, cũng đánh bật vật bay. |
 | 1 | **Useless Rush** | 37,5 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 2,5), đánh bật vật bay như Ora Ora Rush. |
-| 2 | **Root Surge** | 20 | 6 giây, tính từ lúc rễ mất | Lấy đà 0,4 giây, chạm đất, rễ lao trên mặt đất sang trái hoặc phải, dài 450, trúng thì đánh bay. Nhảy là né được, gặp vực thì dừng. Rễ nằm lại tới hết 10 giây, chạm vào không sao, đánh vào thì bị dội. |
-| 3 | **Life Giver** | dội đủ đòn | 5 giây, tính từ lúc ếch chết | Ếch bám trước ngực 2 giây, che mọi đòn từ phía trước, rồi nhảy xuống đất nhảy lung tung 20 giây. Mỗi lúc một con. |
+| 1, giữ | **Piranha Toss** | 15 | 16 giây, riêng | Lấy đà 0,34 giây, cài áo thành cá piranha, ném thẳng theo joystick, bay xa 950. Trúng thì bám vào gặm 5 giây, không gỡ được, chỉ mất máu. Trượt thì giãy dưới đất 4 giây, ai chạm vào thì bị cắn. |
+| 2 | **Root Surge** | 20 | 10 giây | Lấy đà 0,4 giây, chạm đất, rễ lao trên mặt đất sang trái hoặc phải, dài 450, trúng thì đánh bay. Nhảy là né được, gặp vực thì dừng. Rễ nằm lại tới hết 10 giây, chạm vào không sao, đánh vào thì bị dội. |
+| 2, giữ | **Tree of Life** | 20 | 12 giây, riêng | Phải đứng trên đất. Lấy đà 0,38 giây, cây trồi lên hất Giorno lên cao, hất văng người đứng sát. Cây đứng 10 giây, chặn và dội vật bay; người đi xuyên qua. |
+| 3 | **Life Giver** | dội đủ đòn | 12 giây | Ếch bám trước ngực 2 giây, che mọi đòn từ phía trước, rồi nhảy xuống đất nhảy lung tung 20 giây. |
+| 3, giữ | **Cold Blood** | 8 mỗi lần cắn | 22 giây, riêng | Lấy đà 0,42 giây, gạch hoá thành rắn, tự bò tới đối thủ, chậm hơn người chạy, sống 10 giây. Cắn chỉ mất máu, 2 giây sau cắn tiếp. Nhảy qua né được, nhảy thấp thì nó chồm lên cắn trúng. |
 | 4 | **Sensory Overload** (bấm rồi thả) | 8 | 12 giây | Đấm tách hồn 2 giây: xác đứng im cho đánh, đối thủ chỉ lái được linh hồn (nhanh hơn người, không ra đòn được). Hết giờ hồn về xác. |
 | 4 | **Self Heal** (giữ nút 0,26 giây) | hồi 50 máu | 15 giây, chung ô 4 | Đứng yên 2 giây. TEAM BATTLE: có đồng đội cần chữa đứng yên trong 130 px thì chữa họ thay vì mình; họ cử động thì dừng. Thả tay vẫn chữa tiếp, bị đánh thì dừng, giữ phần đã hồi (hiện số máu đã hồi). |
 
-Dội đòn: ai đánh vào ếch hay rễ thì tự chịu đủ sát thương và bị đánh bay; vật bay trúng thì vỡ, người bắn chịu; xe máy của Josuke tông vào thì nổ, Josuke chịu. Giorno đánh trúng ếch của mình thì ếch nát bét, trúng rễ thì rễ héo úa dần (đang héo thì không còn dội đòn, hồi chiêu đã bắt đầu tính). Không cản được: túm của Westwood, vụ nổ, bẫy map.
+Dội đòn: ai đánh vào sinh vật (ếch, rễ, cá, cây, rắn) thì tự chịu đủ sát thương và bị đánh bay; vật bay trúng thì vỡ, người bắn chịu; xe máy của Josuke tông vào thì nổ, Josuke chịu. Giorno đánh trúng ếch của mình thì ếch nát bét, trúng rễ thì rễ héo úa dần (đang héo thì không còn dội đòn); đánh trúng cá, cây, rắn của mình thì không sao. Không cản được: túm của Westwood, vụ nổ, bẫy map.
 
 ## Okuyasu Nijimura, Phần 4 (The Hand)
 Stand cận chiến: The Hand hiện ra đánh thay Okuyasu rồi biến mất. Ít đòn nhưng rất nặng: quẹt trúng thì đau lớn, hụt thì hở lâu. Khắc tinh: kẻ nhanh, kẻ cắt được đòn lúc đang lấy đà.

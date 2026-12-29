@@ -10,7 +10,7 @@ import Phaser from 'phaser';
 import Terrain, { FALL_Y } from './terrain.js';
 import { TUNE as PUCCI, isMoon } from './moves/pucci.js';
 import { clearJosuke, jailed, riding } from './moves/josuke.js';
-import { killRoot } from './moves/giorno.js';
+import { hideLife, loose, uproot } from './moves/giorno.js';
 import { standless } from './discs.js';
 import { sfx } from './audio/sfx.js';
 
@@ -165,7 +165,7 @@ function turnMan(f, T, from, to) {
     const n = T.v(spot.nx, spot.ny);
     f.attack.spot = { ...spot, ...T.p(spot.x, spot.y), nx: n.x, ny: n.y };
   }
-  for (const q of [f.gio?.frog, f.gio?.soul, f.puc.stand, f.puc.memory, f.puc.out]) {
+  for (const q of [...loose(f), f.gio?.soul, f.puc.stand, f.puc.memory, f.puc.out]) {
     if (!q || q.x === undefined) continue;
     Object.assign(q, T.p(q.x, q.y));
     spin(q, T.v, 'vx', 'vy');
@@ -176,20 +176,18 @@ function turnMan(f, T, from, to) {
   if (!from) [f.flyDir0, f.flyDir, f.flyDir1] = [f.flyDir, dir, dir];
   else f.flyDir = f.flyDir === f.flyDir1 ? f.flyDir0 : dir;
 }
-// Tường của Josuke, rễ của Giorno nằm theo mặt chủ nó đang đứng: chỉ có trong khung đó
+// Tường của Josuke, rễ và cây của Giorno nằm theo mặt chủ nó đang đứng: chỉ có trong khung đó
 function hideThings(scene, to) {
   for (const f of scene.fighters) {
     const mine = f.lay === to;
-    for (const [o, k] of [[f.jo, 'wall'], [f.gio, 'root']]) {
-      if (!o) continue;
-      const h = k + 'Off';
-      if (mine) {
-        o[k] ||= o[h] || null;
-        o[h] = null;
-      } else if (o[k]) {
-        o[h] = o[k];
-        o[k] = null;
-      }
+    hideLife(f, mine);
+    const { jo } = f;
+    if (jo && mine) {
+      jo.wall ||= jo.wallOff || null;
+      jo.wallOff = null;
+    } else if (jo?.wall) {
+      jo.wallOff = jo.wall;
+      jo.wall = null;
     }
     if (f.joPlat) f.joPlat.active = mine && !!f.jo?.wall && !f.jo.wall.form;
   }
@@ -356,13 +354,9 @@ const LEAN = [0, Math.PI / 2, Math.PI, -Math.PI / 2]; // vào khung đó thì m�
 export function setLay(f, o) {
   if (f.lay === o) return;
   const { scene } = f;
-  const { now } = scene;
   inFrame(scene, f.lay, () => {
     clearJosuke(f); // tường dựng trên mặt cũ vỡ, xe máy thì bỏ
-    if (f.gio) {
-      killRoot(f, now);
-      f.gio.husk = null;
-    }
+    uproot(f);
   });
   const was = f.lay;
   f.lay = o;
@@ -373,7 +367,6 @@ export function setLay(f, o) {
   const { stand, memory, out } = f.puc;
   for (const q of [stand, memory]) if (q) q.rest = false; // đĩa rơi trên đất rơi tiếp theo chiều mới
   if (out) Object.assign(out, { at: (out.lay - o + 4) % 4, rot: (out.rot || 0) + LEAN[o] - LEAN[was] }); // Stand đang lái đứng trên mặt của riêng nó
-  if (f.gio?.frog) f.gio.frog.rest = 0;
   Object.assign(f.puc, { soil: [], ward: null, goo: null, trap: 0 });
   if (f.puc.float > 0) inOwn(f, () => (f.puc.floatY = f.torso.position.y));
   if (f.attack?.judge || f.attack?.oku === 'stomp' || f.attack?.puc === 'steal' || f.attack?.puc === 'pierce') f.attack = null; // đang nhớ chỗ giữ đối thủ

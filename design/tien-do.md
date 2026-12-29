@@ -84,7 +84,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
   - [x] Viết mã, máy
   - [x] Test, đo tỉ lệ thắng (số ở design/can-sua.md)
   - [x] Người dùng duyệt
-- **Làm lại Giorno** [Phần 5, Nhân vật]: Bộ chiêu và số cân bằng, giữ nguyên hình. Làm sau khi duyệt xong Sale.
+- **Làm lại Giorno** [Phần 5, Nhân vật]: Thêm ba chiêu giữ nút Piranha Toss, Tree of Life, Cold Blood, hồi riêng từng chiêu; Sensory Overload với xa hơn; Root Surge, Life Giver hồi tính từ lúc tung. Đã viết mã và test bằng máy 2026-12-29, người dùng đã duyệt; Piranha Toss còn 15 máu, hồi 16 giây; Cold Blood 8 máu, hồi 22 giây.
 - **Enrico Pucci** [Bản 1.0, Phần 6, Nhân vật]: Đã viết xong mã Whitesnake và C-MOON 2026-12-27, đã test 2026-12-28, đã lên web 2026-12-29. Made in Heaven bàn sau; tiếng Whitesnake, C-MOON, 14 từ đã ghép. Người dùng duyệt, đã commit 2026-12-28.
   - [x] Chọn Stand: cả ba, đổi ngay trong trận
   - [x] Bộ chiêu Whitesnake, C-MOON

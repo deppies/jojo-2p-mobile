@@ -1,5 +1,5 @@
 // Một ô chiêu hai công dụng: bấm rồi thả là chiêu thường của ô đó, giữ nút là chiêu khác (Ora Ora Rush / Judge của Jotaro, Checkmate / Muda Knife của DIO).
-// Chiêu nào có thì khai trong khai báo nhân vật: hold: { ms: () => giữ bấy lâu (ms), can: (f) => lúc này giữ được không (bỏ trống: luôn được), open: (f) => bản giữ có hồi riêng và đã hồi xong (Release của Sale), bare: true là bản giữ không dùng Stand nên lúc chờ Stand không hiện },
+// Chiêu nào có thì khai trong khai báo nhân vật: hold: { ms: () => giữ bấy lâu (ms), can: (f) => lúc này giữ được không (bỏ trống: luôn được), open: (f) => bản giữ có hồi riêng và đã hồi xong (Release của Sale), part: (f) => bản giữ hồi riêng đã hồi được bao nhiêu phần, có nó thì ô chiêu trên màn hình cắt chéo làm hai, apart: (f) => bắt đầu tính hồi riêng của bản giữ, có nó thì tung bản giữ không đụng tới hồi của ô (Giorno), bare: true là bản giữ không dùng Stand nên lúc chờ Stand không hiện },
 // rồi trong run gọi takeHold(f): true là người chơi đã giữ. Ô 4 của Giorno có cách riêng (moves/giorno.js giornoTick).
 // Máy không có nút để giữ (input.hold không có): hỏi ai.hold(me, foe, now) lúc bấm (src/aisense.js).
 import { TUNE as RULES } from './rules.js';
@@ -59,6 +59,12 @@ export function holdWait(f, input) {
   if (soon(f)) begin(f);
   return true;
 }
+
+// Máy: ô đang chọn còn hồi, nhưng bản giữ hồi riêng (hold.apart), đã xong, và máy đang muốn đúng bản đó
+export const holdReady = (f, foe, now) => {
+  const h = f.special?.hold;
+  return !!h?.apart && h.open(f) && !!aiOf(f).hold?.(f, foe, now);
+};
 
 export function takeHold(f) {
   const v = f.heldWant;

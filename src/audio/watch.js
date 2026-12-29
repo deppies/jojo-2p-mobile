@@ -62,7 +62,7 @@ const PUCCI_LINES = { steal: 'steal_line', throw: 'throw_line', pierce: 'pierce_
 const MOON_LINES = { zero: 'zero_line', rocks: 'rock_line' }; // của C-MOON
 // Câu nói lúc ra chiêu (speak). Thêm câu mới: file trong files/, tên trong bank.js, dòng ở đây
 const JO_LINES = { cut: 'cut_line', heart: 'heart_line', pebble: 'pebble_line', bike: 'bike_line' }; // của Josuke
-const GIO_LINES = { root: 'root_line', frog: 'frog_line', heal: 'heal_line' }; // của Giorno
+const GIO_LINES = { root: 'root_line', frog: 'frog_line', fish: 'fish_line', tree: 'tree_line', snake: 'snake_line', heal: 'heal_line' }; // của Giorno
 const GUN_LINES = { duel: 'duel_line', eye: 'eye_line' }; // của Ringo, theo gunMode
 const own = (name, f) => {
   const mine = name + '_' + (isMoon(f) ? 'cmoon' : f.char.id);
@@ -221,7 +221,8 @@ function hear(scene, f, i, was, is, now) {
     if (fresh && a.toss) say('westwood_shout');
     if (fresh && a.kick) say('westwood_kick');
     if (fresh && a.gio && !line(GIO_LINES[a.gio])) say('gold_call'); // ba chiêu không có tiếng MUDA: Giorno nói câu riêng, chưa có file thì gọi tên Stand
-    if (fresh && a.gio === 'root') say('root_wind');
+    if (fresh && (a.gio === 'root' || a.gio === 'tree')) say('root_wind');
+    if (fresh && a.gio === 'fish') say('fish_born');
     if (fresh && a.oku) {
       say(a.oku === 'erase' || a.oku === 'scrub' ? 'erase_wind' : a.oku === 'stomp' ? 'stomp_wind' : 'space_wind');
       if (a.oku !== 'stomp') say('hand_call');

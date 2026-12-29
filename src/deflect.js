@@ -36,6 +36,7 @@ function onLine(f, p, a, b, half, from = a) {
   return null;
 }
 
+// alive: vật sống (cá của Giorno), đấm vào thì bị dội đòn (strikeLife) chứ không bật ra.
 // GameScene.checkStandHits gọi mỗi khung lúc đang đấm. fist: nắm đấm của cú đấm thường (Fighter.standFist); không có: đấm liên hoàn
 export function deflectShots(scene, f, fist = null) {
   const { aim } = f.attack;
@@ -43,7 +44,7 @@ export function deflectShots(scene, f, fist = null) {
   const from = fist && fist.from;
   let any = false;
   for (const p of scene.projectiles) {
-    if (p.dead || (p.owner === f && !p.rain) || p.pinned || p.harmless) continue;
+    if (p.dead || p.alive || (p.owner === f && !p.rain) || p.pinned || p.harmless) continue;
     const at = fist ? onLine(f, p, from, fist, FIST) : punchedAt(f, p);
     if (!at) continue;
     any = true;

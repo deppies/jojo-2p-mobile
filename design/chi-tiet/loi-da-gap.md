@@ -96,8 +96,13 @@ lỗi trông thế nào, vì sao, cách tránh. Lỗi đã có trong sổ mà g�
 - **Trận sập khi Boot Kick chạm Dead Stop hay thế phản đòn của Pucci** (2026-12-29, tự thấy; phần Pucci có từ trước). Vì sao: `Fighter.standFist` đọc `plan.fist` của cú đấm mà Westwood không có Stand nên không có `plan`. Tránh: hỏi nắm đấm của người đang đánh thì nhớ có người không có Stand.
 - **Máy không bao giờ đỡ kịp đạn** (2026-12-29, tự thấy). Vì sao: giờ phản ứng tính lại từ đầu lúc đạn rời nòng, và bấm trễ hai khung. Tránh: vật bay cùng một loạt thì nhớ giờ thấy lần đầu; đo bằng số lần đỡ được, đừng chỉ đọc mã.
 - **Máy Sale đã được dạy bắn Tap Shot sớm mà hầu như không bắn** (2026-12-29, người dùng nhắc). Vì sao: trong lúc gõ, máy chọn sẵn chiêu khác nên đổi khỏi ô 3, bấm không ra. Tránh: máy đang làm việc cần bấm lại đúng ô thì `steer` phải giữ ô đó tới khi xong; dạy xong thì đếm số lần nó làm thật.
+- **Đánh ếch của Giorno lúc dừng thời gian trông như bị dội ngay** (2026-12-29, người dùng báo). Vì sao: máu thì dồn đúng, nhưng chùm sáng, chữ, tiếng và cú khựng nổ ngay lúc đánh; đọc mã thấy có dồn đòn nên trả lời là đúng rồi. Tránh: việc hoãn lại thì hoãn cả hình, tiếng, rung; người dùng nói về cái họ thấy thì chạy thử mà nhìn, đừng trả lời theo mã.
 - **Đặt nhầm luật game khi người dùng chỉ muốn dạy máy** (2026-12-29, người dùng sửa: "Đặt giới hạn tua 10 lần" là cho máy cầm Ringo). Tránh: đang nói chuyện máy thì yêu cầu tiếp theo cũng là về máy; không rõ thì hỏi.
+- **Máy ngại vào gần khi Sale đang có vật ghim, để Sale đứng xa bắn mãi** (2026-12-29, người dùng thấy). Vì sao: thấy sắp búng vật thì máy nhảy lùi, và vẫn đứng ngoài tầm tay mà nhử. Tránh: đối thủ có vật treo sẵn (`loaded`) thì áp sát, né bằng cách nhảy tới; chỉ tay súng mới lùi.
 
 ## Quầng sáng
 - **Quầng sáng lộ từng vòng tròn, mép ngoài cứng** (2026-12-28, tự thấy lúc chụp hào quang Ringo). Vì sao: chồng 9 vòng cùng độ đậm. Tránh: dùng `halo` trong src/aura.js (22 vòng, vòng ngoài mờ nhất), xem trên nền tối.
 - Loạt đấm bị Dead Stop chặn mà tia trúng đòn vẫn nháy trên đầu Sale (2026-12-29): stepFlurry vẽ `barrageHit` trước khi gọi `applyHit`. Chiêu chặn đòn mới thì phải hỏi trước lúc vẽ, cả ở checkStandHits lẫn stepFlurry (`stopping`).
+
+## Sinh vật của Giorno
+- **Cá giãy dưới đất gần như không dội đòn** (2026-12-29, máy thử thấy): nó nằm sát đất mà nắm đấm ngang cao hơn 100 điểm nên không chạm tới. Tránh: sinh vật có luật "đánh vào thì dội" phải thử với đấm ngang thật; cá giờ quẫy bật tới ngang ngực (`fish.hop`). Rắn, rễ nằm sát đất: phải đấm chúc xuống mới trúng.

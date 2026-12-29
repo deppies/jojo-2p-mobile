@@ -14,6 +14,7 @@
 //
 // KHÔNG nhắc tên nhân vật hay chiêu riêng ở đây: cái gì riêng thì nằm trong khối `ai` của nhân vật (src/moves/<tên>.js, giải nghĩa từng mục ở đầu aisense.js).
 
+import { holdReady } from './holdkey.js';
 import { inFlurry } from './flurry.js';
 
 import { aiOf, askBoth, atDecoy, dangerOf, kindOf, openFor, shotsBlocked } from './aisense.js';
@@ -416,12 +417,13 @@ export default class ComAI {
 
     if (now >= this.nextThink) {
       this.nextThink = now + this.skill.think + Math.random() * 120;
-      const hot = his.loaded?.(foe, scene); // đối thủ có vật treo sẵn, sắp thả tới
+      const hot = his.loaded?.(foe, scene); // đối thủ có vật treo sẵn, sắp thả tới: áp sát, đứng xa chỉ tổ ăn đạn
       const shove = foe.isStunned(now) && dist > reach * 0.85; // vừa đánh văng được: đuổi theo
       if (now < this.retreatUntil) this.move = -toward;
       else if (ai.move) this.move = ai.move(dist, toward, me, scene);
       else if ((open > this.skill.open && ready1) || shove) this.move = dist > reach * 0.7 ? toward : 0;
       else if ((gun || !ready1) && askBoth(scene, 'overhead', me)) this.move = -toward; // đồ của đối thủ treo trên đầu: ra chỗ khác mà chờ
+      else if (hot && !gun && dist > reach * 0.7) this.move = toward;
       else if (!ready1 && kind !== 'shot' && me.basicReadyAt - now > 500 && dist < 260) this.move = Math.random() < 0.6 ? -toward : 0;
       else if (dist > reach * 0.85) this.move = toward;
       else if (dist < 60) this.move = -toward;
@@ -438,7 +440,8 @@ export default class ComAI {
     }
     const spot = ai.stand?.(me, foe, now); // chỗ nên đứng
     out.move = tip2?.stay ? tip2.move : spot ? spot.move : this.move;
-    const lane = gun || tip2?.stay || spot ? null : this.spacing(me, foe, dist, toward, now, scene);
+    const seen = gun || tip2?.stay || spot ? null : this.spacing(me, foe, dist, toward, now, scene);
+    const lane = seen && !seen.rush && !seen.strike && his.loaded?.(foe, scene) ? null : seen; // đối thủ có vật treo sẵn: đừng đứng ngoài mà nhử
     if (lane && (lane.rush || now >= this.retreatUntil)) out.move = lane.move;
     if (spot?.jump) this.tryJump(out, me, now);
     if (tip2?.stay) this.wantJump = this.wantDrop = false;
@@ -456,7 +459,7 @@ export default class ComAI {
       if (out.basic) return out;
     }
 
-    const ready = me.special && me.specialReady(now) >= 1;
+    const ready = me.special && (me.specialReady(now) >= 1 || holdReady(me, foe, now));
     const odds = planned ? (plan && plan.slot === me.slot ? plan.odds * (open > this.skill.open ? 3 : 1) : 0) : 0.02; // đang hở thì tung ngay
     if (ready && (now >= this.nextAttack || me.gripTarget) && chance(odds * this.skill.cast)) {
       this.chargeStart = now;

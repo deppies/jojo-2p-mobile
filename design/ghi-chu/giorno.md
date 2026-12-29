@@ -63,6 +63,9 @@ Tính cách trong trận: bình tĩnh, quan sát rồi mới đánh, bày kế, 
 - `Damage_reflection_on_Luca.png`: vết thương hiện lên chính đầu Luca. Dùng cho dội đòn.
 - `Giorno_heals_Mista.png`: quỳ xuống, vệt sáng vàng. Dùng cho Self Heal.
 - `GE_Muda_to_BS.png`: loạt đấm trên nền vệt vàng xanh. `ASBR_Giorno_Big_Punch.jpg`: Gold Experience bay phía trước, aura vàng, Giorno khuỵu phía sau dang tay.
+- `Babyface_homunculus_piranha.png` (xem 2026-12-29): cá thân vàng sọc tối, mắt đỏ, răng nhọn, vây tím nâu, còn dính phần nắm tay chưa biến hết. Dùng cho Piranha Toss.
+- `GE_Fish-Brick.png`: viên gạch đỏ nâu mọc ra đầu rắn, thân nâu xám vệt tối, bụng vàng nhạt, lưỡi hồng chẻ đôi. Dùng cho Cold Blood.
+- `GiornoTree.jpg` (người dùng gửi bản to 2026-12-29), `GiornoGrowsATree.png`: Giorno co gối trên ngọn cây vừa mọc, hai tay chống ra sau, người hơi chúi tới. Ảnh chụp góc chéo từ dưới lên: khi vẽ nhìn ngang không dò theo toạ độ trong ảnh, chỉ lấy kiểu chẽ cành. Cây: một thân to có thớ dọc, chẽ ra ở đúng một chỗ; mỗi cành có một đoạn chéo ngắn rồi đoạn sau THẲNG ĐỨNG, vuông góc với mặt đất, không uốn lượn (người dùng chốt), tới mắt lại chẽ chữ Y; vài gai cụt nhọn; KHÔNG đan nhau; cực ít lá, lá xanh nhạt chỉ ở mấy nhánh mảnh ngoài cùng. Dùng cho Tree of Life.
 
 ### Nhận ra tiếng của Gold Experience trong ba mp3 (người dùng chỉ, 2026-12-26)
 - **Tạo sinh vật**: chuỗi nốt leng keng cao, rơi dần, mỗi nốt dâng lên rồi tắt phụt. Có ở file 1 giây 74,6–76,2, 105,6–106,7, 164,3–166,3 (sạch nhất), 174,7–175,7; file 2 giây 26–28,3; file 3 giây 18,4–19,6, 23–24,6.

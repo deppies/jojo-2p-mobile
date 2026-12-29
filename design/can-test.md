@@ -275,3 +275,23 @@ Máy đã test 2026-12-29: Dead Stop với mọi chiêu của 9 nhân vật; đ�
 ## Dạy máy đỡ đạn, Sale Release lúc choáng, Ringo tua khi bắn trượt, 2026-12-29
 Máy đã test: đỡ được đạn Ringo ở NORMAL, HARD, EXPERT; máy Ringo dừng tua đúng giới hạn; không lỗi.
 - [ ] Người dùng chơi thử: cầm Ringo bắn máy, máy đấm đỡ đạn có tự nhiên không; máy cầm Ringo tua lúc bắn trượt có hợp lý không.
+
+## Dội đòn của Giorno, 2026-12-29
+Máy đã thử với DIO, Jotaro: trong lúc dừng không mất máu, hết dừng mới trúng đủ.
+- [ ] Người dùng xem: đánh vào ếch, rễ không còn chùm sáng xanh, chữ REFLECTED!; lúc dừng thời gian thì không có gì xảy ra tới khi chạy lại.
+
+## Giorno làm lại: Piranha Toss, Tree of Life, Cold Blood, 2026-12-29
+Máy đã thử trên CLASSIC: cá trúng gặm đủ 25 máu; cá đang bay, đang giãy, đang bám đều dội đòn (nạn nhân tự đấm ra và đòn của Giorno thì không); cây hất người đứng sát 20 máu, hất Giorno lên khoảng 510; rắn bò tới, cắn lại mỗi 2 giây (đứng yên thì mất 60 máu trong 11 giây); hồi riêng ở ô 1. Đã chụp ảnh trong trận.
+- [x] Máy đã thử: cá ném trượt; cây chặn đạn Ringo, dao DIO; rắn bị nhảy né.
+- [ ] Rắn tới mép vực: chưa thử riêng.
+- [x] Hồi riêng ở ô 2, ô 3, và chiều ngược lại (bấm xong rồi giữ).
+- [x] Máy đấu máy 81 trận trên mọi map, cả đấu đội: không lỗi. Dừng thời gian, Ringo tua, trọng lực C-MOON: thử riêng, đúng.
+- [ ] Người dùng xem bằng mắt ở Super Fly, Bohemian Rhapsody, Philadelphia Seaside, Cape Canaveral.
+- [ ] Chụp dáng Giorno, Gold Experience và ba con vật trong trận, so với phác thảo đã duyệt.
+- [ ] Đo tỉ lệ thắng: đích khoảng 40% với Jotaro, DIO. Lo nhất: rắn cắn được tới 5 lần là 75 máu.
+- [ ] 📱 Độ mượt trên điện thoại khi có nhiều sinh vật cùng lúc.
+- [ ] Người dùng nghe: các tiếng mới đang mượn tiếng cũ.
+
+## Ô chiêu cắt chéo, 2026-12-29
+Đã chụp trong game trên máy tính: ô 1, 2, 3 của Giorno, ô 2 của Sale hiện đúng hai mức hồi.
+- [ ] 📱 Người dùng xem trên điện thoại: nửa ô có đủ to để nhìn ra lúc đang đánh không.

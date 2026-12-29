@@ -20,7 +20,7 @@ import { drawFlurryBack, drawFlurryFront, flurryBase, flurryFist, flurryHand, fl
 import { JOTARO_TIMERS, drawJotaroBack, drawJotaroFront, fingerTip, inhaling, jotaroBase, jotaroHand, jotaroOut, jotaroStance, judging, newJotaro, poseJotaro, steerInhale } from './moves/jotaro.js';
 import { bareThrow, breakDonut, dioHand, dioStance, donutBase, donutSide, donuting, drawKnivesInHand, poseDio, steerKnives, throwing } from './moves/dio.js';
 import { bodyShape, flames, halo, skyRays } from './aura.js';
-import { calmGiorno, driveSoul, giornoHand, giornoOut, giornoStance, giornoTick, holdFirst, loadGiorno, newGiorno, poseGiorno, saveGiorno, soulOut } from './moves/giorno.js';
+import { calmGiorno, driveSoul, giornoHand, giornoLeap, giornoOut, giornoStance, giornoTick, holdFirst, loadGiorno, newGiorno, poseGiorno, saveGiorno, soulOut } from './moves/giorno.js';
 import { clearJosuke, drawPound, jailHurt, jailed, josukeHand, josukeStance, josukeTick, loadJosuke, newJosuke, poseJosuke, ride, riding, saveJosuke } from './moves/josuke.js';
 import { erasing, okuBase, okuFirm, okuFist, okuHand, okuOut, okuStance, okuWalk, drawScrape, poseOku, steerOku } from './moves/okuyasu.js';
 import { bareFist, discInput, loadPuc, newPuc, onlyHold, savePuc, sinkOver, sinkUnder, slump, standless, swapPuc, wounds } from './discs.js';
@@ -539,7 +539,7 @@ export default class Fighter {
     else if (this.attack && this.attack.rush) this.spring(this.torso, f * 0.5, 0.3, 0.6); // chúi người lao tới
     else if (this.gripTarget && !this.gripToss) this.spring(this.torso, f * 0.32, 0.3, 0.6); // cúi người ghì xuống (lúc quăng: bodyStance)
     else if (now < this.throwUntil) this.spring(this.torso, f * 0.55, 0.35, 0.6); // gập người quật ra
-    const stance = this.mods.lean === undefined && ((grounded && crawling(this) && limbStance(this, now, !!input?.move)) || bodyStance(this, now) || pucciStance(this, now, !!input?.move, grounded) || (grounded && (saleStance(this, now) || okuStance(this, now) || flurryStance(this, now, !!input?.move) || dioStance(this, now) || jotaroStance(this, now, !!input?.move) || josukeStance(this, now, !!input?.move) || giornoStance(this, now, !!input?.move) || limbStance(this, now, !!input?.move) || idleStance(this, now)))); // thế thân lúc đá, lúc quăng (Boot Kick, Guard Toss), lúc Kinetic Barrage
+    const stance = this.mods.lean === undefined && (giornoLeap(this, now) || (grounded && crawling(this) && limbStance(this, now, !!input?.move)) || bodyStance(this, now) || pucciStance(this, now, !!input?.move, grounded) || (grounded && (saleStance(this, now) || okuStance(this, now) || flurryStance(this, now, !!input?.move) || dioStance(this, now) || jotaroStance(this, now, !!input?.move) || josukeStance(this, now, !!input?.move) || giornoStance(this, now, !!input?.move) || limbStance(this, now, !!input?.move) || idleStance(this, now)))); // thế thân lúc đá, lúc quăng (Boot Kick, Guard Toss), lúc Kinetic Barrage
     const lean = this.mods.lean ?? (stance ? stance.lean : 0); // mods.lean, low, hand { x, y, arm }: map điều khiển người (Bohemian Rhapsody)
     if (lean) this.spring(this.torso, f * lean, stance ? 0.4 : 0.25, stance ? 0.5 : 0.65);
     if (stance?.idle || stance?.head) this.spring(this.head, f * stance.head, 0.25, 0.65);
@@ -957,7 +957,8 @@ export default class Fighter {
     if (sp.can && !sp.can(this)) return sp.dry ? sp.dry(this) : dryFire(this); // hết đạn, hay không có vật nào để thả: không ra, không mất hồi chiêu
     if (this.gripTarget && (this.gripToss || !sp.inClinch)) return; // đang khóa thì chỉ gọi được thiên thạch
     if (onlyHold(this)) this.heldWant = true; // mất Stand: ô này chỉ còn bản giữ nút
-    this.startCooldown(now, this.slot);
+    if (this.heldWant && sp.hold?.apart) sp.hold.apart(this); // bản giữ nút hồi riêng
+    else this.startCooldown(now, this.slot);
     if (showStand) this.standUntil = now + sp.duration;
     this.busyUntil = now + (sp.duration || 0);
     // Tung chiêu theo hướng đang đẩy joystick: quay mặt sang đó trước (không tự quay về đối thủ)
@@ -973,6 +974,14 @@ export default class Fighter {
     const gate = this.char.specials[i]?.gate?.(this);
     if (gate !== undefined) return gate ? 1 : 0;
     return Phaser.Math.Clamp(1 - ((this.readyAts[i] || 0) - now) / this.cdMs[i], 0, 1);
+  }
+
+  // Ô có hai chiêu hồi riêng (hold.part): [chiêu bấm, chiêu giữ] đã hồi được bao nhiêu phần. null: ô chỉ có một mức hồi
+  specialPair(now, i) {
+    const part = this.char.specials[i]?.hold?.part;
+    if (!part) return null;
+    if (!canSpecial(this, i)) return [0, 0];
+    return [1 - ((this.readyAts[i] || 0) - now) / this.cdMs[i], part(this)].map((k) => Phaser.Math.Clamp(k, 0, 1));
   }
 
   // Bắt đầu hồi chiêu thứ i: gần hết máu (MENACING) thì hồi nhanh hơn
@@ -1240,6 +1249,12 @@ export default class Fighter {
   takeHit(attacker, atk, now) {
     const dir = atk.dir ?? attacker.face;
     if (now < this.iframeUntil) return { damage: 0, iframe: true };
+    if (atk.gnaw && this.hp > atk.damage) {
+      // Cá, rắn của Giorno cắn: chỉ mất máu
+      this.hp -= atk.damage;
+      this.flashUntil = now + 60;
+      return { damage: atk.damage };
+    }
     const firm = standsFirm(this, atk);
     const donut = this.attack;
     const stood = donutBase(this, now); // The World đang ra sau lưng đối thủ (Donut)

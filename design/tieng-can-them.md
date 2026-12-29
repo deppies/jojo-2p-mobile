@@ -2,7 +2,7 @@
 
 <!-- File này do tools/sound-list.js tự viết, đừng sửa tay: chạy lại là mất. -->
 
-**Đã có tiếng: 284/369** (nhóm nên thêm trước: 7/13)
+**Đã có tiếng: 291/385** (nhóm nên thêm trước: 7/13)
 
 - ✅ **Đã có**: có file thật trong `src/audio/files/`, game đang dùng file đó.
 - ♻️ **Dùng lại**: chưa có file riêng, đang mượn file của tiếng khác; bỏ file riêng vào là tự thay.
@@ -281,7 +281,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `bike_join.mp3` | ghép xe lại lúc chạm đất, rồ ga | 0,69 giây |
 | ✅ Đã có | `bike_bail.mp3` | Josuke bỏ xe cho nó tự lao đi | 2 giây |
 
-## Giorno (13/19)
+## Giorno (20/35)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -300,6 +300,22 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ⬜ Chưa có | `frog_land.mp3` | ếch đáp đất | 0,2 giây |
 | ♻️ Dùng lại donut_hit | `frog_squash.mp3` | Giorno đấm nát ếch của mình | 0,9 giây |
 | ⬜ Chưa có | `frog_die.mp3` | ếch chết, trở lại thành vật | 0,6 giây |
+| ♻️ Dùng lại gold_call | `fish_line.mp3` | Piranha Toss: câu nói riêng của Giorno, chưa có thì nói gold_call | 1,5 giây |
+| ♻️ Dùng lại gold_call | `tree_line.mp3` | Tree of Life: câu nói riêng của Giorno, chưa có thì nói gold_call | 1,5 giây |
+| ♻️ Dùng lại gold_call | `snake_line.mp3` | Cold Blood: câu nói riêng của Giorno, chưa có thì nói gold_call | 1,5 giây |
+| ♻️ Dùng lại frog_born | `fish_born.mp3` | Piranha Toss: cài áo biến thành cá trong tay | 0,4 giây |
+| ♻️ Dùng lại punch_swing | `fish_throw.mp3` | Piranha Toss: ném cá đi | 0,4 giây |
+| ⬜ Chưa có | `fish_bite.mp3` | Piranha Toss: cá cắn phập vào người | 0,5 giây |
+| ⬜ Chưa có | `fish_gnaw.mp3` | cá gặm, mỗi nửa giây một miếng | 0,2 giây |
+| ⬜ Chưa có | `fish_flop.mp3` | cá giãy dưới đất, mỗi lần nảy | 0,2 giây |
+| ⬜ Chưa có | `fish_die.mp3` | cá chết, trở lại thành cài áo | 0,6 giây |
+| ♻️ Dùng lại root_grow | `tree_grow.mp3` | Tree of Life: cây trồi lên, hất Giorno lên cao | 1,4 giây |
+| ⬜ Chưa có | `tree_hit.mp3` | Tree of Life: cây hất văng người đứng sát | 0,8 giây |
+| ⬜ Chưa có | `tree_die.mp3` | cây rút xuống đất | 0,6 giây |
+| ♻️ Dùng lại frog_born | `snake_born.mp3` | Cold Blood: viên gạch hoá thành rắn | 0,6 giây |
+| ⬜ Chưa có | `snake_hiss.mp3` | rắn rít lên, ngóc đầu sắp cắn (tiếng báo để nhảy né) | 0,3 giây |
+| ⬜ Chưa có | `snake_bite.mp3` | rắn cắn trúng | 0,4 giây |
+| ⬜ Chưa có | `snake_die.mp3` | rắn chết, trở lại thành gạch | 0,6 giây |
 | ♻️ Dùng lại launch | `reflect.mp3` | đánh trúng sinh vật, đòn dội lại người đánh | 0,9 giây |
 | ✅ Đã có | `soul_out.mp3` | Sensory Overload: hồn bị đấm bật khỏi xác | 1,44 giây |
 | ⬜ Chưa có | `soul_back.mp3` | hồn nhập lại vào xác | 0,6 giây |

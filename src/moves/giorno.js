@@ -1,12 +1,18 @@
-// Cơ chế riêng của Giorno (Gold Experience): sinh vật dội đòn (ếch, rễ), tách hồn, chữa lành. Luật: design/chi-tiet/giorno.md.
+// Cơ chế riêng của Giorno (Gold Experience): sinh vật dội đòn (ếch, rễ, cá piranha, cây, rắn), tách hồn, chữa lành. Luật: design/chi-tiet/giorno.md.
 // Dùng chung với Jotaro: USELESS! là ORA! (moves/jotaro.js), Useless Rush là đấm liên hoàn (src/flurry.js).
 // Trạng thái là dữ liệu thuần nằm trong f.gio (mọi khoảng thời gian là số ms, không phải mốc giờ) nên Mandom tua lại được:
-//   frog { no, phase 'chest' (đang bám ngực) | 'loose' (đang nhảy lung tung), t đã bấy lâu ở phase này, x, y tâm ếch, vx, vy, face, rest còn ngồi yên bấy lâu, hit vừa dội đòn, key đòn vừa tính }
-//   root { no, dir, pts [{ x, y }] các điểm trên mặt đất, plat đứng trên bục nào, grow còn đang lao, t, left còn nằm bấy lâu, sent đã đánh trúng, hit, key }
-//   husk: xác rễ đang héo, như root và dry đã héo bấy lâu, x héo lan từ chỗ nào
+//   life: mọi sinh vật đang sống, bao nhiêu con cũng được. Con nào cũng có { kind, no, t đã bấy lâu, x, y, hit vừa dội đòn, key đòn vừa tính }, và:
+//     'frog'  phase 'chest' (đang bám ngực) | 'loose' (đang nhảy lung tung), t tính lại ở mỗi phase, x, y tâm ếch, vx, vy, face, rest còn ngồi yên bấy lâu
+//     'root'  dir, pts [{ x, y }] các điểm trên mặt đất, plat đứng trên bục nào, grow còn đang lao, left còn nằm bấy lâu, sent đã đánh trúng (không có x, y)
+//     'fish'  phase 'loose' (giãy dưới đất) | 'bite' (đang gặm: who seat người bị gặm, u, v chỗ bám tính theo thân họ, done đã gặm mấy miếng). Lúc đang bay thì là vật bay kind 'piranha', alive: true
+//     'tree'  x, y gốc, plat, left còn đứng bấy lâu, got: seat những người đã bị hất
+//     'snake' x, y chỗ bụng chạm đất, vx, vy, air, face, left, wait bấy lâu nữa mới cắn được, act 'born' | 'crawl' | 'bite', b đã ở act này bấy lâu, tall chồm cao, sent đã cắn trúng
+//   off: rễ, cây đang được cất đi vì đang tính trong khung trọng lực khác (hideLife)
+//   husks: xác rễ đang héo, như root và dry đã héo bấy lâu, x héo lan từ chỗ nào
+//   wait { fish, tree, snake }: ba chiêu giữ nút hồi riêng, còn bấy lâu; full: cả lượt hồi đó dài bấy lâu; pick: chiêu giữ nút máy muốn tung
 //   soul { t, left, x, y, vx, vy, push hướng đối thủ đang lái, face }: linh hồn của ĐỐI THỦ, đang ở ngoài xác
 //   press đang giữ nút ở ô 4 bấy lâu (ms), -1: không giữ; want 'sense' | 'heal': bấm hay giữ; healed: Self Heal đã hồi được bao nhiêu, healing: đang hồi dở, patient: seat của người được hồi (mình hay đồng đội); limbs: lúc bắt đầu hồi thiếu mấy tay chân
-// Đòn đang ra nằm trong f.attack.gio: 'root' | 'frog' | 'heal'; cú đấm tách hồn là f.attack.sense.
+// Đòn đang ra nằm trong f.attack.gio: 'root' | 'frog' | 'fish' | 'tree' | 'snake' | 'heal'; cú đấm tách hồn là f.attack.sense.
 import { neediest } from '../aimate.js';
 import { isFoe, isMate, others, targets, who } from '../sides.js';
 import Phaser from 'phaser';
@@ -20,6 +26,10 @@ import { flurryZone, gapTo, mix, out3, seg, standLegs, startFlurry, unit } from 
 import { begin } from '../figures/core.js';
 import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
+import { F, flat, nP } from '../figures/stick/common.js';
+import { TREE_TOP, TREE_WOOD, piranhaAt, snakeAt, treeAt } from '../figures/stick/giornolife.js';
+import { takeHold } from '../holdkey.js';
+import { TUNE as RULES } from '../rules.js';
 import { drawFigure, standingPose } from '../render.js';
 import { FALL_Y } from '../terrain.js';
 import { stashHit } from '../timestop.js';
@@ -27,9 +37,10 @@ import { openFor } from '../aisense.js';
 import { lead, sureRush } from '../comsharp.js';
 import { gauge, need, weigh } from '../aitune.js';
 import { sfx } from '../audio/sfx.js';
-import { armsOf, growLimb } from '../limbs.js';
+import { armsOf, canSpecial, growLimb } from '../limbs.js';
 import { isCalled, meteorBlow } from './westwood.js';
-import { TUNE as JOSUKE, riding, wallAhead } from './josuke.js';
+import { TUNE as JOSUKE, riding, wallAhead, wallCatch } from './josuke.js';
+import { stopping } from './sale.js';
 
 const clamp = Phaser.Math.Clamp;
 const ARM = 52; // tay Gold Experience dài bấy nhiêu (Fighter.js STAND_ARM)
@@ -66,9 +77,25 @@ export const TUNE = {
     turn: 400, // đẩy joystick lúc đang đấm: loạt đấm xoay theo nhanh bấy nhiêu (độ mỗi giây); cú cuối thì chốt hướng
     lag: 260, // thu tay (ms)
   },
+  // Piranha Toss (giữ nút ở ô 1): cài áo thành cá piranha, Giorno ném thẳng theo joystick. Trúng thì bám vào gặm dần, không gỡ được; trượt thì rơi xuống giãy, ai chạm vào thì bị cắn
+  fish: {
+    cooldown: 16000, // hồi chiêu, hồi riêng với Useless Rush, tính từ lúc tung (ms)
+    hold: 260, // giữ nút bấy lâu mới là Piranha Toss, thả sớm hơn là Useless Rush (ms)
+    range: 640, // máy chỉ tung khi đối thủ trong tầm này
+    windup: 340, // lấy đà: biến cài áo thành cá, giơ tay (ms)
+    speed: 24, // cá bay mỗi khung hình bấy nhiêu điểm
+    far: 950, // bay xa bấy nhiêu mà chưa trúng ai thì rơi xuống
+    size: 15, // bán kính vùng cắn trúng, và vùng bị đánh trúng của cá
+    damage: 15, // tổng sát thương lúc gặm
+    bites: 10, // chia thành mấy miếng
+    ms: 5000, // gặm bấy lâu (ms)
+    flop: 4000, // trượt thì giãy dưới đất bấy lâu rồi chết (ms)
+    hop: 13, // lúc giãy quẫy mình bật lên mạnh nhất bấy nhiêu (nhảy thường là move.jump trong Luật chung); thấp quá thì đấm ngang không chạm tới, không dội được
+    lag: 260, // thu tay (ms)
+  },
   // Root Surge: Gold Experience chạm đất, rễ mọc ra rồi lao trên mặt đất sang trái hay phải. Nhảy là né được. Rễ nằm lại một lúc, đánh vào thì bị dội đòn
   root: {
-    cooldown: 6000, // hồi chiêu, tính từ lúc rễ mất (ms)
+    cooldown: 10000, // hồi chiêu, tính từ lúc tung (ms)
     range: 430, // máy chỉ tung khi đối thủ trong tầm này
     windup: 380, // lấy đà: cúi xuống chạm đất (ms)
     damage: 20, // sát thương
@@ -79,9 +106,22 @@ export const TUNE = {
     ms: 10000, // rễ nằm trên đất bấy lâu, tính từ lúc mọc (ms)
     lag: 260, // thu tay (ms)
   },
+  // Tree of Life (giữ nút ở ô 2): cây trồi lên dưới chân, hất Giorno lên cao, hất văng kẻ đứng sát. Cây đứng lại chặn và dội vật bay, người thì đi xuyên qua được
+  tree: {
+    cooldown: 12000, // hồi chiêu, hồi riêng với Root Surge, tính từ lúc tung (ms)
+    hold: 260, // giữ nút bấy lâu mới là Tree of Life, thả sớm hơn là Root Surge (ms)
+    range: 90, // máy chỉ tung để hất văng khi đối thủ trong tầm này
+    windup: 380, // lấy đà: hai tay nện xuống đất (ms)
+    damage: 20, // sát thương cho kẻ đứng sát
+    knock: 19, // lực hất văng
+    near: 48, // đứng cách thân cây bấy nhiêu là bị hất
+    lift: 39, // lực hất Giorno lên (nhảy thường là move.jump trong Luật chung)
+    ms: 10000, // cây đứng bấy lâu (ms)
+    lag: 240, // thu tay (ms)
+  },
   // Life Giver: ếch bám trước ngực, dội mọi đòn từ phía trước, rồi nhảy xuống đất nhảy lung tung. Ai đánh trúng nó thì tự chịu đòn đó
   frog: {
-    cooldown: 5000, // hồi chiêu, tính từ lúc ếch chết (ms)
+    cooldown: 12000, // hồi chiêu, tính từ lúc tung (ms)
     range: 2000, // máy chỉ tung khi đối thủ trong tầm này
     windup: 260, // lấy đà: Gold Experience chạm vào ngực áo (ms)
     cling: 2000, // bám trước ngực bấy lâu (ms)
@@ -91,13 +131,32 @@ export const TUNE = {
     far: 6, // mỗi khung hình bay ngang tối đa bấy nhiêu điểm lúc nhảy
     lag: 160, // thu tay (ms)
   },
+  // Cold Blood (giữ nút ở ô 3): viên gạch thành rắn, tự bò tới đối thủ rồi cắn, lát sau cắn lại. Nhảy qua thì né được, nhưng nó chồm lên cắn được người nhảy thấp
+  snake: {
+    cooldown: 22000, // hồi chiêu, hồi riêng với Life Giver, tính từ lúc tung (ms)
+    hold: 260, // giữ nút bấy lâu mới là Cold Blood, thả sớm hơn là Life Giver (ms)
+    range: 900, // máy chỉ tung khi đối thủ trong tầm này
+    windup: 420, // lấy đà: úp viên gạch xuống đất (ms)
+    born: 260, // gạch hoá thành rắn trong bấy lâu (ms)
+    ms: 10000, // rắn sống bấy lâu (ms)
+    speed: 4.6, // bò mỗi khung hình bấy nhiêu điểm (tốc độ chạy là move.run trong Luật chung)
+    damage: 8, // sát thương mỗi lần cắn
+    reach: 46, // cắn tới trước bấy nhiêu tính từ giữa thân
+    high: 62, // chồm lên cắn cao bấy nhiêu so với mặt đất, nhảy cao hơn là né được
+    rise: 220, // lấy đà cắn: rụt lại, ngóc đầu (ms)
+    snap: 110, // cú cắn có hiệu lực bấy lâu (ms)
+    back: 260, // cắn xong thu mình bấy lâu (ms)
+    again: 2000, // cắn trúng rồi thì bấy lâu sau mới cắn lại (ms)
+    miss: 500, // cắn trượt thì bấy lâu sau cắn tiếp (ms)
+    lag: 240, // thu tay (ms)
+  },
   // Sensory Overload (bấm rồi thả nút): cú đấm tách hồn. Xác đứng im cho tới lúc hồn về, đối thủ chỉ lái được linh hồn
   sense: {
     cooldown: 12000, // hồi chiêu của ô 4 sau khi tung Sensory Overload, tính từ lúc tung (ms)
     range: 170, // máy chỉ tung khi đối thủ trong tầm này
     windup: 500, // lấy đà (ms)
     damage: 8, // sát thương
-    reach: 122, // nắm đấm với xa bấy nhiêu tính từ chỗ Stand đứng
+    reach: 220, // nắm đấm với xa bấy nhiêu tính từ chỗ Stand đứng
     active: 200, // nắm đấm có hiệu lực bấy lâu (ms)
     lag: 340, // thu tay (ms)
     ms: 2000, // tách hồn bấy lâu (ms)
@@ -128,12 +187,62 @@ const FRAME = 1000 / 60;
 
 // ---------- Trạng thái ----------
 export function newGiorno(f) {
-  f.gio = f.char.id === 'giorno' ? { frog: null, root: null, husk: null, soul: null, press: -1, want: '', healed: 0, healing: false, patient: -1, limbs: 0, no: 0 } : null;
+  f.gio = f.char.id === 'giorno' ? { life: [], off: [], husks: [], wait: { fish: 0, tree: 0, snake: 0 }, full: { fish: 1, tree: 1, snake: 1 }, pick: '', soul: null, press: -1, want: '', healed: 0, healing: false, patient: -1, limbs: 0, no: 0 } : null;
 }
 export const saveGiorno = (f) => (f.gio ? structuredClone(f.gio) : null);
 export function loadGiorno(f, s) {
   if (f.gio) f.gio = structuredClone(s);
 }
+// ---------- Danh sách sinh vật ----------
+const born = (f, kind, more) => {
+  const q = { kind, no: ++f.gio.no, t: 0, hit: 0, key: '', ...more };
+  f.gio.life.push(q);
+  return q;
+};
+const drop = (f, q) => { f.gio.life = f.gio.life.filter((o) => o !== q); };
+const chestFrog = (f) => f.gio?.life.find((q) => q.phase === 'chest');
+// Sinh vật đứng riêng trên map. Cá đang gặm thì dính vào người bị gặm, không tính (struck mới tính)
+export const living = (f) => (f.gio ? f.gio.life.filter((q) => q.phase !== 'bite') : []);
+// Con cá đang gặm cũng dội đòn của người khác (người dùng chốt 2026-12-29). Đòn của chính người bị gặm thì bỏ qua, không thì họ đấm ra là tự trúng con cá trên người mình
+const struck = (g, by) => [...g.gio.life.filter((q) => q.phase !== 'bite' || q.who !== by?.seat), ...flying(g)];
+const flying = (f) => f.scene.projectiles.filter((p) => p.alive && p.maker === f && !p.dead);
+// Rễ, cây nằm theo mặt chủ nó đang đứng: chỉ có trong khung đó (src/gravity.js)
+const ROOTED = { root: true, tree: true };
+export function hideLife(f, mine) {
+  const { gio } = f;
+  if (!gio) return;
+  if (mine) {
+    gio.life = gio.life.concat(gio.off);
+    gio.off = [];
+  } else if (gio.life.some((q) => ROOTED[q.kind])) {
+    gio.off = gio.off.concat(gio.life.filter((q) => ROOTED[q.kind]));
+    gio.life = gio.life.filter((q) => !ROOTED[q.kind]);
+  }
+}
+// Trọng lực đổi chiều: thứ cắm rễ mất hết, con vật thì rơi theo chiều mới
+export function uproot(f) {
+  if (!f.gio) return;
+  Object.assign(f.gio, { life: f.gio.life.filter((q) => !ROOTED[q.kind]), off: [], husks: [] });
+  for (const q of f.gio.life) Object.assign(q, { rest: 0, ...(q.kind === 'snake' && { air: true }) });
+}
+// Những thứ gravity.js phải xoay theo khung. Cá đang gặm thì không: chỗ của nó tính theo thân người bị gặm
+export const loose = (f) => (f.gio ? f.gio.life.filter((q) => !ROOTED[q.kind]) : []);
+// Hai người tráo xác (GameScene.soulSwap): con cá đang gặm đi theo cái xác
+export function swapBites(scene, i, k) {
+  for (const f of scene.fighters) for (const q of f.gio?.life || []) if (q.phase === 'bite') q.who = q.who === i ? k : q.who === k ? i : q.who;
+}
+// Ba chiêu giữ nút hồi riêng (người dùng chốt 2026-12-29): không đụng tới hồi của chiêu bấm cùng ô
+const apart = (kind) => ({
+  ms: () => TUNE[kind].hold,
+  open: (f) => f.gio.wait[kind] <= 0,
+  part: (f) => 1 - f.gio.wait[kind] / f.gio.full[kind],
+  apart: (f) => {
+    f.gio.wait[kind] = TUNE[kind].cooldown * (f.raging ? RULES.special.rageCooldown : 1);
+    f.gio.full[kind] = Math.max(1, f.gio.wait[kind]); // đặt hồi chiêu 0 không bị chia cho 0
+  },
+});
+const holdGate = (kind) => (f) => (f.heldWant ? f.gio.wait[kind] <= 0 : undefined);
+
 // Hồn của f đang ở ngoài xác
 const keeper = (f) => others(f).find((g) => g.gio?.soul?.who === f.seat); // Giorno nào đang giữ hồn của f
 export const soulOut = (f) => !!keeper(f);
@@ -150,6 +259,7 @@ const chestOf = (f) => {
 export function giornoTick(f, input, now) {
   const { gio } = f;
   if (!gio || !input) return input;
+  if (f.heldWant && !input.special && now >= f.specialBuf && f.slot !== SLOT.hand) f.heldWant = false; // giữ nút mà chưa ra được chiêu: thôi, để ô hiện lại đúng hồi của chiêu bấm
   if (f.slot !== SLOT.hand || f.isStunned(now)) {
     gio.press = -1;
     return input;
@@ -193,14 +303,23 @@ export function driveSoul(f, input) {
 }
 
 // ---------- Ra chiêu ----------
+const SIDED = { root: true, fish: true, snake: true }; // ra theo hướng joystick, trái hay phải
 function act(f, now, gio, B, root) {
   const aim = aimOf(f);
-  const dir = gio === 'root' ? sideOf(f, aim) : f.face;
+  const dir = SIDED[gio] ? sideOf(f, aim) : f.face;
   const start = now + B.windup;
   const until = start + (gio === 'heal' ? B.ms : 60);
-  f.attack = { aim: { x: dir, y: 0 }, dir, no: ++f.punchNo, arm: dir > 0 ? 'R' : 'L', start, until, end: until + B.lag, windup: B.windup, fist: null, melee: true, special: true, gio, damage: 0, knock: 0 };
+  f.attack = { aim: gio === 'fish' ? aim : { x: dir, y: 0 }, dir, no: ++f.punchNo, arm: dir > 0 ? 'R' : 'L', start, until, end: until + B.lag, windup: B.windup, fist: null, melee: true, special: true, gio, damage: 0, knock: 0 };
   f.acting = true;
-  if (root) f.rootUntil = until + B.lag;
+  if (root) f.rootUntil = gio === 'tree' ? start : until + B.lag; // cây đã hất lên thì lái được ngay
+  return undefined;
+}
+// Ô có bản giữ nút: chọn chiêu nào
+function either(f, now, tap, kind, root) {
+  const held = takeHold(f);
+  const key = held ? kind : tap;
+  if (held) f.busyUntil = f.standUntil = now + TUNE[kind].windup + 60 + TUNE[kind].lag;
+  return act(f, now, key, TUNE[key], held ? root : tap === 'root');
 }
 
 function startHand(f, now) {
@@ -274,28 +393,29 @@ function stepSoul(f, dt) {
 // ---------- Ếch ----------
 function giveLife(f) {
   const c = chestOf(f);
-  f.gio.frog = { no: ++f.gio.no, phase: 'chest', t: 0, x: c.x + f.face * 16, y: c.y, vx: 0, vy: 0, face: f.face, rest: 0, hit: 0, key: '' };
+  born(f, 'frog', { phase: 'chest', x: c.x + f.face * 16, y: c.y, vx: 0, vy: 0, face: f.face, rest: 0 });
   sfx(f.scene, 'frog_born', f.x);
   f.scene.burst(c.x + f.face * 16, c.y, 22, 0x9dff8a);
 }
 // aim: hướng cú đấm của chính Giorno làm nó nát; không có thì nó tan lại thành vật
-function killFrog(f, now, aim) {
-  const q = f.gio.frog;
-  if (!q) return;
-  f.gio.frog = null;
-  f.startCooldown(now, SLOT.frog);
+function killFrog(f, q, aim) {
+  drop(f, q);
   if (aim) {
     sfx(f.scene, 'frog_squash', q.x);
     squash(f.scene, q.x, q.y, aim.x, aim.y);
     f.scene.cameras?.main.shake(90, 0.005);
     return;
   }
-  sfx(f.scene, 'frog_die', q.x);
+  fade(f, q, 'frog_die');
+}
+// Hết giờ sống: trở lại thành vật
+function fade(f, q, sound) {
+  drop(f, q);
+  sfx(f.scene, sound, q.x);
   f.scene.burst(q.x, q.y, 18, 0x9dff8a);
   f.scene.puff(q.x, q.y + 6, 2);
 }
-function stepFrog(f, now, dt) {
-  const q = f.gio.frog;
+function stepFrog(f, q, dt) {
   const B = TUNE.frog;
   const t = f.scene.terrain;
   const k = dt / FRAME;
@@ -304,13 +424,13 @@ function stepFrog(f, now, dt) {
   if (q.phase === 'chest') {
     const c = chestOf(f);
     Object.assign(q, { x: c.x + f.face * 16, y: c.y, face: f.face });
-    if (f.hp <= 0) return killFrog(f, now);
+    if (f.hp <= 0) return killFrog(f, q);
     if (q.t < B.cling) return undefined;
     Object.assign(q, { phase: 'loose', t: 0, vx: f.face * 5, vy: -7 }); // nhảy khỏi ngực
     sfx(f.scene, 'frog_hop', q.x);
     return undefined;
   }
-  if (q.t >= B.ms) return killFrog(f, now);
+  if (q.t >= B.ms) return killFrog(f, q);
   showReach(f.scene, { c: [q.x, q.y, B.size], k: 'trap' });
   const low = 8 * FROG; // từ tâm ếch xuống tới chân
   if (q.rest > 0) {
@@ -338,7 +458,7 @@ function stepFrog(f, now, dt) {
     q.vx = -q.vx * 0.6;
     q.face = Math.sign(q.vx) || q.face;
   }
-  if (q.y > FALL_Y + 40) return killFrog(f, now); // rơi xuống vực thì chết
+  if (q.y > FALL_Y + 40) return killFrog(f, q); // rơi xuống vực thì chết
   const top = q.vy >= 0 ? t.topUnder(null, q.x, from + low - 4, q.vy) : Infinity;
   if (q.y + low >= top) {
     Object.assign(q, { y: top - low, vx: 0, vy: 0, rest: 260 + 620 * Math.random() });
@@ -359,26 +479,27 @@ function soil(f, x, y, plat) {
   const h = t.h(x);
   return h > FALL_Y || Math.abs(h - y) > 26 ? null : h;
 }
-function sprout(f, now) {
+// Bục f đang đứng, -1: đứng trên mặt đất
+function platOf(f) {
   const { terrain: t } = f.scene;
-  const { dir } = f.attack;
   const p = t.platUnder(f, f.x, f.floorY - 6);
-  const plat = p && Math.abs(p.y - f.floorY) < 12 ? t.plats.indexOf(p) : -1;
+  return p && Math.abs(p.y - f.floorY) < 12 ? t.plats.indexOf(p) : -1;
+}
+function sprout(f) {
+  const { dir } = f.attack;
+  const plat = platOf(f);
   const x = f.x + dir * 62;
   const y = soil(f, x, f.floorY, plat);
   f.scene.shock?.({ x, y: f.floorY - 4, from: { x: f.x, y: f.floorY - 60 } }, 0.8, 0x9dff8a);
   sfx(f.scene, 'root_grow', x);
-  if (y === null) return void f.startCooldown(now, SLOT.root); // chạm vào chỗ không có đất: không mọc được gì
-  f.gio.root = { no: ++f.gio.no, dir, pts: [{ x, y }], plat, grow: true, t: 0, left: TUNE.root.ms, sent: false, hit: 0, key: '' };
+  if (y === null) return; // chạm vào chỗ không có đất: không mọc được gì
+  born(f, 'root', { dir, pts: [{ x, y }], plat, grow: true, left: TUNE.root.ms, sent: false });
   f.scene.puff(x, y - 2, 4);
 }
-// Rễ chết: hết dội đòn, bắt đầu hồi chiêu; xác rễ (gio.husk) chỉ để nhìn, héo úa dần. x: chỗ bị đấm, héo lan từ đó ra; không có thì héo từ ngọn về gốc
-export function killRoot(f, now, x) {
-  const r = f.gio?.root;
-  if (!r) return;
-  f.gio.root = null;
-  f.gio.husk = { ...r, grow: false, hit: 0, dry: 0, x: x ?? tipOfRoot(r).x };
-  f.startCooldown(now, SLOT.root);
+// Rễ chết: hết dội đòn; xác rễ (gio.husks) chỉ để nhìn, héo úa dần. x: chỗ bị đấm, héo lan từ đó ra; không có thì héo từ ngọn về gốc
+function killRoot(f, r, x) {
+  drop(f, r);
+  f.gio.husks.push({ ...r, grow: false, hit: 0, dry: 0, x: x ?? tipOfRoot(r).x });
 }
 const tipOfRoot = (r) => r.pts[r.pts.length - 1];
 function ridePlat(scene, r) {
@@ -390,20 +511,20 @@ function ridePlat(scene, r) {
   }
   return base.active;
 }
-function stepHusk(f, dt) {
-  const r = f.gio.husk;
-  r.t += dt;
-  r.dry += dt;
-  if (!ridePlat(f.scene, r) || r.dry >= WITHER) f.gio.husk = null;
+function stepHusks(f, dt) {
+  f.gio.husks = f.gio.husks.filter((r) => {
+    r.t += dt;
+    r.dry += dt;
+    return ridePlat(f.scene, r) && r.dry < WITHER;
+  });
 }
-function stepRoot(f, now, dt) {
+function stepRoot(f, r, now, dt) {
   const { scene } = f;
   const B = TUNE.root;
-  const r = f.gio.root;
   r.t += dt;
   r.hit = Math.max(0, r.hit - dt);
   r.left -= dt;
-  if (!ridePlat(scene, r) || r.left <= 0) return killRoot(f, now);
+  if (!ridePlat(scene, r) || r.left <= 0) return killRoot(f, r);
   const [r0, r1] = [r.pts[0], tipOfRoot(r)];
   showReach(scene, { box: [Math.min(r0.x, r1.x), Math.min(r0.y, r1.y) - 34, Math.max(r0.x, r1.x), Math.max(r0.y, r1.y)], k: 'trap' });
   if (!r.grow) return rootHit(scene, f, r, now); // khúc ngọn còn đang trồi lên
@@ -450,10 +571,265 @@ function rootHit(scene, f, r, now) {
   return undefined;
 }
 // Cột Super Fly chặn rễ lại (stages/towerecho.js). Trả về đầu rễ đang lao tới
-export const rootTip = (f) => (f.gio?.root?.grow ? { ...tipOfRoot(f.gio.root), dir: f.gio.root.dir, no: f.gio.root.no } : null);
-export const stopRoot = (f) => {
-  if (f.gio?.root) f.gio.root.grow = false;
+const growing = (f) => f.gio?.life.find((q) => q.kind === 'root' && q.grow);
+export const rootTip = (f) => {
+  const r = growing(f);
+  return r ? { ...tipOfRoot(r), dir: r.dir, no: r.no } : null;
 };
+export const stopRoot = (f) => {
+  const r = growing(f);
+  if (r) r.grow = false;
+};
+
+// ---------- Cá piranha ----------
+const SNAP = 0.18; // cá giãy: mỗi khung hình mất bấy nhiêu phần tốc độ ngang lúc chạm đất
+const handAt = (f) => f.pose()[f.face > 0 ? 'handR' : 'handL'];
+function throwFish(f) {
+  const { aim, dir } = f.attack;
+  const B = TUNE.fish;
+  const sh = f.shoulder();
+  sfx(f.scene, 'fish_throw', f.x);
+  // alive: vật sống, đánh vào thì bị dội đòn, không ai đánh bật hay ghim được
+  f.scene.spawnProjectile({ kind: 'piranha', alive: true, owner: f, maker: f, x: sh.x + aim.x * 34, y: sh.y + aim.y * 34, vx: aim.x * B.speed, vy: aim.y * B.speed, r: B.size, damage: B.damage, knock: 8, special: true, light: true, dir, flown: 0, key: '' });
+}
+// Đang bay mà trượt, bị chặn hay bị đánh: rơi xuống giãy. back: nảy ngược lại
+function dropFish(scene, p, back = 0.18) {
+  p.dead = true;
+  if (scene.stop) scene.projectiles = scene.projectiles.filter((q) => q !== p); // đang dừng thời gian thì updateProjectiles không chạy để dọn
+  born(p.maker, 'fish', { phase: 'loose', x: p.x, y: p.y, vx: -p.vx * back, vy: -5, face: Math.sign(p.vx) || 1, rest: 0, turn: 0 });
+}
+// GameScene.updateProjectiles gọi mỗi khung thay cho đường bay thường. false: không phải cá đang sống
+export function stepFish(scene, p, now) {
+  if (!p.alive) return false;
+  const g = p.maker; // Space Pull của Okuyasu đổi chủ vật bay, cá thì vẫn là của Giorno
+  const t = scene.terrain;
+  p.x += p.vx;
+  p.y += p.vy;
+  p.flown += Math.hypot(p.vx, p.vy);
+  const wall = t.solidHit(p.fromX, p.fromY, p.x, p.y);
+  const land = p.y > t.h(p.x) - p.r;
+  if (wall || land || p.x < 20 || p.x > scene.worldW - 20 || p.y < scene.stage.skyY || p.flown > TUNE.fish.far || wallCatch(scene, p) || lifeCatch(scene, p, now)) {
+    if (land || wall) Object.assign(p, { x: p.fromX, y: Math.min(p.fromY, t.h(p.fromX) - p.r) });
+    p.x = clamp(p.x, 24, scene.worldW - 24);
+    if (!p.dead) dropFish(scene, p);
+    return true;
+  }
+  showReach(scene, { seg: [p.fromX, p.fromY, p.x, p.y, p.r], k: 'hit' });
+  if (scene.over) return true;
+  const near = targets(g).filter((o) => o.hp > 0).sort((a, b) => Math.abs(a.x - p.fromX) - Math.abs(b.x - p.fromX));
+  for (const o of near) {
+    const touched = o.standTouch(p.x, p.y, p.r, now, p.fromX, p.fromY);
+    if (!touched && !o.bodyTouch(p.x, p.y, p.r, p.fromX, p.fromY)) continue;
+    if (touched) scene.hitStand(o, touched, now);
+    if (latch(g, o, p, now)) p.dead = true;
+    else dropFish(scene, p);
+    break;
+  }
+  return true;
+}
+// gnaw: chỉ mất máu, không khựng, không cắt chiêu (Fighter.takeHit). inside: con vật đã bám trên người, không gì chặn hay dội lại được nữa
+const gnaw = (f, o, damage, now, aim, inside) => f.scene.applyHit(f, o, { ...(inside && { noEcho: true, fated: true }), damage, knock: 4, special: true, light: true, gnaw: true, shot: true, dir: Math.sign(aim?.x || o.x - f.x) || 1, aim }, now);
+// Cá bám vào o. false: bị chặn (Dead Stop, Zero Gravity, ếch bám ngực...)
+function latch(f, o, p, now) {
+  const B = TUNE.fish;
+  if (stopping(o, f, now)) return false;
+  const v = Math.hypot(p.vx, p.vy) || 1;
+  const res = gnaw(f, o, B.damage / B.bites, now, { x: p.vx / v, y: p.vy / v });
+  if (res.iframe || res.redirected) return false;
+  sfx(f.scene, 'fish_bite', o.x);
+  // Bám ở mặt ngoài thân, phía nó bay tới
+  const T = o.torso.position;
+  const side = Math.sign(p.x - p.vx * 2 - T.x) || 1;
+  born(f, 'fish', { phase: 'bite', x: p.x, y: p.y, who: o.seat, u: side * 15, v: clamp(p.y - T.y, -26, 34), face: -side, done: 1 });
+  return true;
+}
+function stepBite(f, q, now, dt) {
+  const B = TUNE.fish;
+  const o = who(f.scene, q.who);
+  q.t += dt;
+  q.hit = Math.max(0, q.hit - dt);
+  if (!o) return drop(f, q);
+  const T = o.torso.position;
+  const [c, s] = [Math.cos(o.torso.angle), Math.sin(o.torso.angle)];
+  q.x = T.x + q.u * c - q.v * s;
+  q.y = T.y + q.u * s + q.v * c;
+  if (o.hp <= 0 || f.scene.over) return void Object.assign(q, { phase: 'loose', t: 0, vx: 0, vy: -3, rest: 0, turn: 0 });
+  const due = Math.min(B.bites, 1 + Math.floor((q.t / B.ms) * B.bites));
+  while (q.done < due && o.hp > 0) {
+    q.done += 1;
+    gnaw(f, o, B.damage / B.bites, now, null, true);
+    sfx(f.scene, 'fish_gnaw', o.x);
+  }
+  return q.t >= B.ms ? fade(f, q, 'fish_die') : undefined;
+}
+// Giãy dưới đất: nảy từng cái nhỏ, ai chạm vào thì bị cắn
+function stepFlop(f, q, now, dt) {
+  const { scene } = f;
+  const B = TUNE.fish;
+  const t = scene.terrain;
+  const k = dt / FRAME;
+  q.t += dt;
+  q.hit = Math.max(0, q.hit - dt);
+  if (q.t >= B.flop || q.y > FALL_Y + 40) return fade(f, q, 'fish_die');
+  showReach(scene, { c: [q.x, q.y, B.size], k: 'trap' });
+  const low = 13; // từ tâm cá xuống bụng
+  const from = q.y;
+  q.vy = Math.min(18, q.vy + 0.7 * k);
+  q.x = clamp(q.x + q.vx * k, 24, scene.worldW - 24);
+  if (t.h(q.x) < from - 34) {
+    q.x -= q.vx * k; // gặp vách: bật lại
+    q.vx = -q.vx * 0.5;
+  }
+  q.y += q.vy * k;
+  const top = q.vy >= 0 ? t.topUnder(null, q.x, from + low - 4, q.vy) : Infinity;
+  if (q.y + low >= top) {
+    q.y = top - low;
+    q.vx *= 1 - SNAP;
+    q.vy = -B.hop * (0.65 + 0.35 * Math.random());
+    q.turn = (Math.random() - 0.5) * 1.6;
+    sfx(scene, 'fish_flop', q.x);
+  }
+  if (scene.over) return undefined;
+  const o = targets(f).find((p) => p.hp > 0 && p.bodyTouch(q.x, q.y, B.size));
+  if (o && latch(f, o, q, now)) drop(f, q);
+  return undefined;
+}
+
+// ---------- Cây ----------
+const RISING = 420; // cây mọc hết trong bấy lâu
+const SINK = 520; // hết giờ thì rút xuống đất trong bấy lâu, lúc này không chặn gì nữa
+const growOf = (q) => (q.left > 0 ? out3(clamp(q.t / RISING, 0, 1)) : clamp(1 + q.left / SINK, 0, 1));
+function plant(f) {
+  const { scene } = f;
+  const [x, y] = [f.x, f.floorY];
+  born(f, 'tree', { x, y, plat: platOf(f), left: TUNE.tree.ms, got: [] });
+  f.launch(0, -TUNE.tree.lift);
+  f.jumpAt = scene.now;
+  sfx(scene, 'tree_grow', x);
+  scene.shock?.({ x, y: y - 4, from: { x, y: y - 60 } }, 1.3, 0x9dff8a);
+  scene.puff(x, y - 2, 7);
+  scene.shards(x, y - 8, 0, -1);
+  scene.cameras?.main.shake(160, 0.008);
+}
+function stepTree(f, q, now, dt) {
+  const { scene } = f;
+  const B = TUNE.tree;
+  q.t += dt;
+  q.left -= dt;
+  q.hit = Math.max(0, q.hit - dt);
+  const base = scene.terrain.plats[q.plat];
+  if (base) {
+    q.x += base.dx;
+    q.y += base.dy;
+    if (!base.active) q.left = Math.min(q.left, 0); // bục mất thì cây cũng rút đi
+  }
+  if (q.left <= 0) {
+    if (q.key !== 'gone') {
+      q.key = 'gone';
+      sfx(scene, 'tree_die', q.x);
+      scene.puff(q.x, q.y - 2, 4);
+    }
+    return q.left < -SINK ? drop(f, q) : undefined;
+  }
+  if (q.t > 200 || scene.over) return undefined;
+  // Lúc trồi lên: hất văng người đứng sát
+  const top = q.y - Math.max(20, 150 * growOf(q));
+  showReach(scene, { seg: [q.x, q.y - 8, q.x, top, B.near], k: 'hit' });
+  for (const o of targets(f)) {
+    if (o.hp <= 0 || q.got.includes(o.seat) || !o.bodyTouch(q.x, top, B.near, q.x, q.y - 8)) continue;
+    q.got.push(o.seat);
+    const dir = Math.sign(o.x - q.x) || f.face;
+    sfx(scene, 'tree_hit', q.x);
+    scene.burst(o.x, o.torso.position.y, 26, 0xb98a5c);
+    scene.applyHit(f, o, { damage: B.damage, knock: B.knock, special: true, dir, aim: unit(dir * 0.62, -0.78) }, now);
+  }
+  return undefined;
+}
+
+// ---------- Rắn ----------
+const BRICK = 74; // viên gạch, rồi con rắn, hiện ra trước mặt Gold Experience: cách Giorno bấy nhiêu cộng 50
+function hatch(f) {
+  const { dir } = f.attack;
+  const { scene } = f;
+  const x = clamp(f.x + dir * (BRICK + 50), 24, scene.worldW - 24);
+  const ahead = scene.terrain.h(x) < f.floorY - 34 || wallAhead(scene, f, dir, BRICK + 60); // vách, tường ngay trước mặt: đặt sát người
+  sfx(scene, 'snake_born', x);
+  born(f, 'snake', { x: ahead ? f.x + dir * 20 : x, y: f.isGrounded() ? f.floorY : f.torso.position.y + 60, vx: 0, vy: 0, air: true, face: dir, left: TUNE.snake.ms, wait: 0, act: 'born', b: 0, tall: false, sent: false });
+}
+function stepSnake(f, q, now, dt) {
+  const { scene } = f;
+  const B = TUNE.snake;
+  const t = scene.terrain;
+  const k = dt / FRAME;
+  q.t += dt;
+  q.b += dt;
+  q.left -= dt;
+  q.wait = Math.max(0, q.wait - dt);
+  q.hit = Math.max(0, q.hit - dt);
+  if (q.left <= 0 || q.y > FALL_Y + 40) return fade(f, q, 'snake_die');
+  if (q.air) {
+    const from = q.y;
+    q.vy = Math.min(18, q.vy + 0.7 * k);
+    q.y += q.vy * k;
+    const top = t.topUnder(null, q.x, from - 4, q.vy);
+    if (q.y >= top) Object.assign(q, { y: top, vy: 0, air: false });
+    return undefined;
+  }
+  // Đứng trên bục thì đi theo bục; hết chỗ đứng thì rơi
+  const p = t.platUnder(null, q.x, q.y - 6);
+  if (p && Math.abs(p.y - q.y) < 14) {
+    q.x += p.dx;
+    q.y = p.y;
+  } else {
+    const g = t.solidTop(q.x, q.y - 4);
+    if (g - q.y > 14) {
+      Object.assign(q, { air: true, vy: 0 });
+      return undefined;
+    }
+    q.y = g;
+  }
+  if (q.act === 'born') {
+    if (q.b >= B.born) Object.assign(q, { act: 'crawl', b: 0 });
+    return undefined;
+  }
+  if (q.act === 'bite') return stepFang(f, q, now);
+  // Bò tới đối thủ gần nhất
+  const o = others(f).filter((e) => isFoe(f, e) && e.hp > 0).sort((a, b) => Math.abs(a.x - q.x) - Math.abs(b.x - q.x))[0];
+  if (!o || scene.over) return undefined;
+  const dx = o.x - q.x;
+  if (Math.abs(dx) > 6) q.face = Math.sign(dx);
+  if (q.wait <= 0 && Math.abs(dx) < B.reach + 24 && o.bodyTouch(q.x + q.face * B.reach, q.y - 14, 20, q.x + q.face * 20, q.y - B.high)) {
+    Object.assign(q, { act: 'bite', b: 0, sent: false, tall: !o.isGrounded() });
+    sfx(scene, 'snake_hiss', q.x);
+    return undefined;
+  }
+  if (Math.abs(dx) < B.reach * 0.7) return undefined;
+  const nx = q.x + q.face * B.speed * k;
+  if (nx < 24 || nx > scene.worldW - 24 || wallAhead(scene, { x: q.x, torso: { position: { y: q.y - 60 } } }, q.face, 34)) return undefined;
+  const next = t.topUnder(null, nx, q.y - 12);
+  if (next > FALL_Y || next < q.y - 26 || (next > q.y + 26 && o.floorY < q.y + 26)) return undefined; // vực, vách: dừng lại. Mép bục thì chỉ bò xuống khi đối thủ ở dưới
+  q.x = nx;
+  return undefined;
+}
+// Lấy đà, cắn, thu mình. Cắn chân người đứng, hay chồm lên cắn người nhảy thấp
+function stepFang(f, q, now) {
+  const { scene } = f;
+  const B = TUNE.snake;
+  if (q.b >= B.rise + B.snap + B.back) return void Object.assign(q, { act: 'crawl', b: 0, wait: q.sent ? B.again : B.miss });
+  if (q.sent || q.b < B.rise || q.b >= B.rise + B.snap || scene.over) return undefined;
+  const [hx, hy] = q.tall ? [q.x + q.face * 26, q.y - B.high] : [q.x + q.face * B.reach, q.y - 16];
+  const from = [q.x + q.face * 14, q.y - 14];
+  showReach(scene, { seg: [...from, hx, hy, 11], k: 'hit' });
+  const o = targets(f).find((e) => e.hp > 0 && isFoe(f, e) && e.bodyTouch(hx, hy, 11, ...from));
+  if (!o) return undefined;
+  q.sent = true;
+  if (stopping(o, f, now)) return undefined;
+  const res = gnaw(f, o, B.damage, now, { x: q.face, y: 0 });
+  if (res.iframe || res.redirected) return undefined;
+  sfx(scene, 'snake_bite', q.x);
+  scene.burst(hx, hy, 12, 0xff6b5e);
+  return undefined;
+}
 
 // ---------- Dội đòn ----------
 // Người đánh (hay bắn) trúng sinh vật của g thì chịu đúng đòn đó, ngược hướng. at: chỗ sinh vật bị đánh
@@ -461,19 +837,17 @@ function payBack(scene, by, g, atk, at, now) {
   if (scene.over || by.hp <= 0) return;
   const u = atk.aim || { x: atk.dir ?? by.face, y: 0 };
   const back = { damage: atk.damage, knock: atk.knock || 0, special: atk.special ?? true, light: atk.light, chain: atk.chain, flurry: atk.flurry, dir: -(atk.dir ?? (Math.sign(u.x) || by.face)), aim: { x: -u.x, y: -u.y }, noEcho: true, erase: atk.erase, counter: by.seat };
+  // Không vẽ chùm sáng, không hiện chữ (người dùng chốt 2026-12-29): chỉ có đòn dội lại.
+  // Đang dừng thời gian: đòn dội dồn lại trong im lặng, hết dừng mới nổ đủ sát thương, chứ không thì trông như bị dội ngay
+  if (scene.stop) return void stashHit(scene, g, by, { ...back, hush: true });
   sfx(scene, 'reflect', at.x);
-  scene.burst(at.x, at.y, atk.light ? 16 : 34, 0x9dff8a);
-  scene.burst(by.x, by.torso.position.y - 14, atk.light ? 14 : 30, GOLD);
-  if (!atk.light) scene.popText(by, 'REFLECTED!', '#b8ff9a');
-  // Đang dừng thời gian: đòn dội dồn lại, hết dừng mới trúng
-  if (scene.stop && !by.halted) stashHit(scene, g, by, back);
-  else scene.applyHit(g, by, back, now);
+  scene.applyHit(g, by, back, now);
 }
 
 // GameScene.applyHit hỏi trước khi trừ máu: ếch đang bám ngực thì đòn từ phía trước bị dội lại. Vụ nổ, quăng, đòn dội (noEcho) thì không
 export function frogGuard(scene, by, g, atk, now) {
-  const q = g.gio?.frog;
-  if (q?.phase !== 'chest' || atk.noEcho || by === g) return false;
+  const q = chestFrog(g);
+  if (!q || atk.noEcho || by === g) return false;
   const u = atk.aim || { x: atk.dir ?? by.face, y: 0 };
   if (-u.x * g.face < 0.25) return false; // đánh từ sau lưng, từ trên xuống: trúng Giorno
   q.hit = 160;
@@ -506,44 +880,65 @@ export function strikeLife(scene, f, now) {
   for (const g of scene.fighters) {
     if (!g.gio) continue; // đồng đội đánh trúng ếch, rễ cũng bị dội (người dùng chốt 2026-12-28)
     const key = `${scene.fighters.indexOf(f)}:${atk.no}:${w.beat}`;
-    for (const q of [g.gio.frog, g.gio.root]) {
-      if (!q || q.key === key) continue;
+    let paid = null; // một cú quét qua mấy con cũng chỉ bị dội một lần
+    for (const q of struck(g, f)) {
+      if (q.key === key) continue;
       const at = touchLife(q, w);
       if (!at) continue;
-      q.key = key;
       if (g === f) {
-        // Đòn của chính Gold Experience không bị dội: ếch chết, rễ héo
-        if (q === g.gio.root) killRoot(g, now, at.x);
-        else if (q.phase === 'loose') killFrog(g, now, atk.aim || { x: f.face, y: 0 });
+        // Đòn của chính Gold Experience không bị dội: ếch chết, rễ héo. Cá, cây, rắn thì đòn xuyên qua
+        if (q.kind === 'root') killRoot(g, q, at.x);
+        else if (q.kind === 'frog') killFrog(g, q, atk.aim || { x: f.face, y: 0 });
         continue;
       }
+      q.key = key;
       q.hit = 160;
-      const last = !atk.flurry || w.beat === atk.hits - 1;
-      payBack(scene, f, g, last ? { ...atk, aim: atk.aim || { x: f.face, y: 0 }, flurry: false, light: atk.light, dir: atk.dir ?? f.face } : { damage: atk.damage, knock: 0, light: true, chain: true, flurry: true, dir: atk.dir, aim: atk.aim }, at, now);
-      if (f.attack !== atk || scene.over) return true;
+      if (q.alive) dropFish(scene, q); // đang bay thì rơi xuống
+      paid ||= at;
     }
+    if (!paid) continue;
+    const last = !atk.flurry || w.beat === atk.hits - 1;
+    payBack(scene, f, g, last ? { ...atk, aim: atk.aim || { x: f.face, y: 0 }, flurry: false, light: atk.light, dir: atk.dir ?? f.face } : { damage: atk.damage, knock: 0, light: true, chain: true, flurry: true, dir: atk.dir, aim: atk.aim }, paid, now);
+    if (f.attack !== atk || scene.over) return true;
   }
   return false;
 }
-// Đoạn đòn w có chạm ếch đang ở dưới đất hay rễ không: chỗ chạm, hoặc null. Ếch đang bám ngực thì frogGuard lo
+// Đoạn đòn w có chạm sinh vật q không: chỗ chạm, hoặc null. Ếch đang bám ngực thì frogGuard lo
 function touchLife(q, w) {
-  if (q.phase) return q.phase === 'loose' && gapTo(q, w.a, w.b) < w.r + TUNE.frog.size ? { x: q.x, y: q.y } : null;
-  for (const p of q.pts || []) if (gapTo({ x: p.x, y: p.y - 17 }, w.a, w.b) < w.r + 15) return { x: p.x, y: p.y - 12 };
-  return null;
+  const near = (x0, y0, x1, y1, r) => segGap(x0, y0, x1, y1, w.a, w.b) < w.r + r;
+  if (q.kind === 'root') {
+    for (const p of q.pts) if (gapTo({ x: p.x, y: p.y - 17 }, w.a, w.b) < w.r + 15) return { x: p.x, y: p.y - 12 };
+    return null;
+  }
+  if (q.kind === 'tree') {
+    if (q.left <= 0) return null;
+    const k = growOf(q);
+    for (const [x0, y0, x1, y1, r] of TREE_WOOD) if (y1 <= TREE_TOP * k && near(q.x + x0, q.y - y0, q.x + x1, q.y - y1, r)) return { x: q.x + x1, y: q.y - y1 };
+    return null;
+  }
+  if (q.kind === 'snake') return near(q.x - q.face * 124, q.y - 9, q.x + q.face * 34, q.y - 11, 10) ? { x: q.x, y: q.y - 10 } : null;
+  if (q.kind === 'frog') return q.phase === 'loose' && gapTo(q, w.a, w.b) < w.r + TUNE.frog.size ? { x: q.x, y: q.y } : null;
+  return gapTo(q, w.a, w.b) < w.r + TUNE.fish.size ? { x: q.x, y: q.y } : null; // cá, cả lúc đang bay
+}
+// Khoảng cách giữa hai đoạn thẳng
+function segGap(x0, y0, x1, y1, a, b) {
+  const [p, q] = [{ x: x0, y: y0 }, { x: x1, y: y1 }];
+  const side = (u, v, o) => (v.x - u.x) * (o.y - u.y) - (v.y - u.y) * (o.x - u.x);
+  if (side(p, q, a) * side(p, q, b) < 0 && side(a, b, p) * side(a, b, q) < 0) return 0;
+  return Math.min(gapTo(p, a, b), gapTo(q, a, b), gapTo(a, p, q), gapTo(b, p, q));
 }
 
-// Vật bay trúng ếch, rễ: vỡ tại chỗ, người bắn chịu ngay dù đứng xa. GameScene.updateProjectiles gọi; trả về true nếu đã trúng
+// Vật bay trúng sinh vật: vỡ tại chỗ, người bắn chịu ngay dù đứng xa. GameScene.updateProjectiles gọi; trả về true nếu đã trúng
 export function lifeCatch(scene, p, now) {
   if (p.dead || p.harmless || p.pinned || p.falling || scene.over) return false;
   for (const g of scene.fighters) {
     if (!g.gio || p.owner === g) continue;
     const a = { x: p.fromX ?? p.x, y: p.fromY ?? p.y };
-    const { frog, root } = g.gio;
-    let q = null;
-    if (frog?.phase === 'loose' && gapTo(frog, a, p) < p.r + TUNE.frog.size) q = frog;
-    else if (root) for (const s of root.pts) if (gapTo({ x: s.x, y: s.y - 17 }, a, p) < p.r + 15) q = root;
+    const w = { a, b: p, r: p.r };
+    const q = struck(g, p.owner).find((o) => touchLife(o, w));
     if (!q) continue;
     q.hit = 160;
+    if (q.alive) dropFish(scene, q);
     const v = Math.hypot(p.vx, p.vy) || 1;
     const blow = isCalled(p) ? meteorBlow(p, g) : { damage: p.damage, knock: p.knock, special: p.special ?? true, light: p.light, chain: p.chain, dir: p.dir || Math.sign(p.vx) || 1, aim: { x: p.vx / v, y: p.vy / v } };
     scene.burst(p.x, p.y, Math.min(60, p.r + 10), 0xffffff);
@@ -553,20 +948,32 @@ export function lifeCatch(scene, p, now) {
   return false;
 }
 
-// Xe máy của Josuke tông trúng ếch đang ở dưới đất, hay rễ: Josuke chịu cú tông, xe nổ
+// Xe máy của Josuke tông trúng sinh vật đang ở dưới đất: Josuke chịu cú tông, xe nổ
 function bikeLife(f, now, o) {
   if (!riding(o) || Math.abs(o.jo.bike.v) < JOSUKE.bike.ram) return;
-  const { frog, root } = f.gio;
   const { y, v } = o.jo.bike;
   const x = o.x + o.face * 56; // bánh trước
+  const low = (p) => Math.abs(p.x - x) <= 26 + Math.abs(v) / 2 && Math.abs(p.y - y) < 40;
   let q = null;
-  if (frog?.phase === 'loose' && Math.abs(frog.x - x) <= 48 && frog.y >= y - 100 && frog.y <= y + 10) q = frog;
-  else if (root) q = root.pts.find((p) => Math.abs(p.x - x) <= 26 + Math.abs(v) / 2 && Math.abs(p.y - y) < 40);
+  for (const c of living(f)) {
+    if (c.phase === 'chest' || (c.kind === 'tree' && c.left <= 0)) continue;
+    q = c.pts ? c.pts.find(low) : c.kind === 'tree' ? low(c) && c : Math.abs(c.x - x) <= 48 && c.y >= y - 100 && c.y <= y + 10 && c;
+    if (!q) continue;
+    c.hit = 160;
+    break;
+  }
   if (!q) return;
-  (q === frog ? frog : root).hit = 160;
   payBack(f.scene, o, f, { damage: JOSUKE.bike.damage, knock: JOSUKE.bike.knock, special: true, dir: o.face, aim: unit(o.face, 0.3) }, { x: q.x, y: q.y - 12 }, now);
 }
 
+const MAKE = { root: sprout, frog: giveLife, fish: throwFish, tree: plant, snake: hatch };
+const STEPS = {
+  frog: (f, q, now, dt) => stepFrog(f, q, dt),
+  root: stepRoot,
+  tree: stepTree,
+  snake: stepSnake,
+  fish: (f, q, now, dt) => (q.phase === 'bite' ? stepBite : stepFlop)(f, q, now, dt),
+};
 // ---------- Mỗi khung (GameScene.update gọi, lúc thời gian không bị dừng) ----------
 export function stepGiorno(scene, now, dt, list = scene.fighters) {
   for (const f of list) {
@@ -577,8 +984,7 @@ export function stepGiorno(scene, now, dt, list = scene.fighters) {
       if (atk.gio === 'heal') stepHeal(f, now, dt);
       else if (!atk.done) {
         atk.done = true;
-        if (atk.gio === 'root') sprout(f, now);
-        else giveLife(f);
+        MAKE[atk.gio](f);
       }
     }
     if (gio.healing && !(atk?.gio === 'heal' && now < atk.until)) {
@@ -586,11 +992,11 @@ export function stepGiorno(scene, now, dt, list = scene.fighters) {
       gio.healing = false;
       if (f.hp > 0 && gio.healed >= 1) scene.popText(who(scene, gio.patient) || f, `+${Math.floor(gio.healed)} HP`, '#8aff9a');
     }
-    if (gio.frog) stepFrog(f, now, dt);
-    if (gio.husk) stepHusk(f, dt);
-    if (gio.root) stepRoot(f, now, dt);
+    for (const k in gio.wait) gio.wait[k] = Math.max(0, gio.wait[k] - dt);
+    for (const q of [...gio.life]) STEPS[q.kind](f, q, now, dt);
+    if (gio.husks.length) stepHusks(f, dt);
     if (gio.soul) stepSoul(f, dt);
-    if ((gio.frog || gio.root) && !scene.over) for (const o of others(f)) bikeLife(f, now, o);
+    if (gio.life.length && !scene.over) for (const o of others(f)) bikeLife(f, now, o);
   }
 }
 // Đồng đội q đứng gần f và đứng yên: không đi, không nhảy, không ra đòn, không bị đánh
@@ -634,11 +1040,43 @@ export function calmGiorno(f) {
 }
 // ---------- Dáng ----------
 export const giornoOut = (f, now) => !!f.attack?.gio && now < f.attack.end;
+// Dáng người dùng đã duyệt trên trang phác thảo. t: thân ngả tới trước, hd: đầu ngả thêm, a: tay, l: chân, [đốt trên, đốt dưới], độ: 0 chỉ xuống, 90 ra trước, 180 lên trời; F là phía gần người xem.
+// at: hông Gold Experience đứng cách Giorno bấy nhiêu về phía trước
+const GOLD_POSE = {
+  fish: { at: -92, t: 10, hd: 4, aF: [30, 60], aB: [96, 128], lF: [-10, -6], lB: [14, 4] }, // đứng sau lưng, chạm vào cài áo trong tay Giorno
+  tree: { at: -96, t: 50, hd: -14, aF: [16, 4], aB: [26, 14], lF: [20, -70], lB: [58, -30] }, // hai tay cùng nện xuống dưới chân Giorno
+  snake: { at: BRICK, t: 40, hd: -8, aF: [34, 24], aB: [-34, 20], lF: [-6, -84], lB: [82, -4] }, // quỳ một gối, úp viên gạch xuống đất
+};
+function goldPose(f, pose, atk, side, k) {
+  const P = GOLD_POSE[atk.gio];
+  const go = (o, deg, l) => ({ x: o.x + side * Math.sin((deg * Math.PI) / 180) * l, y: o.y + Math.cos((deg * Math.PI) / 180) * l });
+  const legs = { F: go(go({ x: 0, y: 0 }, P.lF[0], 36), P.lF[1], 36), B: go(go({ x: 0, y: 0 }, P.lB[0], 36), P.lB[1], 36) };
+  const hip = { x: f.x + side * P.at, y: f.floorY - 9 - Math.max(legs.F.y, legs.B.y) };
+  if (!f.isGrounded()) hip.y = Math.min(hip.y, f.torso.position.y + 40); // đang trên không: lơ lửng cạnh Giorno
+  const jolt = atk.gio === 'tree' && f.scene.now >= atk.start && f.scene.now < atk.until + 80 ? Math.sin(f.scene.now * 0.9) * 1.6 : 0;
+  hip.x += jolt;
+  const neck = go(hip, 180 - P.t, 56);
+  const sh = go(hip, 180 - P.t, 48);
+  const to = { hip, neck, head: go(neck, 180 - P.t - P.hd, 23) };
+  for (const [n, s] of [['F', side > 0 ? 'R' : 'L'], ['B', side > 0 ? 'L' : 'R']]) {
+    const o = { x: sh.x + side * (n === 'F' ? -8 : 8), y: sh.y };
+    to['elbow' + s] = go(o, P['a' + n][0], 29);
+    to['hand' + s] = go(to['elbow' + s], P['a' + n][1], 28);
+    const h = { x: hip.x + side * (n === 'F' ? -4 : 4), y: hip.y };
+    to['knee' + s] = go(h, P['l' + n][0], 36);
+    to['foot' + s] = go(to['knee' + s], P['l' + n][1], 36);
+  }
+  for (const key in to) pose[key] = mix(pose[key], to[key], k);
+}
 // Gold Experience lúc ra chiêu riêng. Trả về true nếu đang làm (cú đấm tách hồn dùng dáng ORA!)
 export function poseGiorno(f, pose, x, y, side, now, elbowAt) {
   const atk = f.attack;
   if (!giornoOut(f, now)) return false;
   const k = out3(clamp(1 + (now - atk.start) / Math.max(1, atk.windup), 0, 1)) * (1 - seg(now, atk.until, atk.end));
+  if (GOLD_POSE[atk.gio]) {
+    goldPose(f, pose, atk, side, k);
+    return true;
+  }
   const turn = atk.gio === 'root' ? side : -side; // chạm vào ngực Giorno thì quay mặt lại phía anh ta
   const near = turn > 0 ? 'R' : 'L';
   const far = near === 'R' ? 'L' : 'R';
@@ -675,12 +1113,29 @@ export function poseGiorno(f, pose, x, y, side, now, elbowAt) {
 // Giorno: cúi chìa tay về phía đất lúc gọi rễ, đứng yên đặt tay lên ngực lúc chữa lành
 export function giornoStance(f, now, moving) {
   if (!giornoOut(f, now) || moving) return null;
+  const thrown = now >= f.attack.start;
+  if (f.attack.gio === 'fish') return thrown ? { lean: 0.35, low: 12, legs: [-0.73, -0.03, 0.6, 0.84], k: 0.3 } : { lean: -0.17, low: 5, legs: [-0.52, -0.07, 0.35, 0.52], k: 0.22 };
+  if (f.attack.gio === 'tree') return thrown ? null : { lean: 0.28, low: 28, legs: [-1.22, 0.63, -0.94, 0.9], k: 0.28 };
+  if (f.attack.gio === 'snake') return { lean: -0.07, low: 4, legs: [-0.24, -0.07, 0.17, 0.1], k: 0.2 };
   return f.attack.gio === 'root' ? { lean: 0.3, low: 16, legs: [-0.6, 0.05, 0.42, 0.66], k: 0.26 } : { lean: f.attack.gio === 'heal' ? 0.1 : -0.04, low: 6, legs: [-0.3, -0.02, 0.26, 0.36], k: 0.2 };
 }
+// Vừa bị cây hất lên: co gối, hai tay chìa ra sau (Fighter hỏi cả lúc đang trên không)
+export const giornoLeap = (f, now) => (f.attack?.gio === 'tree' && now >= f.attack.start && now < f.attack.end ? { lean: 0.24, low: 0, legs: [-1.46, 0.24, -0.8, 0.52], k: 0.24 } : null);
+// Tay Giorno lúc lấy đà, lúc ra đòn: [tay gần, tay xa], tính từ vai, x về phía trước
+const HANDS = {
+  fish: [[[-18, -53], [48, 29]], [[57, -4], [-26, 48]]],
+  tree: [[[-32, 45], [53, 4]], [[-32, 41], [-17, 52]]],
+  snake: [[[52, 22], [-3, 54]], [[52, 22], [-3, 54]]],
+};
 export function giornoHand(f, s, now) {
   if (!giornoOut(f, now)) return null;
   const front = s === (f.face > 0 ? 'R' : 'L');
   const sh = f.shoulder();
+  const two = HANDS[f.attack.gio];
+  if (two) {
+    const [x, y] = two[now >= f.attack.start ? 1 : 0][front ? 0 : 1];
+    return { x: sh.x + f.face * x, y: sh.y + y };
+  }
   if (f.attack.gio === 'root') return front ? { x: sh.x + f.face * 40, y: sh.y + 34 } : null;
   if (f.attack.gio === 'frog') return front ? { x: sh.x + f.face * 20, y: sh.y + 34 } : null; // chìa tay đỡ ếch
   return front ? { x: sh.x + f.face * 14, y: sh.y + 20 } : null;
@@ -689,8 +1144,75 @@ export function giornoHand(f, s, now) {
 // ---------- Hình ----------
 // Vẽ TRƯỚC người: rễ nằm trên đất
 export function drawGiornoBack(g, f, now) {
-  if (f.gio?.husk) drawRoot(g, f.gio.husk);
-  if (f.gio?.root) drawRoot(g, f.gio.root);
+  if (!f.gio) return;
+  for (const r of f.gio.husks) drawRoot(g, r);
+  for (const q of f.gio.life) {
+    if (q.kind === 'root') drawRoot(g, q);
+    if (q.kind === 'tree') drawTree(g, q);
+  }
+}
+const WHITE = (q) => (q.hit > 90 ? 0xffffff : null); // vừa dội đòn: chớp trắng
+function drawTree(g, q) {
+  const shake = q.hit > 0 ? Math.sin(q.hit * 0.9) * 3 : 0;
+  begin(g, q.x, 1, 1, WHITE(q));
+  treeAt(px({ x: q.x + shake, y: q.y }), q.t / 1000, growOf(q));
+}
+const SIZE = { fish: 1.15, snake: 1.35 }; // vẽ to bấy nhiêu lần, như trang phác thảo
+const BRICKS = [flat('#a5553a'), '#74351f'];
+function drawBrick(g, x, y, face, k) {
+  begin(g, x, face);
+  const m = px({ x, y }, 0, k);
+  nP(m, '-10,-5! 10,-5! 10,5! -10,5!', BRICKS[0]);
+  F(m, '-10,-5! 10,-5! 10,-1.6! -10,-1.6!', BRICKS[1]);
+}
+function drawSnake(g, q) {
+  const B = TUNE.snake;
+  const end = q.left < 1200 && Math.floor(q.left / 90) % 2 ? 0.6 : 1; // sắp hết giờ: chớp mờ
+  if (q.act === 'born' && !q.air && q.b < B.born) {
+    const k = q.b / B.born;
+    if (k < 0.55) return drawBrick(g, q.x, q.y - 6.5, q.face, SIZE.snake * (1 - 0.5 * k));
+    begin(g, q.x, q.face, 1, 0xfff6c0);
+    return snakeAt(px(q, 0, SIZE.snake * (0.35 + 0.65 * seg(k, 0.55, 1))), 0);
+  }
+  if (q.act === 'born') return drawBrick(g, q.x, q.y - 6.5, q.face, SIZE.snake);
+  begin(g, q.x, q.face, end, WHITE(q));
+  let [rear, bite, dx] = [0, 0, 0];
+  if (q.act === 'bite') {
+    const [up, snap] = [out3(seg(q.b, 0, B.rise)), seg(q.b, B.rise, B.rise + 50)];
+    const back = seg(q.b, B.rise + B.snap, B.rise + B.snap + B.back);
+    rear = (q.tall ? up : 0.45 * up * (1 - snap)) * (1 - back);
+    bite = (0.3 * up + 0.7 * snap) * (1 - back);
+    dx = (-7 * up + 15 * snap) * (1 - back); // rụt lại rồi lao tới
+  }
+  return snakeAt(px({ x: q.x + dx, y: q.y }, 0, SIZE.snake), q.t / 1000, rear, bite);
+}
+function drawFlop(g, q) {
+  const end = q.phase === 'loose' && TUNE.fish.flop - q.t < 1000 && Math.floor(q.t / 90) % 2 ? 0.6 : 1;
+  begin(g, q.x, q.face, end, WHITE(q));
+  const chew = q.phase === 'bite' ? 0.5 + 0.5 * Math.sin(q.t / 45) : 0.5 + 0.5 * Math.sin(q.t / 110);
+  piranhaAt(px(q, q.phase === 'bite' ? 0.15 + Math.sin(q.t / 60) * 0.08 : q.turn, SIZE.fish), q.t / 1000, chew);
+}
+// GameScene.drawProjectile hỏi: cá đang bay, hay bản sao cột Super Fly dội lại
+export function drawFish(g, p) {
+  if (p.kind !== 'piranha') return false;
+  const face = Math.sign(p.vx) || 1;
+  begin(g, p.x, face);
+  piranhaAt(px(p, Math.atan2(-p.vy, Math.abs(p.vx) || 0.01), SIZE.fish), (p.flown || p.x) / 900, 1);
+  return true;
+}
+// Cài áo trong tay Giorno lúc lấy đà ném, thành cá ở nửa sau
+function drawPinch(g, f, now) {
+  const atk = f.attack;
+  if (now >= atk.end) return;
+  const k = 1 + (now - atk.start) / atk.windup;
+  if (atk.gio === 'fish' && k < 1) {
+    const h = handAt(f);
+    const at = { x: h.x, y: h.y - 14 }; // cầm ở mép dưới, không che bàn tay
+    begin(g, at.x, f.face, 1, k > 0.5 && k < 0.62 ? 0xfff6c0 : null);
+    if (k < 0.5) ITEMS.giorno.brooch(px(at, 0, 1.2));
+    else piranhaAt(px(at, 0.2, SIZE.fish * (0.4 + 0.6 * seg(k, 0.5, 0.8))), now / 1000, 0.5 + 0.5 * Math.sin(now / 50));
+  }
+  if (atk.gio === 'snake' && k > 0.25 && k < 1) drawBrick(g, f.x + atk.dir * (BRICK + 50), f.floorY - 6.5, atk.dir, SIZE.snake);
 }
 // Ba thân rễ to cuốn quanh nhau như dây thừng: [dày bấy nhiêu, màu, mép tối, vệt sáng, thớ vỏ]
 const BRAID = [
@@ -933,8 +1455,13 @@ function knot(g, x, y, a, b, lean, color) {
 export function drawGiornoFront(g, f, now) {
   const { gio } = f;
   if (!gio) return;
-  if (gio.frog) drawFrog(g, f, gio.frog, now);
+  for (const q of gio.life) {
+    if (q.kind === 'frog') drawFrog(g, f, q, now);
+    else if (q.kind === 'snake') drawSnake(g, q);
+    else if (q.kind === 'fish') drawFlop(g, q);
+  }
   const atk = f.attack;
+  if (atk?.gio) drawPinch(g, f, now);
   if (atk?.gio === 'heal' && now >= atk.start && now < atk.until) {
     for (let i = 0; i < 12; i++) {
       const v = (now / (900 + 300 * hash(i)) + hash(i * 7)) % 1;
@@ -990,19 +1517,32 @@ const MARK = {
   rush: { power: 37.5, time: 460, reach: 176, range: 135 },
   root: { power: 20, time: 640, reach: 450, range: 430 },
   sense: { power: 28, time: 840, reach: 122 },
+  fish: { power: 25, time: 600 },
+  tree: { power: 20, time: 620 },
+  snake: { power: 30, time: 660 },
   heal: { power: 50, time: 2360 },
 };
 const { worth, longer, closeIn } = gauge(TUNE, MARK, {
   basic: (B) => B.damage,
   rush: (B) => B.damage * B.hits,
   root: (B) => B.damage,
+  fish: (B) => B.damage,
+  tree: (B) => B.damage,
+  snake: (B) => B.damage * 2, // một con cắn được khoảng hai lần
   sense: (B) => B.damage + B.ms / 100, // tách hồn một giây đáng bằng 10 máu
   heal: (B) => B.hp,
 }, { heal: (B) => B.windup + B.ms + B.lag });
 const basicAt = () => Math.max(60, 190 + longer('basic')); // vào gần bấy nhiêu thì đánh thường
-const giornoPlan = (me, foe, gap, now, scene) => weigh((can) => giornoPick(me, foe, gap, now, scene, can), {
-  worth, slots: [['rush'], ['root'], [], ['sense']], jab: { ready: me.basicReady(now) >= 1 && gap < basicAt(), key: 'basic' },
-});
+const HELD = { fish: SLOT.rush, tree: SLOT.root, snake: SLOT.frog }; // chiêu giữ nút ở ô nào
+function giornoPlan(me, foe, gap, now, scene) {
+  const plan = weigh((can) => giornoPick(me, foe, gap, now, scene, can), {
+    worth, slots: [['rush', 'fish'], ['root', 'tree'], ['snake'], ['sense']], jab: { ready: me.basicReady(now) >= 1 && gap < basicAt(), key: 'basic' },
+  });
+  me.gio.pick = plan && plan.key in HELD ? plan.key : '';
+  return plan;
+}
+// Cây (hay thân cây sắp mọc) che được đường từ foe tới me không
+const sheltered = (me, foe) => living(me).some((q) => q.kind === 'tree' && q.left > 600 && (q.x - me.x) * (foe.x - q.x) > 0);
 // Bài đánh (bình tĩnh, quan sát, gài bẫy): đối thủ áp sát thì gọi ếch lên ngực chờ họ đánh vào; họ đứng vừa tầm trên đất thì cho rễ lao tới;
 // sát người thì đấm tách hồn rồi dồn trọn Useless Rush và USELESS! vào cái xác đứng im; được yên thì đứng chữa lành.
 // Có vật của đối thủ sắp bay tới từ phía trước, hay họ đang giơ súng: kịp gọi ếch ra hứng
@@ -1024,6 +1564,8 @@ function giornoPick(me, foe, gap, now, scene, can) {
   const ready = (i) => me.specialReady(now, i) >= 1;
   const use = (i) => can(i) && ready(i);
   const { gio } = me;
+  const held = (kind) => can(HELD[kind]) && gio.wait[kind] <= 0 && canSpecial(me, HELD[kind]);
+  const go = (kind, odds, more) => ({ slot: HELD[kind], key: kind, odds, now: true, ...more });
   const dy = Math.abs(me.torso.position.y - foe.torso.position.y);
   const calm = !foe.isStunned(now);
   gio.want = '';
@@ -1035,7 +1577,8 @@ function giornoPick(me, foe, gap, now, scene, can) {
   }
   const hurt = me.hp < me.maxHp * 0.7 && me.maxHp - me.hp >= TUNE.heal.hp;
   // Ếch bám trước ngực che mọi đòn phía trước gần hai giây, vừa đủ một lần chữa
-  const guarded = gio.frog?.phase === 'chest' && TUNE.frog.cling - gio.frog.t > TUNE.heal.ms * 0.6 && gap > 110 && (foe.x - me.x) * me.face > 0;
+  const chest = chestFrog(me);
+  const guarded = !!chest && TUNE.frog.cling - chest.t > TUNE.heal.ms * 0.6 && gap > 110 && (foe.x - me.x) * me.face > 0;
   const safe = guarded || gap > 430 || (!calm && gap > 260) || (dy > 260 && gap > 200);
   if (ready(SLOT.hand) && hurt && safe && me.isGrounded() && (guarded || !(foe.attack && now < foe.attack.until))) {
     if (me.slot === SLOT.hand) gio.want = 'heal';
@@ -1053,16 +1596,25 @@ function giornoPick(me, foe, gap, now, scene, can) {
   if (use(SLOT.rush) && gap < 200 + far && (me.sharp || !use(SLOT.hand))) {
     if (me.sharp ? sureRush(me, foe, TUNE.rush) : gap < 130 + far && dy < 80) return { slot: SLOT.rush, key: 'rush', odds: me.sharp ? 0.5 : 0.08, now: me.sharp, close: !me.sharp, range: closeIn('rush') };
   }
+  // Cây: họ dính sát mà mình không còn đòn nào hồi, hay đang yếu thế thì hất ra rồi thoát lên cao; có vật sắp bay tới từ xa thì dựng lên che
+  if (held('tree') && me.isGrounded() && calm) {
+    if (gap < TUNE.tree.range && dy < 70 && (!rush || me.hp < foe.hp)) return go('tree', me.sharp ? 0.3 : 0.12);
+    if (gap > 260 && !sheltered(me, foe) && shotComing(me, foe, scene)) return go('tree', 0.2);
+  }
+  // Rắn: cứ hồi xong là thả, miễn là họ không ở sát để cắt ngang; nó tự bò tới trong lúc mình áp sát
+  if (held('snake') && me.isGrounded() && gap > 170 && gap < TUNE.snake.range && dy < 160) return go('snake', gap > 260 || !calm ? 0.2 : 0.06);
+  // Cá: ném khi họ ở xa vừa phải, đang đứng đất hay đang hở; họ mà vung tay đánh con cá thì tự chịu đòn
+  if (held('fish') && gap > 150 && gap < TUNE.fish.range && dy < 200 && !(foe.attack?.flurry && now < foe.attack.until)) return go('fish', openFor(foe, now) > 200 || !calm ? 0.35 : foe.isGrounded() ? 0.12 : 0.04);
   // Ếch: gọi đúng lúc họ sắp vào tầm đánh, hay lúc rảnh ở xa để có con nhảy sẵn quanh map
   const coming = -(foe.torso.velocity.x * Math.sign(foe.x - me.x)) > 2;
-  if (use(SLOT.frog) && !gio.frog && calm) {
+  if (use(SLOT.frog) && !chest && calm) {
     if (shotComing(me, foe, scene)) return { slot: SLOT.frog, odds: 0.35, now: true };
     if (gap < 320 && (coming || gap < 220)) return { slot: SLOT.frog, odds: 0.12, now: true };
     if (gap > 500) return { slot: SLOT.frog, odds: 0.01, now: true };
   }
-  if (use(SLOT.root) && !gio.root && me.isGrounded() && foe.isGrounded() && Math.abs(foe.floorY - me.floorY) < 30 && gap > 110 && gap < closeIn('root')) {
-    const held = openFor(foe, now);
-    if (!me.sharp || held > 250 || coming || chance(0.02)) return { slot: SLOT.root, key: 'root', odds: held > 250 ? 0.3 : 0.05, now: true };
+  if (use(SLOT.root) && me.isGrounded() && foe.isGrounded() && Math.abs(foe.floorY - me.floorY) < 30 && gap > 110 && gap < closeIn('root')) {
+    const open = openFor(foe, now);
+    if (!me.sharp || open > 250 || coming || chance(0.02)) return { slot: SLOT.root, key: 'root', odds: open > 250 ? 0.3 : 0.05, now: true };
   }
   if (use(SLOT.rush) && gap < 130 + far && dy < 80 && !me.sharp) return { slot: SLOT.rush, key: 'rush', odds: 0.05, close: true, range: closeIn('rush') };
   return null;
@@ -1093,26 +1645,33 @@ const ai = {
   advice: giornoAdvice,
   help: giornoHelp,
   nursing: (f, q, now) => f.attack?.gio === 'heal' && now < f.attack.until && Math.abs(q.x - f.x) < TUNE.heal.near && (f.gio.healing ? f.gio.patient === q.seat : q.hp < q.maxHp || q.lost.length > 0),
+  hold: (me, foe) => HELD[me.gio.pick] === me.slot && me.gio.wait[me.gio.pick] <= 0 && !(me.gio.pick === 'fish' && foe && shotComing(me, foe, me.scene)), // đang có đạn tới thì ô 1 là Useless Rush để đỡ
   healing: (me) => me.slot === SLOT.hand && me.gio.want === 'heal',
   mayBasic: (me) => !me.gio.soul || me.specialReady(me.scene.now, SLOT.rush) < 1,
   // Người khác dè chừng Giorno
   danger(f, now, o) {
     const { gio } = f;
     if (!gio || !o) return null;
-    const r = gio.root;
-    if (r?.grow && !r.sent) {
+    const r = growing(f);
+    if (r && !r.sent) {
       // Rễ đang lao tới chân: nhảy
       const far = (o.x - tipOfRoot(r).x) * r.dir;
       if (far > -20) return { key: `r${r.no}`, leap: now + ((far - 40) / TUNE.root.speed) * FRAME - 170 };
     }
-    // Ếch đang che ngay trước mặt, hay nhảy vào giữa hai người: đánh vào là tự ăn đòn
-    const q = gio.frog;
-    if (!q) return null;
-    if (o.char.basic.kind === 'toss') return null; // túm thì ếch không cản được
-    if (q.phase === 'chest') return (o.x - f.x) * f.face > 0 ? { key: `q${q.no}`, still: true } : null;
+    // Rắn vừa ngóc đầu sắp cắn, hay đã bò tới sát chân: nhảy cho cao
+    const s = gio.life.find((q) => q.kind === 'snake' && q.act !== 'born' && q.wait <= 0 && Math.abs(q.x - o.x) < TUNE.snake.reach + 70 && Math.abs(q.y - o.floorY) < 60);
+    if (s) return { key: `s${s.no}:${Math.floor(s.t / 1200)}`, leap: now };
+    if (o.char.basic.kind === 'toss') return null; // túm thì sinh vật không cản được
+    // Ếch đang che ngay trước mặt, hay có sinh vật nằm giữa hai người ngang tầm tay: đánh vào là tự ăn đòn
     const side = Math.sign(f.x - o.x) || 1;
-    const d = (q.x - o.x) * side;
-    return d > 0 && d < 170 && Math.abs(q.y - o.torso.position.y) < 70 ? { key: `f${q.no}:${Math.floor(q.t / 1500)}`, still: true } : null;
+    const chest = chestFrog(f);
+    if (chest) return (o.x - f.x) * f.face > 0 ? { key: `q${chest.no}`, still: true } : null;
+    const q = living(f).find((c) => {
+      if (c.kind === 'root' || c.kind === 'snake' || (c.kind === 'tree' && c.left <= 0)) return false; // nằm sát đất, tay không quét tới
+      const d = (c.x - o.x) * side;
+      return d > 0 && d < Math.min(170, Math.abs(f.x - o.x)) && Math.abs((c.kind === 'tree' ? c.y - 60 : c.y) - o.torso.position.y) < 70;
+    });
+    return q ? { key: `f${q.no}:${Math.floor(q.t / 1500)}`, still: true } : null;
   },
   attack: (atk) => (atk.gio === 'root' ? { slip: false, dodge: 0 } : atk.gio ? { slip: false, touch: false, dodge: 0 } : null),
 };
@@ -1146,34 +1705,38 @@ const giorno = {
   habits: { space: 1, bait: 1900, punish: 1, dodge: 1.5 }, // nết của máy base: đứng ngoài dụ đối thủ ra đòn trước rồi phạt
   specials: [
     tuned(TUNE.rush, {
-      name: 'Useless Rush',
+      name: 'Useless Rush / Piranha Toss', // bấm / giữ
+      hold: apart('fish'),
+      gate: holdGate('fish'),
       blocks: true, // loạt đấm chặn được vật bay: máy dùng để đỡ (src/comparry.js)
       get duration() {
         const B = TUNE.rush;
         return B.windup + B.ms + B.lag;
       },
-      run: (f, opp, now) => startFlurry(f, now, TUNE.rush, FISTS),
+      run: (f, opp, now) => (f.heldWant ? either(f, now, 'rush', 'fish', false) : startFlurry(f, now, TUNE.rush, FISTS)),
     }),
     tuned(TUNE.root, {
-      name: 'Root Surge',
+      name: 'Root Surge / Tree of Life', // bấm / giữ
+      hold: apart('tree'),
       get duration() {
         const B = TUNE.root;
         return B.windup + 60 + B.lag;
       },
-      gate: (f) => (f.gio.root ? false : undefined), // rễ còn thì chưa hồi
+      gate: holdGate('tree'),
       can: (f) => f.isGrounded(),
       dry: () => {},
-      run: (f, opp, now) => act(f, now, 'root', TUNE.root, true),
+      run: (f, opp, now) => either(f, now, 'root', 'tree', true),
     }),
     tuned(TUNE.frog, {
-      name: 'Life Giver',
+      name: 'Life Giver / Cold Blood', // bấm / giữ
+      hold: apart('snake'),
       aimless: true, // không nhắm theo đường thẳng: máy khỏi ngại đồng đội đứng chắn
       get duration() {
         const B = TUNE.frog;
         return B.windup + 60 + B.lag;
       },
-      gate: (f) => (f.gio.frog ? false : undefined), // mỗi lúc một con
-      run: (f, opp, now) => act(f, now, 'frog', TUNE.frog, false),
+      gate: holdGate('snake'),
+      run: (f, opp, now) => either(f, now, 'frog', 'snake', true),
     }),
     tuned(TUNE.sense, {
       name: 'Sensory Overload / Self Heal', // bấm / giữ

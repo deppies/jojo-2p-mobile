@@ -46,7 +46,7 @@ export function parry(ai, me, now, scene, out) {
   let count = 0;
   const aimed = others(me).flatMap((f) => (isFoe(f, me) && aiOf(f).muzzle?.(f, now)) || []); // súng đang giơ, sắp nổ
   for (const p of [...scene.projectiles, ...aimed]) {
-    if (p.dead || p.pinned || p.falling || p.harmless || !(isFoe(p.owner, me) || p.rain)) continue;
+    if (p.dead || p.alive || p.pinned || p.falling || p.harmless || !(isFoe(p.owner, me) || p.rain)) continue;
     const o = me.torso.position;
     if ((o.x - p.x) * p.vx + (o.y - p.y) * p.vy <= 0) continue; // đang bay ra xa
     const k = hitIn(me, p);

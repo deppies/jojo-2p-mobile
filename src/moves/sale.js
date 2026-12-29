@@ -160,7 +160,7 @@ const FISTS = { fist: 0x9dca7b, dark: 0x5f9150, cuff: 0x2b6c63, light: 0xd0ebae,
 const SHOW_MS = 420; // Loose Stones: ghim đá thì Kraft Work hiện sau lưng bấy lâu
 const PALM = 46; // Dead Stop: bàn tay chặn cách vai Kraft Work bấy nhiêu
 
-export const newKW = () => ({ traps: [], tapId: 0, k: 0, cx: 0, cy: 0, side: 1, phase: -1, shot: 0, shotFrom: 0, snapFrom: 0, snapped: false, snapId: 0, slamFrom: 0, stopFrom: 0, palmAt: 0, palmX: 1, palmY: 0, volleyTo: 0, volleyBy: -1, relReady: 0, throwFrom: 0, threw: false, aimX: 1, aimY: 0, pinFrom: 0 });
+export const newKW = () => ({ traps: [], tapId: 0, k: 0, cx: 0, cy: 0, side: 1, phase: -1, shot: 0, shotFrom: 0, snapFrom: 0, snapped: false, snapId: 0, slamFrom: 0, stopFrom: 0, palmAt: 0, palmX: 1, palmY: 0, volleyTo: 0, volleyBy: -1, relMs: 1, relReady: 0, throwFrom: 0, threw: false, aimX: 1, aimY: 0, pinFrom: 0 });
 const TIMES = ['shotFrom', 'snapFrom', 'slamFrom', 'stopFrom', 'palmAt', 'volleyTo', 'relReady', 'throwFrom', 'pinFrom']; // mốc giờ trong f.kw
 
 // ---------- Lưu và trả lại khi Mandom tua thời gian ----------
@@ -289,7 +289,8 @@ function releaseTick(f, input, now) {
   f.specialBuf = 0;
   if (now >= kw.relReady && canSpecial(f, f.slot)) {
     if (hasPinned(f)) {
-      kw.relReady = now + TUNE.release.cooldown * (f.raging ? RULES.special.rageCooldown : 1);
+      kw.relMs = Math.max(1, TUNE.release.cooldown * (f.raging ? RULES.special.rageCooldown : 1));
+      kw.relReady = now + kw.relMs;
       f.busyUntil = Math.max(f.busyUntil, now + TUNE.release.duration);
       startRelease(f, now);
     } else {
@@ -747,7 +748,7 @@ export function stepBarrage(scene, f, now) {
   const zone = flurryZone(f);
   // Vật bay lọt vào vùng đấm thì bị ghim
   for (const p of scene.projectiles) {
-    if (p.dead || p.pinned || p.star || isRubble(p) || scene.ownLoose(f, p)) continue;
+    if (p.dead || p.alive || p.pinned || p.star || isRubble(p) || scene.ownLoose(f, p)) continue;
     const at = punchedAt(f, p);
     if (!at) continue;
     Object.assign(p, at);
@@ -1656,7 +1657,7 @@ const sale = {
     tuned(TUNE.deadStop, {
       name: 'Dead Stop / Release', // bấm / giữ
       anytime: true, // Release: đang khựng, bị đánh bay, bị khoá vẫn dùng được (saleTick)
-      hold: { ms: () => TUNE.release.hold, open: (f) => f.scene.now >= f.kw.relReady, bare: true }, // open: bản giữ hồi riêng
+      hold: { ms: () => TUNE.release.hold, open: (f) => f.scene.now >= f.kw.relReady, part: (f) => 1 - (f.kw.relReady - f.scene.now) / f.kw.relMs, bare: true }, // open: bản giữ hồi riêng
       gate: (f) => (f.heldWant ? false : undefined), // giữ nút thì để saleTick tung Release, không đụng tới hồi của Dead Stop
       get duration() {
         const D = TUNE.deadStop;

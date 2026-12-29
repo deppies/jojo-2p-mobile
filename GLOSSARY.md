@@ -34,7 +34,7 @@ _Tránh dùng_: đội, team
 _Tránh dùng_: co-op
 
 **Đồng đội**:
-Nhân vật còn lại trong cùng **Phe**. Trúng đòn của nhau thì chịu đủ mọi tác dụng của đòn, chỉ không mất máu. Đòn do map dội lại hay **Chuyển đòn**, và đòn bị ếch, rễ của Giorno dội lại, thì vẫn mất máu.
+Nhân vật còn lại trong cùng **Phe**. Trúng đòn của nhau thì chịu đủ mọi tác dụng của đòn, chỉ không mất máu. Đòn do map dội lại hay **Chuyển đòn**, và đòn bị **Sinh vật** dội lại, thì vẫn mất máu.
 
 **Gục**:
 Hết máu và nằm lại trên map tới hết **Trận**, đòn đi xuyên qua. Chỉ sống lại khi được **Tua** về lúc còn máu. Cả **Phe** gục thì thua.

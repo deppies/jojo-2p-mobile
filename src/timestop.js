@@ -142,6 +142,7 @@ function release(f) {
 export function stashHit(scene, attacker, target, atk) {
   const { damage, knock = 0, light, dir, aim, blood, sound, erase } = atk;
   target.stash.push({ by: attacker, damage, knock, light: !!light, dir: dir ?? attacker.face, aim, blood: !!blood, sound, erase: !!erase, soft: softHit(attacker, target, atk), mend: mends(attacker, target, atk) ? damage * scene.powerOf(attacker) : 0 }); // erase: Erase của Okuyasu, mất tay chân
+  if (atk.hush) return { damage: 0, stored: true }; // đòn dội của Giorno: chưa lộ gì cho tới lúc nổ
   if (!light) {
     scene.cameras.main.shake(90, 0.006);
     scene.hitstop(70);

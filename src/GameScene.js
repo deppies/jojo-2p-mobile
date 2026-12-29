@@ -24,7 +24,7 @@ import { drawCylinder } from './moves/ringo.js';
 import { inhaleGuard, oraImpact, stepFinger, stepInhale, stepJudge } from './moves/jotaro.js';
 import { drawKnifeTrail, stepBlink, stepHung, stepDonut, stepKnives, stickKnife } from './moves/dio.js';
 import { bikeHit, boomLoose, drawJosukeBack, drawJosukeFront, drawJosukeShot, dropBike, jailBlow, rushSeal, rushWall, steerHeart, stepJosuke, stepJosukeMove, stepLoose, strikeWalls, syncWalls, wallCatch, mendMate, mends } from './moves/josuke.js';
-import { drawGiornoBack, drawGiornoFront, frogGuard, lifeCatch, stepGiorno, strikeLife } from './moves/giorno.js';
+import { drawFish, drawGiornoBack, drawGiornoFront, frogGuard, lifeCatch, stepFish, stepGiorno, strikeLife, swapBites } from './moves/giorno.js';
 import { stepOku } from './moves/okuyasu.js';
 import { drawVictim, dropDiscs, standless, stepDiscs } from './discs.js';
 import { drawPucciBack, drawPucciFront, drawRock, pucciGuard, pucciHurt, punchSoil, stepPucci, stepPucciMove, warding, stickOn } from './moves/pucci.js';
@@ -48,6 +48,7 @@ const SNAP_MS = 50; // cách bao lâu lưu trạng thái một lần
 // Phong cách giống màn chọn nhân vật: chữ vàng viền mực, bóng hồng, khung nghiêng
 const FONT = 'Impact, "Arial Black", "Arial Narrow Bold", sans-serif';
 const GOLD = 0xffd84a;
+const TEAL = 0x3fd6c0; // nửa ô của chiêu giữ nút
 const INK = 0x14081f;
 const PINK = 0xd0347f;
 // Khung thông tin một người: thanh máu, tên, ô chiêu. small: máy trong TEAM BATTLE, chỉ có thanh máu và tên
@@ -531,6 +532,7 @@ export default class GameScene extends Phaser.Scene {
       const [i, k] = [f.seat, at[plan[f.seat]]];
       if (i === k) return;
       f.swapBody(F[k]);
+      swapBites(this, i, k);
       [this.panels[i].trail, this.panels[k].trail] = [this.panels[k].trail, this.panels[i].trail];
       [has[i], has[k]] = [has[k], has[i]];
       at[has[i]] = i;
@@ -678,8 +680,9 @@ export default class GameScene extends Phaser.Scene {
     const full = atk.damage;
     if (soft) atk = { ...atk, damage: 0, soft: true }; // đồng đội: đủ mọi tác dụng, chỉ không mất máu
     const res = target.takeHit(attacker, atk, now);
-    if (attacker.attack && !atk.noEcho) attacker.attack.landed = true; // cú này đã trúng một người (stages/towerecho.js)
+    if (attacker.attack && !atk.noEcho && !atk.gnaw) attacker.attack.landed = true; // cú này đã trúng một người (stages/towerecho.js)
     if (res.iframe) return res; // đang trong cảnh Chariot Requiem: miễn đòn
+    if (atk.gnaw && target.hp > 0) return res; // cá, rắn của Giorno cắn: chỉ mất máu
     pucciHurt(this, target, atk, attacker); // Pucci trúng đòn: rơi đĩa đang cầm, Stand đang lái cũng văng; trúng Ushaa Rush: hẹn giờ lộn ngược lỗ chỗ
     if (atk.erase) loseLimb(target, now); // Erase của Okuyasu: mất một tay hay một chân
     if (atk.sound) sfx(this, atk.sound, target.x); // chiêu có tiếng trúng riêng
@@ -867,7 +870,7 @@ export default class GameScene extends Phaser.Scene {
     let p = null;
     let best = Infinity;
     for (const q of this.projectiles) {
-      if (q.dead || q.kind === 'rubble' || (q.pinned && q.owner !== f) || this.ownLoose(f, q)) continue;
+      if (q.dead || q.alive || q.kind === 'rubble' || (q.pinned && q.owner !== f) || this.ownLoose(f, q)) continue;
       const d = segDist(q.fromX ?? q.x, q.fromY ?? q.y, q.x, q.y, arm[0].x, arm[0].y, arm[1].x, arm[1].y) - q.r;
       if (d <= 22 && d < best) {
         best = d;
@@ -943,7 +946,7 @@ export default class GameScene extends Phaser.Scene {
     this.cracks = snap.cracks.map((c) => ({ ...c }));
     for (const f of this.fighters) {
       if (f.jo) f.jo.wallOff = null;
-      if (f.gio) f.gio.rootOff = null;
+      if (f.gio) f.gio.off = [];
       f.round = null;
     }
     this.stage.load(snap.stage); // cơ chế của màn cũng quay lại 6 giây trước
@@ -1139,6 +1142,7 @@ export default class GameScene extends Phaser.Scene {
         if (lifeCatch(this, p, now)) p.dead = true;
         continue;
       }
+      if (stepFish(this, p, now)) continue; // cá piranha của Giorno còn sống: đường bay và cú cắn riêng
       steerHeart(p);
       const called = isCalled(p); // thiên thạch Westwood vừa gọi: đường bay riêng (moves/westwood.js)
       if (called) {
@@ -1308,7 +1312,7 @@ export default class GameScene extends Phaser.Scene {
       if (s > 0.5) p.ang = Math.atan2(-p.vy, p.vx);
       return px(p, p.ang ?? (p.owner.face > 0 ? 0 : Math.PI), k);
     };
-    if (drawJosukeShot(g, p, now, body, aim) || drawRock(g, p, body)) return;
+    if (drawFish(g, p) || drawJosukeShot(g, p, now, body, aim) || drawRock(g, p, body)) return;
     if (isCalled(p) && !p.pinned) {
       drawCalled(g, this, p, now);
     } else if (p.kind === 'meteor') {
@@ -1639,7 +1643,7 @@ export default class GameScene extends Phaser.Scene {
     this.drawSlots(g, now);
   }
 
-  // Ô chiêu dưới tên: 1 2 3 ... (viền trắng là chiêu đang chọn). Đang hồi thì ô tối, phần sáng dâng từ dưới lên theo tiến độ.
+  // Ô chiêu dưới tên: 1 2 3 ... (viền trắng là chiêu đang chọn). Đang hồi thì ô tối, phần sáng dâng từ dưới lên theo tiến độ. Ô có hai chiêu hồi riêng thì cắt chéo (người dùng chọn 2026-12-29).
   drawSlots(g, now) {
     const { size: S, gap: GAP } = SLOT;
     for (const p of this.panels) {
@@ -1654,22 +1658,39 @@ export default class GameScene extends Phaser.Scene {
       if (f.char.gun) drawCylinder(g, f, side ? x0 - 30 : x0 + total + 30, Y + S / 2 + 3, now, 0.75); // ổ đạn 6 lỗ
       for (let k = 0; k < n; k++) {
         const x = x0 + k * (S + GAP);
-        const r = this.rewind ? 1 : f.specialReady(now, k);
+        const two = f.specialPair(now, k);
+        if (two && this.rewind) two.fill(1);
+        const r = this.rewind ? 1 : two ? two[0] : f.specialReady(now, k);
         const sel = k === f.slot;
         g.fillStyle(INK, 0.85);
         g.fillRect(x - 3, Y - 3, S + 6, S + 6);
         g.fillStyle(0x3a2a5a, 1);
         g.fillRect(x, Y, S, S);
         g.fillStyle(r >= 1 ? GOLD : 0x7f95b8, r >= 1 ? 1 : 0.85);
-        g.fillRect(x, Y + S * (1 - r), S, S * r);
+        if (two) {
+          // Hai chiêu hồi riêng: cắt chéo, nửa trên trái là chiêu bấm, nửa dưới phải là chiêu giữ, nửa nào cũng dâng từ dưới lên
+          const a = S * (1 - r);
+          g.fillTriangle(x, Y + S, x, Y + a, x + S - a, Y + a);
+          const h = two[1];
+          const b = S * (1 - h);
+          g.fillStyle(h >= 1 ? TEAL : 0x5f8f96, h >= 1 ? 1 : 0.85);
+          g.fillTriangle(x, Y + S, x + S, Y + S, x + S, Y + b);
+          g.fillTriangle(x, Y + S, x + S, Y + b, x + S - b, Y + b);
+          g.lineStyle(2, INK, 1);
+          g.lineBetween(x + S, Y, x, Y + S);
+        } else g.fillRect(x, Y + S * (1 - r), S, S * r);
         if (sel) {
           g.lineStyle(3, 0xffffff, 1);
           g.strokeRect(x - 3, Y - 3, S + 6, S + 6);
         }
         const t = texts[k];
         t.setPosition(x + S / 2, Y + S / 2 + 1);
-        t.setColor(r >= 1 ? '#14081f' : '#e8dcff');
-        t.setAlpha(sel || r >= 1 ? 1 : 0.7);
+        // Ô cắt chéo: số nằm đè lên cả hai nửa, có viền ngược màu để nửa nào tối hay sáng cũng đọc được
+        const lit = two ? Math.max(...two) >= 1 : r >= 1;
+        t.setColor(lit ? '#14081f' : '#e8dcff');
+        if (two && t.edge !== lit) t.setStroke(lit ? '#fff3c4' : '#14081f', 3);
+        if (two) t.edge = lit;
+        t.setAlpha(sel || lit ? 1 : 0.7);
       }
     }
   }

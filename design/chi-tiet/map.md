@@ -97,7 +97,7 @@ Tách từ CLAUDE.md. Ghi chú wiki, ảnh gốc: design/ghi-chu/.
     Trong khoang thì an toàn tới khi vách tắt, vì đòn từ ngoài chạm vách đều bị chuyển đi. Nhưng lúc người trong khoang ra đòn thì vách nhấp nháy, lúc đó đòn từ ngoài đánh trúng được họ (như Valentine phải thò ra ngoài khe mới đánh được).
   - Đòn, đạn từ ngoài đánh vào vách thì chuyển sang trúng ngẫu nhiên một trong: hai người chơi (kể cả người đánh, TRỪ người đang ở trong khoang: người dùng chốt 2026-12-27) và những thực thể người chơi sinh ra (ví dụ ếch của Giorno; nhân vật mới có thì thêm vào). Gyro, Lucy, ngựa không tính.
     Vết thương hiện thẳng trên người, KHÔNG né được: người dùng chọn cho giống truyện, là ngoại lệ của quy tắc "đòn của map phải báo trước và né được".
-    Trong thực thể người chơi sinh ra chỉ tính SINH VẬT SỐNG (hiện có ếch, rễ của Giorno), không tính tường, xe máy của Josuke. Trúng ếch hay rễ thì giữ luật Dội đòn: người đã đánh vào vách phải chịu.
+    Trong thực thể người chơi sinh ra chỉ tính SINH VẬT SỐNG (hiện có ếch, rễ, cá, cây, rắn của Giorno), không tính tường, xe máy của Josuke. Trúng ếch hay rễ thì giữ luật Dội đòn: người đã đánh vào vách phải chịu.
     Người chơi trúng thì bị đủ như trúng thật (máu, khựng, đánh bay). Đấm liên hoàn, bắn nhiều viên: mỗi cú, mỗi viên bốc riêng.
   - Người ngoài bị đánh bay đập vào vách thì như đập vào tường (dính lại, mất 5 máu). Túm của Westwood bị vách chặn, túm hụt.
   - Ở nền có Johnny cưỡi Slow Dancer đuổi theo ở xa, chỉ làm cảnh. Chạy ở lớp cuối, sau sóng và cây (người dùng chốt 2026-12-27), vẽ vào `r.under`.

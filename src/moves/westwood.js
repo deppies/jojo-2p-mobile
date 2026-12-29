@@ -720,7 +720,7 @@ const westwoodPlan = (me, foe, dist, now) => weigh((can) => westwoodPick(me, foe
 });
 // Nên dùng chiêu nào lúc này: { slot, odds } (odds: tỉ lệ tung mỗi khung hình), null: chưa cần
 // Ếch của Giorno, thế chờ phản đòn của Pucci: túm thì được, đá vào thì bị dội lại
-const bounces = (foe, now) => !!foe.gio?.frog || (['lure', 'zero'].includes(foe.attack?.puc) && now < foe.attack.until);
+const bounces = (foe, now) => !!foe.gio?.life.some((q) => q.kind === 'frog') || (['lure', 'zero'].includes(foe.attack?.puc) && now < foe.attack.until);
 // can: ô nào được đưa ra (weigh hỏi lại khi có chiêu đáng hơn hẳn)
 function westwoodPick(me, foe, dist, now, can) {
   const at = (tune) => me.char.specials.findIndex((sp) => sp.tune === tune);

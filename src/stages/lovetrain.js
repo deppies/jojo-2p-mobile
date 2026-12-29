@@ -15,7 +15,7 @@ import { showReach } from '../reach.js';
 import { stashHit } from '../timestop.js';
 import { sfx, tape } from '../audio/sfx.js';
 import { TUNE as RULES } from '../rules.js';
-import { TUNE as GIORNO, rootTip, stopRoot } from '../moves/giorno.js';
+import { TUNE as GIORNO, living, rootTip, stopRoot } from '../moves/giorno.js';
 import { TUNE as JOSUKE, bikeHit, riding } from '../moves/josuke.js';
 import { TUNE as JOTARO, judgeHand } from '../moves/jotaro.js';
 import { endMeteor, isCalled, meteorBlow } from '../moves/westwood.js';
@@ -59,7 +59,7 @@ const clamp = Phaser.Math.Clamp;
 const ease = (k) => k * k * (3 - 2 * k);
 
 // Sinh vật sống người chơi sinh ra cũng có thể chịu thay. Nhân vật mới có sinh vật thì thêm vào đây (tường, xe máy không tính)
-const LIVING = (f) => [f.gio?.frog, f.gio?.root].filter(Boolean);
+const LIVING = living;
 
 // ---------- Ngựa chạy ----------
 const horse = (x, dir) => ({ x, dir, run: 0, gait: 1, rear: 0, turn: 0 });
@@ -205,13 +205,12 @@ function shift(scene, s, by, blow, at, now) {
     // Trúng sinh vật: vẫn là luật Dội đòn, người vừa đánh vào vách phải chịu
     pick.q.hit = 160;
     const p = pick.q.pts ? pick.q.pts[Math.floor(pick.q.pts.length / 2)] : pick.q;
-    scene.burst(p.x, p.y, 24, 0x9dff8a);
     o = by;
     hit = { ...hit, dir: -blow.dir, aim: blow.aim && { x: -blow.aim.x, y: blow.aim.y } };
   }
   const T = o.torso.position;
   scene.burst(T.x, T.y - 10, small ? 14 : 32, PALE);
-  if (!small) scene.popText(o, pick.q ? 'REFLECTED!' : 'MISFORTUNE!', pick.q ? '#b8ff9a' : '#ffe58a');
+  if (!small && !pick.q) scene.popText(o, 'MISFORTUNE!', '#ffe58a');
   // Đang dừng thời gian: dồn lại, hết dừng mới trúng, như đòn dội của Giorno
   const res = scene.stop ? stashHit(scene, hitBy(o, by), o, hit) : scene.applyHit(hitBy(o, by), o, hit, now); // người thắng luôn là đối thủ của người trúng, kể cả khi tự mình chịu đòn của mình
   if (!res.iframe && !res.stored && !small) bleed(scene, T.x, T.y - 8, hit.aim?.x ?? hit.dir, hit.aim?.y ?? 0, blow.damage);

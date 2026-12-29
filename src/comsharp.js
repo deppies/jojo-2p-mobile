@@ -51,10 +51,11 @@ export function leadShot(me, foe, speed, wait) {
 export function slip(ai, me, foe, now, scene) {
   const free = now >= me.busyUntil && now >= me.staggerUntil && !me.isStunned(now) && !me.gripTarget && !me.heldBy;
   if (me.char.gun && me.gunMode) return null;
-  // Vật treo sẵn sắp bay tới đúng chỗ mình vừa đứng: bật lên và chạy khỏi chỗ đó
+  // Vật treo sẵn sắp bay tới đúng chỗ mình vừa đứng: bật lên và lao VÀO (lùi ra thì đối thủ cứ đứng xa bắn mãi). Tay súng thì lùi
   const snap = aiOf(foe).snapping?.(foe, now) ?? -1;
   if (snap >= ai.skill.react && free) {
     const s = Math.sign(foe.x - me.x) || 1;
+    if (!me.char.gun) return { move: s, jump: me.isGrounded() };
     return { move: (s > 0 ? me.x < 150 : me.x > scene.worldW - 150) ? s : -s, jump: me.isGrounded() };
   }
   const atk = foe.attack;

@@ -27,7 +27,7 @@ Ghi tên hàm chứ không ghi số dòng, vì số dòng đổi liên tục. Đ
 | src/barrage.js | đấm liên hoàn dùng chung (Kraft Work, cánh tay thép Super Fly; Stand mới cũng dùng), chỉ có hình và nhịp, không có số cân bằng | `barrageArm` (hai tay), `poseBarrage` (dáng Stand), `drawBarrageBack`/`drawBarrageFront` (nắm đấm nhoè, vệt chấn động), `barrageHit` (chớp trúng đòn), `finishAt` (cú cuối), `flash`, `starShape`, `hash`, `stillWild` (cú cuối chưa co tay) |
 | src/deflect.js | đấm liên hoàn và ORA!, MUDA!, DORA! (`ora`) đánh bật vật bay (Sale thì ghim); phần bay đi chỉ để nhìn (giữ hình, vệt, tốc độ gốc), nằm ở `scene.scraps`, `drawProjectiles` vẽ chung | `deflectShots` (checkStandHits gọi), `punchedAt` (vật có lọt vào loạt đấm không, `stepBarrage` của Sale cũng dùng), `blockedAt` (như vậy với vùng bất kỳ, `wipeShots` của Erase Rush dùng), `stepScraps`, `driftScraps` (lúc dừng thời gian), chạm đất: `GameScene.landScrap`; máy biết đừng bắn vào: `shotsBlocked` (aisense.js) |
 | src/clash.js | CLASH: đấm thường (`attack.meet`, `meetAt`) và đấm liên hoàn (`attack.versus`), `attack.mate`: seat của người đang CLASH với mình | `stepClash` (đầu checkStandHits gọi cho từng cặp khác phe), `meetPlan` (Fighter.standPunch: nắm đấm vươn tới chỗ gặp), không cho tiến sát lúc hai loạt đấm chạm nhau: `holdOff` (Fighter.update gọi), `repel` (lực đẩy, số ở rules.js `clash`); chỗ Stand đứng lúc đấm chạm nhau: `flurryBase` (flurry.js); hình `boom` |
-| src/holdkey.js | một ô hai chiêu: bấm hay giữ nút (Judge, Muda Knife); khai `hold: { ms, can, open }` ở chiêu (open: bản giữ hồi riêng, Release của Sale), `run` gọi `takeHold(f)`; máy: `ai.hold` | `holdTick` (Fighter.update), `holdWait` (Fighter.bufferInput), `takeHold` |
+| src/holdkey.js | một ô hai chiêu: bấm hay giữ nút (Judge, Muda Knife); khai `hold: { ms, can, open }` ở chiêu (open: bản giữ hồi riêng, Release của Sale; apart: tung bản giữ không khoá ô, Giorno), `run` gọi `takeHold(f)`; máy: `ai.hold` | `holdTick` (Fighter.update), `holdWait` (Fighter.bufferInput), `takeHold` |
 | src/flurry.js | đấm liên hoàn dùng chung, phần luật (Kinetic Barrage, Ora Ora Rush); số truyền vào từ TUNE của chiêu (`attack.B`), màu `attack.colors` | `startFlurry`, `steerFlurry` (xoay theo joystick, phần xoay chung `turnAim`), `stepFlurry` (xét trúng, choáng; `onBeat`: việc thêm mỗi cú), `inFlurry`, `flurryWalk`, `flurryZone` (vùng trúng khớp loạt nắm đấm đang vẽ), `inZone`, `flurryPath` (đường chắn cho tường, vách), `flurryStance`/`flurryHand`, `flurryBase`, `poseFlurry`, `drawFlurryBack`/`drawFlurryFront`, `standLegs`, `punchImpact`; `stepActing` (chiêu kéo dài `f.acting` bị cắt thì hết bận) |
 | src/limbs.js | mất tay chân `f.lost` (mảng 'aL', 'aR', 'lL', 'lR'; mỗi lần đổi là mảng mới), nằm đất `f.downUntil`; số ở rules.js `limbs` | `loseLimb`, `growLimb`, bảng `NEED` (`canBasic`, `canSpecial`), `weaken` (đầu applyHit; bỏ qua đòn có `legs`, `kick`, `meteor`, `armless`, `noEcho`), `legSpeed`, `limbStance`, `limbHand`, `lieDown`, `lostPose` |
 | src/idlepose.js | đứng yên 3 giây hoặc thắng trận (`wonAt`) thì tạo dáng, Stand tạo dáng cùng; số ở rules.js `pose`; xem hình: design/thu-tao-dang.html | bảng góc `POSES` (`front`: Stand đứng trước mặt), `stepIdle` (đầu Fighter.update), `occupied` (lúc nào không tính là đứng yên), `idleStance`, `idleArm`, `idleStandPose`; vẽ: `Fighter.drawIdleStand` (GameScene.drawAll và timestop.js gọi, trước và sau người dùng) |
@@ -142,16 +142,20 @@ Trạng thái nằm trong `f.jo` (wall, cut, marked, bike, loose), mọi khoản
 | Map | – | Super Fly: xe tông cột ở `catchBlows`, `catchShots`; Bohemian Rhapsody: `struck`; Cape Canaveral: `turnWorld` gọi `clearJosuke` |
 
 ### Giorno — src/moves/giorno.js
-Trạng thái nằm trong `f.gio` (frog, root, soul, press, want, healed), thời gian là số ms; lưu và tua bằng `saveGiorno`, `loadGiorno`. Đòn đang ra: `attack.gio` ('root', 'frog', 'heal'); cú đấm tách hồn là `attack.sense`.
+Trạng thái nằm trong `f.gio` (life: danh sách mọi sinh vật, husks, wait: hồi riêng ba chiêu giữ, soul, press, want, healed; chú thích đầu file), thời gian là số ms; lưu và tua bằng `saveGiorno`, `loadGiorno`. Đòn đang ra: `attack.gio` ('root', 'frog', 'fish', 'tree', 'snake', 'heal'); cú đấm tách hồn là `attack.sense`.
 | Chiêu | TUNE | Mã |
 |---|---|---|
 | USELESS! (thường, `ora: true`), Useless Rush | `basic`, `rush` | chung với ORA! và src/flurry.js |
-| Root Surge | `root` | `stepGiorno` cho rễ lao, `stopRoot`, `killRoot`, đầu rễ `rootTip`; xác rễ héo dần `gio.husk`, `stepHusk`, màu héo `faded` |
+| Root Surge | `root` | `stepGiorno` cho rễ lao, `stopRoot`, `killRoot`, đầu rễ `rootTip`; xác rễ héo dần `gio.husks`, `stepHusks`, màu héo `faded` |
+| Piranha Toss | `fish` | `throwFish` (vật bay kind 'piranha', `alive: true`: không bị đánh bật, ghim), `stepFish` (GameScene.updateProjectiles gọi), `latch` (bám), `stepBite`, `stepFlop`; đòn `gnaw: true` chỉ trừ máu (Fighter.takeHit, GameScene.applyHit) |
+| Tree of Life | `tree` | `plant`, `stepTree`, vùng cản `TREE_WOOD` |
+| Cold Blood | `snake` | `hatch`, `stepSnake`, `stepFang` |
+| Hình cá, cây, rắn | – | src/figures/stick/giornolife.js: `piranhaAt`, `treeAt`, `snakeAt` |
 | Life Giver, dội đòn | `frog` | ếch chết `killFrog`, bị Giorno đấm nát `squash` (src/blood.js); che trước ngực `frogGuard` (đầu applyHit, trả về `redirected`), đòn tay trúng ếch, rễ `strikeLife`, vật bay trúng `lifeCatch`; đòn dội đi qua stashHit lúc dừng thời gian |
 | Sensory Overload, Self Heal (ô 4) | `sense`, `heal` | bấm hay giữ: `holdFirst` (Fighter.bufferInput) và `giornoTick`, đọc `input.hold` (Controls.js); máy đặt trước `gio.want`; tách hồn `soulOut`, lái hồn `driveSoul` |
 | Chung | – | `calmGiorno`, dáng `poseGiorno`, `giornoStance`, `giornoHand`, vẽ `drawGiornoBack`, `drawGiornoFront` |
 | Máy | – | khối `ai`: `giornoPlan`, `giornoAdvice` (đang tách hồn), `shotComing`, `danger` |
-| Map | – | Cape Canaveral `turnGiorno`; Super Fly `rootTip` trong towerecho.js; Bohemian Rhapsody `strikes()` |
+| Map | – | C-MOON: `loose`, `uproot`, `hideLife` (src/gravity.js); tráo xác `swapBites`; Love Train `living`; Super Fly `rootTip` trong towerecho.js; Bohemian Rhapsody `strikes()` |
 
 ### Okuyasu — src/moves/okuyasu.js
 Đòn đang ra: `attack.oku` ('erase', 'scrub', 'pull', 'warp', 'stomp'); dữ liệu thuần nên tua được. GameScene.checkStandHits gọi `stepOku` mỗi khung.
