@@ -914,6 +914,7 @@ const okuyasu = {
   specials: [
     tuned(TUNE.rush, {
       name: 'Hand Rush / Erase Rush', // bấm / giữ
+      blocks: true, // loạt đấm chặn được vật bay: máy dùng để đỡ (src/comparry.js)
       hold: { ms: () => TUNE.scrub.hold, can: (f) => hasLimb(f, 'aR') }, // mất tay phải: giữ vẫn ra Hand Rush
       get duration() {
         const B = TUNE.rush;

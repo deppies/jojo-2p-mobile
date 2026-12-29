@@ -258,10 +258,20 @@ Người dùng chốt: hết giờ của ai thì người đó nói "Toki wa ugo
 
 ## Sửa lỗi sau đợt test 2026-12-28
 Máy đã thử lại hết. Còn chơi thử:
-- [ ] Pucci (C-MOON) bật Zero Gravity lúc DIO ném Checkmate: chặn được cả năm dao, không chỉ dao đầu.
 - [ ] Người dùng nghe: giữ nút Judge chỉ còn một tiếng Stand hiện ra; bấm nhanh Ora Ora Rush vẫn có tiếng đó.
 - [ ] Đấu với máy cầm C-MOON: máy trèo qua đồ vật, xuống tường để đuổi theo mình, không đứng nhìn.
 
 ## Ô RANDOM ở màn chọn nhân vật, 2026-12-29
 Máy đã thử hết ở VERSUS và TEAM BATTLE: phím, chơi lại, RESTART, CHANGE STAGE; chạm, vuốt bằng cảm ứng giả lập (VERSUS). Không lỗi.
 - [ ] 📱 Chạm, vuốt tới ô RANDOM trên điện thoại.
+
+## Bộ chiêu mới của Sale, 2026-12-29
+Máy đã test 2026-12-29: Dead Stop với mọi chiêu của 9 nhân vật; đá ở các map; dừng và tua thời gian; phím thật; TEAM BATTLE; máy ở 4 mức khó; trang chỉnh số. Còn:
+- [ ] Người dùng chơi thử bộ chiêu mới: nhất là giữ ô 4 ra Rubble Lock (vừa sửa lỗi), Release lúc choáng.
+- [ ] Người dùng chơi thử: Dead Stop chặn trọn Checkmate, Fan the Hammer, Pistol; máy Sale bắn Tap Shot sớm lúc mình áp sát. (Máy đã test.)
+- [ ] Người dùng nghe: bốn tiếng đang dùng lại (dead_stop, stop_catch, stone_throw, stone_pin).
+- [ ] 📱 Bấm và giữ ô 2, ô 4 trên điện thoại.
+
+## Dạy máy đỡ đạn, Sale Release lúc choáng, Ringo tua khi bắn trượt, 2026-12-29
+Máy đã test: đỡ được đạn Ringo ở NORMAL, HARD, EXPERT; máy Ringo dừng tua đúng giới hạn; không lỗi.
+- [ ] Người dùng chơi thử: cầm Ringo bắn máy, máy đấm đỡ đạn có tự nhiên không; máy cầm Ringo tua lúc bắn trượt có hợp lý không.

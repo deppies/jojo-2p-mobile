@@ -1,5 +1,5 @@
 // Một ô chiêu hai công dụng: bấm rồi thả là chiêu thường của ô đó, giữ nút là chiêu khác (Ora Ora Rush / Judge của Jotaro, Checkmate / Muda Knife của DIO).
-// Chiêu nào có thì khai trong khai báo nhân vật: hold: { ms: () => giữ bấy lâu (ms), can: (f) => lúc này giữ được không (bỏ trống: luôn được), bare: true là bản giữ không dùng Stand nên lúc chờ Stand không hiện },
+// Chiêu nào có thì khai trong khai báo nhân vật: hold: { ms: () => giữ bấy lâu (ms), can: (f) => lúc này giữ được không (bỏ trống: luôn được), open: (f) => bản giữ có hồi riêng và đã hồi xong (Release của Sale), bare: true là bản giữ không dùng Stand nên lúc chờ Stand không hiện },
 // rồi trong run gọi takeHold(f): true là người chơi đã giữ. Ô 4 của Giorno có cách riêng (moves/giorno.js giornoTick).
 // Máy không có nút để giữ (input.hold không có): hỏi ai.hold(me, foe, now) lúc bấm (src/aisense.js).
 import { TUNE as RULES } from './rules.js';
@@ -18,13 +18,14 @@ const holdOf = (f) => {
   const h = f.special?.hold;
   return h && h.can?.(f) !== false ? h : null;
 };
-const soon = (f) => f.specialOpen(f.scene.now + RULES.input.buffer); // sắp hồi xong cũng cho bắt đầu giữ, như nút thường
+const soon = (f) => f.specialOpen(f.scene.now + RULES.input.buffer) || !!f.special?.hold?.open?.(f); // sắp hồi xong cũng cho bắt đầu giữ, như nút thường
 
 // Fighter.update gọi trước khi xử lý phím
 export function holdTick(f, input, now) {
   if (!input) return input;
   const h = holdOf(f);
-  if (!h || f.isStunned(now) || (f.pressMs >= 0 && f.slot !== f.pressSlot)) {
+  if (!h || (f.isStunned(now) && !f.special.anytime) || // anytime: Release của Sale giữ được cả lúc choáng
+     (f.pressMs >= 0 && f.slot !== f.pressSlot)) {
     f.pressMs = -1;
     if (input.special) f.heldWant = false;
     return input;

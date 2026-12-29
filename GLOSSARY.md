@@ -92,6 +92,13 @@ _Tránh dùng_: lướt, thoắt
 Bị vật ghép lại bao quanh cả người: đứng yên một chỗ, chỉ đổi chiêu được, vẫn trúng đòn. Hết giờ hoặc vật đó vỡ thì được thả.
 _Tránh dùng_: khoá, ghim
 
+**Ghim**:
+Kraft Work giữ chặt một vật giữa trời, hoặc đúng một phần cơ thể đối thủ (bàn tay, bàn chân, đầu) tại chỗ. Người bị ghim vẫn vùng vẫy và ra đòn được. Khác với **Nhốt**: nhốt thì cả người đứng yên.
+_Tránh dùng_: khoá, đóng băng
+
+**Bẫy**:
+Chỗ trên đất, tường hay bục mà Kraft Work đã đấm vào: phần cơ thể nào của đối thủ chạm phải thì bị **Ghim**. Mỗi bẫy chỉ bắt một lần.
+
 **Vết máu**:
 Máu của Josuke dính trên đối thủ sau khi trúng lưỡi máu, làm mảnh trái tim tìm tới họ. Khác với dải máu chảy ra khi trúng đòn.
 

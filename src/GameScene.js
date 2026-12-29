@@ -19,7 +19,7 @@ import { carryPoint, drawIn, eachFrame, flipInput, inOwn, newGravity, noteGround
 import { drawCalled, drawLoose, endMeteor, hitGrab, hitKick, isCalled, isHurled, keepStreak, meteorBlow, meteorHit, stepMeteor } from './moves/westwood.js';
 import { deflectShots, driftScraps, stepScraps } from './deflect.js';
 import { bulletWound, drawBlood, stepBlood } from './blood.js';
-import { TUNE as SALE, catchOnBody, claim, crumble, drawLaunched, placeTrap, punchPinned, stepBarrage, stepSale, unpin } from './moves/sale.js';
+import { TUNE as SALE, catchOnBody, claim, crumble, drawLaunched, placeTrap, punchPinned, stepBarrage, stepSale, unpin, saleGuard, stopShot, stopping } from './moves/sale.js';
 import { drawCylinder } from './moves/ringo.js';
 import { inhaleGuard, oraImpact, stepFinger, stepInhale, stepJudge } from './moves/jotaro.js';
 import { drawKnifeTrail, stepBlink, stepHung, stepDonut, stepKnives, stickKnife } from './moves/dio.js';
@@ -665,6 +665,7 @@ export default class GameScene extends Phaser.Scene {
     atk = weaken(attacker, atk); // người đánh đã mất một tay (src/limbs.js)
     if (frogGuard(this, attacker, target, atk, now)) return { damage: 0, redirected: true }; // ếch của Giorno đang bám ngực: dội lại người đánh
     if (!atk.noEcho && pucciGuard(this, attacker, target, atk, now)) return { damage: 0, redirected: true }; // Melting Illusion, Zero Gravity: phản đòn
+    if (saleGuard(this, attacker, target, atk, now)) return { damage: 0, redirected: true }; // Dead Stop của Sale: chặn đòn, ghim tay họ
     if (this.stage.ward(attacker, target, atk, now)) return { damage: 0, redirected: true }; // khoang sáng Love Train: đòn chuyển sang người khác, kể cả lúc dừng thời gian (stages/lovetrain.js)
     if (target.halted) return stashHit(this, attacker, target, atk); // đang bị dừng thời gian: đòn dồn lại, hết giờ mới nổ
     // Hệ số sát thương (bản sao để không đổi số liệu gốc của chiêu)
@@ -820,9 +821,9 @@ export default class GameScene extends Phaser.Scene {
     }
     const { touched, body } = strike(this, target, ...arm, FIST_R, now);
     const hit = touched || body;
-    if (hit && warding(target, now)) {
+    if (hit && (warding(target, now) || stopping(target, f, now))) {
       atk.until = 0;
-      this.applyHit(f, target, atk, now); // Zero Gravity của Pucci: nắm đấm bị chặn, không có tia chớp trúng đòn
+      this.applyHit(f, target, atk, now); // Zero Gravity của Pucci, Dead Stop của Sale: nắm đấm bị chặn, không có tia chớp trúng đòn
       return;
     }
     if (atk.ora && hit) atk.sent = true; // tiếng trúng riêng (src/audio/watch.js)
@@ -935,7 +936,7 @@ export default class GameScene extends Phaser.Scene {
   restore(snap, now) {
     const shift = now - snap.t;
     this.fighters.forEach((f, i) => f.restore(snap.fighters[i], shift));
-    this.projectiles = snap.projectiles.map((p) => ({ ...p, pinUntil: (p.pinUntil || 0) + shift, ...(p.boomAt && { boomAt: p.boomAt + shift }) }));
+    this.projectiles = snap.projectiles.map((p) => ({ ...p, pinUntil: (p.pinUntil || 0) + shift, ...(p.boomAt && { boomAt: p.boomAt + shift }), ...(p.castEnd && { castEnd: p.castEnd + shift }) }));
     this.warnings = snap.warnings.map((w) => ({ ...w, until: w.until + shift }));
     this.scraps = snap.scraps.map((p) => ({ ...p }));
     this.blood = snap.blood.map((b) => ({ ...b }));
@@ -1101,7 +1102,7 @@ export default class GameScene extends Phaser.Scene {
     if (p.y <= floor - p.r * 0.5) return false;
     if (isCalled(p)) endMeteor(this, Object.assign(p, { end: 'boom' }));
     else if (p.kind === 'meteor') this.rockBoom(p, p.x, floor);
-    else if (p.kind === 'rubble' || p.kind === 'chunk' || p.kind === 'rock') crumble(this, p.x, floor, p.r);
+    else if (['rubble', 'stone', 'chunk', 'rock'].includes(p.kind)) crumble(this, p.x, floor, p.r);
     return true;
   }
 
@@ -1109,7 +1110,7 @@ export default class GameScene extends Phaser.Scene {
     stepScraps(this, dt, (p) => this.landScrap(p));
     if (this.freezeShots) {
       // Trang chỉnh số, nút Đứng vật bay: treo tại chỗ, không trúng ai, giờ của chúng cũng đứng lại
-      for (const p of this.projectiles) for (const k of ['pinUntil', 'boomAt']) if (p[k]) p[k] += dt;
+      for (const p of this.projectiles) for (const k of ['pinUntil', 'boomAt', 'castEnd']) if (p[k]) p[k] += dt;
       return;
     }
     for (const p of this.projectiles) {
@@ -1162,7 +1163,7 @@ export default class GameScene extends Phaser.Scene {
       if (!called && (p.y > this.terrain.h(p.x) - p.r * 0.5 || p.x < -50 || p.x > this.worldW + 50)) {
         p.dead = true;
         if (p.kind === 'meteor') this.rockBoom(p, p.x, this.terrain.h(p.x));
-        if (p.kind === 'rubble' || p.kind === 'chunk' || p.kind === 'rock') crumble(this, p.x, this.terrain.h(p.x), p.r);
+        if (['rubble', 'stone', 'chunk', 'rock'].includes(p.kind)) crumble(this, p.x, this.terrain.h(p.x), p.r);
         continue;
       }
       if (wallCatch(this, p) || lifeCatch(this, p, now)) {
@@ -1180,7 +1181,7 @@ export default class GameScene extends Phaser.Scene {
       if (wall) {
         p.dead = true;
         if (p.kind === 'meteor') this.rockBoom(p, wall.x, wall.y);
-        else if (p.kind === 'rubble' || p.kind === 'chunk' || p.kind === 'rock') crumble(this, wall.x, wall.y, p.r);
+        else if (['rubble', 'stone', 'chunk', 'rock'].includes(p.kind)) crumble(this, wall.x, wall.y, p.r);
         else this.burst(wall.x, wall.y, p.r, 0xd8ccb0);
         continue;
       }
@@ -1211,6 +1212,7 @@ export default class GameScene extends Phaser.Scene {
         continue;
       }
       // Thiên thạch chỉ tha cho chính người gọi (target luôn là đối thủ của chủ nó), nên hai Westwood vẫn đánh trúng nhau.
+      if (stopShot(this, target, p, now)) continue; // Dead Stop của Sale
       p.dead = true;
       const from = { shot: true, map: !!(p.echoed || p.rain) }; // shot: vật bay chứ không phải nắm đấm; map: do map bắn ra, đồng đội của chủ nó cũng mất máu
       if (touched) this.hitStand(target, touched, now);
@@ -1235,7 +1237,7 @@ export default class GameScene extends Phaser.Scene {
         continue;
       }
       if (isHurled(p)) meteorHit(this, p);
-      else if (p.kind === 'rock') crumble(this, p.x, p.y, p.r);
+      else if (p.kind === 'rock' || p.kind === 'stone') crumble(this, p.x, p.y, p.r);
       else this.burst(p.x, p.y, p.r, p.kind === 'meteor' ? 0xffa24a : p.owner.char.standColor);
       const dir = p.dir || Math.sign(target.x - p.x) || p.owner.face;
       if (p.kind === 'rubble') {
@@ -1321,9 +1323,9 @@ export default class GameScene extends Phaser.Scene {
       aim();
       const m = px(p, p.ang, p.r / 4);
       body(3, () => ITEMS.dio.knife(m));
-    } else if (p.kind === 'rubble') {
+    } else if (p.kind === 'rubble' || p.kind === 'stone') {
       const seed = p.seed || 0; // chọn mảnh nào, lật hay không, nghiêng bao nhiêu
-      const m = px(p, ((seed * 7) % 1) - 0.5, p.r / 16); // hình gốc bán kính 16
+      const m = px(p, ((seed * 7) % 1) - 0.5 + (p.kind === 'stone' ? p.x * 0.03 : 0), p.r / 16); // hình gốc bán kính 16
       body(4, () => ITEMS.sale.rubble(m, Math.floor(seed) % 8));
     } else {
       // Tap Shot: lúc gõ không có hiệu ứng gì, chỉ xanh như mọi vật bị ghim

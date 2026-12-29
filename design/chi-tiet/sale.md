@@ -34,3 +34,30 @@ Số: `temper` trong khối `ai` (EASY, NORMAL, HARD), `habits` (EXPERT) ở src
 
 ## Máy: Kinetic Barrage (sửa 2026-12-27)
 Cách dưới 190 là chọn rồi tự bước vào cho vừa tầm (trước là 135): đấu với máy cũ thắng 32 lên 41%. Đã thử mà không hơn: bỏ bẫy, chỉ đặt bẫy khi họ chạy tới, lùi xa hơn mới gõ Tap Shot (đều yếu đi), ra đòn dày hơn (gộp vào không thêm gì).
+
+## Bộ chiêu mới (hỏi đáp 3 vòng với người dùng 2026-12-29, viết mã xong cùng ngày, chờ người dùng duyệt)
+Chỗ nào ở trên nói khác thì theo phần này. Lối chơi chính: ghim người, đặt bẫy. Vẫn sợ Stand cận chiến mạnh, muốn thắng họ khoảng 30%. Hình giữ nguyên.
+
+| Ô | Bấm | Giữ |
+|---|---|---|
+| thường | Kinetic Punch, giữ nguyên | |
+| 1 | Kinetic Barrage, giữ nguyên | |
+| 2 | Dead Stop | Release (hồi 1 giây) |
+| 3 | Tap Shot, bấm lần nữa thì bắn | |
+| 4 | Loose Stones, bấm lần nữa thì ghim đá | Rubble Lock, giữ nguyên (hồi 8 giây) |
+
+- **Bẫy:** tối đa 3 cái, sống 10 giây, ghim 2,5 giây (trước: 1 cái, 4 giây, 4 giây). Vừa thoát mà chạm bẫy khác thì dính ngay. Vẫn vô hình.
+- **Vật bị ghim** giữa trời đứng 20 giây (trước: 10), mọi loại vật, kể cả đạn Tap Shot và Loose Stones; hết giờ thì như cũ: đã gõ thì bay, chưa gõ thì rơi.
+- **Dead Stop** (tự thêm, dựa cảnh chặn đạn ở hộp sọ): thủ thế 1,5 giây, hồi 12 giây, hồi TÁCH với Release (ngoại lệ của luật hồi chung ô). Người dùng đổi 2026-12-29: bấm là Dead Stop, giữ là Release; đang choáng cũng phải GIỮ mới ra Release.
+  Đỡ được: đòn đơn, đấm liên hoàn (cả loạt dừng), Erase của The Hand, xe máy của Josuke, vật bay kể cả thiên thạch khổng lồ (bị ghim, Sale không mất máu). Không đỡ: túm, vụ nổ, đòn từ sau lưng.
+  Đỡ đòn tay thì tay của người dùng Stand bị ghim tại chỗ họ đứng 2,5 giây; họ không mất máu.
+- **Tap Shot:** đứng gõ, đầy sau 2,5 giây. Bấm lần nữa lúc đang gõ thì bắn sớm, sát thương theo tỉ lệ (đầy là 50). Gõ xong không tự bắn: đạn treo tại chỗ, Sale đi lại được, bấm lần nữa hay Release thì bay, để 20 giây thì tự bắn.
+  Bay về chỗ đối thủ đứng ở cú gõ cuối. Hồi 15 giây tính từ lúc bắt đầu gõ.
+- **Loose Stones** (truyện: ném sỏi rồi khựng lại): ném 3 viên xoè ra, trúng thẳng thì cả ba cộng lại 20. Bấm lần nữa thì cả ba bị ghim giữa trời; gõ đầy thì mỗi viên 20. Đối thủ đi xuyên qua, không phá được. Hồi 6 giây tính từ lúc ném. Số đá treo không giới hạn (`stones.max` 99).
+- Kinetic Punch 10, Kinetic Barrage 30, đá Rubble Lock 12: giữ, làm xong đo lại rồi mới chỉnh.
+- **Tư thế** (người dùng chốt 2026-12-29), phác thảo: design/phac-thao-sale.html (đã duyệt).
+  Tap Shot lúc bấm bắn: giống Release, Kraft Work sau lưng búng tay. Loose Stones: đá nhỏ như viên sỏi (bán kính khoảng 8, nhỏ hơn đá Rubble Lock 13 tới 30), Sale ném, KHÔNG vẽ ngón tay; lúc ghim thì Kraft Work chỉ hiện sau lưng.
+- **Máy:** Dead Stop khi họ đang lấy đà trong tầm 220 hay vật từ 15 sát thương đang lao tới. Loose Stones khi cách 190 tới 620, đá sắp rơi hay đã qua mặt họ thì ghim lại. Đối thủ đang bị ghim: gõ Tap Shot tới lúc họ sắp thoát rồi bắn sớm. Đang gõ mà họ áp sát (dưới 200, tính cả đà chạy) thì bắn ngay (người dùng yêu cầu 2026-12-29).
+  Đang choáng mà có vật đang ghim sẽ bay trúng đối thủ thì giữ Release (người dùng yêu cầu 2026-12-29; `panic`, `wouldHit` trong moves/sale.js), tự đổi sang ô 2 nếu cần. Đỡ đạn bằng nắm đấm: chung cho mọi máy, src/comparry.js.
+- **Đã test 2026-12-29.** Dead Stop chặn đủ mọi đòn từ trước mặt của 9 nhân vật, trừ túm, vụ nổ. Chiêu bắn nhiều phát thì chặn hết các phát của chiêu đó (người dùng chọn 2026-12-29): vật bay mang `castEnd` (giờ bắn phát cuối), Sale giơ tay chờ tới đó, chỉ chặn đồ của đúng người đang bắn; họ bị cắt ngang thì Sale thôi chờ. Chiêu mới bắn nhiều phát thì phải khai `castEnd`. Đang bị dừng thời gian thì không chặn (Donut trúng đủ).
+  Tỉ lệ thắng, máy đấu máy cùng mức, 9 map, 288 trận mỗi mức (sai số khoảng 6 điểm): NORMAL 50, EXPERT 55 (EASY 43, HARD 59: đo trước khi Dead Stop chặn trọn loạt đạn). EXPERT gặp Stand cận chiến mạnh: Jotaro 33, DIO 31, Josuke 44.

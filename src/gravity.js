@@ -156,6 +156,8 @@ function turnMan(f, T, from, to) {
       spin(t, T.v, 'nx', 'ny');
     }
     spin(f.kw, T.p, 'cx', 'cy');
+    spin(f.kw, T.v, 'aimX', 'aimY');
+    spin(f.kw, T.v, 'palmX', 'palmY');
   }
   if (f.mods.hand) f.mods.hand = { ...f.mods.hand, ...T.p(f.mods.hand.x, f.mods.hand.y) }; // tay đang bị map giữ (súng của Van Gogh)
   const spot = f.attack?.spot;

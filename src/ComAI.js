@@ -21,6 +21,7 @@ import { aiOf, askBoth, atDecoy, dangerOf, kindOf, openFor, shotsBlocked } from 
 import { holdFire, matesOf, teamwork } from './aimate.js';
 
 import { slip, sureHit } from './comsharp.js';
+import { parry } from './comparry.js';
 
 import { chance, setFrames } from './chance.js';
 
@@ -61,9 +62,15 @@ export default class ComAI {
     this.heedAt = 0;
     this.rewinds = 0; // chiêu tua thời gian: đã tua liền mấy lần, lần cuối lúc nào
     this.rewoundAt = -1e9;
+    this.rewindSum = 0; // cả trận đã tua mấy lần
     this.job = null; // TEAM BATTLE: đang đi chữa đồng đội nào (src/aimate.js), nghỉ tới lúc nào, đang đánh vào ai để chữa
     this.jobOff = 0;
     this.nursed = null;
+    this.shots = new Map(); // vật bay đã thấy: có đỡ không, thấy từ lúc nào (src/comparry.js)
+    this.shotAt = -1e9;
+    this.shotFrom = 0;
+    this.shotYes = false;
+    this.guard = null; // khung này phải đấm về hướng nào để đỡ
     this.knowUntil = 0; // vừa tua xong: đã biết trước chuyện sắp xảy ra
   }
 
@@ -123,6 +130,7 @@ export default class ComAI {
     const mates = me && foe && me.hp > 0 ? matesOf(me) : [];
     const help = mates.length ? teamwork(this, me, foe, mates, now, scene) : null;
     if (help) return help;
+    this.guard = null;
     const out = this.think(me, foe, now, scene);
     if (mates.length) holdFire(this, out, me, foe, mates, now, next);
     if (this.nursed && !(me?.attack && now < (me.attack.end || me.attack.until))) this.nursed = null;
@@ -142,6 +150,7 @@ export default class ComAI {
     if (out.special && me.special?.rewindsTime && me.specialReady(now) >= 1 && now - this.rewoundAt > 1000) {
       this.rewinds = now - this.rewoundAt < 10000 ? this.rewinds + 1 : 1;
       this.rewoundAt = now;
+      this.rewindSum += 1;
     }
     if (care?.still && !me.callAt && (me.char.basic.damage || 0) < foe.hp) {
       out.basic = out.special = false; // đánh vào là bị phản, đợi hết giờ chờ rồi mới vào
@@ -155,6 +164,7 @@ export default class ComAI {
     if (me?.sharp && foe && !me.halted) out.aim = aiOf(me).aim?.(me, foe, now, out) || out.aim;
     if (!out.aim && me && foe && (out.special || out.basic || inFlurry(me, now) || aiOf(me).channeling?.(me, now))) out.aim = this.blur(me.aimAt(foe), foe, now); // đang đấm liên hoàn hay giữ chiêu kéo dài thì xoay theo đối thủ
     else if (out.aim && aiOf(me).shaky?.(me)) out.aim = this.blur(out.aim, foe, now); // đang ngắm súng
+    if (this.guard) out.aim = this.blur(this.guard, foe, now); // đang đỡ vật bay
     return out;
   }
 
@@ -250,6 +260,7 @@ export default class ComAI {
       this.travel(out, me, now, scene);
       return out;
     }
+    if (parry(this, me, now, scene, out)) return out; // vật bay sắp trúng mình: đấm nó ra
     const planned = !!ai.plan; // nhân vật có hàm tự chọn chiêu
     const gap = Math.abs(foe.x - me.x);
     const open = openFor(foe, now); // đối thủ còn hở bao lâu
@@ -465,8 +476,9 @@ export default class ComAI {
   }
 
   // Còn nên tua thời gian không: tua liền hai lần thì để trận trôi thêm đã (plan của nhân vật hỏi)
-  mayRewind(now) {
-    return !(this.rewinds >= 2 && now - this.rewoundAt < 10000);
+  // most: cả trận tua tối đa bấy nhiêu lần
+  mayRewind(now, most = Infinity) {
+    return this.rewindSum < most && !(this.rewinds >= 2 && now - this.rewoundAt < 10000);
   }
 
   // Làm theo ai.trap; đổi việc thì phải qua một nhịp phản ứng, mức khó thấp thì bấm chậm hơn

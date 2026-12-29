@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { tuned } from '../specials.js';
 import { chance } from '../chance.js';
-import { aiOf, farThreat, kindOf, openFor, shotsBlocked } from '../aisense.js';
+import { aiOf, comingShots, farThreat, kindOf, openFor, shotsBlocked } from '../aisense.js';
 import { leadShot } from '../comsharp.js';
 import { gauge, weigh } from '../aitune.js';
 import { sfx } from '../audio/sfx.js';
@@ -295,7 +295,7 @@ function tickFan(f, t, now) {
   if (t < f.fanNo * k.gap || f.ammo <= 0) return;
   f.fanNo += 1;
   f.drawFired = true;
-  fireShot(f, now, k, k.damage, { kick: 0.55, low: 14 });
+  fireShot(f, now, k, k.damage, { kick: 0.55, low: 14, castEnd: now + (f.ammo - 1) * k.gap });
   f.fanClimb = Math.min(most, f.fanClimb + (k.climb * Math.PI) / 180);
   recoil(f, k.push);
   f.scene.puff(f.x + f.face * 10, f.floorY);
@@ -541,6 +541,24 @@ function standing(me, foe, t, hp, char) {
   return hp - foe.hp + (me.reloadAt ? 0 : me.ammo * 3) - (stop >= 0 && (foe.readyAts[stop] || 0) <= t ? 45 : 0) - (trouble ? 25 : 0);
 }
 
+// Bắn trượt mấy viên từ mốc i tới giờ: số đạn đã bắn trừ số đạn trúng (đoán theo máu họ mất), không tính viên còn đang bay
+const MISS = 20; // mỗi viên trượt làm việc tua đáng thêm bấy nhiêu máu
+const MISS_MAX = 60;
+function missed(me, foe, scene, i, a, b) {
+  const h = scene.history;
+  let shot = 0;
+  let last = h[i].fighters[a].ammo;
+  for (let k = i + 1; k <= h.length; k++) {
+    const n = k < h.length ? h[k].fighters[a].ammo : me.ammo;
+    if (n < last) shot += last - n;
+    last = n;
+  }
+  if (!shot) return 0;
+  const air = scene.projectiles.filter((p) => p.owner === me && !p.dead && !p.pinned).length;
+  const hit = Math.ceil(Math.max(0, h[i].fighters[b].hp - foe.hp) / TUNE.basic.damage);
+  return Math.max(0, shot - air - hit);
+}
+
 // Tua về đúng chỗ tốt nhất: so thế trận lúc này với mọi mốc còn tua tới được. Chỗ tốt hơn sắp tới lượt thì đợi thêm, trừ khi sắp chết
 function worthRewind(me, foe, scene, slot) {
   const { now, history: h } = scene;
@@ -554,7 +572,7 @@ function worthRewind(me, foe, scene, slot) {
     const q = h[i].fighters[a];
     let k = i;
     while (k < h.length - 1 && h[k].v < h[i].v + 500) k += 1;
-    return standing(q, h[i].fighters[b], h[i].t, Math.min(q.hp, h[k].fighters[a].hp), foe.char);
+    return standing(q, h[i].fighters[b], h[i].t, Math.min(q.hp, h[k].fighters[a].hp), foe.char) + Math.min(MISS_MAX, MISS * missed(me, foe, scene, i, a, b)); // bắn trượt thì tua lại mà bắn (người dùng yêu cầu 2026-12-29)
   };
   const land = scene.rewindFrom(now + lead);
   const here = standing(me, foe, now, me.hp, foe.char);
@@ -651,9 +669,21 @@ function ringoAim(me, foe, now, out) {
   return me.gunMode === 'fan' ? leadShot(me, foe, TUNE.fan.speed, 0) : undefined;
 }
 
+// Quick Draw, Fan the Hammer đang giơ súng: những viên sắp rời nòng, để máy đối thủ canh mà đấm (nhịp rút súng luôn như nhau, người chơi cũng canh được)
+function nextShots(f, now) {
+  const fan = f.gunMode === 'fan';
+  if (!f.drawAt || f.ammo <= 0 || !(fan || (f.gunMode === 'quick' && !f.drawFired))) return null;
+  const B = fan ? TUNE.fan : TUNE.basic;
+  const fire = f.drawAt + f.drawUp + f.drawAim;
+  const list = fan ? Array.from({ length: f.ammo }, (_, i) => fire + (f.fanNo + i) * B.gap) : [fire];
+  return comingShots(f, now, f.drawAt, list, f.aimDir, B, 5);
+}
+
+const REWIND_MAX = 10; // máy không tua quá bấy nhiêu lần một trận (người dùng yêu cầu 2026-12-29); người chơi thì không giới hạn
+
 // Khối máy: ComAI, aisense, comsharp hỏi ở đây, không biết tên nhân vật. Nghĩa từng mục: đầu src/aisense.js
 const ai = {
-  plan: (me, foe, gap, now, scene, com) => ringoPlan(me, foe, gap, scene, com.mayRewind(now)),
+  plan: (me, foe, gap, now, scene, com) => ringoPlan(me, foe, gap, scene, com.mayRewind(now, REWIND_MAX)),
   temper: () => ({ think: 1.2, dodge: 0.7, wait: 0.8 }), // điềm tĩnh, trọng đấu tay đôi công bằng: đứng nhận đòn hơn là chạy né, súng sẵn là bắn
   steer: ringoSteer, // đang gạt búa hay đang ngắm Deadeye
   move: ringoMove,
@@ -664,6 +694,7 @@ const ai = {
   shut: (f) => f.gunMode === 'duel' || f.gunMode === 'answer' || f.gunMode === 'fan',
   lagUntil: (f) => (f.gunMode === 'eye' && f.drawFired ? f.gunUntil : 0),
   storm: (f) => f.gunMode === 'fan',
+  muzzle: nextShots,
   shotSoon: (f, now) => (deadeyeSoon(f, now) ? f.drawAt : 0),
 };
 

@@ -12,7 +12,7 @@ import { carryPoint, inFrame } from './gravity.js';
 import { FLIGHT_STATE, FLIGHT_TIMERS, blowAway, glide, hitScreenEdge, isFlying, newFlight, poseFlight, stepFlight } from './flight.js';
 import { GAIT_STATE, GAIT_TIMERS, gaitArm, gaitBody, gaitLegs, newGait, stepGait } from './gait.js';
 import { actingHand, bodyStance, drawSwing, gripSpot, guardToss, newGuard, standLift, struggle, throwBlow, tossOut, westwoodTick, WESTWOOD_STATE, WESTWOOD_TIMERS } from './moves/westwood.js';
-import { delaySale, drawPinned, drawPunchTrail, drawSnap, freeLimb, interruptSale, loadSale, newKW, poseSale, punchReach, punchSpot, releasePins, saleBehind, saleOut, saleTick, saveSale, tapBase, touchPlan } from './moves/sale.js';
+import { delaySale, drawPinned, drawPunchTrail, drawSnap, freeLimb, interruptSale, loadSale, newKW, poseSale, punchReach, punchSpot, releasePins, saleBehind, saleGuarding, saleHand, saleOut, saleStance, saleTick, saveSale, tapBase, touchPlan } from './moves/sale.js';
 import { POSE_STATE, POSE_TIMERS, idleArm, idleInFront, idleStance, idleStandPose, newIdle, stepIdle } from './idlepose.js';
 import { HOLD_STATE, holdTick, holdWait, newHold } from './holdkey.js';
 import { holdOff, meetPlan } from './clash.js';
@@ -399,7 +399,7 @@ export default class Fighter {
     this.passThrough(now);
     input = ringoTick(this, input, now); // súng của Ringo: bắn, chờ, nạp đạn
     input = westwoodTick(this, input, now); // Westwood đang chọn hướng gọi thiên thạch
-    input = saleTick(this, input, now); // Release của Sale: bấm được cả lúc đang bị đánh
+    input = saleTick(this, input, now); // Release của Sale: ra được cả lúc đang bị đánh; bấm lần hai của Tap Shot, Loose Stones
     if (now < this.hushUntil && input && riding(this)) input = { ...input, basic: false, special: false }; // đang bị Inhale hút: trên xe cũng không ra đòn được
     input = josukeTick(this, input, now); // Josuke đang lái xe, hay xe đang vỡ
     input = giornoTick(this, input, now); // ô 4 của Giorno: bấm hay giữ nút
@@ -539,10 +539,10 @@ export default class Fighter {
     else if (this.attack && this.attack.rush) this.spring(this.torso, f * 0.5, 0.3, 0.6); // chúi người lao tới
     else if (this.gripTarget && !this.gripToss) this.spring(this.torso, f * 0.32, 0.3, 0.6); // cúi người ghì xuống (lúc quăng: bodyStance)
     else if (now < this.throwUntil) this.spring(this.torso, f * 0.55, 0.35, 0.6); // gập người quật ra
-    const stance = this.mods.lean === undefined && ((grounded && crawling(this) && limbStance(this, now, !!input?.move)) || bodyStance(this, now) || pucciStance(this, now, !!input?.move, grounded) || (grounded && (okuStance(this, now) || flurryStance(this, now, !!input?.move) || dioStance(this, now) || jotaroStance(this, now, !!input?.move) || josukeStance(this, now, !!input?.move) || giornoStance(this, now, !!input?.move) || limbStance(this, now, !!input?.move) || idleStance(this, now)))); // thế thân lúc đá, lúc quăng (Boot Kick, Guard Toss), lúc Kinetic Barrage
+    const stance = this.mods.lean === undefined && ((grounded && crawling(this) && limbStance(this, now, !!input?.move)) || bodyStance(this, now) || pucciStance(this, now, !!input?.move, grounded) || (grounded && (saleStance(this, now) || okuStance(this, now) || flurryStance(this, now, !!input?.move) || dioStance(this, now) || jotaroStance(this, now, !!input?.move) || josukeStance(this, now, !!input?.move) || giornoStance(this, now, !!input?.move) || limbStance(this, now, !!input?.move) || idleStance(this, now)))); // thế thân lúc đá, lúc quăng (Boot Kick, Guard Toss), lúc Kinetic Barrage
     const lean = this.mods.lean ?? (stance ? stance.lean : 0); // mods.lean, low, hand { x, y, arm }: map điều khiển người (Bohemian Rhapsody)
     if (lean) this.spring(this.torso, f * lean, stance ? 0.4 : 0.25, stance ? 0.5 : 0.65);
-    if (stance?.idle) this.spring(this.head, f * stance.head, 0.25, 0.65);
+    if (stance?.idle || stance?.head) this.spring(this.head, f * stance.head, 0.25, 0.65);
 
     // Đỡ thân ở độ cao đứng khi chân chạm đất, để không bị khuỵu
     const low = this.mods.low || this.duckK * R.move.duckLow; // hạ thấp người: map bắt cúi, hay tự cúi
@@ -591,7 +591,7 @@ export default class Fighter {
         continue;
       }
       if (pucciArm(this, s, now, UPPER_ARM, LOWER_ARM) || idleArm(this, s, now, UPPER_ARM, LOWER_ARM)) continue;
-      const act = this.mods.hand?.arm === s ? this.mods.hand : actingHand(this, s, now) || flurryHand(this, s, now) || dioHand(this, s, now) || jotaroHand(this, s, now) || josukeHand(this, s, now) || giornoHand(this, s, now) || okuHand(this, s, now) || limbHand(this, s, now, moving);
+      const act = this.mods.hand?.arm === s ? this.mods.hand : actingHand(this, s, now) || saleHand(this, s, now) || flurryHand(this, s, now) || dioHand(this, s, now) || jotaroHand(this, s, now) || josukeHand(this, s, now) || giornoHand(this, s, now) || okuHand(this, s, now) || limbHand(this, s, now, moving);
       if (act) {
         this.driveArmTo(up, low, act);
         continue;
@@ -1113,6 +1113,7 @@ export default class Fighter {
       light: !!opts.light,
       basic: !!opts.basic,
       onHit: opts.onHit,
+      castEnd: opts.castEnd, // chiêu bắn nhiều phát: giờ bắn phát cuối (Dead Stop của Sale chờ tới đó)
       dir: Math.sign(x) || this.face,
     });
   }
@@ -1422,7 +1423,7 @@ export default class Fighter {
     if (donuting(this, now)) return donutSide(this, now);
     if (atk?.oku) return atk.dir;
     if (atk?.puc && now < atk.end) return atk.dir;
-    if (this.kw && this.kw.k > 0.3 && !this.kw.snapFrom) return this.kw.side; // đang gõ vật bị ghim: quay về phía vật
+    if (this.kw && this.kw.k > 0.3 && !saleBehind(this) && !saleGuarding(this)) return this.kw.side; // đang gõ vật bị ghim: quay về phía vật
     return (atk && atk.melee && now < atk.start + 300 && (outOf(this) ? sideOn(outOf(this), atk.aim, atk.dir) : atk.dir)) || (outOf(this)?.home === false && outOf(this).face) || this.face;
   }
 
@@ -1509,6 +1510,7 @@ export default class Fighter {
     if (t < 0 || t > 260) return null;
     this.standBase(now); // tính cú đấm (standPunch) theo chỗ Stand đứng
     const plan = this._plan;
+    if (!plan || plan.atk !== atk) return null; // không phải Stand đấm (Boot Kick của Westwood)
     return { x: plan.fist.x, y: plan.fist.y, from: plan.from, shoulder: plan.shoulder, ext: plan.ext };
   }
 

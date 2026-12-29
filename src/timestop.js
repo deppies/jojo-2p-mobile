@@ -50,7 +50,7 @@ export function stepStop(scene, now, dt) {
     for (const f of fs) if (f.halted) f.delay(dt);
     // Quãng dừng không tính vào 6 giây tua của Ringo (t giữ nguyên vì các mốc giờ trong bản lưu tính theo nó)
     for (const h of scene.history) h.v += dt;
-    for (const p of scene.projectiles) for (const k of ['pinUntil', 'boomAt']) if (p[k]) p[k] += dt;
+    for (const p of scene.projectiles) for (const k of ['pinUntil', 'boomAt', 'castEnd']) if (p[k]) p[k] += dt;
     for (const w of scene.warnings) w.until += dt;
   }
   const { s, gimmick } = scene.stage;

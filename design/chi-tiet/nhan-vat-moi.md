@@ -7,6 +7,7 @@ MỖI NHÂN VẬT MỘT FILE src/moves/<tên>.js: khối TUNE (số liệu cân 
 Trước khi đề xuất hay làm (hoặc làm lại) một nhân vật: đọc kỹ trang wiki của nhân vật đó VÀ trang wiki của Stand của họ, xem cả trang Gallery của hai bên
 (JoJo Wiki jojowiki.com, thêm Fandom nếu cần): ngoại hình, tính cách, lối đánh trong truyện, năng lực Stand, các trận đấu đã có.
 Chiêu và lối đánh phải bám theo những gì nhân vật và Stand thật sự làm trong truyện; khi đề xuất thì nói rõ chiêu nào lấy từ cảnh nào, chiêu nào là tự sáng tạo thêm.
+LÀM CHIÊU NÀO CŨNG PHẢI GỬI PHÁC THẢO TRƯỚC (người dùng chốt 2026-12-29): kể cả chiêu làm lại của nhân vật cũ. Vẽ từng bước của chiêu (lấy đà, ra đòn, thu về, mỗi lần bấm thêm) bằng đúng hình của người và Stand, mẫu: design/phac-thao-sale.js. Người dùng duyệt phác thảo rồi mới viết mã.
 Phải báo trước chiêu, tư thế ra chiêu, ngoại hình và dáng tạo dáng (người và Stand) định làm, chờ người dùng đồng ý rồi mới viết code.
 
 ## Danh sách nhân vật và cách thêm người mới, viết máy
@@ -30,6 +31,8 @@ Chi tiết từng nhân vật (ngoại hình, lối chơi, chiêu, số liệu, 
   Mã thì tạo src/moves/<tên>.js theo mẫu moves/ringo.js (TUNE, chiêu, khai báo có tune: TUNE, export default) rồi thêm một dòng vào src/characters.js.
   Máy (người dùng yêu cầu 2026-12-26): thêm nhân vật mới KHÔNG được sửa ComAI.js, aisense.js, comsharp.js hay máy của nhân vật cũ. Khai khối `ai` trong file của nhân vật mới: phần A máy cầm họ đánh thế nào, phần B người khác phải dè chừng họ ra sao, phần C đồ của họ trên map (nghĩa từng mục ở đầu src/aisense.js). Máy của một nhân vật cũng không hỏi tên hay chiêu riêng của nhân vật khác; thiếu mục thì thêm mục chung mới vào aisense.js.
   Máy phải tự đổi theo TUNE (người dùng yêu cầu 2026-12-28): khai `MARK`, `gauge`, bọc bài đánh bằng `weigh` theo mẫu moves/jotaro.js; mỗi lựa chọn có `key`, ô nào cũng qua `can`, đòn nối thì `must`. Luật tính: chinh-so.md.
+  Chiêu bắn nhiều phát cách nhau: mỗi vật bay khai `castEnd` (giờ bắn phát cuối) để Dead Stop của Sale chặn trọn loạt.
+  Đỡ vật bay (người dùng yêu cầu 2026-12-29, chung cho mọi máy): đấm liên hoàn đánh bật được vật bay thì khai `blocks: true` ở chiêu; có súng hay dao thì khai `ai.muzzle` để máy khác biết sắp bắn. Phần còn lại src/comparry.js tự lo.
   Trước khi viết hay sửa máy của một nhân vật (người dùng chốt 2026-12-26): BẮT BUỘC xem bộ chiêu (design/bo-chieu.md, TUNE), cách dùng từng chiêu (tầm, lấy đà, hồi, chiêu nào nối chiêu nào, lúc nào có lời lúc nào hở) và tính cách, lối đánh trong truyện (design/chi-tiet/<tên>.md, design/ghi-chu/<tên>.md), rồi xây máy dựa trên đó: `plan` theo cách dùng chiêu, `temper` (EASY, NORMAL, HARD) và `habits` (EXPERT) theo tính cách. Ghi lại vào design/chi-tiet/<tên>.md: bài đánh của máy và nét tính cách nào dẫn tới nó. Mỗi chiêu máy phải có lúc dùng tới.
 
 ## Chiêu và cân bằng

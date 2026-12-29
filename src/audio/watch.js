@@ -42,7 +42,7 @@ function look(f, now) {
     self: f.puc?.self || 0, posing: !!f.poseAt, callAt: f.callAt, grip: f.gripTarget, lockEnd: !!f.gripTarget && !f.gripToss && f.clinchUntil - now < 500, tug: f.tugUntil, flyFrom: f.flyFrom, landAt: f.landAt, pins: f.pins.length,
     recoilAt: f.recoilAt, drawAt: f.drawAt, gunMode: f.gunMode, windUntil: f.windUntil, heart: aiming ? Math.floor(now / BEAT) : -1,
     reloadAt: f.reloadAt, reloadN: f.reloadN, load: f.reloadAt ? Math.floor(((loaded(f, now) - LOAD[0]) / (LOAD[1] - LOAD[0])) * RINGO.gun.rounds) : -1,
-    phase: kw ? kw.phase : -1, tapId: p?.id, charge: p ? tapCharge(p) : 0, shotTap: !!p?.shot, snapped: !!kw?.snapped, snapFrom: kw?.snapFrom || 0, shotFrom: kw?.shotFrom || 0,
+    phase: kw ? kw.phase : -1, tapId: p?.id, charge: p ? tapCharge(p) : 0, snapped: !!kw?.snapped, snapFrom: kw?.snapFrom || 0, shotFrom: kw?.shotFrom || 0,
     ready: f.readyAts.map((t, i) => now >= t && f.char.specials[i]?.gate?.(f) !== false),
   };
 }
@@ -276,7 +276,7 @@ function hear(scene, f, i, was, is, now) {
   if (is.pins > was.pins) say('trap_catch');
   if (!is.pins && was.pins) say('unpin');
   if (is.phase >= 0.5 && was.phase < 0.5) say('tap'); // giữ nguyên tiếng gốc, không đổi cao độ
-  if (is.charge >= 1 && was.charge < 1 && is.tapId === was.tapId && !is.shotTap) say('tap_full');
+  if (is.charge >= 1 && was.charge < 1 && is.tapId === was.tapId) say('tap_full');
   if (is.snapFrom && is.snapFrom !== was.snapFrom) say('kraft_call'); // Release: gọi lúc giơ tay, búng tay sau
   if (is.snapped && !was.snapped) say('snap');
   if (is.shotFrom && is.shotFrom !== was.shotFrom) say('bullet_up');
@@ -322,7 +322,8 @@ function hearShots(scene, was) {
       if (p.star) say('star', { rate: p.big ? 0.8 : 1 });
       continue;
     }
-    if (p.pinned && !q.pinned) say('pin', { vol: p.kind === 'rubble' ? 0.4 : 1 });
+    if (p.pinned && !q.pinned && p.kind === 'stone') say('stone_pin');
+    else if (p.pinned && !q.pinned) say('pin', { vol: p.kind === 'rubble' ? 0.4 : 1 });
     if (p.falling && !q.falling) say('item_drop');
     if (p.launched && !q.launched) say('launch');
     if (q.star && !p.star) say('meteor_fall', { rate: p.big ? 0.75 : 1 });

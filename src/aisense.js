@@ -35,6 +35,7 @@
 //   holdLeft(f, o)                       f đang nhốt, giữ o thêm bấy lâu (ms)
 //   casting(f, now, gap)                 đang tung chiêu tầm xa; farReady(f, now): 1 chiêu tầm xa đáng sợ đã sẵn, 0 chưa (không khai thì xem range của các chiêu)
 //   blocksShots(f, me, now)              lúc này chặn hết đạn từ phía me (đấm liên hoàn thì khỏi khai); catchesShots: true: thân tự bắt đạn
+//   muzzle(f, now)                       súng đang giơ lên, sắp nổ: [{ id, x, y, vx, vy, r, damage, owner, wait: bấy nhiêu khung nữa thì rời nòng }] hay null (src/comparry.js)
 //   storm(f)                             đang xả đạn liên tục
 //   snapping(f, now)                     vật treo sẵn sắp bay ra: đã giơ tay bấy lâu (ms), hay null
 //   loaded(f, scene)                     có vật treo sẵn chĩa về phía đối thủ
@@ -55,6 +56,11 @@ export function askBoth(scene, key, ...args) {
   }
   return null;
 }
+
+// Dùng cho ai.muzzle: mỗi mốc giờ trong list là một viên rời tay f theo hướng aim, từ (x, y), không ghi thì từ ngang ngực
+export const comingShots = (f, now, id, list, aim, B, r, x = f.x + aim.x * 34, y = f.torso.position.y - 20 + aim.y * 34) => list.filter((t) => t > now).map((t) => ({
+  id: `${f.seat}:${id}`, owner: f, x, y, vx: aim.x * B.speed, vy: aim.y * B.speed, r, damage: B.damage, wait: (t - now) / (1000 / 60),
+}));
 
 const inBarrage = (f, now) => !!f.attack?.flurry && now < f.attack.until;
 

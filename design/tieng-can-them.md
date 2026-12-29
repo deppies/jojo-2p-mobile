@@ -2,7 +2,7 @@
 
 <!-- File này do tools/sound-list.js tự viết, đừng sửa tay: chạy lại là mất. -->
 
-**Đã có tiếng: 280/365** (nhóm nên thêm trước: 7/13)
+**Đã có tiếng: 284/369** (nhóm nên thêm trước: 7/13)
 
 - ✅ **Đã có**: có file thật trong `src/audio/files/`, game đang dùng file đó.
 - ♻️ **Dùng lại**: chưa có file riêng, đang mượn file của tiếng khác; bỏ file riêng vào là tự thay.
@@ -132,7 +132,7 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `usha_rush_hit2.mp3` | Ushaa Rush: loạt đấm trúng | 1,8 giây |
 | ✅ Đã có | `usha_rush_hit3.mp3` | Ushaa Rush: loạt đấm trúng | 1,98 giây |
 
-## Sale (15/16)
+## Sale (19/20)
 
 | Trạng thái | Tên file | Dùng lúc nào | Dài khoảng |
 |---|---|---|---|
@@ -149,6 +149,10 @@ Những tiếng đặc trưng của JoJo, thêm vào sẽ thấy khác nhất.
 | ✅ Đã có | `trap_catch.mp3` | dính bẫy, bị ghim tay chân (LOCKED!) | 1,6 giây |
 | ♻️ Dùng lại trap_catch | `unpin.mp3` | thoát khỏi chỗ bị ghim | 0,8 giây |
 | ♻️ Dùng lại bullet_in | `bullet_up.mp3` | Tap Shot: đưa viên đạn lên | 0,5 giây |
+| ♻️ Dùng lại punch_swing | `dead_stop.mp3` | Dead Stop: Kraft Work ra đứng chắn, chụm tay chờ | 0,6 giây |
+| ♻️ Dùng lại pin | `stop_catch.mp3` | Dead Stop: bàn tay chặn đứng đòn | 0,8 giây |
+| ♻️ Dùng lại knife_throw | `stone_throw.mp3` | Loose Stones: Sale ném ba viên đá | 0,6 giây |
+| ♻️ Dùng lại pin | `stone_pin.mp3` | Loose Stones: ba viên đá khựng lại giữa trời | 0,8 giây |
 | ✅ Đã có | `slam_up.mp3` | Rubble Lock: đấm bật đá khỏi mặt đất | 2,1 giây |
 | ✅ Đã có | `rubble_break.mp3` | đá vỡ | 0,75 giây |
 | ♻️ Dùng lại dry | `denied.mp3` | không dùng được (NOTHING LOCKED) | 0,45 giây |

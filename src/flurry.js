@@ -2,6 +2,7 @@
 // Hình và nhịp để vẽ ở src/barrage.js. Số cân bằng nằm trong TUNE của từng nhân vật, truyền vào qua B lúc ra chiêu:
 //   B = { windup, ms, hits, damage, knock, reach, half, walk, lag, turn }
 // Trạng thái nằm trong f.attack (flurry: true) nên Mandom tua được; f.acting: đang làm một chiêu kéo dài, bị cắt thì hết bận ngay (stepActing).
+import { stopping } from './moves/sale.js';
 import Phaser from 'phaser';
 import { strike } from './reach.js';
 import { sfx } from './audio/sfx.js';
@@ -149,6 +150,12 @@ export function stepFlurry(scene, f, now, onBeat, onLast) {
     atk.beat = beat;
     onBeat?.(...flurryPath(f), !!(atk.caught || onBody || touched));
     if ((atk.caught || onBody || touched) && o.hp > 0) {
+      if (stopping(o, f, now)) {
+        // Dead Stop của Sale: cú đầu bị chặn là cả loạt dừng, không có tia chớp trúng đòn
+        scene.applyHit(f, o, { damage: atk.damage, knock: 0, light: true, chain: true, flurry: true, dir: atk.dir, aim: atk.aim }, now);
+        atk.caught = false;
+        return;
+      }
       const last = beat === atk.hits - 1;
       if (last) atk.sent = true; // trúng cú cuối (tiếng trúng riêng: src/audio/watch.js)
       if (!atk.caught && !o.duelAt && !o.halted) o.cancelDraw(); // đang rút súng hay đang ngắm thì bị đấm mất phát bắn (True Man's World vẫn bắn trả được)

@@ -2,7 +2,6 @@
 
 Người dùng nêu, CHƯA làm. Làm xong mục nào thì xoá mục đó khỏi đây và ghi cái cần thử vào design/can-test.md.
 
-- [ ] **Đá Rubble Lock của Sale có lên 20 mỗi viên không?** Chờ người dùng quyết: đá này không gõ được nên luật "gõ đủ thì ít nhất 20" không chạm tới, hiện vẫn 12 mỗi viên (8 viên). Số ở TUNE.rubble.damage trong src/moves/sale.js.
 
 
 - [ ] **Okuyasu thiếu tiếng**: đã cắt "the hand.mp3" thành 141 đoạn (design/kho-tieng/the-hand/), mới gán erase (th-134) và space_swipe (th-059) theo dạng sóng, chờ người dùng nghe xác nhận. Tiếng hô đã ghép 2026-12-28 từ file giọng của Okuyasu; tiếng khác đang mượn tạm. Danh sách: design/tieng-can-them.md.
@@ -24,7 +23,16 @@ Còn lại:
 - [ ] **Máy cầm Sale gần như không né Erase**: từ NORMAL trở lên dính 14 trong 14 lần (EASY 10 trong 14). Josuke dính 64 – 86%, Jotaro EXPERT 14 trong 14; Westwood, DIO, Giorno né tốt.
 
 ## Cân bằng: chỗ nên chỉnh (đo 2026-12-27)
-- [ ] **Tỉ lệ thắng mới, hai máy EXPERT, 1.944 trận, 9 map** (đo 2026-12-28, trước khi sửa máy C-MOON): Ringo thắng 69 – 96% với mọi người. Pucci thua cả 8 người: Ringo 4%, Westwood 13%, Jotaro 13%, DIO 20%, Josuke 25%, Okuyasu 31%, Sale 39%, Giorno 43%. Cặp lệch khác: Jotaro – Sale 91, Jotaro – Giorno 83, Jotaro – Okuyasu 81, DIO – Giorno 80, Westwood – Okuyasu 72, DIO – Okuyasu 70.
+- [ ] **Tỉ lệ thắng mới sau khi làm lại Sale và dạy máy đỡ đạn** (đo 2026-12-29, 9 map, 1.296 trận mỗi mức, sai số khoảng 6 điểm; EASY, HARD đo trước khi Dead Stop chặn trọn loạt đạn):
+
+| Thắng (%) | Westwood | Sale | Ringo | Jotaro | DIO | Josuke | Giorno | Okuyasu | Pucci |
+|---|---|---|---|---|---|---|---|---|---|
+| EASY | 48 | 43 | 82 | 69 | 58 | 47 | 29 | 48 | 26 |
+| NORMAL | 51 | 50 | 74 | 68 | 54 | 43 | 38 | 51 | 22 |
+| HARD | 35 | 59 | 65 | 67 | 62 | 48 | 43 | 51 | 20 |
+| EXPERT | 34 | 55 | 78 | 66 | 63 | 53 | 44 | 35 | 22 |
+
+Các số đo bên dưới là trước lần làm lại này.
 Máy đấu máy, NORMAL, cả 9 map, 72 trận mỗi cặp, đo sau khi sửa máy 2026-12-27 (bảng trước lần sửa này đã bỏ). CHƯA đổi số nào của chiêu, chờ người dùng quyết. Người chơi thật có thể khác, nhất là với Sale (khó dùng).
 Số trong ô: người ở đầu dòng thắng bao nhiêu phần trăm. In đậm: ngoài khoảng 30 – 70. Mỗi ô sai số khoảng 11 điểm.
 
@@ -53,7 +61,6 @@ Các mục dưới đây viết theo lần đo 2026-12-26 trên sân cũ (sân 1
 
 - [ ] **Okuyasu do máy cầm còn hơi yếu, Ringo khắc nặng** (đo 2026-12-27 sau khi sửa máy, CLASSIC, NORMAL, 28 trận mỗi cặp nên sai số còn lớn): Ringo 14%, Sale 25%, Westwood 29%, Jotaro 32%, DIO 39%, Josuke 50%, Giorno 57%; tổng 35% (trước khi sửa máy: 15%); gộp cả 9 map thì 112 trong 252 trận (44%). Stomp Rush vẫn ít, 0,5 lần mỗi trận. EXPERT yếu hơn, 12 trong 42 trận. Ringo vốn quá mạnh với nhiều người, xem mục dưới. Chưa đổi số nào.
 - [ ] **Ringo quá mạnh từ khi sân rộng 4800**: thắng 76% cả 9 map (sân cũ 59 – 66%), 94% ở CAIRO BRIDGE EXPERT. Đoán (chưa đo riêng): vào trận đứng xa gấp đôi nên Ringo bắn được lâu trước khi bị áp sát.
-- [ ] **Sale quá yếu trước Stand cận chiến**: chỉ thắng 11 – 25%. Đòn cận chiến của Sale nhẹ hơn hẳn: đấm thường 10 so với 15, đấm liên hoàn 30 so với 45, và họ không ném gì để Sale ghim. Gợi ý, thử từng cái một: `TUNE.basic.damage` 10 → 13; `TUNE.barrage.damage` 2 → 3; `TUNE.rubble.damage` 12 → 16 – 20 (gộp luôn câu hỏi đá Rubble Lock ở trên).
 - [ ] **Giorno thua Westwood và Ringo** (đều chỉ thắng 21%), nhưng thắng Sale 89%. Westwood túm và gọi thiên thạch, ếch không cản được túm; Ringo bắn từ xa, Giorno không có đòn tầm xa.
 - [ ] **DIO hơi mạnh**: thắng cả 6 người. The World hồi 45 giây, bằng Jotaro, nên phần hơn nằm ở Checkmate (gần 4 lần mỗi trận, 95 máu mỗi trận). Gợi ý, thử từng cái một: `TUNE.knives.damage` 5 → 4, hoặc `TUNE.donut.damage` 50 → 40.
 - [ ] **Ringo rất mạnh ở EXPERT (79%) và trên map có bục (66%)**: Quick Draw bắn khoảng 14 lần, 128 máu mỗi trận. Thắng Josuke 78% ngay ở NORMAL.

@@ -31,7 +31,7 @@ Chiêu tối thượng: chưa nhân vật nào có.
 - **CLASH, đấm thường:** hai Stand đấm thẳng vào nhau, ra tay cách nhau không quá 0,08 giây: hai nắm đấm chạm nhau ở giữa, cả hai bật lùi, không ai mất máu.
 - **CLASH, đấm liên hoàn:** hai loạt đấm hướng vào nhau và đủ gần: đấm chạm nhau liên tục, không ai mất máu. Đứng gần quá thì cả hai bị đẩy ra (tới cách nhau khoảng 240) và không tiến sát lại được, chỉ lùi hay nhảy tại chỗ được; cú cuối cả hai bật lùi như CLASH đấm thường. Hai loạt cùng kết thúc theo loạt ra trước. Quay đi hướng khác hay ra xa thì hết CLASH.
 - **Hai chiêu chung một ô (bấm / giữ):** mỗi chiêu một số hồi khác nhau, nhưng hồi chung: tung chiêu nào thì cả ô hồi theo số của chiêu đó. Ora Ora Rush 8, Judge 14; Checkmate 12, Muda Knife 14; Sensory Overload 12, Self Heal 15; Hand Rush 8, Erase Rush 14; Space Pull 8, Teleport 6 giây.
-- **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây; Okuyasu 8, 8, 8, 12 giây; Giorno 8, 6 (tính từ lúc rễ mất), 5 (tính từ lúc ếch chết), 12 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 1, 15, 8 giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung, chỉ theo thời gian.
+- **Hồi chiêu:** mỗi chiêu có số hồi riêng (cooldown trong TUNE, đa số là 8 giây; Okuyasu 8, 8, 8, 12 giây; Giorno 8, 6 (tính từ lúc rễ mất), 5 (tính từ lúc ếch chết), 12 giây; Westwood 12, 6, 5, 8 giây; Sale 8, 12 (Release 1, riêng), 15, 6 (Rubble Lock 8) giây; Deadeye 10 giây; Six Second Rewind 6 giây tính từ lúc tua xong), tính từ lúc tung, chỉ theo thời gian.
 
 ## Viviano Westwood (Planet Waves)
 Tự đánh. Stand chỉ hiện khi gọi thiên thạch. Tay để giữ, quăng, đá đối thủ; sát thương chính là vài viên thiên thạch nặng. Khắc tinh: kẻ nhanh, khó giữ.
@@ -57,11 +57,13 @@ Stand cận chiến: Kraft Work đứng trước đánh thay Sale. Kẻ phản �
 
 | Ô | Chiêu | Sát thương | Hồi | Cách hoạt động |
 |---|---|---|---|---|
-| – | **Kinetic Punch** (thường) | 10 | 2,4 giây | Đấm thẳng, gọn, tầm khoảng 180, một cú một tác dụng. Trúng người: hất văng. Trúng vật bay: ghim lại, kể cả thiên thạch khổng lồ. Trúng vật đang ghim: tính một cú gõ và đổi hướng bay theo hướng đấm. Trúng đất, tường, bục: đặt bẫy vô hình 4 giây, tối đa 1 bẫy. |
+| – | **Kinetic Punch** (thường) | 10 | 2,4 giây | Đấm thẳng, gọn, tầm khoảng 180, một cú một tác dụng. Trúng người: hất văng. Trúng vật bay: ghim lại, kể cả thiên thạch khổng lồ. Trúng vật đang ghim: tính một cú gõ và đổi hướng bay theo hướng đấm. Trúng đất, tường, bục: đặt bẫy vô hình 10 giây, tối đa 3 bẫy. |
 | 1 | **Kinetic Barrage** | 30 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 2), đi chậm, đẩy joystick thì loạt đấm xoay theo (cú cuối thì chốt hướng). Trúng thì đối thủ choáng tại chỗ (không bị kéo theo), cú cuối hất văng. Chặn mọi vật bay ở phía đang đấm (từ sau lưng thì vẫn trúng Sale) và gõ nhanh vật đang ghim. Chỉ đòn mạnh cắt được. |
-| 2 | **Release** | theo vật | 1 giây | Kraft Work đứng sau lưng búng tay: mọi vật đang ghim trên cả map cùng bay đi, chưa gõ thì rơi xuống. Đang choáng, bị đánh hay bị khoá vẫn dùng được, lúc đó vẫn đổi sang ô này được. Không có gì để thả thì không mất hồi chiêu. |
-| 3 | **Tap Shot** | 50 | 15 giây | Đứng yên gõ nhẹ 3 giây, rồi đạn nổ và bay rất nhanh. Tự nhắm, chốt hướng đúng lúc bắn. Bị đánh giữa chừng thì viên đạn vẫn đứng đó, giữ lực đã gõ. |
-| 4 | **Rubble Lock** | 12 mỗi viên | 8 giây | Đấm đất, 8 mảnh đá to nhỏ khác nhau bật lên, đứng ở chỗ và độ cao ngẫu nhiên quanh Sale 20 giây. Người và vật bay đều đi xuyên qua đá, đá không chặn gì. Release hay hết giờ thì rơi xuống, chạm vào đâu trên người đối thủ cũng gây sát thương. Không trúng Sale. |
+| 2 | **Dead Stop** | – | 12 giây | Kraft Work đứng chắn trước mặt 1,5 giây. Đòn từ phía trước bị chặn, Sale không mất máu: đòn tay (cả loạt đấm, Erase, xe máy của Josuke) thì tay họ bị ghim tại chỗ họ đứng 2,5 giây; vật bay, kể cả thiên thạch, thì bị ghim giữa trời. Chiêu bắn nhiều phát (Checkmate, Fan the Hammer, Pistol) thì chặn hết các phát, tay giơ tới phát cuối. Không chặn được túm, vụ nổ, đòn từ sau lưng. Không chặn được gì thì đứng hở 0,32 giây. |
+| 2 (giữ nút 0,18 giây) | **Release** | theo vật | 1 giây, riêng với Dead Stop | Kraft Work đứng sau lưng búng tay: mọi vật đang ghim trên cả map cùng bay đi, chưa gõ thì rơi xuống. Đang choáng, bị đánh hay bị khoá vẫn giữ nút để ra được, lúc đó vẫn đổi sang ô này được. Không có gì để thả thì không mất hồi chiêu. |
+| 3 | **Tap Shot** | 50 | 15 giây, tính từ lúc bắt đầu gõ | Đứng yên gõ nhẹ 2,5 giây, xong thì viên đạn treo tại chỗ, Sale đi lại được. Bấm lần nữa (hay Release): búng tay, đạn bay rất nhanh về chỗ đối thủ đứng ở cú gõ cuối. Bấm lúc đang gõ thì bắn sớm, yếu hơn theo tỉ lệ. Để 20 giây thì tự bắn. Bị đánh giữa chừng thì viên đạn vẫn đứng đó, giữ lực đã gõ. |
+| 4 | **Loose Stones** | 20 cả ba viên | 6 giây | Sale tự ném ba viên đá nhỏ xoè ra. Bấm lần nữa lúc đá còn bay: cả ba bị ghim giữa trời, gõ đầy thì mỗi viên 20. Đối thủ đi xuyên qua đá đang treo. |
+| 4 (giữ nút 0,2 giây) | **Rubble Lock** | 12 mỗi viên | 8 giây, chung ô 4 | Đấm đất, 8 mảnh đá to nhỏ khác nhau bật lên, đứng ở chỗ và độ cao ngẫu nhiên quanh Sale 20 giây. Người và vật bay đều đi xuyên qua đá, đá không chặn gì. Release hay hết giờ thì rơi xuống, chạm vào đâu trên người đối thủ cũng gây sát thương. Không trúng Sale. |
 
 Nội tại:
 - **Tự gõ:** đứng cách vật đang ghim dưới 180 thì Kraft Work gõ, 1 giây là đầy, đầy vật này mới sang vật kia; bị ngắt thì quay lại gõ tiếp đúng vật đang dở.
@@ -71,7 +73,7 @@ Luật ghim:
 - Release hoặc hết giờ ghim thì vật đã gõ bay đi. Gõ đầy thì trả đúng sát thương gốc nhưng ít nhất 20 mỗi vật (TUNE.tap.min), gõ dở thì yếu hơn theo tỉ lệ, tay chưa chạm vào lần nào thì rơi xuống.
 - Bay về phía đối thủ đứng lúc gõ cú cuối, nên đối thủ chạy đi thì có thể trượt. Đã đấm chỉnh hướng thì giữ hướng đấm.
 - Đối thủ chỉ thấy vật xanh lên, không thấy lực hay hướng.
-- Hết 10 giây: vật đã gõ tự bắn đi như lúc Release, vật chưa gõ thì rơi. Đá Rubble Lock hết 20 giây thì luôn rơi. Rơi trúng người đau nhẹ (đá thì đủ 12).
+- Hết 20 giây: vật đã gõ tự bắn đi như lúc Release, vật chưa gõ thì rơi. Đá Rubble Lock hết 20 giây thì luôn rơi. Rơi trúng người đau nhẹ (đá thì đủ 12).
 - Thiên thạch bị trả gây sát thương được cho cả Westwood, nổ lửa lớn khi trúng người, chạm đất hay vật cản. Chưa gõ mà hết giờ thì rơi xuống, không nổ lớn.
 
 Bẫy Kinetic Punch:

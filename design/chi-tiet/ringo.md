@@ -23,6 +23,7 @@ Tách từ CLAUDE.md. Đổi chiêu, số liệu hay ngoại hình thì sửa �
 Máy cầm Ringo (2026-12-24, người dùng yêu cầu dùng rewind đúng cách; mã: worthRewind, ringoPlan trong src/moves/ringo.js):
 - Tua: chấm thế trận lúc này (máu hơn kém, đạn trong ổ, đối thủ có sẵn dừng thời gian không, mình có đang bị đánh không) rồi so với mốc sẽ tua về; chỉ tua khi lời rõ (32 điểm, dưới 33% máu thì 15).
   Mốc tốt hơn sắp tới lượt thì đợi; mốc mà nửa giây sau lại ăn đòn thì tính luôn đòn đó; đối thủ chỉ còn hai phát là chết thì không tua. Vừa tua xong: lùi ra ngay, 3,5 giây né gần như chắc chắn.
+- Bắn trượt (người dùng yêu cầu 2026-12-29): trượt phát nào cũng làm máy muốn tua hơn (20 điểm một phát, tối đa 60: `MISS`, `MISS_MAX`). Cả trận máy không tua quá 10 lần (`REWIND_MAX`); đây chỉ là cách đánh của máy, người chơi không bị giới hạn.
 - Fan the Hammer chỉ để giết nốt hay hất kẻ áp sát (Sale thì chỉ lúc choáng). Tap Shot của Sale: nhảy né ngay trước lúc bắn (mọi nhân vật do máy cầm).
 - Deadeye (người dùng yêu cầu 2026-12-26): đối thủ đang tung chiêu tầm xa thì bắn ngay, mới sẵn chiêu tầm xa thì ngắm 0,6 giây là bắn dần, không đợi họ lại gần; họ đang tung thì không bắt đầu ngắm (farThreat trong src/aisense.js).
 - Quick Draw 16 lên 20 (người dùng bảo tăng sức). Nạp đạn giữ 3 giây: thử 2 và 2,5 giây thì gặp Sale lại thua nhiều hơn (nhiều đạn hơn cho hắn trả lại).

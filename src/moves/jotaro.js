@@ -929,6 +929,7 @@ const jotaro = {
   specials: [
     tuned(TUNE.rush, {
       name: 'Ora Ora Rush',
+      blocks: true, // loạt đấm chặn được vật bay: máy dùng để đỡ (src/comparry.js)
       hold: { ms: () => TUNE.judge.hold }, // giữ nút: Judge
       get duration() {
         const B = TUNE.rush;

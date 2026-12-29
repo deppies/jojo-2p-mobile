@@ -79,6 +79,12 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Bản cài Android** [Bản 1.0, Hệ thống]: Đóng gói bằng Capacitor, chạy mượt trên máy tầm trung.
 
 ## Đang làm
+- **Làm lại Sale** [Phần 5, Nhân vật]: Bộ chiêu và số cân bằng, giữ nguyên hình. Người dùng chốt 2026-12-29: lối chơi chính là khoá người, đặt bẫy; giữ cả 4 chiêu, đòn thường và hai nội tại; sửa chỗ phụ thuộc đối thủ ném đồ và chỗ chậm, hay phải đứng yên. Viết mã xong 2026-12-29, đã test, người dùng duyệt 2026-12-29.
+  - [x] Chốt bộ chiêu mới, phác thảo (duyệt 2026-12-29, ghi ở design/chi-tiet/sale.md)
+  - [x] Viết mã, máy
+  - [x] Test, đo tỉ lệ thắng (số ở design/can-sua.md)
+  - [x] Người dùng duyệt
+- **Làm lại Giorno** [Phần 5, Nhân vật]: Bộ chiêu và số cân bằng, giữ nguyên hình. Làm sau khi duyệt xong Sale.
 - **Enrico Pucci** [Bản 1.0, Phần 6, Nhân vật]: Đã viết xong mã Whitesnake và C-MOON 2026-12-27, đã test 2026-12-28, đã lên web 2026-12-29. Made in Heaven bàn sau; tiếng Whitesnake, C-MOON, 14 từ đã ghép. Người dùng duyệt, đã commit 2026-12-28.
   - [x] Chọn Stand: cả ba, đổi ngay trong trận
   - [x] Bộ chiêu Whitesnake, C-MOON
@@ -127,7 +133,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Tia sáng lúc Ringo chết** [Ringo]: Bị hạ gục thì mấy tia sáng từ trên trời chiếu xuống Ringo, quanh người có hào quang dịu. Xong 2026-12-28, chờ người dùng duyệt.
 - **Sửa lỗi sau đợt test 2026-12-28** [Máy, Tiếng]: Zero Gravity chặn đủ cả loạt dao Checkmate; người dính Van Gogh lúc đang đứng ngang không còn bị văng lên trời; máy cầm C-MOON trèo qua đồ vật để đuổi, bớt đứng nhìn; Judge chỉ còn một tiếng Stand hiện ra. Người dùng duyệt, đã lên web 2026-12-29.
   - Đo 81 trận có C-MOON từ đầu: không lỗi mã; số trận 3 phút chưa xong ở COLOSSEUM 8 → 2 trong 9, CAPE CANAVERAL 3 → 0, AIR SUPPLENA ISLAND 4 → 2, PHILADELPHIA SEASIDE 1 → 3. 27 trận không có Pucci giống hệt trước khi sửa từng khung hình.
-- **Câu nói lúc ra chiêu, tiếng kêu lúc bị hạ gục** [Tiếng]: Jotaro, DIO, Josuke, Giorno, Ringo, Okuyasu, Pucci nói thêm câu riêng ở nhiều chiêu; nhân vật nào thua cũng có một tiếng kêu. DIO, Jotaro nói "Toki wa ugokidasu" lúc hết dừng thời gian. Làm xong 2026-12-28, máy đã test, chờ người dùng nghe, chưa lên web.
+- **Câu nói lúc ra chiêu, tiếng kêu lúc bị hạ gục** [Tiếng]: Jotaro, DIO, Josuke, Giorno, Ringo, Okuyasu, Pucci nói thêm câu riêng ở nhiều chiêu; nhân vật nào thua cũng có một tiếng kêu. DIO, Jotaro nói "Toki wa ugokidasu" lúc hết dừng thời gian. Làm xong 2026-12-28, máy đã test, chờ người dùng nghe, đã lên web 2026-12-29.
 - **Câu nói lúc tạo dáng** [Tiếng]: Cả 8 nhân vật nói một câu lúc tạo dáng (đứng yên 3 giây, hoặc thắng trận), bấm phím thì câu nói tắt theo. Làm xong 2026-12-27, chưa test, chờ người dùng nghe, đã lên web 2026-12-27.
 - **Okuyasu Nijimura** [Phần 4, Nhân vật]: Stand The Hand. Đã duyệt hình và bộ chiêu (Heavy Knuckle, Hand Rush, Erase Rush, Erase, Space Pull, Teleport, Stomp Rush), viết mã xong 2026-12-27, đã test (máy cầm thắng khoảng 35%: xem can-sua.md), đã lên web 2026-12-27. Còn thiếu tiếng hô: xem design/tieng-can-them.md.
   - [x] Bộ chiêu

@@ -17,7 +17,7 @@ import { ITEMS, STICK } from '../figures/stick/index.js';
 import { drawFold, nearArm } from '../figures/stick/pucci.js';
 import { px } from '../figures/props.js';
 import { BACK, RISE, buildPose } from '../idlepose.js';
-import { farThreat, openFor } from '../aisense.js';
+import { comingShots, farThreat, openFor } from '../aisense.js';
 import { sureRush } from '../comsharp.js';
 import { gauge, need, weigh } from '../aitune.js';
 import { bleed, spurt } from '../blood.js';
@@ -450,7 +450,7 @@ function stepGun(scene, f, now) {
   atk.shotAt = now;
   const m = muzzle(f, now);
   const { x, y } = atk.aim;
-  scene.spawnProjectile({ kind: 'shot', owner: f, x: m.x, y: m.y, vx: x * B.speed, vy: y * B.speed, r: 5, damage: B.damage, knock: B.knock, special: true, light: true, dir: atk.dir });
+  scene.spawnProjectile({ kind: 'shot', owner: f, x: m.x, y: m.y, vx: x * B.speed, vy: y * B.speed, r: 5, damage: B.damage, knock: B.knock, special: true, light: true, dir: atk.dir, castEnd: atk.start + (B.shots - 1) * B.gap });
   scene.burst(m.x, m.y, 8, 0xffd24a);
   sfx(scene, 'pistol_shot', m.x);
   scene.cameras.main.shake(50, 0.003);
@@ -1779,6 +1779,13 @@ const ai = {
     return me.slot === 3 && gap > 230 + longer('pierce');
   },
   channeling: (me, now) => puc(me) === 'gun' && now < me.attack.until,
+  muzzle(f, now) {
+    const atk = f.attack;
+    if (puc(f) !== 'gun') return null;
+    const B = TUNE.pistol;
+    const m = muzzle(f, now);
+    return comingShots(f, now, atk.no, Array.from({ length: B.shots - atk.shot }, (_, i) => atk.start + (atk.shot + i) * B.gap), atk.aim, B, 5, m.x, m.y);
+  },
   danger(f, now, me) {
     const a = f.attack;
     if (!a?.puc || now >= a.until) return null;
@@ -1826,6 +1833,7 @@ const whitesnake = {
   specials: [
     tuned(TUNE.rush, {
       name: 'Uoshaa Rush',
+      blocks: true, // loạt đấm chặn được vật bay: máy dùng để đỡ (src/comparry.js)
       get duration() { return rushMs(TUNE.rush); },
       run: (f, opp, now) => startFlurry(f, now, TUNE.rush, WS_FIST),
     }),
@@ -1881,6 +1889,7 @@ export const cMoon = {
   specials: [
     tuned(TUNE.usha, {
       name: 'Ushaa Rush',
+      blocks: true, // loạt đấm chặn được vật bay: máy dùng để đỡ (src/comparry.js)
       get duration() { return rushMs(TUNE.usha); },
       run: (f, opp, now) => startFlurry(f, now, TUNE.usha, CM_FIST),
     }),

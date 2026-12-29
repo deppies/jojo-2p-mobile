@@ -1147,6 +1147,7 @@ const giorno = {
   specials: [
     tuned(TUNE.rush, {
       name: 'Useless Rush',
+      blocks: true, // loạt đấm chặn được vật bay: máy dùng để đỡ (src/comparry.js)
       get duration() {
         const B = TUNE.rush;
         return B.windup + B.ms + B.lag;

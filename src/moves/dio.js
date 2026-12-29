@@ -11,7 +11,7 @@ import { px } from '../figures/props.js';
 import { ITEMS } from '../figures/stick/index.js';
 import { negFlash } from '../timestop.js';
 import { startCast } from './jotaro.js';
-import { farThreat, openFor } from '../aisense.js';
+import { comingShots, farThreat, openFor } from '../aisense.js';
 import { goodStop, leadShot, sureRush } from '../comsharp.js';
 import { gauge, need, weigh } from '../aitune.js';
 import { takeHold } from '../holdkey.js';
@@ -329,7 +329,7 @@ export function stepKnives(scene, f, now) {
       const p = scene.spawnProjectile({
         kind: 'knife', owner: f, x: T.x + u.x * 42 - u.y * k * 34, y: T.y - 24 + u.y * 42 + u.x * k * 34,
         vx: c * B.speed, vy: s * B.speed, ang: -a, r: B.size, damage: B.damage, knock: B.knock,
-        special: true, light: !atk.one, chain: !atk.one, sound: atk.one ? 'muda_knife_hit' : undefined, dir: Math.sign(c) || atk.dir, // chain: không tính vào giới hạn đòn nhẹ, con nào cũng chỉ làm khựng
+        special: true, light: !atk.one, chain: !atk.one, sound: atk.one ? 'muda_knife_hit' : undefined, dir: Math.sign(c) || atk.dir, castEnd: atk.start + (B.volleys - 1) * B.gap, // chain: không tính vào giới hạn đòn nhẹ, con nào cũng chỉ làm khựng
       });
       if (scene.stop) Object.assign(p, { damage: B.stopDamage, hung: true, fly: B.stopFly * (0.75 + 0.5 * hash(p.id)) });
     }
@@ -665,6 +665,13 @@ const ai = {
   // Người khác dè chừng DIO
   channeling: (me, now) => !!me.attack?.one && now < me.attack.start, // đang hô: xoay theo đối thủ
   hold: (me, foe, now) => me.slot === 1 && canCall(me, foe, now), // Checkmate không ném xa tới đó
+  muzzle(f, now) {
+    const atk = f.attack;
+    if (!atk || !throwing(f, now)) return null;
+    const B = specOf(atk);
+    const list = Array.from({ length: B.volleys - atk.thrown }, (_, i) => atk.start + (atk.thrown + i) * B.gap);
+    return comingShots(f, now, atk.no, list.flatMap((t) => Array(B.count).fill(t)), atk.aim, B, B.size);
+  },
   danger: (f, now) => (f.attack?.one && now < f.attack.start ? { key: `m${f.attack.no}`, leap: f.attack.start - 120, wide: true } : null), // sắp ném: nhảy qua
   attack: (atk) => (atk.knives ? { touch: false } : atk.blink ? { dodge: 0 } : null),
 };
@@ -702,6 +709,7 @@ const dio = {
   specials: [
     tuned(TUNE.rush, {
       name: 'Muda Muda Rush',
+      blocks: true, // loạt đấm chặn được vật bay: máy dùng để đỡ (src/comparry.js)
       get duration() {
         const B = TUNE.rush;
         return B.windup + B.ms + B.lag;

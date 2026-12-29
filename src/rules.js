@@ -98,6 +98,7 @@ export const TUNE = {
     dodge: 0.4, // nhân tỉ lệ né khi thấy đối thủ ra đòn ở gần (1 là 42% với đòn thường, 60% với chiêu)
     heed: 0.45, // tỉ lệ nhận ra chiêu phải dè chừng: đấm liên hoàn, dừng thời gian... (0 tới 1)
     duck: 0.2, // tỉ lệ kịp cúi né đạn (0 tới 1)
+    parry: 0.15, // tỉ lệ nghĩ tới việc đấm vật đang bay tới mình (0 tới 1; chỉ Stand đấm được)
     meteor: 0.2, // tỉ lệ kịp chạy khỏi thiên thạch (0 tới 1)
     alert: 0.55, // tỉ lệ để ý tới cơ chế của map (0 tới 1)
     open: 700, // đối thủ còn hở lâu hơn bấy nhiêu thì mới biết mà lao vào đánh (ms); càng nhỏ càng tinh
@@ -116,6 +117,7 @@ export const TUNE = {
     dodge: 1, // nhân tỉ lệ né khi thấy đối thủ ra đòn ở gần (1 là 42% với đòn thường, 60% với chiêu)
     heed: 0.85, // tỉ lệ nhận ra chiêu phải dè chừng: đấm liên hoàn, dừng thời gian... (0 tới 1)
     duck: 0.55, // tỉ lệ kịp cúi né đạn (0 tới 1)
+    parry: 0.45, // tỉ lệ nghĩ tới việc đấm vật đang bay tới mình (0 tới 1; chỉ Stand đấm được)
     meteor: 0.5, // tỉ lệ kịp chạy khỏi thiên thạch (0 tới 1)
     alert: 0.8, // tỉ lệ để ý tới cơ chế của map (0 tới 1)
     open: 250, // đối thủ còn hở lâu hơn bấy nhiêu thì mới biết mà lao vào đánh (ms); càng nhỏ càng tinh
@@ -134,6 +136,7 @@ export const TUNE = {
     dodge: 1.4, // nhân tỉ lệ né khi thấy đối thủ ra đòn ở gần (1 là 42% với đòn thường, 60% với chiêu)
     heed: 0.97, // tỉ lệ nhận ra chiêu phải dè chừng: đấm liên hoàn, dừng thời gian... (0 tới 1)
     duck: 0.75, // tỉ lệ kịp cúi né đạn (0 tới 1)
+    parry: 0.7, // tỉ lệ nghĩ tới việc đấm vật đang bay tới mình (0 tới 1; chỉ Stand đấm được)
     meteor: 0.75, // tỉ lệ kịp chạy khỏi thiên thạch (0 tới 1)
     alert: 0.95, // tỉ lệ để ý tới cơ chế của map (0 tới 1)
     open: 150, // đối thủ còn hở lâu hơn bấy nhiêu thì mới biết mà lao vào đánh (ms); càng nhỏ càng tinh
@@ -152,6 +155,7 @@ export const TUNE = {
     dodge: 1.4, // nhân tỉ lệ né khi thấy đối thủ ra đòn ở gần (1 là 42% với đòn thường, 60% với chiêu)
     heed: 1, // tỉ lệ nhận ra chiêu phải dè chừng: đấm liên hoàn, dừng thời gian... (0 tới 1)
     duck: 0.9, // tỉ lệ kịp cúi né đạn (0 tới 1)
+    parry: 0.9, // tỉ lệ nghĩ tới việc đấm vật đang bay tới mình (0 tới 1; chỉ Stand đấm được)
     meteor: 0.9, // tỉ lệ kịp chạy khỏi thiên thạch (0 tới 1)
     alert: 1, // tỉ lệ để ý tới cơ chế của map (0 tới 1)
     open: 100, // đối thủ còn hở lâu hơn bấy nhiêu thì mới biết mà lao vào đánh (ms); càng nhỏ càng tinh
