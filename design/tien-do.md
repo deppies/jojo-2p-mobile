@@ -56,6 +56,7 @@ Việc nhỏ nằm ở file khác, cũng lên Trello: việc cần sửa ở des
 - **Chơi offline trên web** [Hệ thống]: Để sau bản 1.0.
 
 ## Sẽ làm
+- **Giáp và endlag cho mọi chiêu** [Bản 1.0, Hệ thống]: Super armor, hyper armor, đòn xuyên giáp, endlag trúng và trượt, hồi chiêu chạy từ lúc hết chiêu, người và Stand nhấp nháy màu lúc có giáp. Luật và bảng số đã chốt 2026-12-30 ở design/giap-endlag.md; chưa viết mã.
 - **Chiêu tối thượng** [Bản 1.0, Nhân vật]: Chỉ dùng được khi đạt điều kiện đặc biệt. Điều kiện và số lần dùng riêng từng nhân vật, người dùng đưa ý tưởng.
   - [ ] Viviano Westwood
   - [ ] Sale

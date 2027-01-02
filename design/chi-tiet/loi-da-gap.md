@@ -106,3 +106,6 @@ lỗi trông thế nào, vì sao, cách tránh. Lỗi đã có trong sổ mà g�
 
 ## Sinh vật của Giorno
 - **Cá giãy dưới đất gần như không dội đòn** (2026-12-29, máy thử thấy): nó nằm sát đất mà nắm đấm ngang cao hơn 100 điểm nên không chạm tới. Tránh: sinh vật có luật "đánh vào thì dội" phải thử với đấm ngang thật; cá giờ quẫy bật tới ngang ngực (`fish.hop`). Rắn, rễ nằm sát đất: phải đấm chúc xuống mới trúng.
+
+## Super armor, hyper armor
+- **Judge vẫn bị Guard Toss, Deadlock túm được** (2026-12-30, đọc mã thấy, chưa thử trong trận, CHƯA SỬA): bo-chieu.md ghi không gì cắt được, nhưng chỗ túm trong moves/westwood.js chỉ hỏi `standsFirm` và `erasing`, quên `judging`. Tránh: mức giáp hỏi ở một hàm chung, đừng kể tên từng chiêu ở từng chỗ.

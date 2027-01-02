@@ -69,6 +69,25 @@ _Tránh dùng_: phân thân
 Chỗ bị nắm đấm C-MOON chạm vào lật từ trong ra ngoài: người thì mất máu liên tục, mặt đất thì **Nhốt** đối thủ. Người bị đấm thêm lần nữa thì trở lại bình thường.
 _Tránh dùng_: đảo ngược
 
+**Super armor**:
+Đang ra chiêu mà trúng đòn thì chỉ mất máu, chiêu không bị cắt; chỉ đòn mạnh, bị túm hay **Đòn xuyên giáp** mới cắt được.
+_Tránh dùng_: giáp, đứng vững
+
+**Hyper armor**:
+Đang ra chiêu mà trúng đòn thì chỉ mất máu, không gì cắt được chiêu trừ **Đòn xuyên giáp** và hết máu; cũng không bị túm.
+_Tránh dùng_: giáp, bất tử
+
+**Đòn xuyên giáp**:
+Đòn cắt được cả chiêu đang có **Hyper armor**. Chỉ vài chiêu có.
+
+**Chiêu phản đòn**:
+Đứng chờ đối thủ đánh vào rồi đáp trả. Không thuộc cơ chế giáp nên phản cả **Đòn xuyên giáp**. Khác với **Dội đòn**: do nhân vật tung ra, không phải do **Sinh vật**.
+_Tránh dùng_: counter
+
+**Endlag**:
+Quãng cuối của một chiêu, sau khi ra đòn xong, người chơi không làm được gì. Đòn tay trúng thì ngắn hơn trượt. Hồi chiêu bắt đầu chạy từ đầu endlag.
+_Tránh dùng_: thu về, đứng hở
+
 **Khựng**:
 Trúng đòn nhẹ: lùi một đoạn ngắn, chân vẫn trên đất, mất điều khiển rất ngắn.
 
