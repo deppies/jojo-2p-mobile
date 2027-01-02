@@ -1661,8 +1661,8 @@ const ai = {
     // Rắn vừa ngóc đầu sắp cắn, hay đã bò tới sát chân: nhảy cho cao
     const s = gio.life.find((q) => q.kind === 'snake' && q.act !== 'born' && q.wait <= 0 && Math.abs(q.x - o.x) < TUNE.snake.reach + 70 && Math.abs(q.y - o.floorY) < 60);
     if (s) return { key: `s${s.no}:${Math.floor(s.t / 1200)}`, leap: now };
-    if (o.char.basic.kind === 'toss') return null; // túm thì sinh vật không cản được
-    // Ếch đang che ngay trước mặt, hay có sinh vật nằm giữa hai người ngang tầm tay: đánh vào là tự ăn đòn
+    if (!o.char.ai?.waits) return null; // người khác thì xem mirror
+    // Ếch đang che ngay trước mặt, hay có sinh vật nằm giữa hai người ngang tầm tay: đứng chờ
     const side = Math.sign(f.x - o.x) || 1;
     const chest = chestFrog(f);
     if (chest) return (o.x - f.x) * f.face > 0 ? { key: `q${chest.no}`, still: true } : null;
@@ -1672,6 +1672,20 @@ const ai = {
       return d > 0 && d < Math.min(170, Math.abs(f.x - o.x)) && Math.abs((c.kind === 'tree' ? c.y - 60 : c.y) - o.torso.position.y) < 70;
     });
     return q ? { key: `f${q.no}:${Math.floor(q.t / 1500)}`, still: true } : null;
+  },
+  // Đòn sắp ra có quét vào sinh vật nào không: đánh vào là tự ăn đòn. Sinh vật của chính mình thì không tính
+  mirror(scene, o, aim, far, gap) {
+    const T = o.torso.position;
+    const a = { x: o.x, y: T.y - 20 };
+    const w = { a, b: { x: a.x + aim.x * far, y: a.y + aim.y * far }, r: 22 };
+    for (const g of scene.fighters) {
+      if (!g.gio || g === o) continue;
+      const chest = isFoe(g, o) && chestFrog(g);
+      if (chest && -aim.x * g.face >= 0.25 && (g.x - o.x) * aim.x > 0 && Math.abs(g.x - o.x) < Math.max(far, gap) + 40) return { key: `q${chest.no}`, jump: true, stops: true };
+      const q = struck(g, o).find((c) => touchLife(c, w));
+      if (q) return { key: `m${q.no ?? q.id}:${Math.floor((q.t || 0) / 1500)}`, jump: q.kind !== 'tree' };
+    }
+    return null;
   },
   attack: (atk) => (atk.gio === 'root' ? { slip: false, dodge: 0 } : atk.gio ? { slip: false, touch: false, dodge: 0 } : null),
 };

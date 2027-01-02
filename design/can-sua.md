@@ -11,6 +11,7 @@ Người dùng nêu, CHƯA làm. Làm xong mục nào thì xoá mục đó khỏ
 Còn lại:
 - [ ] **Máy Pucci vẫn yếu nhất**: thắng khoảng 22% (43 trong 192 trận, đối thủ đã biết đánh Stand) và ít khi thành C-MOON: trận dài chừng 45 giây mà phải đọc 14 giây. Có sẵn C-MOON thì thắng 36% (23 trong 64). Muốn hơn nữa thì phải chỉnh số.
 - [ ] **Máy cầm C-MOON đôi khi còn đứng lâu** (đo 2026-12-28 sau khi sửa, 81 trận): 10 trận hết 3 phút chưa xong, đoạn không ai mất máu dài nhất 87 giây ở COLOSSEUM, 82 giây ở PHILADELPHIA SEASIDE (đối thủ dính trên trần, Pucci gọi Stand về). Trước khi sửa có đoạn 179 giây.
+  - Đo lại 2027-01-02 (HỎNG khi test mục "VERSUS với máy Pucci ở COLOSSEUM, PHILADELPHIA SEASIDE" và "Đấu với máy cầm C-MOON: trèo qua đồ vật, xuống tường"): ép máy Pucci thành C-MOON ở giây thứ 3, NORMAL, 8 đối thủ × 2 seed, tối đa 4 phút. COLOSSEUM: 4/16 trận chưa xong, đoạn không ai mất máu dài nhất 144 giây (với Jotaro, seed 1). PHILADELPHIA SEASIDE: 1/16 chưa xong, dài nhất 61 giây. CLASSIC: 0/16, dài nhất 43 giây. Tái hiện: bộ mô phỏng tools/mo-phong, gọi `evolve` cho Pucci lúc 3 giây, đo khoảng dài nhất giữa hai lần mất máu.
 - [ ] **Vài chiêu máy không dùng nhiều hơn khi tăng sát thương** (đo 2026-12-28): Disc Steal, Heart Pierce gần như không đổi; giảm còn một phần năm thì Muda Knife của DIO, Judge của Jotaro không dùng nữa; Ringo để 2 viên thì không bắn Fan the Hammer, 10 viên thì không dùng True Man's World.
 - [ ] **Máy Okuyasu EXPERT hầu như không dùng Stomp Rush**: phải sát người 95 trong lúc họ còn hở, ép dùng thì trượt hết.
 - [ ] **Sensory Overload của Giorno chỉ dính khoảng 1 trong 6 lần**: lấy đà nửa giây nên họ kịp ra khỏi tầm. Bỏ bớt hay siết chặt đều không thắng nhiều hơn.
@@ -21,6 +22,9 @@ Còn lại:
 - [ ] **Cúi thì né trọn cả loạt đấm liên hoàn đánh ngang**: trước khi chỉnh vùng trúng theo hình thì vẫn dính đủ 45 máu. Đấm thường ngang thì xưa nay vẫn trượt người cúi (đúng luật ở bo-chieu.md). Đánh chếch xuống 25 độ thì loạt đấm trúng lại.
 - [ ] **Space Pull kéo được người đang an toàn trong khoang Love Train ra ngoài** (không mất máu). Teleport thì bị vách chặn. Muốn vách chặn luôn cả Space Pull không?
 - [ ] **Máy cầm Sale gần như không né Erase**: từ NORMAL trở lên dính 14 trong 14 lần (EASY 10 trong 14). Josuke dính 64 – 86%, Jotaro EXPERT 14 trong 14; Westwood, DIO, Giorno né tốt.
+
+## Tìm thấy lúc test 2027-01-02, chờ người dùng quyết
+- [ ] **DIO dùng Donut trong lúc dừng thời gian thì câu "Toki wa ugokidasu" nói muộn hoặc mất**: bấm Donut ngay sau khi dừng thì câu bắt đầu lúc 4,95 giây, kéo tới 6,15, quá lúc thời gian chạy lại (5,00). Bấm Donut sau khi hô xong (từ khoảng 1,88 giây) thì không nói câu đó. Không dùng Donut thì câu nói từ 3,35 tới 5,00, đúng. Vì sao: `resumeCall` (src/audio/watch.js) chờ lúc DIO rảnh, mà Donut còn chạy tới lúc hết dừng. Muốn nói câu đó chồng lên Donut, nói sớm hơn, hay bỏ khi đang Donut?
 
 ## Cân bằng: chỗ nên chỉnh (đo 2026-12-27)
 - [ ] **Tỉ lệ thắng mới sau khi làm lại Sale và dạy máy đỡ đạn** (đo 2026-12-29, 9 map, 1.296 trận mỗi mức, sai số khoảng 6 điểm; EASY, HARD đo trước khi Dead Stop chặn trọn loạt đạn):

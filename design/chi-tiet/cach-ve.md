@@ -18,7 +18,7 @@ Gyro chở Lucy trên Valkyrie, Johnny trên Slow Dancer (stick/gyro.js, johnny.
   Hình của Gyro, Lucy, Johnny và hai con ngựa chỉ là TẠM THỜI (người dùng chốt 2026-12-27): đừng tự vẽ lại; khi người dùng bảo làm ngoại hình cho họ thì vẽ mới rồi thay vào map này.
 Jonathan, Dio Phần 1 (dio1.js), Johngalli A. + Manhattan Transfer đã vẽ, CHƯA nối. Hình cũ (part*.js, đồ vật trong props.js) đã xoá 2026-12-22, còn trong lịch sử git.
 Nhiều session vẽ cùng lúc: mỗi session một nhân vật, chỉ sửa file của nhân vật đó, KHÔNG sửa stick/common.js, core.js hay trang xem; cần thêm đồ nghề thì viết ngay trong file của mình.
-Lúc vẽ: mở trang ảnh gốc và trang xem bản vẽ ở khung bên phải cho người dùng theo dõi; vẽ xong đặt cạnh ảnh gốc soát ít nhất một lần rồi mới gửi.
+Vẽ xong đặt cạnh ảnh gốc soát ít nhất một lần rồi mới gửi (không cần mở khung bên phải cho người dùng theo dõi lúc đang làm, người dùng bỏ luật này 2027-01-02).
 Trên mặt vẫn phải vẽ đủ những nét riêng khác cho đúng nguyên tác: râu, sẹo, vết bớt, hình xăm, hoa văn, trang sức, mặt nạ, lông mày đặc trưng...
 Thiết kế nhân vật thì vẽ LUÔN vũ khí và vật dụng liên quan tới họ (súng, dao, đĩa, mũi tên...) để lúc làm bộ chiêu không phải thiết kế lại.
 Vẽ xong phải đối chiếu lại từng điểm với ảnh gốc, thiếu điểm nào thì bổ sung tới khi đủ.

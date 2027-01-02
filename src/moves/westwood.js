@@ -808,7 +808,7 @@ const westwood = {
   // inClinch: tung được cả lúc đang khoá Deadlock
   habits: { space: 0, wait: 0, punish: 1, cast: 6 }, // nết của máy base: hung hãn, lao vào túm
   specials: [
-    tuned(TUNE.deadlock, { name: 'Deadlock', run: (f, opp, now) => reachOut(f, now, TUNE.deadlock, false) }),
+    tuned(TUNE.deadlock, { name: 'Deadlock', noBounce: true, run: (f, opp, now) => reachOut(f, now, TUNE.deadlock, false) }),
     tuned(TUNE.kick, { name: 'Boot Kick', run: (f, opp, now) => bootKick(f, now) }),
     tuned(TUNE.meteor, { name: 'Meteor Call', aimless: true, inClinch: true, run: (f, opp, now) => startCall(f, now, false) }),
     tuned(TUNE.giant, { name: 'Giant Meteor', aimless: true, inClinch: true, run: (f, opp, now) => startCall(f, now, true) }),

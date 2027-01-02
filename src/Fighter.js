@@ -1483,7 +1483,7 @@ export default class Fighter {
     const side = this.standSide(now);
     const sh = { x: x + side * 4, y: y + 8 };
     // chiêu đặc biệt vươn xa hơn; cộng thêm cú lao người như trước
-    let reach = 26 + (atk.reach ? atk.reach - 26 : atk.special ? 104 : atk.kinetic ? 96 : 74) * ext + (stiff ? 0 : Math.sin((t / 260) * Math.PI) * 22);
+    let reach = 26 + (atk.reach ? atk.reach - 26 : atk.special ? 104 : 74) * ext + (stiff ? 0 : Math.sin((t / 260) * Math.PI) * 22);
     if (atk.meet) {
       // Hai nắm đấm sắp chạm nhau (src/clash.js): vươn đúng tới chỗ gặp, chạm rồi thì ghì ở đó
       this._plan = { now, atk, from: sh, side, ...meetPlan(atk, sh, now, STAND_ARM) };

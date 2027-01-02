@@ -6,13 +6,14 @@ Phaser 3 + Matter.js, JavaScript, Vite, PWA, Capacitor. Nghĩa các từ: GLOSSA
 
 ## Luật cho mọi việc
 - Trả lời người dùng bằng tiếng Việt. Toàn bộ chữ hiển thị trong game là TIẾNG ANH.
-- Làm từng giai đoạn. Xong thì cho xem kết quả (ảnh chụp, bản chạy thử); người dùng DUYỆT rồi mới commit. Cập nhật README.
+- Chia việc (người dùng chốt 2027-01-02): máy Windows chỉ làm thiết kế và quyết định (chữ trong design/); mọi việc viết mã, kể cả vẽ hình, làm trên vm (Ubuntu) ở nhánh riêng. Cách giao việc, kéo kết quả: design/chi-tiet/vm.md.
+- Làm từng giai đoạn. Xong thì cho xem kết quả (ảnh chụp, bản chạy thử); người dùng DUYỆT rồi mới commit, duyệt theo buổi (gom cả loạt một lần). Cập nhật README.
 - Hỏi trước khi thêm thư viện mới, tải thêm file.
-- KHÔNG tự test. Làm xong thì ghi cái cần test vào design/can-test.md rồi hỏi: test luôn hay giao việc khác. Ngoại lệ: hình map phải tự soát trước khi báo xong.
+- Làm xong việc nào thì TỰ TEST luôn việc đó, không cần hỏi. Cái Claude không test được (📱 điện thoại thật, 🔊 nghe tiếng, 🎮 cảm giác chơi, 🎨 đúng nguyên tác) ghi vào design/tu-test.md cho người dùng. Cách test: design/chi-tiet/cach-test.md.
 - Nhân vật, chiêu mới: báo trước chiêu và ngoại hình, chờ đồng ý rồi mới viết code. Map mới hay sửa map: gửi phác thảo một nét, duyệt rồi mới vẽ.
 - Chiêu tối thượng: NGƯỜI DÙNG đưa ý tưởng, đừng đề xuất.
 - Thứ gì lấy từ JoJo: trước khi làm phải đọc wiki (jojowiki.com, cả chữ lẫn ảnh, nhất là Gallery) và ghi vào design/ghi-chu/<tên>.md. Đã có ghi chú thì dùng ghi chú, không mở lại wiki. Báo rõ phần nào theo truyện, phần nào tự thêm.
-- Bắt đầu hay xong việc: sửa design/tien-do.md, design/can-sua.md ngay trong lần làm đó, cuối việc chạy `npm run trello` một lần. Không sửa Trello trực tiếp.
+- Bắt đầu hay xong việc: sửa design/tien-do.md, design/can-sua.md ngay trong lần làm đó. Chỉ chạy `npm run trello` khi người dùng bảo. Không sửa Trello trực tiếp.
 - Gặp lỗi nào (người dùng báo hay tự thấy) thì ghi ngay vào design/chi-tiet/loi-da-gap.md: lỗi gì, vì sao, cách tránh. Trước khi báo xong thì soát theo sổ đó, không để lặp lại.
 
 ## BẮT BUỘC đọc trước khi làm
@@ -27,8 +28,9 @@ Phaser 3 + Matter.js, JavaScript, Vite, PWA, Capacitor. Nghĩa các từ: GLOSSA
 | Map, cơ chế map, địa hình | design/chi-tiet/map.md |
 | Thêm hay đổi số cân bằng, trang chỉnh số | design/chi-tiet/chinh-so.md |
 | Tiếng, nhạc, cắt mp3 | design/kho-tieng/README.md |
-| Người dùng bảo test | design/chi-tiet/cach-test.md, design/can-test.md |
-| Trello, GIF chiêu | design/chi-tiet/trello.md |
+| Test (sau mỗi việc, hay người dùng bảo) | design/chi-tiet/cach-test.md, design/can-test.md, design/tu-test.md |
+| Giao việc cho vm, kéo kết quả về, làm trên vm | design/chi-tiet/vm.md |
+| Trello | design/chi-tiet/trello.md |
 
 Tên file nhân vật: westwood, sale, ringo, jotaro, dio, josuke, giorno, okuyasu.
 
@@ -42,7 +44,7 @@ Tên file nhân vật: westwood, sale, ringo, jotaro, dio, josuke, giorno, okuya
 - Tiếng chỉ lấy từ mp3 người dùng đưa. Chiêu, cơ chế, nút mới phải có tên trong BANK và chỗ gọi; báo tiếng còn thiếu.
 - Chiêu mới phải chạy đúng với cơ chế mọi map: Super Fly dội lại, Bohemian Rhapsody, Philadelphia Seaside, Cape Canaveral xoay (cách làm: map.md).
 - Nhân vật mới KHÔNG được sửa máy chung hay máy của nhân vật cũ.
-- Cân bằng: không ép 50–50; cặp lệch khoảng 30–70 là được nếu có lý do từ bộ chiêu.
+- Cân bằng: không ép 50–50; cặp lệch khoảng 30–70 là được nếu có lý do từ bộ chiêu. Claude tự chỉnh số để giữ trong khoảng đó, báo số đo trước và sau (người dùng chốt 2027-01-02).
 - Máy khó hơn KHÔNG tăng máu hay sát thương.
 - Trong trận dùng scene.now, không dùng this.time.now. Không viết cứng 1280: dùng this.scale.width, pin(), menuLayout.
 - Chạy 60fps trên điện thoại tầm trung.
@@ -51,5 +53,5 @@ Tên file nhân vật: westwood, sale, ringo, jotaro, dio, josuke, giorno, okuya
 - Mỗi nhân vật một file src/moves/<tên>.js (TUNE, chiêu, khai báo) và một file hình src/figures/stick/<tên>.js; danh sách ở src/characters.js.
 - Luật chung: src/rules.js. Cơ chế map: src/stages/.
 - Nhiều session cùng làm: chỉ sửa file của phần mình, không sửa stick/common.js, core.js.
-- Phạm vi bản 1.0, design/chi-tiet/ban-1.0.md; việc đã làm và chưa làm: design/tien-do.md.
+- Phạm vi bản 1.0 (bản web; không thêm nhân vật mới tới khi ra 1.0), design/chi-tiet/ban-1.0.md; việc đã làm và chưa làm: design/tien-do.md.
 - Thêm luật mới: ghi vào file chi tiết đúng việc; chỉ ghi vào đây khi luật áp dụng cho mọi việc.

@@ -42,6 +42,7 @@ export const TUNE = {
     kind: 'punch', name: 'Kinetic Punch', kinetic: true, // kiểu chiêu và tên: đừng đổi
     damage: 10, // trúng người hay Stand của họ
     knock: 10, // lực đánh bay, bay theo hướng đấm
+    reach: 122, // cả Stand lao tới, nắm đấm với xa bấy nhiêu tính từ chỗ Stand đứng
     lunge: 12, // nhoài tới
     windup: 200, // lấy đà, rất ngắn (ms)
     active: 200, // nắm đấm có hiệu lực bấy lâu (ms)
@@ -1372,7 +1373,7 @@ function tapStance(me, foe, gap, now) {
 // power: tổng sát thương (cộng điểm cho hiệu ứng riêng); time: lấy đà cộng thu về (ms)
 // Release thả vật đang ghim thì không so, lúc nào có vật trúng đường là thả
 const MARK = {
-  basic: { power: 10, time: 600 },
+  basic: { power: 10, time: 600, reach: 122 },
   barrage: { power: 30, time: 480, reach: 176, range: 135 },
   tapShot: { power: 50, time: 2500 },
   stones: { power: 20, time: 400 },
@@ -1385,6 +1386,7 @@ const { worth, longer, closeIn } = gauge(TUNE, MARK, {
   stones: (B) => B.damage,
   rubble: (B) => B.damage * B.count,
 }, { tapShot: (B) => B.tap, rubble: (B) => B.duration });
+const basicAt = () => Math.max(60, 190 + longer('basic')); // vào gần bấy nhiêu thì đánh thường
 // Nhớ chiêu vừa chọn (kw.want) để biết lần bấm tới là bấm hay giữ (ai.hold, saleSteer)
 function salePlan(me, foe, gap, now, scene) {
   const best = chooseMove(me, foe, gap, now, scene);
@@ -1392,7 +1394,7 @@ function salePlan(me, foe, gap, now, scene) {
   return best;
 }
 const chooseMove = (me, foe, gap, now, scene) => weigh((can) => salePick(me, foe, gap, now, scene, can), {
-  worth, slots: [['barrage'], [], ['tapShot'], ['stones', 'rubble']], jab: { ready: me.basicReady(now) >= 1 && gap < 190, key: 'basic' },
+  worth, slots: [['barrage'], [], ['tapShot'], ['stones', 'rubble']], jab: { ready: me.basicReady(now) >= 1 && gap < basicAt(), key: 'basic' },
 });
 // Chọn chiêu: { slot, odds: tỉ lệ tung mỗi khung hình, now: tung ngay, không chờ vào tầm }; null: chưa có chiêu nào hợp lúc này
 // can: ô nào được đưa ra (weigh hỏi lại khi có chiêu đáng hơn hẳn)
@@ -1571,7 +1573,7 @@ function saleAdvice(me, foe, now, scene) {
   if (held && ready && gap < 170) return { basic: true, aim: toFoe };
   if (held && gap < 230 && me.specialReady(now, 0) < 1) return { move: -s, stay: true };
   // Chưa đấm được mà đối thủ áp sát, sắp ra đòn: có lúc lùi ra
-  if (!ready && gap < 190 && foe.basicReadyAt - now < 150 && chance(0.1)) return { move: -s, stay: true };
+  if (!ready && gap < basicAt() && foe.basicReadyAt - now < 150 && chance(0.1)) return { move: -s, stay: true };
   // Đá đang treo, Release đã sẵn: đứng dưới đá nhử đối thủ vào, đừng đuổi theo ra ngoài
   if (!foe.char.gun && gap > 150 && gap < 420 && now >= kw.relReady) {
     const rocks = scene.projectiles.filter((p) => isRubble(p) && mine(me)(p));
@@ -1589,11 +1591,13 @@ function saleAdvice(me, foe, now, scene) {
 const armed = (f, scene) => scene.projectiles.some((p) => p.pinned && !p.dead && p.owner === f && !isRubble(p)); // đang ghim vật (không kể đá)
 const ai = {
   plan: salePlan,
+  basicAt,
   steer: saleSteer,
   hold: (me) => (me.slot === 1 && me.kw.want === 'release') || (me.slot === 3 && me.kw.want === 'rubble'),
   temper: () => ({ wait: 1.1, dodge: 1.25, space: 1.4, bait: 1.4 }), // cẩn thận, tính toán: né nhiều, nhử lâu, chờ thời
   advice: saleAdvice, // ghim đạn đang lao tới, đặt bẫy, đứng lại bên vật đang bị ghim cho Kraft Work gõ
   dodge: 0.55,
+  waits: true, // đứng yên chờ, vật bay tới thì ghim: đo thấy lời hơn là nhảy vòng qua (Giorno thắng 75% so với 80%)
   noDuck: true, // thân tự ghim đạn, đấm đón còn lời hơn cúi
   basicBox: [110, 170],
   basicClose: true,
@@ -1640,7 +1644,10 @@ const sale = {
   look: { sn: 'sale' }, // hình vẽ trong src/figures/stick/sale.js
   standLook: { sn: 'kraftWork', aura: [0xff4136, 0xffd0c0, 0xff8f74] },
   basic: TUNE.basic,
-  basicSpan: 190, // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách. Đổi tầm đánh thường thì đo lại
+  // đứng yên mà đánh thường thì trúng người cách bấy nhiêu (đo trong trận, tâm tới tâm); chỉ để máy biết giữ khoảng cách
+  get basicSpan() {
+    return 190 + longer('basic');
+  },
   habits: { space: 1, bait: 2600, punish: 1, wait: 0.7 }, // nết của máy base: cẩn thận, tính toán, chờ thời
   specials: [
     tuned(TUNE.barrage, {
@@ -1656,6 +1663,7 @@ const sale = {
     }),
     tuned(TUNE.deadStop, {
       name: 'Dead Stop / Release', // bấm / giữ
+      noBounce: true, // thế đỡ đòn, không quét vào ai: vật dội đòn không cản
       anytime: true, // Release: đang khựng, bị đánh bay, bị khoá vẫn dùng được (saleTick)
       hold: { ms: () => TUNE.release.hold, open: (f) => f.scene.now >= f.kw.relReady, part: (f) => 1 - (f.kw.relReady - f.scene.now) / f.kw.relMs, bare: true }, // open: bản giữ hồi riêng
       gate: (f) => (f.heldWant ? false : undefined), // giữ nút thì để saleTick tung Release, không đụng tới hồi của Dead Stop

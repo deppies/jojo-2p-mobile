@@ -2,6 +2,15 @@
 
 Tách từ CLAUDE.md 2026-12-27. Có luật mới thuộc loại việc này thì ghi vào đây.
 
+## Người dùng chốt lại 2027-01-02 (đè lên phần cũ bên dưới chỗ nào khác)
+- Bản 1.0 là BẢN WEB chơi ổn với bạn bè. Bản cài Android và chiêu tối thượng để SAU 1.0.
+- Nhân vật: 9 người đang có (thêm Giorno, Okuyasu vào danh sách 7 người cũ). KHÔNG thêm nhân vật mới tới khi ra 1.0.
+- Việc còn lại của 1.0, theo thứ tự:
+  1. Giáp và độ trễ sau đòn (luật và bảng số: design/giap-endlag.md). Làm TRƯỚC cân bằng, vì nó đổi mọi chiêu.
+  2. Phần còn lại của TEAM BATTLE (camera 4 người; đo fps trên điện thoại là mục của người dùng), song song với (1).
+  3. Cân bằng và máy yếu (design/can-sua.md), sau khi xong (1). Claude tự chỉnh số trong khoảng 30–70.
+  4. Tiếng Okuyasu: chỉ làm khi người dùng đã nghe chọn từng đoạn.
+
 ## Người dùng chốt 2026-12-20
 - 7 nhân vật (người dùng chốt 2026-12-26, thêm Pucci 2026-12-27): Westwood, Sale, Ringo, Jotaro, DIO, Josuke Phần 4, Pucci. Jonathan, Dio Phần 1 để sau 1.0 (Secco đã bỏ 2026-12-22). Nghĩa các từ: GLOSSARY.md.
 - CLASSIC + 8 map (thêm Air Supplena Island 2026-12-27), làm map TRƯỚC, bắt đầu từ Cape Canaveral. Map cũ bị bỏ vì hình xấu (nền đơn giản, không giống cảnh trong truyện): vẽ cảnh cho duyệt rồi mới làm cơ chế.

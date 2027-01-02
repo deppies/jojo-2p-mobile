@@ -211,7 +211,7 @@ Stand cận chiến. Vào trận với Whitesnake; đọc đủ 14 từ thì th�
 |---|---|---|---|---|
 | – | **Disc Punch** (thường) | 12 | 2,5 giây | Một chiếc đĩa lòi khỏi đầu đối thủ 8 giây rồi trượt vào lại; luân phiên đĩa ký ức, đĩa Stand. |
 | 1 | **Uoshaa Rush** | 37,5 | 8 giây | Đấm liên hoàn 2 giây (15 cú, mỗi cú 2,5). |
-| 2 (bấm) | **Disc Steal** | 10; chưa có đĩa lòi: 30 | 10 giây | Lấy đà 0,7 giây, tầm 165: một tay giữ đối thủ, tay kia giật đĩa, Pucci cầm. Chưa có đĩa nào lòi ra thì tay kia giơ thẳng lên trời 0,46 giây (thân đứng yên, tay nằm trước đầu) rồi chặt một phát, tóe máu. |
+| 2 (bấm) | **Disc Steal** | 10; chưa có đĩa lòi: 30 | 10 giây | Lấy đà 0,4 giây, tầm 165: một tay giữ đối thủ, tay kia giật đĩa, Pucci cầm. Chưa có đĩa nào lòi ra thì tay kia giơ thẳng lên trời 0,46 giây (thân đứng yên, tay nằm trước đầu) rồi chặt một phát, tóe máu. |
 | 2 (giữ nút 0,2 giây) | **Disc Throw** | 0 | 2 giây, chung ô 2 | Ném hết đĩa đang cầm theo joystick. Không cầm đĩa nào thì giữ hay bấm đều là Disc Steal. |
 | 3 (bấm) | **Melting Illusion** | acid 20 trong 5 giây | 12 giây | Đứng chờ 1,5 giây. Bị đánh trúng thì đó là ảo ảnh: không mất máu, hiện ra sau lưng người đánh, họ choáng 1 giây. Đang lái Stand mà Stand bị đánh trúng thì Stand tan ra, Pucci hiện ra sau lưng người đánh và thôi lái. |
 | 3 (giữ nút 0,26 giây) | **Fourteen Words** | 0 | 2 giây, chung ô 3 | Trung bình mỗi từ 1 giây (từ dài từ ngắn theo bản thu, cả 14 từ là 14 giây), đủ 14 từ thì thành C-MOON. Thả nút hay bị đánh thì dừng, phần đã đọc còn nguyên. Phải đứng trên đất. |

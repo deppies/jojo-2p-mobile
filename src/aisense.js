@@ -25,6 +25,7 @@
 //   pushing(me)                          đang đấm liên hoàn mà muốn bước ép tới
 //   dodge                                tỉ lệ lùi né đòn thường (mặc định 0.42); noDuck: true là không cúi né đạn
 //   basicBox: [cao, thấp], basicClose    máy EXPERT: đánh thường với tới đối thủ cao hơn, thấp hơn mình bao nhiêu; dính sát người vẫn trúng
+//   waits: true                          gặp vật dội đòn (mirror) thì đứng chờ nó đi, không vòng qua
 //   help(me, foe, now, scene)            TEAM BATTLE: đi chữa đồng đội: { to, near: vào gần bấy nhiêu, slot (không có: đánh thường), odds, ready } hay null (src/aimate.js)
 //   nursing(me, mate, now)               đang chữa cho mate: máy cầm mate đứng yên; healing(me): lần bấm này là để chữa, khỏi ngại đồng đội chắn đường
 // B. Máy cầm NGƯỜI KHÁC phải dè chừng nhân vật này ra sao:
@@ -44,6 +45,7 @@
 //   incoming(scene, me)                  vật lớn sắp bay qua chỗ me: { id, dir: chạy về phía nào }
 //   overhead(scene, me)                  có đồ của đối thủ treo trên đầu me
 //   obstacle(scene, me, dir, far)        có vật chắn đường phải nhảy qua
+//   mirror(scene, me, aim, far, gap)     me đánh theo hướng aim, với xa far (đối thủ cách gap) thì chạm vật dội đòn: { key, jump: phải nhảy qua, stops: đòn bị chặn hẳn, không tới được đối thủ } hay null. Chiêu không bị dội (túm, thế đỡ) thì khai noBounce: true ở chiêu đó
 
 import { isFoe, others } from './sides.js';
 const NONE = {};

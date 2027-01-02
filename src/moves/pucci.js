@@ -73,7 +73,7 @@ export const TUNE = {
     hold: 200, // giữ nút bấy lâu là Disc Throw (ms)
     range: 165, // máy chỉ tung khi đối thủ trong tầm này
     reach: 165, // tay với xa bấy nhiêu, tính từ người Pucci
-    windup: 700, // lấy đà (ms)
+    windup: 400, // lấy đà (ms)
     active: 170, // tay vươn ra có hiệu lực bấy lâu (ms)
     grip: 420, // giữ đối thủ bấy lâu rồi mới giật đĩa (ms)
     lag: 360, // thu tay (ms)

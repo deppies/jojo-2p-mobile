@@ -58,6 +58,8 @@ export default class ComAI {
     this.nextJump = 0;
     this.nextCycle = 0;
     this.duckUntil = 0; // đang cúi né đạn
+    this.seenMirror = ''; // vật dội đòn đang thấy trên đường đánh, có để ý không
+    this.mindMirror = false;
     this.seenDanger = ''; // chiêu nguy hiểm đang thấy, có để ý không, từ lúc nào thì phản ứng
     this.heed = false;
     this.heedAt = 0;
@@ -166,7 +168,36 @@ export default class ComAI {
     if (!out.aim && me && foe && (out.special || out.basic || inFlurry(me, now) || aiOf(me).channeling?.(me, now))) out.aim = this.blur(me.aimAt(foe), foe, now); // đang đấm liên hoàn hay giữ chiêu kéo dài thì xoay theo đối thủ
     else if (out.aim && aiOf(me).shaky?.(me)) out.aim = this.blur(out.aim, foe, now); // đang ngắm súng
     if (this.guard) out.aim = this.blur(this.guard, foe, now); // đang đỡ vật bay
+    else if ((out.basic || out.special) && out.aim && foe) this.around(out, me, foe, now, scene);
     return out;
+  }
+
+  // Đường đòn sắp ra có vật dội đòn (ai.mirror): khoan đánh, bước hay nhảy qua phía bên kia nó rồi mới đánh
+  around(out, me, foe, now, scene) {
+    if (aiOf(me).waits || inFlurry(me, now) || me.gripTarget || aiOf(me).rescue?.(me, now, scene)) return;
+    const gap = Math.abs(foe.x - me.x);
+    if (me.gunMode) {
+      if (out.dragging && this.skill.heed > Math.random() && askBoth(scene, 'mirror', me, out.aim, gap, gap)) out.basic = false; // đang ngắm: giữ súng, chờ đường bắn trống
+      return;
+    }
+    const { kind } = me.char.basic;
+    const sp = me.special;
+    const range = out.basic ? (kind === 'toss' ? 0 : kind === 'shot' ? gap : me.char.basicSpan || 150) : sp && !sp.aimless && !sp.noBounce ? sp.range || 0 : 0;
+    if (!range || (out.special && range > 1500)) return; // túm thì không dội; chiêu cho bản thân, chiêu cả sân không có đường đánh
+    const m = askBoth(scene, 'mirror', me, out.aim, range > 200 ? gap : Math.max(range, 176), gap);
+    if (!m) return;
+    if (!m.stops && range <= 230 && gap < range && me.hp >= foe.hp) return; // đòn tay quét qua nó mà vẫn tới đối thủ: hai bên cùng mất máu, đang hơn máu thì cứ đánh
+    if (m.key !== this.seenMirror) {
+      this.seenMirror = m.key;
+      this.mindMirror = now < this.knowUntil || Math.random() < this.skill.heed; // mức thấp có lúc không để ý
+    }
+    if (!this.mindMirror) return;
+    out.basic = out.special = false;
+    this.chargeStart = -1;
+    if (range > 200 && gap > 230) return; // đòn tầm xa: thôi bắn, cứ đi lại như thường chờ đường trống, đừng lao vào
+    out.move = Math.sign(foe.x - me.x) || 1;
+    if (m.jump && gap < 230) this.tryJump(out, me, now);
+    this.travel(out, me, now, scene);
   }
 
   // Đấm liên hoàn đang trúng (hay đang đấm chạm nhau): đứng lại, đối thủ sắp tuột khỏi tầm thì bước theo. Không bao giờ lùi
